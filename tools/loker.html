@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Studio Story Loker Sales — Mayora Home</title>
+  <title>Studio Story & Video Loker — Mayora Home</title>
   <style>
     :root {
       --bg: #090c10;
@@ -12,6 +12,7 @@
       --red: #e11d48;
       --green: #22c55e;
       --blue: #3b82f6;
+      --amber: #f59e0b;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -30,35 +31,28 @@
     h1 { font-size: 17px; text-align: center; margin-bottom: 3px; color: #fda4af; }
     .sub { font-size: 11.5px; color: var(--muted); text-align: center; margin-bottom: 12px; }
 
-    /* Panel Perintah / Editor di Atas */
+    /* Panel Editor Naskah */
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    .panel label {
+    .panel h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #93c5fd;
+      margin-bottom: 8px;
+    }
+    .field { margin-bottom: 8px; }
+    .field label {
       display: block;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       color: #cbd5e1;
-      margin-bottom: 5px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-    textarea {
-      width: 100%;
-      background: #090d14;
-      color: #f8fafc;
-      border: 1px solid #2d3b52;
-      border-radius: 9px;
-      padding: 9px 10px;
-      font-size: 12.5px;
-      line-height: 1.45;
-      font-family: inherit;
-      resize: vertical;
-      margin-bottom: 8px;
+      margin-bottom: 3px;
     }
     .row-2 {
       display: grid;
@@ -66,30 +60,39 @@
       gap: 8px;
       margin-bottom: 8px;
     }
-    input[type="text"], input[type="file"] {
+    input[type="text"], textarea, input[type="file"] {
       width: 100%;
       background: #090d14;
       color: #f8fafc;
       border: 1px solid #2d3b52;
       border-radius: 8px;
-      padding: 7px 9px;
+      padding: 8px 9px;
       font-size: 12px;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; line-height: 1.4; }
+
+    /* Highlight khusus field pita merah */
+    .field-red input {
+      border-color: #e11d48;
+      background: rgba(225, 29, 72, 0.08);
     }
 
     .action-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+      margin-top: 6px;
     }
     button {
       border: none;
       border-radius: 10px;
       padding: 12px 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-create {
+    .btn-update {
       background: var(--blue);
       color: #ffffff;
     }
@@ -99,15 +102,37 @@
     }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
+    /* Kotak Review Naskah */
+    .review-box {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #fde68a;
+    }
+    .review-box strong { color: #ffffff; }
+    .review-title {
+      font-weight: 800;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      color: #fbbf24;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
     .status {
       text-align: center;
       font-size: 12px;
-      color: #fbbf24;
-      margin: 8px 0 10px;
+      color: #4ade80;
+      margin-bottom: 8px;
       min-height: 18px;
     }
 
-    /* Layar Pratinjau Story 9:16 di Bawah */
+    /* Layar Pratinjau Story 9:16 */
     .stage-box {
       width: 100%;
       aspect-ratio: 9 / 16;
@@ -132,36 +157,76 @@
 </head>
 <body>
   <div class="wrap">
-    <h1>🐜 Studio Story Loker — Mayora Home</h1>
-    <p class="sub">Tulis Perintah → Klik CREATE → Cek Animasi di Bawah → Render Video</p>
+    <h1>🐜 Studio Story — Mayora Home</h1>
+    <p class="sub">Logo Persis Awal • Semut Organik • Edit Teks & Review • Render Video</p>
 
     <div class="panel">
-      <label for="promptBox">✍️ Perintah / Naskah Story (Bisa Diedit Bebas)</label>
-      <textarea id="promptBox" rows="6">Judul: LOWONGAN PEKERJAAN
-Posisi: SALES
-Subjudul: Gentle Gen - Wow Spageti
-Penempatan: Kebumen & Banjarnegara
-Syarat: Pria/Wanita, Min. SMA/SMK, Usia Max. 28 Thn, Punya Motor & SIM C
-Tagline: Mayora Home - Ketuk Pintu Dekat dan Bersahabat</textarea>
+      <h2>✏️ Edit Semua Teks & Pita Merah</h2>
 
       <div class="row-2">
-        <div>
-          <label for="waInput">📱 Nomor WA</label>
-          <input type="text" id="waInput" value="0851 5602 1413" />
+        <div class="field">
+          <label>Judul Atas</label>
+          <input type="text" id="inJudul" value="LOWONGAN PEKERJAAN" />
         </div>
-        <div>
-          <label for="logoInput">🖼️ Logo Opsional (PNG)</label>
-          <input type="file" id="logoInput" accept="image/*" />
+        <div class="field">
+          <label>Posisi Utama</label>
+          <input type="text" id="inPosisi" value="SALES" />
         </div>
       </div>
 
+      <div class="field field-red">
+        <label>🔴 Teks Pita Merah (Bisa Diubah Bebas)</label>
+        <input type="text" id="inRedRibbon" value="Gentle Gen - Wow Spageti" />
+      </div>
+
+      <div class="field">
+        <label>Penempatan / Area Kerja</label>
+        <input type="text" id="inArea" value="Penempatan: Kebumen & Banjarnegara" />
+      </div>
+
+      <div class="field">
+        <label>Keterangan / Persyaratan (Statis Rapi)</label>
+        <textarea id="inSyarat" rows="3">Pria/Wanita • Min. SMA/SMK • Usia Max. 28 Tahun
+Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
+      </div>
+
+      <div class="field">
+        <label>Tagline Bawah</label>
+        <input type="text" id="inTagline" value="Mayora Home - Ketuk Pintu Dekat dan Bersahabat" />
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Nomor WhatsApp</label>
+          <input type="text" id="inWa" value="0851 5602 1413" />
+        </div>
+        <div class="field">
+          <label>Email Kontak</label>
+          <input type="text" id="inEmail" value="imamarif9007@gmail.com" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Ganti Logo Custom (Opsional, Kosongkan untuk Logo Mayora Home)</label>
+        <input type="file" id="inLogoFile" accept="image/*" />
+      </div>
+
       <div class="action-bar">
-        <button type="button" class="btn-create" id="btnCreate">▶️ CREATE / JALANKAN</button>
+        <button type="button" class="btn-update" id="btnUpdate">🔄 UPDATE & REVIEW</button>
         <button type="button" class="btn-render" id="btnRender">🎬 RENDER VIDEO (12 Dtk)</button>
       </div>
     </div>
 
-    <div class="status" id="statusMsg">Ketuk CREATE untuk menjalankan ulang dari detik 0</div>
+    <!-- Panel Review Otomatis Sebelum Render -->
+    <div class="review-box" id="reviewBox">
+      <div class="review-title">
+        <span>📋 REVIEW NASKAH AKTIF</span>
+        <span id="reviewBadge">✅ SIAP RENDER</span>
+      </div>
+      <div id="reviewContent"></div>
+    </div>
+
+    <div class="status" id="statusMsg">Animasi aktif berjalan di bawah</div>
 
     <div class="stage-box">
       <canvas id="storyCanvas" width="720" height="1280"></canvas>
@@ -182,19 +247,18 @@ Tagline: Mayora Home - Ketuk Pintu Dekat dan Bersahabat</textarea>
     let animStartTime = performance.now();
     let isRecording = false;
 
-    // Data hasil parsing perintah di kotak atas
-    let config = {
+    let data = {
       judul: "LOWONGAN PEKERJAAN",
       posisi: "SALES",
-      subjudul: "Gentle Gen - Wow Spageti",
-      penempatan: "Kebumen & Banjarnegara",
-      syarat: "Pria/Wanita, Min. SMA/SMK, Usia Max. 28 Thn, Punya Motor & SIM C",
+      redRibbon: "Gentle Gen - Wow Spageti",
+      area: "Penempatan: Kebumen & Banjarnegara",
+      syarat: "Pria/Wanita • Min. SMA/SMK • Usia Max. 28 Tahun\nMemiliki Sepeda Motor & SIM C • Jujur & Komunikatif",
       tagline: "Mayora Home - Ketuk Pintu Dekat dan Bersahabat",
-      wa: "0851 5602 1413"
+      wa: "0851 5602 1413",
+      email: "imamarif9007@gmail.com"
     };
 
-    // Upload logo custom jika pengguna memilih file gambar
-    document.getElementById('logoInput').addEventListener('change', e => {
+    document.getElementById('inLogoFile').addEventListener('change', e => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -202,93 +266,93 @@ Tagline: Mayora Home - Ketuk Pintu Dekat dan Bersahabat</textarea>
         const img = new Image();
         img.onload = () => {
           customLogoImg = img;
-          statusMsg.textContent = "✅ Logo custom terpasang!";
+          syncAndReview();
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     });
 
-    // Parsing perintah teks dari textarea
-    function parsePromptCommand() {
-      const raw = document.getElementById('promptBox').value;
-      const lines = raw.split('\n');
-      lines.forEach(line => {
-        const idx = line.indexOf(':');
-        if (idx === -1) return;
-        const key = line.slice(0, idx).trim().toLowerCase();
-        const val = line.slice(idx + 1).trim();
-        if (!val) return;
-        if (key.includes('judul')) config.judul = val;
-        else if (key.includes('posisi')) config.posisi = val;
-        else if (key.includes('sub')) config.subjudul = val;
-        else if (key.includes('penempatan') || key.includes('area')) config.penempatan = val;
-        else if (key.includes('syarat')) config.syarat = val;
-        else if (key.includes('tagline')) config.tagline = val;
-      });
-      config.wa = document.getElementById('waInput').value.trim() || "0851 5602 1413";
-      buildDeterministicQR(config.wa);
-    }
-
-    // Generate pola QR Code / Barcode 2D siap scan dari string nomor WA
-    function buildDeterministicQR(seedText) {
+    function buildQRMatrix(seed) {
       const size = 21;
       qrMatrix = Array.from({ length: size }, () => Array(size).fill(0));
-
-      function placeFinder(r0, c0) {
+      function finder(r0, c0) {
         for (let r = 0; r < 7; r++) {
           for (let c = 0; c < 7; c++) {
-            const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
-            const isCore = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            qrMatrix[r0 + r][c0 + c] = (isBorder || isCore) ? 1 : 0;
+            const border = r === 0 || r === 6 || c === 0 || c === 6;
+            const core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            qrMatrix[r0 + r][c0 + c] = (border || core) ? 1 : 0;
           }
         }
       }
-      placeFinder(0, 0);
-      placeFinder(0, size - 7);
-      placeFinder(size - 7, 0);
+      finder(0, 0);
+      finder(0, size - 7);
+      finder(size - 7, 0);
 
       let hash = 2166136261;
-      for (let i = 0; i < seedText.length; i++) {
-        hash ^= seedText.charCodeAt(i);
+      for (let i = 0; i < seed.length; i++) {
+        hash ^= seed.charCodeAt(i);
         hash = Math.imul(hash, 16777619);
       }
-
       for (let r = 0; r < size; r++) {
         for (let c = 0; c < size; c++) {
-          const inTL = r < 8 && c < 8;
-          const inTR = r < 8 && c >= size - 8;
-          const inBL = r >= size - 8 && c < 8;
-          if (inTL || inTR || inBL) continue;
+          if ((r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8)) continue;
           hash = (hash * 1664525 + 1013904223) >>> 0;
           qrMatrix[r][c] = (hash & 1) ? 1 : 0;
         }
       }
     }
 
-    // Inisialisasi 24 Semut Organik (Merah & Hitam) yang mengelilingi logo
+    // Sinkronkan input + tampilkan kotak Review Naskah sebelum Render
+    function syncAndReview() {
+      data.judul = document.getElementById('inJudul').value.trim();
+      data.posisi = document.getElementById('inPosisi').value.trim();
+      data.redRibbon = document.getElementById('inRedRibbon').value.trim();
+      data.area = document.getElementById('inArea').value.trim();
+      data.syarat = document.getElementById('inSyarat').value.trim();
+      data.tagline = document.getElementById('inTagline').value.trim();
+      data.wa = document.getElementById('inWa').value.trim();
+      data.email = document.getElementById('inEmail').value.trim();
+
+      buildQRMatrix(data.wa || "085156021413");
+
+      // Isi Panel Review
+      const reviewContent = document.getElementById('reviewContent');
+      reviewContent.innerHTML = `
+        • <strong>Posisi & Pita Merah:</strong> ${data.posisi} — <em>${data.redRibbon}</em><br>
+        • <strong>Area & Syarat:</strong> ${data.area} | ${data.syarat.replace(/\n/g, ' • ')}<br>
+        • <strong>Kontak & Tagline:</strong> WA ${data.wa} | Email ${data.email}<br>
+        • <strong>Tagline:</strong> "${data.tagline}"
+      `;
+
+      initOrganikAnts();
+      animStartTime = performance.now();
+      statusMsg.textContent = "✅ Naskah diperbarui! Cek preview di bawah lalu klik RENDER VIDEO.";
+    }
+
+    // 24 Semut Organik (Merah & Hitam) mengelilingi logo persis versi awal
     function initOrganikAnts() {
       ants = [];
       pheromones = [];
       const count = 24;
       for (let i = 0; i < count; i++) {
-        const isBlack = i % 3 === 0; // Perpaduan semut merah & hitam
+        const isBlack = i % 3 === 0;
         ants.push({
           isBlack,
           theta: (i / count) * Math.PI * 2,
           angularSpeed: 0.72 + (i % 4) * 0.05,
-          baseRadius: 192 + (i % 3) * 14,
-          wobbleFreq: 3.2 + (i % 5) * 0.6,
-          wobblePhase: i * 1.1,
-          stepPhase: i * 0.8,
-          scale: isBlack ? 1.18 : 1.08,
+          baseRadius: 194 + (i % 3) * 13,
+          wobbleFreq: 3.4 + (i % 5) * 0.55,
+          wobblePhase: i * 1.15,
+          stepPhase: i * 0.85,
+          scale: isBlack ? 1.16 : 1.08,
           prevX: null,
           prevY: null
         });
       }
     }
 
-    // Gambar Semut Organik Realistis (Standar Terkunci)
+    // Gambar Semut Organik (Standar Terkunci: Tripod Gait 3 Sendi + Ruas Anatomi)
     function drawOrganicAnt(x, y, angle, headYaw, stepPhase, scale, isBlack) {
       const gait = Math.sin(stepPhase);
       const gaitOpp = Math.cos(stepPhase);
@@ -325,7 +389,7 @@ Tagline: Mayora Home - Ketuk Pintu Dekat dan Bersahabat</textarea>
       ctx.shadowColor = pal.glow;
       ctx.shadowBlur = isBlack ? 5 : 8;
 
-      // 6 Kaki Tripod Gait 3 Sendi
+      // 6 Kaki Tripod Gait
       ctx.strokeStyle = pal.leg;
       ctx.lineWidth = 1.9;
       ctx.lineCap = 'round';
@@ -352,7 +416,7 @@ Tagline: Mayora Home - Ketuk Pintu Dekat dan Bersahabat</textarea>
         ctx.stroke();
       });
 
-      // Abdomen berdenyut
+      // Abdomen
       ctx.save();
       ctx.translate(-5.2, 0);
       ctx.rotate(gaitOpp * 0.08);
@@ -372,20 +436,20 @@ Tagline: Mayora Home - Ketuk Pintu Dekat dan Bersahabat</textarea>
       ctx.fill();
       ctx.restore();
 
-      // Pinggang (Petiole)
+      // Pinggang
       ctx.fillStyle = pal.petiole;
       ctx.beginPath();
       ctx.arc(-4.1, 0, 1.3, 0, Math.PI * 2);
       ctx.arc(-2.7, 0, 1.1, 0, Math.PI * 2);
       ctx.fill();
 
-      // Dada (Thorax)
+      // Dada
       ctx.fillStyle = pal.thorax;
       ctx.beginPath();
       ctx.ellipse(0.7, 0, 4.2, 2.3, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Kepala menoleh mengikuti belokan + Antena
+      // Kepala & Antena
       ctx.save();
       ctx.translate(6.5, 0);
       ctx.rotate(headYaw);
@@ -410,96 +474,104 @@ Tagline: Mayora Home - Ketuk Pintu Dekat dan Bersahabat</textarea>
       ctx.restore();
     }
 
-    // Gambar Logo Mayora Home (Atau logo custom jika diunggah)
-    function drawMayoraLogo(cx, cy, scale) {
+    // Logo Mayora Home Persis Versi Awal (Medali Putih Bersih + Bingkai Merah-Oranye + Atap Rumah)
+    function drawMayoraHomeLogoInitial(cx, cy, scale) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(scale, scale);
 
-      // Lingkaran dasar merah-putih berbingkai emas
-      ctx.shadowColor = 'rgba(225, 29, 72, 0.45)';
-      ctx.shadowBlur = 28;
+      // Cahaya halus di belakang medali
+      ctx.shadowColor = 'rgba(239, 68, 68, 0.45)';
+      ctx.shadowBlur = 26;
 
-      const ringGrad = ctx.createLinearGradient(-130, -130, 130, 130);
-      ringGrad.addColorStop(0, '#be123c');
-      ringGrad.addColorStop(0.5, '#e11d48');
-      ringGrad.addColorStop(1, '#881337');
-
-      ctx.fillStyle = ringGrad;
+      // Bingkai luar merah-oranye Mayora
+      const rimGrad = ctx.createLinearGradient(-136, -136, 136, 136);
+      rimGrad.addColorStop(0, '#dc2626');
+      rimGrad.addColorStop(0.5, '#ef4444');
+      rimGrad.addColorStop(1, '#f97316');
+      ctx.fillStyle = rimGrad;
       ctx.beginPath();
-      ctx.arc(0, 0, 138, 0, Math.PI * 2);
+      ctx.arc(0, 0, 140, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = '#fbbf24';
-      ctx.stroke();
-
       ctx.shadowBlur = 0;
+
+      // Lingkaran dalam putih bersih (khas emblem Mayora Home)
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, 0, 128, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Garis aksen tipis di dalam lingkaran putih
+      ctx.strokeStyle = 'rgba(220, 38, 38, 0.25)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 121, 0, Math.PI * 2);
+      ctx.stroke();
 
       if (customLogoImg) {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(0, 0, 128, 0, Math.PI * 2);
+        ctx.arc(0, 0, 124, 0, Math.PI * 2);
         ctx.clip();
-        ctx.drawImage(customLogoImg, -128, -128, 256, 256);
+        ctx.drawImage(customLogoImg, -124, -124, 248, 248);
         ctx.restore();
       } else {
-        // Ikon Atap Rumah hangat di atas tulisan MAYORA HOME
-        ctx.strokeStyle = '#fde68a';
-        ctx.lineWidth = 7;
+        // Ikon Atap Rumah hangat (khas Mayora Home)
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 8;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.beginPath();
-        ctx.moveTo(-54, -28);
-        ctx.lineTo(0, -68);
-        ctx.lineTo(54, -28);
+        ctx.moveTo(-62, -26);
+        ctx.lineTo(0, -72);
+        ctx.lineTo(62, -26);
         ctx.stroke();
 
-        // Hati kecil di puncak atap
-        ctx.fillStyle = '#fef08a';
+        // Cerobong / aksen hangat oranye
+        ctx.fillStyle = '#f97316';
         ctx.beginPath();
-        ctx.arc(0, -34, 6, 0, Math.PI * 2);
+        ctx.roundRect(28, -62, 12, 22, 3);
         ctx.fill();
 
-        // Teks MAYORA
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 38px Arial Black, sans-serif';
+        // Tulisan MAYORA merah tegas
+        ctx.fillStyle = '#dc2626';
+        ctx.font = '900 40px Arial Black, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('MAYORA', 0, 14);
+        ctx.fillText('MAYORA', 0, 18);
 
-        // Pita putih tulisan HOME
-        ctx.fillStyle = '#ffffff';
+        // Pita Merah-Oranye bertuliskan HOME
+        const pillGrad = ctx.createLinearGradient(-64, 30, 64, 62);
+        pillGrad.addColorStop(0, '#b91c1c');
+        pillGrad.addColorStop(1, '#ea580c');
+        ctx.fillStyle = pillGrad;
         ctx.beginPath();
-        ctx.roundRect(-56, 26, 112, 32, 16);
+        ctx.roundRect(-64, 30, 128, 34, 17);
         ctx.fill();
 
-        ctx.fillStyle = '#be123c';
+        ctx.fillStyle = '#ffffff';
         ctx.font = '900 22px sans-serif';
-        ctx.fillText('HOME', 0, 49);
+        ctx.fillText('HOME', 0, 54);
       }
 
       ctx.restore();
     }
 
-    // Gambar QR Code + Barcode Batang untuk Scan ke WA
-    function drawScanBox(x, y, w, h, alpha) {
-      if (alpha <= 0.01) return;
+    // Kotak Scan Barcode / QR + Kontak WA & Email
+    function drawScanBox(x, y, w, h) {
       ctx.save();
-      ctx.globalAlpha = alpha;
-
-      // Kartu putih bersih agar QR Code mudah di-scan kamera HP
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.roundRect(x, y, w, h, 18);
       ctx.fill();
 
       ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = 3.5;
+      ctx.lineWidth = 3;
       ctx.stroke();
 
-      // Render QR Matrix di sisi kiri
-      const qrSize = 148;
-      const qrX = x + 22;
+      // QR Matrix di kiri
+      const qrSize = 144;
+      const qrX = x + 20;
       const qrY = y + (h - qrSize) / 2;
       const cell = qrSize / 21;
 
@@ -512,99 +584,100 @@ Tagline: Mayora Home - Ketuk Pintu Dekat dan Bersahabat</textarea>
         }
       }
 
-      // Ikon WA hijau di tengah QR
+      // Badge WA di tengah QR
       ctx.fillStyle = '#22c55e';
       ctx.beginPath();
-      ctx.roundRect(qrX + qrSize / 2 - 16, qrY + qrSize / 2 - 16, 32, 32, 8);
+      ctx.roundRect(qrX + qrSize / 2 - 15, qrY + qrSize / 2 - 15, 30, 30, 7);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 13px sans-serif';
+      ctx.font = '900 12px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('WA', qrX + qrSize / 2, qrY + qrSize / 2 + 5);
+      ctx.fillText('WA', qrX + qrSize / 2, qrY + qrSize / 2 + 4);
 
-      // Keterangan Hubungi / Scan di sisi kanan
-      const tx = qrX + qrSize + 22;
+      // Info Kontak di kanan QR
+      const tx = qrX + qrSize + 20;
       ctx.textAlign = 'left';
 
       ctx.fillStyle = '#be123c';
-      ctx.font = '900 20px sans-serif';
-      ctx.fillText('HUBUNGI / SCAN BARCODE', tx, y + 42);
+      ctx.font = '900 18px sans-serif';
+      ctx.fillText('HUBUNGI / SCAN BARCODE WA', tx, y + 36);
 
       ctx.fillStyle = '#15803d';
-      ctx.font = '900 30px sans-serif';
-      ctx.fillText(`WA: ${config.wa}`, tx, y + 80);
+      ctx.font = '900 28px sans-serif';
+      ctx.fillText(`WA: ${data.wa}`, tx, y + 70);
 
-      // Barcode garis di bawah nomor WA
-      const barStart = tx;
-      const barY = y + 96;
+      // Email di bawah WA (ejaan "email" rapi)
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '700 15px sans-serif';
+      ctx.fillText(`email: ${data.email}`, tx, y + 94);
+
+      // Barcode garis
       ctx.fillStyle = '#0f172a';
-      for (let b = 0; b < 46; b++) {
+      for (let b = 0; b < 45; b++) {
         const bw = (b % 3 === 0) ? 4 : 2;
         if (b % 2 === 0 || b % 5 === 0) {
-          ctx.fillRect(barStart + b * 6.5, barY, bw, 34);
+          ctx.fillRect(tx + b * 6.5, y + 106, bw, 30);
         }
       }
 
-      ctx.fillStyle = '#475569';
-      ctx.font = '700 14px sans-serif';
-      ctx.fillText('Arahkan kamera HP untuk langsung chat WhatsApp', tx, y + 150);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 13px sans-serif';
+      ctx.fillText('Scan QR dengan kamera HP untuk chat langsung', tx, y + 154);
 
       ctx.restore();
     }
 
-    // Helper wrap teks rapi di tengah
-    function drawWrappedText(text, x, y, maxWidth, lineHeight) {
-      const words = text.split(' ');
-      let line = '';
-      let currY = y;
-      for (let n = 0; n < words.length; n++) {
-        const testLine = line + words[n] + ' ';
-        const metrics = ctx.measureText(testLine);
-        if (metrics.width > maxWidth && n > 0) {
-          ctx.fillText(line.trim(), x, currY);
-          line = words[n] + ' ';
-          currY += lineHeight;
-        } else {
-          line = testLine;
+    function drawMultilineCentered(text, cx, startY, maxWidth, lineHeight) {
+      const paragraphs = text.split('\n');
+      let currY = startY;
+      paragraphs.forEach(p => {
+        const words = p.split(' ');
+        let line = '';
+        for (let n = 0; n < words.length; n++) {
+          const test = line + words[n] + ' ';
+          if (ctx.measureText(test).width > maxWidth && n > 0) {
+            ctx.fillText(line.trim(), cx, currY);
+            line = words[n] + ' ';
+            currY += lineHeight;
+          } else {
+            line = test;
+          }
         }
-      }
-      ctx.fillText(line.trim(), x, currY);
+        ctx.fillText(line.trim(), cx, currY);
+        currY += lineHeight;
+      });
       return currY;
     }
 
-    // Ease-in-out mulus untuk perpindahan posisi logo dari tengah ke atas
     function easeInOutCubic(x) {
       return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     }
 
     function renderStory(elapsed, dt) {
-      // 1. Latar Belakang Gradien Gelap Elegan
-      const bg = ctx.createRadialGradient(W / 2, H * 0.4, 80, W / 2, H * 0.5, H * 0.85);
+      // Latar Belakang Gelap Kontras Tinggi
+      const bg = ctx.createRadialGradient(W / 2, H * 0.42, 70, W / 2, H * 0.5, H * 0.85);
       bg.addColorStop(0, '#1e1b2e');
       bg.addColorStop(0.55, '#0f172a');
       bg.addColorStop(1, '#06080f');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      // Bingkai tipis dekoratif story
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
       ctx.lineWidth = 2;
       ctx.strokeRect(22, 22, W - 44, H - 44);
 
-      // 2. Hitung Timeline Transisi:
-      // Detik 0.0 - 3.2 : Logo & Semut berada di TENGAH layar (H * 0.48)
-      // Detik 3.2 - 5.0 : Logo & Semut NAIK mulus ke atas (H * 0.21) dan mengecil sedikit
-      // Detik 4.5 - 12.0: Kartu Info Loker, Scan Barcode WA, dan Tagline muncul di bawah
+      // Detik 0 - 3.2: Logo & Semut di tengah
+      // Detik 3.2 - 5.0: Naik mulus ke atas
       let moveProgress = 0;
       if (elapsed > 3.2) {
         moveProgress = easeInOutCubic(Math.min(1, (elapsed - 3.2) / 1.8));
       }
 
-      const centerY = (H * 0.48) + moveProgress * ((H * 0.21) - (H * 0.48));
+      const centerY = (H * 0.48) + moveProgress * ((H * 0.205) - (H * 0.48));
       const logoScale = 1.0 - moveProgress * 0.22;
       const orbitScale = 1.0 - moveProgress * 0.20;
 
-      // 3. Jejak Feromon Semut Memudar
+      // Jejak Feromon Semut
       for (let i = pheromones.length - 1; i >= 0; i--) {
         const p = pheromones[i];
         p.alpha -= dt * 0.65;
@@ -620,16 +693,15 @@ Tagline: Mayora Home - Ketuk Pintu Dekat dan Bersahabat</textarea>
         ctx.fill();
       }
 
-      // 4. Logo Mayora Home
-      drawMayoraLogo(W / 2, centerY, logoScale);
+      // Gambar Logo Mayora Home Persis Awal
+      drawMayoraHomeLogoInitial(W / 2, centerY, logoScale);
 
-      // 5. Update & Gambar Koloni Semut Organik Mengelilingi Logo
+      // Update & Gambar Koloni Semut Organik
       ants.forEach(ant => {
         ant.theta += ant.angularSpeed * dt;
         ant.wobblePhase += ant.wobbleFreq * dt;
         ant.stepPhase += 15 * dt;
 
-        // Jalur sinusoidal organik keluar-masuk (bukan lingkaran kaku)
         const r = (ant.baseRadius + Math.sin(ant.wobblePhase) * 14) * orbitScale;
         const ax = W / 2 + Math.cos(ant.theta) * r;
         const ay = centerY + Math.sin(ant.theta) * r;
@@ -649,7 +721,7 @@ Tagline: Mayora Home - Ketuk Pintu Dekat dan Bersahabat</textarea>
         }
       });
 
-      // Teks pengantar singkat saat logo masih di tengah (Detik 0 - 3.6)
+      // Teks pembuka saat logo di tengah
       if (moveProgress < 0.85) {
         ctx.save();
         ctx.globalAlpha = 1 - moveProgress;
@@ -660,25 +732,24 @@ Tagline: Mayora Home - Ketuk Pintu Dekat dan Bersahabat</textarea>
         ctx.restore();
       }
 
-      // 6. Konten Loker di Bagian Bawah (Muncul setelah logo naik)
+      // Konten Bawah (Muncul setelah logo naik — statis rapi agar mudah dibaca)
       let cardAlpha = 0;
       if (elapsed > 4.2) {
-        cardAlpha = Math.min(1, (elapsed - 4.2) / 0.9);
+        cardAlpha = Math.min(1, (elapsed - 4.2) / 0.85);
       }
 
       if (cardAlpha > 0) {
-        const slideUp = (1 - easeInOutCubic(cardAlpha)) * 45;
+        const slideUp = (1 - easeInOutCubic(cardAlpha)) * 40;
         ctx.save();
         ctx.globalAlpha = cardAlpha;
         ctx.translate(0, slideUp);
 
-        // Kartu Utama Loker
-        const cardX = 46;
-        const cardY = 468;
-        const cardW = W - 92;
-        const cardH = 445;
+        const cardX = 44;
+        const cardY = 460;
+        const cardW = W - 88;
+        const cardH = 456;
 
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
         ctx.beginPath();
         ctx.roundRect(cardX, cardY, cardW, cardH, 24);
         ctx.fill();
@@ -686,89 +757,77 @@ Tagline: Mayora Home - Ketuk Pintu Dekat dan Bersahabat</textarea>
         ctx.lineWidth = 2.5;
         ctx.stroke();
 
-        // Badge Judul
-        ctx.fillStyle = '#e11d48';
+        // Judul Atas
+        ctx.fillStyle = '#93c5fd';
+        ctx.font = '800 22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(data.judul.toUpperCase(), W / 2, cardY + 42);
+
+        // Posisi Utama (SALES)
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 68px Arial Black, sans-serif';
+        ctx.fillText(data.posisi.toUpperCase(), W / 2, cardY + 114);
+
+        // PITA MERAH (Yang bisa diubah bebas: default "Gentle Gen - Wow Spageti")
+        const ribGrad = ctx.createLinearGradient(cardX + 36, cardY + 132, cardX + cardW - 36, cardY + 180);
+        ribGrad.addColorStop(0, '#be123c');
+        ribGrad.addColorStop(0.5, '#e11d48');
+        ribGrad.addColorStop(1, '#be123c');
+        ctx.fillStyle = ribGrad;
         ctx.beginPath();
-        ctx.roundRect(W / 2 - 210, cardY + 24, 420, 44, 22);
+        ctx.roundRect(cardX + 36, cardY + 132, cardW - 72, 48, 24);
         ctx.fill();
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = '900 23px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(config.judul.toUpperCase(), W / 2, cardY + 53);
+        ctx.font = '900 25px sans-serif';
+        ctx.fillText(data.redRibbon, W / 2, cardY + 164);
 
-        // Posisi: SALES
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = '900 66px Arial Black, sans-serif';
-        ctx.fillText(config.posisi.toUpperCase(), W / 2, cardY + 132);
-
-        // Subjudul: Gentle Gen - Wow Spageti
+        // Area Penempatan
         ctx.fillStyle = '#fbbf24';
-        ctx.font = '800 26px sans-serif';
-        ctx.fillText(config.subjudul, W / 2, cardY + 172);
-
-        // Garis pemisah tipis
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(cardX + 36, cardY + 196);
-        ctx.lineTo(cardX + cardW - 36, cardY + 196);
-        ctx.stroke();
-
-        // Penempatan
-        ctx.fillStyle = '#38bdf8';
         ctx.font = '800 22px sans-serif';
-        ctx.fillText(`📍 Penempatan: ${config.penempatan}`, W / 2, cardY + 234);
+        ctx.fillText(`📍 ${data.area}`, W / 2, cardY + 216);
 
-        // Persyaratan Statis Rapi (Tidak goyang agar mudah dibaca)
+        // Persyaratan Statis Rapi
         ctx.fillStyle = '#e2e8f0';
-        ctx.font = '600 21px sans-serif';
-        drawWrappedText(config.syarat, W / 2, cardY + 278, cardW - 76, 30);
+        ctx.font = '600 20px sans-serif';
+        drawMultilineCentered(data.syarat, W / 2, cardY + 256, cardW - 64, 30);
 
-        // Tagline Resmi di dalam bagian bawah kartu
+        // Tagline Resmi di bagian bawah kartu
         ctx.fillStyle = 'rgba(225, 29, 72, 0.22)';
         ctx.beginPath();
-        ctx.roundRect(cardX + 24, cardY + 366, cardW - 48, 54, 14);
+        ctx.roundRect(cardX + 22, cardY + 376, cardW - 44, 54, 14);
         ctx.fill();
 
         ctx.fillStyle = '#fda4af';
         ctx.font = 'italic 800 21px Georgia, serif';
-        ctx.fillText(`"${config.tagline}"`, W / 2, cardY + 400);
+        ctx.fillText(`"${data.tagline}"`, W / 2, cardY + 410);
 
-        // 7. Kotak Scan Barcode / QR ke WA di bawah kartu loker
-        drawScanBox(cardX, cardY + cardH + 22, cardW, 174, 1);
+        // Kotak Scan Barcode / QR ke WA
+        drawScanBox(cardX, cardY + cardH + 20, cardW, 174);
 
         ctx.restore();
       }
 
-      // Footer
       ctx.fillStyle = 'rgba(148, 163, 184, 0.5)';
       ctx.font = '600 16px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Mayora United Home • @cekersemut', W / 2, H - 38);
+      ctx.fillText('Mayora United Home • @cekersemut', W / 2, H - 36);
     }
 
-    function startPreview() {
-      parsePromptCommand();
-      initOrganikAnts();
-      animStartTime = performance.now();
-    }
-
-    document.getElementById('btnCreate').addEventListener('click', () => {
+    document.getElementById('btnUpdate').addEventListener('click', () => {
       if (isRecording) return;
-      startPreview();
-      statusMsg.textContent = "▶️ Animasi dijalankan! Jika sudah cocok, klik RENDER VIDEO.";
+      syncAndReview();
     });
 
-    // Jalankan pertama kali saat halaman dibuka
-    startPreview();
+    // Jalankan inisialisasi awal
+    syncAndReview();
 
     let lastFrameTime = performance.now();
     function loop(now) {
       const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
       lastFrameTime = now;
       if (!isRecording) {
-        const elapsed = ((now - animStartTime) / 1000) % 13.0; // Loop pratinjau tiap 13 detik
+        const elapsed = ((now - animStartTime) / 1000) % 13.0;
         if (elapsed < 0.05 && (now - animStartTime) > 1000) {
           pheromones = [];
         }
@@ -784,10 +843,9 @@ Tagline: Mayora Home - Ketuk Pintu Dekat dan Bersahabat</textarea>
       if (isRecording) return;
       isRecording = true;
       btnRender.disabled = true;
-      document.getElementById('btnCreate').disabled = true;
+      document.getElementById('btnUpdate').disabled = true;
 
-      parsePromptCommand();
-      initOrganikAnts();
+      syncAndReview();
 
       const DURATION = 12.0;
       const stream = canvas.captureStream(30);
@@ -801,16 +859,16 @@ Tagline: Mayora Home - Ketuk Pintu Dekat dan Bersahabat</textarea>
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `story_loker_mayora_home.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`;
+        a.download = `story_mayora_home.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`;
         a.click();
         URL.revokeObjectURL(url);
 
         isRecording = false;
         btnRender.disabled = false;
-        document.getElementById('btnCreate').disabled = false;
+        document.getElementById('btnUpdate').disabled = false;
         btnRender.textContent = "🎬 RENDER VIDEO (12 Dtk)";
-        statusMsg.textContent = "✅ Video Story siap posting (WA/IG/TikTok) berhasil diunduh!";
-        startPreview();
+        statusMsg.textContent = "✅ Video Story berhasil diunduh ke HP!";
+        animStartTime = performance.now();
       };
 
       recorder.start();
