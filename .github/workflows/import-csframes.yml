@@ -26,8 +26,9 @@ jobs:
         run: |
           mkdir -p frame
           rsync -a --delete \
-            --exclude='.git' \
-            csframe-source/ frame/
+  --exclude='.git' \
+  --exclude='packages/producer/tests/dogs-captions/output/output.mp4' \
+  csframe-source/ frame/
 
       - name: Commit changes
         run: |
