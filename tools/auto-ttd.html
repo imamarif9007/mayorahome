@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Auto-TTD PDF — Imam Arif Setiawan</title>
+<title>Auto-TTD PDF — Multi-User</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <style>
@@ -121,6 +121,33 @@
     display: inline-block; background: var(--card2); border: 1px solid var(--border);
     padding: 3px 8px; border-radius: 6px; font-size: 11px; color: #cbd5e1; margin: 2px;
   }
+
+  /* MODE DETEKSI RADIO CARD */
+  .mode-option {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 12px; margin-bottom: 8px; cursor: pointer;
+    transition: 0.15s;
+  }
+  .mode-option.selected {
+    border-color: var(--primary);
+    background: rgba(56, 189, 248, 0.08);
+  }
+  .mode-option input[type="radio"] {
+    margin-top: 3px; accent-color: var(--primary); transform: scale(1.15);
+  }
+  .mode-title { font-size: 13px; font-weight: 700; color: #f8fafc; display: block; margin-bottom: 2px; }
+  .mode-sub { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .custom-names-box {
+    margin-top: 8px; padding: 10px; border-radius: 10px;
+    background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border);
+  }
+  .custom-names-box textarea {
+    width: 100%; min-height: 78px; border-radius: 8px; border: 1px solid #475569;
+    background: #0b1120; color: #f8fafc; padding: 9px 10px; font-size: 12.5px;
+    resize: vertical; outline: none; margin-bottom: 8px;
+  }
+  .custom-names-box textarea:focus { border-color: var(--primary); }
 </style>
 </head>
 <body>
@@ -132,7 +159,7 @@
 
 <div class="tabs">
   <div class="tab active" onclick="switchTab('sign')" id="tab-sign">📄 Tanda Tangan PDF</div>
-  <div class="tab" onclick="switchTab('admin')" id="tab-admin">⚙️ Admin TTD (Tanpa Password)</div>
+  <div class="tab" onclick="switchTab('admin')" id="tab-admin">⚙️ Admin TTD</div>
 </div>
 
 <div class="container">
@@ -145,13 +172,11 @@
     <div class="card">
       <h2>
         <span>1. Upload File PDF</span>
-        <span style="font-size:11px; color:var(--muted); font-weight:400;">Scan Semua Halaman</span>
+        <span style="font-size:11px; color:var(--primary); font-weight:600;" id="activeModeLabel">Mode Default</span>
       </h2>
       <div class="hint" style="margin-bottom:8px;">
-        Target deteksi otomatis:
-        <span class="chip">IMAM ARIF SETIAWAN</span>
-        <span class="chip">IMAM ARIF S</span>
-        <span class="chip">IMAM A S</span>
+        Target deteksi aktif (<a href="javascript:void(0)" onclick="switchTab('admin')" style="color:var(--primary); text-decoration:underline;">ubah di Admin</a>):<br>
+        <div id="activeTargetChips" style="margin-top:4px;"></div>
       </div>
       <div class="upload-zone" onclick="document.getElementById('pdfInput').click()">
         <strong>📂 Pilih File PDF Laporan</strong>
@@ -215,8 +240,41 @@
 
   <!-- TAB 2: ADMIN TTD -->
   <div id="view-admin" class="hidden">
+
+    <!-- PENGATURAN PILIHAN TARGET NAMA -->
     <div class="card">
-      <h2>Status TTD Tersimpan Permanen</h2>
+      <h2>1. Pilihan Deteksi Nama di PDF</h2>
+      <div class="hint">
+        Pilih nama yang akan dicari otomatis di dalam PDF. Gunakan <b>Pilihan 2</b> jika aplikasi dipakai oleh rekan/SKH/MH lain.
+      </div>
+
+      <label class="mode-option" id="cardModeDefault" onclick="selectTargetMode('default')">
+        <input type="radio" name="targetMode" id="radioDefault" value="default" checked>
+        <div>
+          <span class="mode-title">Pilihan 1: Deteksi Bawaan (Imam Arif)</span>
+          <span class="mode-sub">Otomatis mendeteksi: <b>IMAM ARIF SETIAWAN</b>, <b>IMAM ARIF S</b>, dan <b>IMAM A S</b>.</span>
+        </div>
+      </label>
+
+      <label class="mode-option" id="cardModeCustom" onclick="selectTargetMode('custom')">
+        <input type="radio" name="targetMode" id="radioCustom" value="custom">
+        <div>
+          <span class="mode-title">Pilihan 2: Deteksi Nama Lain / Banyak Nama (Custom)</span>
+          <span class="mode-sub">Masukkan satu atau beberapa nama sekaligus (pisahkan dengan baris baru / Enter atau tanda koma).</span>
+        </div>
+      </label>
+
+      <div id="customNamesPanel" class="custom-names-box hidden">
+        <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:6px; font-weight:600;">
+          Daftar Nama Target (1 nama per baris atau pisahkan koma):
+        </div>
+        <textarea id="customNamesInput" placeholder="Contoh:&#10;FARIZ MAFAZI&#10;ARY&#10;SITI MUNAWAROH"></textarea>
+        <button class="btn btn-primary btn-sm" style="width:100%;" onclick="saveCustomNames()">💾 Simpan Daftar Nama Target</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Status Gambar / Coretan TTD Tersimpan</h2>
       <div class="hint">
         Tersimpan langsung di memori browser perangkat ini. Anda <b>tidak perlu upload ulang</b> di kemudian hari. Jika <b>Gambar TTD</b> tersedia, otomatis dipakai sebagai prioritas utama.
       </div>
@@ -228,7 +286,7 @@
     </div>
 
     <div class="card">
-      <h2>1. Upload Gambar TTD (Prioritas Utama)</h2>
+      <h2>3. Upload Gambar TTD (Prioritas Utama)</h2>
       <div class="hint">
         Upload foto/scan tanda tangan di kertas putih. Sistem otomatis memotong ruang kosong (<i>auto-crop</i>) dan menghapus latar putih menjadi transparan.
       </div>
@@ -245,7 +303,7 @@
     </div>
 
     <div class="card">
-      <h2>2. TTD Coretan Layar (Cadangan / Alternatif)</h2>
+      <h2>4. TTD Coretan Layar (Cadangan / Alternatif)</h2>
       <div class="hint">
         Digunakan otomatis apabila Gambar TTD di atas kosong/dihapus. Coret langsung di kotak putih di bawah:
       </div>
@@ -265,7 +323,8 @@ const STORAGE_KEYS = {
   IMG_SIG: 'auto_ttd_img_v2',
   RAW_IMG: 'auto_ttd_raw_v2',
   DRAW_SIG: 'auto_ttd_draw_v2',
-  SETTINGS: 'auto_ttd_settings_v2'
+  SETTINGS: 'auto_ttd_settings_v2',
+  TARGET_CFG: 'auto_ttd_target_cfg_v3'
 };
 
 let currentPdfBytes = null;
@@ -283,10 +342,17 @@ let settings = {
   collisionGuard: true
 };
 
+let targetConfig = {
+  mode: 'default', // 'default' | 'custom'
+  customNames: []
+};
+
 window.addEventListener('DOMContentLoaded', () => {
   loadSettings();
+  loadTargetConfig();
   initDrawPad();
   refreshSignatureUI();
+  refreshTargetUI();
 });
 
 function switchTab(tab) {
@@ -311,6 +377,100 @@ function loadSettings() {
 
 function saveSettings() {
   localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+}
+
+function loadTargetConfig() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.TARGET_CFG));
+    if (saved && (saved.mode === 'default' || saved.mode === 'custom')) {
+      targetConfig = {
+        mode: saved.mode,
+        customNames: Array.isArray(saved.customNames) ? saved.customNames : []
+      };
+    }
+  } catch (e) {}
+  document.getElementById('customNamesInput').value = targetConfig.customNames.join('\n');
+}
+
+function saveTargetConfig() {
+  localStorage.setItem(STORAGE_KEYS.TARGET_CFG, JSON.stringify(targetConfig));
+}
+
+function selectTargetMode(mode) {
+  targetConfig.mode = mode;
+  saveTargetConfig();
+  refreshTargetUI();
+  if (currentPdfBytes) loadPdfBuffer(currentPdfBytes);
+}
+
+function saveCustomNames() {
+  const raw = document.getElementById('customNamesInput').value;
+  const list = raw
+    .split(/[\n,;]+/)
+    .map(s => s.replace(/\s+/g, ' ').trim())
+    .filter(s => s.length >= 2);
+  targetConfig.customNames = [...new Set(list)];
+  targetConfig.mode = 'custom';
+  saveTargetConfig();
+  refreshTargetUI();
+  if (targetConfig.customNames.length === 0) {
+    alert('Masukkan minimal 1 nama target (minimal 2 huruf).');
+    return;
+  }
+  alert(`Berhasil menyimpan ${targetConfig.customNames.length} nama target!`);
+  if (currentPdfBytes) loadPdfBuffer(currentPdfBytes);
+}
+
+function refreshTargetUI() {
+  const isCustom = targetConfig.mode === 'custom';
+  document.getElementById('radioDefault').checked = !isCustom;
+  document.getElementById('radioCustom').checked = isCustom;
+  document.getElementById('cardModeDefault').classList.toggle('selected', !isCustom);
+  document.getElementById('cardModeCustom').classList.toggle('selected', isCustom);
+  document.getElementById('customNamesPanel').classList.toggle('hidden', !isCustom);
+
+  const label = document.getElementById('activeModeLabel');
+  const chipsBox = document.getElementById('activeTargetChips');
+  chipsBox.innerHTML = '';
+
+  if (!isCustom) {
+    label.textContent = 'Pilihan 1: Bawaan';
+    ['IMAM ARIF SETIAWAN', 'IMAM ARIF S', 'IMAM A S'].forEach(name => {
+      const span = document.createElement('span');
+      span.className = 'chip';
+      span.textContent = name;
+      chipsBox.appendChild(span);
+    });
+  } else {
+    label.textContent = 'Pilihan 2: Nama Custom';
+    if (targetConfig.customNames.length === 0) {
+      chipsBox.innerHTML = '<span style="color:#fde68a; font-size:11.5px;">Belum ada nama custom diisi. Klik "ubah di Admin" untuk mengisi nama.</span>';
+    } else {
+      targetConfig.customNames.forEach(name => {
+        const span = document.createElement('span');
+        span.className = 'chip';
+        span.textContent = name.toUpperCase();
+        chipsBox.appendChild(span);
+      });
+    }
+  }
+}
+
+function buildActiveRegexPatterns() {
+  if (targetConfig.mode !== 'custom') {
+    return [
+      /IMAM\s+ARIF\s+SETIAWAN/gi,
+      /IMAM\s+ARIF\s+S\.?(?![A-Z0-9])/gi,
+      /IMAM\s+A\.?\s+S\.?(?![A-Z0-9])/gi
+    ];
+  }
+  const sortedNames = [...targetConfig.customNames].sort((a, b) => b.length - a.length);
+  return sortedNames.map(name => {
+    const escaped = name
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/\s+/g, '\\s+');
+    return new RegExp(`(?<![A-Z0-9])${escaped}(?![A-Z0-9])`, 'gi');
+  });
 }
 
 function resetOffsets() {
@@ -546,12 +706,6 @@ function saveDrawnSig() {
   alert('Coretan TTD berhasil disimpan permanen!');
 }
 
-const TARGET_PATTERNS = [
-  /IMAM\s+ARIF\s+SETIAWAN/gi,
-  /IMAM\s+ARIF\s+S\.?(?![A-Z0-9])/gi,
-  /IMAM\s+A\.?\s+S\.?(?![A-Z0-9])/gi
-];
-
 async function handlePdfUpload(e) {
   const file = e.target.files[0];
   if (!file) return;
@@ -561,7 +715,14 @@ async function handlePdfUpload(e) {
 }
 
 async function loadPdfBuffer(arrayBuffer) {
+  if (targetConfig.mode === 'custom' && targetConfig.customNames.length === 0) {
+    alert('Daftar nama target di Pilihan 2 masih kosong. Silakan isi nama target terlebih dahulu di tab Admin TTD.');
+    switchTab('admin');
+    return;
+  }
+
   currentPdfBytes = arrayBuffer;
+  const activePatterns = buildActiveRegexPatterns();
   const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer.slice(0) });
   currentPdfDocJs = await loadingTask.promise;
   totalPages = currentPdfDocJs.numPages;
@@ -586,7 +747,6 @@ async function loadPdfBuffer(arrayBuffer) {
 
     pageTextItemsMap[p] = { items, pageW: viewport.width, pageH: viewport.height };
 
-    // Kelompokkan seluruh item teks per baris (toleransi vertikal 5 pt)
     const lines = [];
     const sorted = [...items].sort((a, b) => b.y - a.y || a.x - b.x);
     for (const it of sorted) {
@@ -601,7 +761,6 @@ async function loadPdfBuffer(arrayBuffer) {
     for (const line of lines) {
       line.items.sort((a, b) => a.x - b.x);
 
-      // Susun string baris penuh beserta peta koordinat X per karakter
       let lineStr = '';
       let charBoxes = [];
 
@@ -610,7 +769,6 @@ async function loadPdfBuffer(arrayBuffer) {
         if (idx > 0) {
           const prev = line.items[idx - 1];
           const gap = it.x - (prev.x + prev.w);
-          // Tambahkan spasi pemisah jika jarak antar token > 1 pt
           if (gap > 1.0) {
             lineStr += ' ';
             charBoxes.push({ x: prev.x + prev.w, endX: it.x, y: it.y, h: it.h });
@@ -629,15 +787,13 @@ async function loadPdfBuffer(arrayBuffer) {
         }
       }
 
-      // Cari semua kecocokan nama di baris ini dan ambil bounding box persis karakter nama
       const lineFoundRanges = [];
-      for (const rx of TARGET_PATTERNS) {
+      for (const rx of activePatterns) {
         rx.lastIndex = 0;
         let m;
         while ((m = rx.exec(lineStr)) !== null) {
           const startIdx = m.index;
           const endIdx = startIdx + m[0].length - 1;
-          // Hindari duplikat jika pattern lebih pendek cocok di dalam pattern lebih panjang
           const alreadyCovered = lineFoundRanges.some(r => startIdx >= r.start && endIdx <= r.end);
           if (!alreadyCovered && charBoxes[startIdx] && charBoxes[endIdx]) {
             lineFoundRanges.push({ start: startIdx, end: endIdx });
@@ -670,8 +826,11 @@ async function loadPdfBuffer(arrayBuffer) {
     summary.innerHTML = `✅ Ditemukan <b>${detectedMatches.length} lokasi nama</b> di ${totalPages} halaman PDF. Posisi TTD otomatis diatur mepet nama & aman dari area sekitar.`;
     previewPageNum = detectedMatches[0].page;
   } else {
+    const activeNamesText = targetConfig.mode === 'custom'
+      ? targetConfig.customNames.join(', ')
+      : 'Imam Arif Setiawan / Imam Arif S / Imam A S';
     summary.className = 'status-bar warn';
-    summary.innerHTML = `⚠️ Tidak ditemukan teks "Imam Arif Setiawan / Imam Arif S / Imam A S" di PDF ini (pastikan PDF berbasis teks, bukan hasil foto/scan gambar).`;
+    summary.innerHTML = `⚠️ Tidak ditemukan teks target (<b>${activeNamesText}</b>) di PDF ini. Pastikan PDF berbasis teks atau periksa daftar nama di tab Admin TTD.`;
     previewPageNum = 1;
   }
 
@@ -730,7 +889,6 @@ function computeSmartPlacement(match, sigAspectRatio) {
   if (settings.collisionGuard && pageData) {
     const allItems = pageData.items;
 
-    // 1. Cek teks penghalang di atas nama (seperti "DIPERIKSA" atau baris tabel)
     let ceilingY = pageData.pageH - 12;
     const horizCheckMargin = Math.max(targetW * 0.55, match.w * 0.7);
     for (const it of allItems) {
@@ -748,7 +906,6 @@ function computeSmartPlacement(match, sigAspectRatio) {
       targetW = targetH * sigAspectRatio;
     }
 
-    // 2. Cek teks penghalang di sebelah kiri/kanan (misal kolom "FARIZ MAFAZI")
     let leftWall = 10;
     let rightWall = pageData.pageW - 10;
     for (const it of allItems) {
