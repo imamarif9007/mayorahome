@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Animasi Karakter Abi — Pure HTML5 Canvas</title>
+  <title>Abi 3D-Style Rig — Proporsi Presisi HTML5</title>
   <style>
     :root {
       --bg: #0b0f19;
@@ -32,7 +32,7 @@
       width: 100%;
       aspect-ratio: 9 / 16;
       max-height: 62vh;
-      background: #090d16;
+      background: #e5e7eb;
       border: 2px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
@@ -95,18 +95,18 @@
 </head>
 <body>
   <div class="wrap">
-    <h1>👦 Karakter Abi — Pure HTML5 Render</h1>
-    <p class="sub">100% Kode Canvas Tanpa File Gambar • Langsung Gerak & Siap Video</p>
+    <h1>👦 Karakter Abi — Proporsi Presisi 3.2 Kepala</h1>
+    <p class="sub">100% Pure HTML5 Canvas • A-Pose, Jalan, Lari, Putar 360° & Gaya</p>
 
     <div class="stage-box">
       <canvas id="abiCanvas" width="720" height="1280"></canvas>
     </div>
 
     <div class="modes">
-      <button type="button" class="mode-btn active" data-mode="walk">🚶 Jalan</button>
+      <button type="button" class="mode-btn active" data-mode="idle">🧍 Berdiri</button>
+      <button type="button" class="mode-btn" data-mode="walk">🚶 Jalan</button>
       <button type="button" class="mode-btn" data-mode="run">🏃 Lari</button>
       <button type="button" class="mode-btn" data-mode="spin">🔄 Putar</button>
-      <button type="button" class="mode-btn" data-mode="pose">💪 Gaya</button>
     </div>
 
     <button type="button" class="rec-btn" id="btnRec">⏺️ Rekam Semua Gerakan Jadi Video (12 Detik)</button>
@@ -120,7 +120,7 @@
     const H = canvas.height;
     const statusMsg = document.getElementById('statusMsg');
 
-    let currentMode = 'walk'; // 'walk' | 'run' | 'spin' | 'pose'
+    let currentMode = 'idle'; // 'idle' | 'walk' | 'run' | 'spin'
     let isRecording = false;
     const dustParticles = [];
 
@@ -133,8 +133,7 @@
       });
     });
 
-    // Helper menggambar bagian tubuh dengan efek shading 3D lembut
-    function fillShadedCapsule(x1, y1, x2, y2, r, cLight, cDark) {
+    function fillShadedLimb(x1, y1, x2, y2, rTop, rBot, cLight, cMid, cDark) {
       const dx = x2 - x1;
       const dy = y2 - y1;
       const len = Math.hypot(dx, dy);
@@ -144,595 +143,745 @@
       ctx.translate(x1, y1);
       ctx.rotate(ang);
 
-      const grad = ctx.createLinearGradient(0, -r, 0, r);
+      const grad = ctx.createLinearGradient(0, -rTop, 0, rTop);
       grad.addColorStop(0, cLight);
+      grad.addColorStop(0.55, cMid);
       grad.addColorStop(1, cDark);
 
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(0, 0, r, Math.PI * 0.5, Math.PI * 1.5);
-      ctx.arc(len, 0, r, -Math.PI * 0.5, Math.PI * 0.5);
+      ctx.arc(0, 0, rTop, Math.PI * 0.5, Math.PI * 1.5);
+      ctx.arc(len, 0, rBot, -Math.PI * 0.5, Math.PI * 0.5);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
     }
 
-    // Gambar Sandal Crocs Krem khas Abi
-    function drawCrocs(x, y, ang, facingSide) {
+    // Sandal Crocs Krem-Abu dengan tali tumit & lubang ventilasi khas referensi
+    function drawCrocs(x, y, ang, viewDir, isLeftFoot) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(ang);
 
-      // Sol bawah
-      ctx.fillStyle = "#b8b2a6";
-      ctx.beginPath();
-      if (facingSide) {
-        ctx.roundRect(-24, 4, 62, 16, 8);
-      } else {
-        ctx.roundRect(-26, 4, 52, 18, 9);
-      }
-      ctx.fill();
+      const isSide = Math.abs(viewDir) === 1;
+      const isBack = viewDir === 2;
 
-      // Badan Crocs krem
-      const grad = ctx.createLinearGradient(0, -18, 0, 12);
-      grad.addColorStop(0, "#ede7dc");
-      grad.addColorStop(1, "#cfc7b8");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      if (facingSide) {
-        ctx.moveTo(-22, 8);
-        ctx.quadraticCurveTo(-22, -16, 12, -16);
-        ctx.quadraticCurveTo(38, -16, 38, 8);
-        ctx.closePath();
-      } else {
-        ctx.roundRect(-25, -14, 50, 22, [14, 14, 6, 6]);
-      }
-      ctx.fill();
-
-      // Lubang ventilasi khas Crocs
-      ctx.fillStyle = "#6e685f";
-      const holes = facingSide ? [-4, 10, 22] : [-11, 0, 11];
-      holes.forEach(hx => {
+      if (isSide) {
+        // Sol bawah tebal bergerigi halus
+        ctx.fillStyle = "#b8b0a2";
         ctx.beginPath();
-        ctx.arc(hx, -3, 3.2, 0, Math.PI * 2);
+        ctx.roundRect(-34, 6, 94, 20, [6, 8, 10, 10]);
         ctx.fill();
-      });
 
-      // Tali belakang sandal
-      ctx.strokeStyle = "#bfb7a8";
-      ctx.lineWidth = 5;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      if (facingSide) {
-        ctx.moveTo(-18, -6);
-        ctx.lineTo(-25, 6);
+        // Garis lekuk sol tengah
+        ctx.strokeStyle = "#8f8779";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-30, 15);
+        ctx.lineTo(56, 15);
+        ctx.stroke();
+
+        // Badan atas Crocs
+        const upperGrad = ctx.createLinearGradient(0, -24, 0, 10);
+        upperGrad.addColorStop(0, "#e5ddd0");
+        upperGrad.addColorStop(1, "#c7bfb0");
+        ctx.fillStyle = upperGrad;
+        ctx.beginPath();
+        ctx.moveTo(-32, 8);
+        ctx.lineTo(-32, -8);
+        ctx.quadraticCurveTo(-18, -10, -4, -22);
+        ctx.quadraticCurveTo(26, -26, 54, -8);
+        ctx.quadraticCurveTo(60, 0, 58, 8);
+        ctx.closePath();
+        ctx.fill();
+
+        // Lubang samping
+        ctx.fillStyle = "#6e685e";
+        [16, 30, 44].forEach(hx => {
+          ctx.beginPath();
+          ctx.ellipse(hx, -2, 3.2, 4.5, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Tali tumit (heel strap) + kancing bulat samping
+        ctx.strokeStyle = "#cfc7b8";
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(4, -14);
+        ctx.quadraticCurveTo(-24, -12, -35, 4);
+        ctx.stroke();
+
+        ctx.fillStyle = "#b5ad9e";
+        ctx.beginPath();
+        ctx.arc(4, -13, 6.5, 0, Math.PI * 2);
+        ctx.fill();
       } else {
-        ctx.moveTo(-24, -4);
-        ctx.lineTo(24, -4);
-      }
-      ctx.stroke();
+        // Tampak Depan atau Belakang
+        const dir = isLeftFoot ? -1 : 1;
+        // Sol bawah
+        ctx.fillStyle = "#b5ada0";
+        ctx.beginPath();
+        ctx.roundRect(-34, 8, 68, 22, [8, 8, 12, 12]);
+        ctx.fill();
 
+        // Badan Crocs
+        const grad = ctx.createLinearGradient(-30, -20, 30, 14);
+        grad.addColorStop(0, "#eae2d6");
+        grad.addColorStop(1, "#c5bdb0");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(-33, -18, 66, 28, [20, 20, 8, 8]);
+        ctx.fill();
+
+        if (isBack) {
+          // Tali tumit tampak belakang
+          ctx.fillStyle = "#d6cec0";
+          ctx.strokeStyle = "#9e9689";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-34, -8, 68, 13, 6);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // Motif/lubang depan khas Crocs di gambar referensi
+          ctx.fillStyle = "#5c574f";
+          ctx.beginPath();
+          ctx.arc(-10 * dir, -5, 4.2, 0, Math.PI * 2);
+          ctx.arc(6 * dir, -8, 5, 0, Math.PI * 2);
+          ctx.arc(14 * dir, 1, 3.8, 0, Math.PI * 2);
+          ctx.arc(-4 * dir, 3, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
       ctx.restore();
     }
 
-    // Gambar Lengan (Lengan baju abu-abu + tangan kulit)
-    function drawArm(sx, sy, angle, isBackArm) {
+    // Lengan proporsional dengan telapak & 5 jari mungil
+    function drawArm(sx, sy, shoulderAng, elbowAng, isBackArm, viewDir) {
       ctx.save();
       ctx.translate(sx, sy);
-      ctx.rotate(angle);
+      ctx.rotate(shoulderAng);
 
-      const skinLight = isBackArm ? "#e0a987" : "#f7c7a8";
-      const skinDark = isBackArm ? "#bd8362" : "#dba07c";
-      const shirtLight = isBackArm ? "#464240" : "#5e5956";
-      const shirtDark = isBackArm ? "#2e2b2a" : "#3f3b39";
+      const skinL = isBackArm ? "#e3ab88" : "#fad0b4";
+      const skinM = isBackArm ? "#cf936f" : "#eeb38e";
+      const skinD = isBackArm ? "#b57a58" : "#d4946e";
 
-      // Lengan bawah + telapak tangan bulat
-      fillShadedCapsule(0, 48, 0, 106, 15, skinLight, skinDark);
-      ctx.fillStyle = skinLight;
-      ctx.beginPath();
-      ctx.arc(0, 112, 17, 0, Math.PI * 2);
-      ctx.fill();
+      const shirtL = isBackArm ? "#464342" : "#5e5a58";
+      const shirtM = isBackArm ? "#383534" : "#4b4746";
+      const shirtD = isBackArm ? "#292726" : "#363332";
 
-      // Lengan baju kaos abu-abu + jahitan emas di ujung
-      fillShadedCapsule(0, 0, 0, 52, 20, shirtLight, shirtDark);
-      ctx.strokeStyle = "#c89d54";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(-18, 47);
-      ctx.lineTo(18, 47);
-      ctx.stroke();
+      // Lengan atas (tertutup lengan kaos pendek)
+      fillShadedLimb(0, 0, 0, 74, 24, 22, shirtL, shirtM, shirtD);
 
-      ctx.restore();
-    }
-
-    // Gambar Kaki (Celana kargo hitam + kaki + sandal Crocs)
-    function drawLeg(hx, hy, hipAngle, kneeAngle, facingSide, isBackLeg) {
-      ctx.save();
-      ctx.translate(hx, hy);
-      ctx.rotate(hipAngle);
-
-      const pantLight = isBackLeg ? "#1b1d21" : "#292c33";
-      const pantDark = isBackLeg ? "#101114" : "#17191d";
-
-      // Paha celana kargo
-      fillShadedCapsule(0, 0, 0, 68, 25, pantLight, pantDark);
-
-      // Saku kargo di samping paha
-      ctx.fillStyle = isBackLeg ? "#15171a" : "#22252b";
-      ctx.strokeStyle = "#111317";
+      // Jahitan ganda kuning-emas di ujung lengan kaos
+      ctx.strokeStyle = "#c49a52";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(-14, 20, 28, 32, 5);
-      ctx.fill();
+      ctx.moveTo(-21, 66);
+      ctx.lineTo(21, 66);
+      ctx.moveTo(-21, 70);
+      ctx.lineTo(21, 70);
       ctx.stroke();
 
-      // Sendi lutut ke bawah
-      ctx.translate(0, 68);
-      ctx.rotate(kneeAngle);
+      // Sendi Siku
+      ctx.translate(0, 74);
+      ctx.rotate(elbowAng);
 
-      // Betis celana kargo + manset karet bawah
-      fillShadedCapsule(0, 0, 0, 64, 22, pantLight, pantDark);
-      ctx.fillStyle = "#14161a";
+      // Lengan bawah kulit
+      fillShadedLimb(0, 0, 0, 78, 18, 15, skinL, skinM, skinD);
+
+      // Telapak tangan & jari-jari natural
+      ctx.translate(0, 82);
+      ctx.fillStyle = skinM;
       ctx.beginPath();
-      ctx.roundRect(-20, 54, 40, 14, 6);
+      ctx.ellipse(0, 8, 16, 19, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Pergelangan kaki kulit
-      ctx.fillStyle = isBackLeg ? "#d49b79" : "#efb998";
-      ctx.fillRect(-11, 66, 22, 14);
-
-      // Sandal Crocs krem
-      drawCrocs(facingSide ? 6 : 0, 84, -hipAngle * 0.35 - kneeAngle * 0.4, facingSide);
+      // Jari-jari mungil
+      const fingerOffsets = [-11, -4, 3, 10];
+      fingerOffsets.forEach((fx, i) => {
+        const flen = i === 1 || i === 2 ? 16 : 13;
+        fillShadedLimb(fx, 18, fx * 1.15, 18 + flen, 3.6, 2.8, skinL, skinM, skinD);
+      });
+      // Ibu jari
+      const thumbDir = viewDir === 2 ? -1 : 1;
+      fillShadedLimb(-14 * thumbDir, 4, -22 * thumbDir, 15, 4.2, 3.2, skinL, skinM, skinD);
 
       ctx.restore();
     }
 
-    // Gambar Kepala Abi (Wajah 3D lembut, mata bulat ekspresif, rambut berponi)
-    function drawHead(hx, hy, headTilt, viewDir, blinkProgress, isHappyPose) {
-      // viewDir: 0 = Depan, 1 = Samping Kanan, 2 = Belakang, -1 = Samping Kiri
+    // Kaki proporsional (Celana kargo hitam + saku samping + manset karet)
+    function drawLeg(hx, hy, hipAng, kneeAng, viewDir, isBackLeg, isLeftLeg) {
       ctx.save();
       ctx.translate(hx, hy);
-      ctx.rotate(headTilt);
+      ctx.rotate(hipAng);
 
       const isSide = Math.abs(viewDir) === 1;
       const isBack = viewDir === 2;
-      const dirSign = viewDir === -1 ? -1 : 1;
-      ctx.scale(dirSign, 1);
 
-      // Telinga
-      ctx.fillStyle = "#e8af8c";
-      if (!isSide) {
+      const pantL = isBackLeg ? "#1b1d20" : "#282b30";
+      const pantM = isBackLeg ? "#131517" : "#1c1e22";
+      const pantD = isBackLeg ? "#0b0c0e" : "#111215";
+
+      // Paha celana kargo
+      fillShadedLimb(0, 0, 0, 96, 33, 30, pantL, pantM, pantD);
+
+      // Saku kargo samping + label kotak kecil putih-hitam (persis di paha kanan/samping)
+      if (isSide || (!isBack && isLeftLeg)) {
+        const px = isSide ? -16 : -34;
+        const pw = isSide ? 34 : 12;
+        ctx.fillStyle = "#22252a";
+        ctx.strokeStyle = "#101114";
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.ellipse(-98, 6, 17, 24, -0.15, 0, Math.PI * 2);
-        ctx.ellipse(98, 6, 17, 24, 0.15, 0, Math.PI * 2);
+        ctx.roundRect(px, 28, pw, 48, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Tutup saku atas
+        ctx.beginPath();
+        ctx.roundRect(px - 1, 28, pw + 2, 14, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Emblem kecil putih-hitam di saku
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(px + pw * 0.35, 48, Math.max(5, pw * 0.3), 10);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(px + pw * 0.42, 50, Math.max(3, pw * 0.16), 5);
+      }
+
+      // Sendi Lutut
+      ctx.translate(0, 96);
+      ctx.rotate(kneeAng);
+
+      // Betis celana kargo
+      fillShadedLimb(0, 0, 0, 88, 29, 25, pantL, pantM, pantD);
+
+      // Manset karet (jogger cuff) di pergelangan kaki
+      ctx.fillStyle = "#15171a";
+      ctx.strokeStyle = "#0d0e10";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-25, 74, 50, 20, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Pergelangan kaki kulit
+      ctx.fillStyle = isBackLeg ? "#d49874" : "#f0b997";
+      ctx.fillRect(-15, 92, 30, 18);
+
+      // Sandal Crocs
+      drawCrocs(isSide ? 8 : 0, 114, -hipAng * 0.4 - kneeAng * 0.45, viewDir, isLeftLeg);
+
+      ctx.restore();
+    }
+
+    // Badan Kaos Charcoal "Smple / STANGHASINDS"
+    function drawTorso(tx, ty, leanAng, viewDir) {
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.rotate(leanAng);
+
+      const isSide = Math.abs(viewDir) === 1;
+      const isBack = viewDir === 2;
+
+      // Leher
+      const neckGrad = ctx.createLinearGradient(-22, 0, 22, 0);
+      neckGrad.addColorStop(0, "#dfa480");
+      neckGrad.addColorStop(0.5, "#f7c7a8");
+      neckGrad.addColorStop(1, "#d69874");
+      ctx.fillStyle = neckGrad;
+      ctx.fillRect(-22, -26, 44, 34);
+
+      // Badan kaos abu-abu charcoal (#4b4746)
+      const shirtGrad = ctx.createLinearGradient(-75, 0, 75, 180);
+      shirtGrad.addColorStop(0, "#5c5856");
+      shirtGrad.addColorStop(0.5, "#494544");
+      shirtGrad.addColorStop(1, "#363332");
+      ctx.fillStyle = shirtGrad;
+
+      const wTop = isSide ? 48 : 74;
+      const wBot = isSide ? 54 : 82;
+      const hTorso = 186;
+
+      ctx.beginPath();
+      ctx.moveTo(-wTop, 0);
+      ctx.quadraticCurveTo(0, -6, wTop, 0);
+      ctx.lineTo(wBot, hTorso);
+      ctx.quadraticCurveTo(0, hTorso + 6, -wBot, hTorso);
+      ctx.closePath();
+      ctx.fill();
+
+      // Kerah kaos bulat
+      if (!isBack) {
+        ctx.strokeStyle = "#33302f";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        if (isSide) {
+          ctx.arc(30, 2, 22, 0.45 * Math.PI, 1.05 * Math.PI);
+        } else {
+          ctx.arc(0, 2, 32, 0.08 * Math.PI, 0.92 * Math.PI);
+        }
+        ctx.stroke();
+      }
+
+      // Garis jahitan ganda emas di keliman bawah kaos
+      ctx.strokeStyle = "#c49a52";
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 3]);
+      ctx.beginPath();
+      ctx.moveTo(-wBot + 4, hTorso - 11);
+      ctx.lineTo(wBot - 4, hTorso - 11);
+      ctx.moveTo(-wBot + 4, hTorso - 6);
+      ctx.lineTo(wBot - 4, hTorso - 6);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Tulisan kuning emas "Smple" + "STANGHASINDS" persis referensi
+      if (!isSide && !isBack) {
+        ctx.save();
+        ctx.fillStyle = "#e0b34c";
+        ctx.font = "italic 900 44px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Smple", 0, 88);
+
+        // Garis lengkung di bawah tulisan Smple
+        ctx.strokeStyle = "#e0b34c";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-42, 95);
+        ctx.quadraticCurveTo(0, 88, 42, 95);
+        ctx.stroke();
+
+        ctx.fillStyle = "#d9c89e";
+        ctx.font = "700 11px sans-serif";
+        ctx.letterSpacing = "2px";
+        ctx.fillText("STANGHASINDS", 0, 112);
+        ctx.restore();
+      } else if (isSide) {
+        // Sedikit tulisan terlihat dari samping kanan
+        ctx.fillStyle = "#e0b34c";
+        ctx.font = "italic 900 38px Georgia, serif";
+        ctx.fillText("S", 30, 88);
+      }
+
+      // Bagian pinggul atas celana & tali serut hitam
+      ctx.fillStyle = "#181a1e";
+      ctx.beginPath();
+      ctx.roundRect(-wBot + 2, hTorso - 2, (wBot - 2) * 2, 46, [4, 4, 18, 18]);
+      ctx.fill();
+
+      if (!isSide && !isBack) {
+        // Tali serut pinggang
+        ctx.strokeStyle = "#0b0c0e";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-7, hTorso + 8);
+        ctx.lineTo(-9, hTorso + 30);
+        ctx.moveTo(7, hTorso + 8);
+        ctx.lineTo(9, hTorso + 30);
+        ctx.stroke();
+      } else if (isBack) {
+        // Saku belakang kanan celana
+        ctx.strokeStyle = "#0d0e11";
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(14, hTorso + 12, 34, 32);
+      }
+
+      ctx.restore();
+    }
+
+    // Kepala Chibi 3D-Shaded (Proporsi 136px tinggi kepala dari total ~435px tinggi badan)
+    function drawHead(hx, hy, nodAng, viewDir, blinkVal, isHappy) {
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.rotate(nodAng);
+
+      const isSide = Math.abs(viewDir) === 1;
+      const isBack = viewDir === 2;
+
+      // Kuping bulat kiri & kanan (tampak depan & belakang)
+      if (!isSide) {
+        [-132, 132].forEach((ex, i) => {
+          const dir = i === 0 ? -1 : 1;
+          ctx.fillStyle = "#e8af8c";
+          ctx.beginPath();
+          ctx.ellipse(ex, 16, 22, 32, dir * 0.12, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (!isBack) {
+            ctx.fillStyle = "#d4926c";
+            ctx.beginPath();
+            ctx.ellipse(ex - dir * 3, 16, 11, 18, dir * 0.12, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      }
+
+      // Bentuk wajah bulat pipi chubby
+      const faceGrad = ctx.createRadialGradient(-28, -32, 20, 0, 10, 146);
+      faceGrad.addColorStop(0, "#ffe4cf");
+      faceGrad.addColorStop(0.72, "#f5be9b");
+      faceGrad.addColorStop(1, "#d99872");
+      ctx.fillStyle = faceGrad;
+
+      ctx.beginPath();
+      if (isSide) {
+        // Profil wajah samping (dahi bulat, hidung mungil maju, pipi lembut)
+        ctx.moveTo(0, -126);
+        ctx.quadraticCurveTo(118, -126, 122, -16);
+        ctx.quadraticCurveTo(142, 12, 138, 26); // Ujung hidung
+        ctx.quadraticCurveTo(126, 36, 124, 52); // Bibir atas
+        ctx.quadraticCurveTo(124, 96, 56, 118); // Dagu
+        ctx.quadraticCurveTo(-80, 124, -122, 20);
+        ctx.quadraticCurveTo(-132, -110, 0, -126);
+        ctx.fill();
+      } else {
+        ctx.ellipse(0, 4, 132, 126, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Bentuk Kepala Chibi Bulat
-      const faceGrad = ctx.createRadialGradient(-20, -25, 15, 0, 0, 108);
-      faceGrad.addColorStop(0, "#ffe0c8");
-      faceGrad.addColorStop(0.75, "#f5be9b");
-      faceGrad.addColorStop(1, "#dc9c76");
-      ctx.fillStyle = faceGrad;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, isSide ? 94 : 98, 94, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Jika menghadap belakang, gambar rambut penuh menutupi kepala
+      // Tampak Belakang: Rambut penuh bertekstur halus + tengkuk
       if (isBack) {
-        const hairGrad = ctx.createRadialGradient(0, -35, 20, 0, 0, 110);
-        hairGrad.addColorStop(0, "#3b2c25");
-        hairGrad.addColorStop(1, "#1c1411");
-        ctx.fillStyle = hairGrad;
+        const backHair = ctx.createRadialGradient(0, -45, 25, 0, 0, 148);
+        backHair.addColorStop(0, "#3b2c25");
+        backHair.addColorStop(0.7, "#241a15");
+        backHair.addColorStop(1, "#140e0b");
+        ctx.fillStyle = backHair;
         ctx.beginPath();
-        ctx.arc(0, -6, 103, 0, Math.PI * 2);
+        ctx.arc(0, -8, 138, 0.85 * Math.PI, 2.15 * Math.PI);
+        ctx.quadraticCurveTo(95, 92, 0, 96);
+        ctx.quadraticCurveTo(-95, 92, -124, 52);
+        ctx.closePath();
         ctx.fill();
 
-        // Telinga sedikit terlihat di samping
-        ctx.fillStyle = "#e0a582";
+        // Jambul helai kecil di puncak kepala
+        ctx.fillStyle = "#241a15";
         ctx.beginPath();
-        ctx.ellipse(-98, 12, 14, 21, 0, 0, Math.PI * 2);
-        ctx.ellipse(98, 12, 14, 21, 0, 0, Math.PI * 2);
+        ctx.moveTo(-8, -142);
+        ctx.quadraticCurveTo(4, -162, 18, -148);
+        ctx.quadraticCurveTo(10, -138, 6, -138);
         ctx.fill();
+
         ctx.restore();
         return;
       }
 
-      // Pipi merona halus
-      ctx.fillStyle = "rgba(244, 114, 114, 0.24)";
+      // Pipi merona hangat
+      ctx.fillStyle = "rgba(244, 114, 114, 0.22)";
       if (isSide) {
         ctx.beginPath();
-        ctx.ellipse(46, 26, 18, 11, 0, 0, Math.PI * 2);
+        ctx.ellipse(66, 36, 24, 15, 0, 0, Math.PI * 2);
         ctx.fill();
       } else {
         ctx.beginPath();
-        ctx.ellipse(-52, 26, 18, 11, 0, 0, Math.PI * 2);
-        ctx.ellipse(52, 26, 18, 11, 0, 0, Math.PI * 2);
+        ctx.ellipse(-72, 36, 24, 15, 0, 0, Math.PI * 2);
+        ctx.ellipse(72, 36, 24, 15, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Mata Bulat Besar Khas Pixar/Chibi
-      const eyePositions = isSide ? [{ x: 56, y: 4, rx: 16, ry: 21 }] : [
-        { x: -38, y: 4, rx: 21, ry: 23 },
-        { x: 38, y: 4, rx: 21, ry: 23 }
-      ];
+      // Mata Cokelat Besar Khas Pixar
+      const eyes = isSide
+        ? [{ x: 84, y: 6, rx: 19, ry: 27 }]
+        : [
+            { x: -52, y: 6, rx: 27, ry: 29 },
+            { x: 52, y: 6, rx: 27, ry: 29 }
+          ];
 
-      eyePositions.forEach(ep => {
-        if (blinkProgress > 0.7) {
-          // Mata berkedip
-          ctx.strokeStyle = "#2b1d16";
-          ctx.lineWidth = 4.5;
+      eyes.forEach(ep => {
+        if (blinkVal > 0.72) {
+          ctx.strokeStyle = "#2a1b14";
+          ctx.lineWidth = 5.5;
           ctx.lineCap = "round";
           ctx.beginPath();
-          ctx.arc(ep.x, ep.y + 4, ep.rx * 0.8, 0.1 * Math.PI, 0.9 * Math.PI);
+          ctx.arc(ep.x, ep.y + 6, ep.rx * 0.85, 0.1 * Math.PI, 0.9 * Math.PI);
           ctx.stroke();
         } else {
-          // Putih mata
+          // Sklera putih
           ctx.fillStyle = "#ffffff";
           ctx.beginPath();
           ctx.ellipse(ep.x, ep.y, ep.rx, ep.ry, 0, 0, Math.PI * 2);
           ctx.fill();
 
           // Iris cokelat hangat
-          ctx.fillStyle = "#4a2c18";
+          const irisX = ep.x + (isSide ? 5 : 0);
+          ctx.fillStyle = "#4d2c18";
           ctx.beginPath();
-          ctx.ellipse(ep.x + (isSide ? 4 : 0), ep.y + 1, ep.rx * 0.68, ep.ry * 0.72, 0, 0, Math.PI * 2);
+          ctx.ellipse(irisX, ep.y + 2, ep.rx * 0.7, ep.ry * 0.74, 0, 0, Math.PI * 2);
           ctx.fill();
 
           // Pupil hitam
-          ctx.fillStyle = "#140c07";
+          ctx.fillStyle = "#120a06";
           ctx.beginPath();
-          ctx.arc(ep.x + (isSide ? 5 : 0), ep.y + 1, ep.rx * 0.38, 0, Math.PI * 2);
+          ctx.arc(irisX + (isSide ? 2 : 0), ep.y + 2, ep.rx * 0.4, 0, Math.PI * 2);
           ctx.fill();
 
-          // Kilau cahaya mata (catchlight)
+          // Kilau mata ganda
           ctx.fillStyle = "#ffffff";
           ctx.beginPath();
-          ctx.arc(ep.x - 4 + (isSide ? 4 : 0), ep.y - 6, 5.2, 0, Math.PI * 2);
-          ctx.arc(ep.x + 5 + (isSide ? 4 : 0), ep.y + 4, 2.3, 0, Math.PI * 2);
+          ctx.arc(irisX - 6, ep.y - 8, 6.8, 0, Math.PI * 2);
+          ctx.arc(irisX + 7, ep.y + 6, 3.0, 0, Math.PI * 2);
           ctx.fill();
         }
 
         // Alis cokelat gelap
-        ctx.strokeStyle = "#2a1c15";
-        ctx.lineWidth = 5;
+        ctx.strokeStyle = "#261811";
+        ctx.lineWidth = 6.5;
         ctx.lineCap = "round";
         ctx.beginPath();
-        const browLift = isHappyPose ? -5 : 0;
-        ctx.arc(ep.x, ep.y - 24 + browLift, ep.rx * 0.85, 1.15 * Math.PI, 1.85 * Math.PI);
+        const lift = isHappy ? -6 : 0;
+        ctx.arc(ep.x, ep.y - 33 + lift, ep.rx * 0.85, 1.15 * Math.PI, 1.85 * Math.PI);
         ctx.stroke();
       });
 
-      // Hidung mungil
-      ctx.fillStyle = "#e09f79";
-      ctx.beginPath();
-      if (isSide) {
-        ctx.arc(92, 16, 8, 0, Math.PI * 2);
-      } else {
-        ctx.ellipse(0, 22, 8, 5.5, 0, 0, Math.PI * 2);
+      // Hidung mungil lembut (tampak depan)
+      if (!isSide) {
+        ctx.fillStyle = "#e3a17b";
+        ctx.beginPath();
+        ctx.ellipse(0, 30, 12, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
       }
-      ctx.fill();
 
-      // Mulut tersenyum / tertawa ceria
-      ctx.strokeStyle = "#8c4a38";
-      ctx.lineWidth = 4;
+      // Senyum manis khas Abi
+      ctx.strokeStyle = "#9c5542";
+      ctx.lineWidth = 4.5;
       ctx.lineCap = "round";
       ctx.beginPath();
-      if (isHappyPose) {
+      if (isHappy) {
         ctx.fillStyle = "#d9534f";
-        const mx = isSide ? 68 : 0;
-        ctx.arc(mx, 40, isSide ? 14 : 20, 0, Math.PI);
+        const mx = isSide ? 98 : 0;
+        ctx.arc(mx, 54, isSide ? 18 : 26, 0, Math.PI);
         ctx.fill();
         ctx.stroke();
       } else {
-        const mx = isSide ? 70 : 0;
-        ctx.arc(mx, 36, isSide ? 14 : 22, 0.15 * Math.PI, 0.85 * Math.PI);
+        const mx = isSide ? 102 : 0;
+        ctx.arc(mx, 46, isSide ? 20 : 32, 0.16 * Math.PI, 0.84 * Math.PI);
         ctx.stroke();
       }
 
-      // Rambut Cokelat Tua Berponi Rapi
-      const hairGrad = ctx.createLinearGradient(0, -105, 0, 10);
-      hairGrad.addColorStop(0, "#3b2c25");
-      hairGrad.addColorStop(1, "#1e1612");
+      // Rambut Cokelat Gelap Berponi + Jambul Kecil di Puncak
+      const hairGrad = ctx.createLinearGradient(0, -145, 0, 20);
+      hairGrad.addColorStop(0, "#3d2d25");
+      hairGrad.addColorStop(0.65, "#231914");
+      hairGrad.addColorStop(1, "#140e0b");
       ctx.fillStyle = hairGrad;
 
       ctx.beginPath();
       if (isSide) {
-        // Rambut tampak samping + telinga
-        ctx.arc(-6, -12, 100, 0.65 * Math.PI, 1.92 * Math.PI);
-        ctx.lineTo(84, -22);
-        ctx.quadraticCurveTo(55, -35, 32, -16);
-        ctx.lineTo(14, 18);
-        ctx.quadraticCurveTo(-18, 25, -45, 52);
+        ctx.arc(-8, -12, 134, 0.62 * Math.PI, 1.92 * Math.PI);
+        ctx.lineTo(116, -24);
+        ctx.quadraticCurveTo(82, -46, 52, -22);
+        ctx.lineTo(24, 24);
+        ctx.quadraticCurveTo(-22, 34, -56, 72);
         ctx.closePath();
         ctx.fill();
 
-        // Telinga samping di atas rambut
-        ctx.fillStyle = "#f2b996";
+        // Kuping samping di atas rambut
+        ctx.fillStyle = "#f2b894";
         ctx.beginPath();
-        ctx.ellipse(-8, 12, 15, 22, -0.1, 0, Math.PI * 2);
+        ctx.ellipse(-10, 18, 20, 30, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#d99872";
+        ctx.beginPath();
+        ctx.ellipse(-8, 18, 10, 17, -0.08, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        // Mahkota rambut + poni depan bergerigi lembut
-        ctx.arc(0, -14, 103, Math.PI, Math.PI * 2);
-        ctx.lineTo(101, 4);
-        ctx.lineTo(84, -26);
-        ctx.lineTo(66, -12);
-        ctx.lineTo(46, -30);
-        ctx.lineTo(24, -10);
-        ctx.lineTo(0, -28);
-        ctx.lineTo(-24, -10);
-        ctx.lineTo(-46, -30);
-        ctx.lineTo(-66, -12);
-        ctx.lineTo(-84, -26);
-        ctx.lineTo(-101, 4);
+        // Poni depan berhelai alami
+        ctx.arc(0, -14, 138, Math.PI, Math.PI * 2);
+        ctx.lineTo(135, 6);
+        ctx.lineTo(114, -34);
+        ctx.lineTo(90, -16);
+        ctx.lineTo(64, -40);
+        ctx.lineTo(36, -14);
+        ctx.lineTo(8, -36);
+        ctx.lineTo(-20, -12);
+        ctx.lineTo(-48, -38);
+        ctx.lineTo(-78, -14);
+        ctx.lineTo(-108, -34);
+        ctx.lineTo(-135, 6);
         ctx.closePath();
         ctx.fill();
       }
 
-      // Kilau rambut halus
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
-      ctx.lineWidth = 6;
+      // Jambul kecil di puncak rambut
+      ctx.fillStyle = "#261b16";
       ctx.beginPath();
-      ctx.arc(0, -25, 76, 1.2 * Math.PI, 1.75 * Math.PI);
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    // Gambar Badan Kaos Abu-Abu Gelap "Simple"
-    function drawTorso(tx, ty, leanAngle, viewDir) {
-      ctx.save();
-      ctx.translate(tx, ty);
-      ctx.rotate(leanAngle);
-
-      const isSide = Math.abs(viewDir) === 1;
-      const isBack = viewDir === 2;
-      const dirSign = viewDir === -1 ? -1 : 1;
-      ctx.scale(dirSign, 1);
-
-      // Leher
-      ctx.fillStyle = "#e6ad8a";
-      ctx.fillRect(-16, -18, 32, 26);
-
-      // Badan kaos abu-abu gelap (#4e4a48)
-      const shirtGrad = ctx.createLinearGradient(-55, 0, 55, 130);
-      shirtGrad.addColorStop(0, "#5c5754");
-      shirtGrad.addColorStop(1, "#3b3836");
-      ctx.fillStyle = shirtGrad;
-
-      ctx.beginPath();
-      const wTop = isSide ? 36 : 54;
-      const wBot = isSide ? 42 : 62;
-      ctx.moveTo(-wTop, 0);
-      ctx.lineTo(wTop, 0);
-      ctx.lineTo(wBot, 136);
-      ctx.lineTo(-wBot, 136);
-      ctx.closePath();
+      ctx.moveTo(-6, -146);
+      ctx.quadraticCurveTo(6, -166, 20, -152);
+      ctx.quadraticCurveTo(10, -140, 6, -140);
       ctx.fill();
 
-      // Kerah kaos
-      if (!isBack) {
-        ctx.strokeStyle = "#363331";
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        if (isSide) {
-          ctx.arc(22, 2, 16, 0.5 * Math.PI, 1.1 * Math.PI);
-        } else {
-          ctx.arc(0, 2, 24, 0.1 * Math.PI, 0.9 * Math.PI);
-        }
-        ctx.stroke();
-      }
-
-      // Garis jahitan emas di keliman bawah kaos
-      ctx.strokeStyle = "#c89d54";
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([5, 3]);
+      // Kilau rambut
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.lineWidth = 8;
       ctx.beginPath();
-      ctx.moveTo(-wBot + 3, 128);
-      ctx.lineTo(wBot - 3, 128);
+      ctx.arc(0, -32, 102, 1.2 * Math.PI, 1.75 * Math.PI);
       ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Tulisan kuning emas "Simple" di dada (hanya tampilan depan)
-      if (!isSide && !isBack) {
-        ctx.fillStyle = "#e5b54f";
-        ctx.font = "italic 900 31px Georgia, serif";
-        ctx.textAlign = "center";
-        ctx.fillText("Simple", 0, 66);
-
-        ctx.fillStyle = "#d4cbb8";
-        ctx.font = "bold 9px sans-serif";
-        ctx.fillText("STANDARDS", 0, 82);
-      }
 
       ctx.restore();
     }
 
-    // Render Lengkap Karakter Abi dengan Artikulasi Gerakan
-    function drawAbiCharacter(cx, groundY, mode, t) {
+    // Render Karakter Utama Abi (Skala presisi 3.2 kepala)
+    function renderAbi(cx, groundY, mode, t) {
       let bobY = 0;
-      let bodyLean = 0;
-      let headNod = 0;
-      let viewDir = 0; // 0=depan, 1=samping kanan, 2=belakang, -1=samping kiri
-      let leftHip = 0, leftKnee = 0;
-      let rightHip = 0, rightKnee = 0;
-      let leftArm = 0.22, rightArm = -0.22;
-      let isHappyPose = false;
+      let leanAng = 0;
+      let nodAng = 0;
+      let viewDir = 0; // 0=Depan, 1=Samping Kanan, 2=Belakang, -1=Samping Kiri
+      let lHip = 0, lKnee = 0, rHip = 0, rKnee = 0;
+      let lShoulder = 0.44, lElbow = -0.06; // A-pose alami seperti referensi
+      let rShoulder = -0.44, rElbow = 0.06;
+      let isHappy = false;
 
-      if (mode === 'walk') {
-        viewDir = 1; // Menghadap kanan berjalan luwes
-        const stride = Math.sin(t * 6.5);
-        const strideCos = Math.cos(t * 6.5);
-        bobY = -Math.abs(stride) * 14;
-        bodyLean = 0.05;
-        headNod = strideCos * 0.04;
+      if (mode === 'idle') {
+        // Berdiri A-pose persis gambar referensi dengan napas & kedipan hidup
+        viewDir = 0;
+        const breath = Math.sin(t * 2.6);
+        bobY = breath * 4;
+        nodAng = Math.sin(t * 1.4) * 0.025;
+        lShoulder = 0.44 + breath * 0.02;
+        rShoulder = -0.44 - breath * 0.02;
+      } else if (mode === 'walk') {
+        viewDir = 1;
+        const s = Math.sin(t * 6.2);
+        const c = Math.cos(t * 6.2);
+        bobY = -Math.abs(s) * 14;
+        leanAng = 0.05;
+        nodAng = c * 0.04;
 
-        leftHip = stride * 0.48;
-        leftKnee = Math.max(0, -strideCos) * 0.55;
-        rightHip = -stride * 0.48;
-        rightKnee = Math.max(0, strideCos) * 0.55;
+        lHip = s * 0.46;
+        lKnee = Math.max(0, -c) * 0.55;
+        rHip = -s * 0.46;
+        rKnee = Math.max(0, c) * 0.55;
 
-        leftArm = -stride * 0.45;
-        rightArm = stride * 0.45;
+        lShoulder = -s * 0.45;
+        lElbow = -0.15 - Math.max(0, s) * 0.25;
+        rShoulder = s * 0.45;
+        rElbow = -0.15 - Math.max(0, -s) * 0.25;
       } else if (mode === 'run') {
-        viewDir = 1; // Lari cepat ke kanan
-        const stride = Math.sin(t * 13.5);
-        const strideCos = Math.cos(t * 13.5);
-        bobY = -Math.abs(stride) * 28;
-        bodyLean = 0.18;
-        headNod = -0.06 + strideCos * 0.05;
+        viewDir = 1;
+        const s = Math.sin(t * 13);
+        const c = Math.cos(t * 13);
+        bobY = -Math.abs(s) * 28;
+        leanAng = 0.17;
+        nodAng = -0.05 + c * 0.05;
+        isHappy = true;
 
-        leftHip = stride * 0.85;
-        leftKnee = Math.max(0.15, -strideCos * 0.95);
-        rightHip = -stride * 0.85;
-        rightKnee = Math.max(0.15, strideCos * 0.95);
+        lHip = s * 0.85;
+        lKnee = Math.max(0.2, -c * 0.95);
+        rHip = -s * 0.85;
+        rKnee = Math.max(0.2, c * 0.95);
 
-        leftArm = -stride * 0.95;
-        rightArm = stride * 0.95;
-        isHappyPose = true;
+        lShoulder = -s * 0.95;
+        lElbow = -0.85;
+        rShoulder = s * 0.95;
+        rElbow = -0.85;
 
-        // Munculkan partikel debu langkah di bawah sandal
         if (Math.random() < 0.45) {
           dustParticles.push({
-            x: cx - 35 + (Math.random() - 0.5) * 30,
+            x: cx - 40 + (Math.random() - 0.5) * 30,
             y: groundY - 8,
-            vx: -70 - Math.random() * 60,
+            vx: -80 - Math.random() * 60,
             vy: -15 - Math.random() * 25,
             r: 8 + Math.random() * 10,
             alpha: 0.65
           });
         }
       } else if (mode === 'spin') {
-        // Putar 360 derajat (Depan -> Samping Kanan -> Belakang -> Samping Kiri)
-        const cycle = Math.floor((t * 1.1) % 4);
+        const cycle = Math.floor((t * 1.0) % 4);
         viewDir = [0, 1, 2, -1][cycle];
-        bobY = Math.sin(t * 6) * 7;
-        leftArm = 0.25 + Math.sin(t * 4) * 0.08;
-        rightArm = -0.25 - Math.sin(t * 4) * 0.08;
-      } else if (mode === 'pose') {
-        // Gaya jagoan melompat & kepalan tangan semangat
-        viewDir = 0;
-        const jump = Math.max(0, Math.sin(t * 5.2));
-        bobY = -jump * 42;
-        headNod = Math.sin(t * 5.2) * 0.06;
-        isHappyPose = true;
-
-        // Tangan kanan mengangkat kepalan jagoan, tangan kiri di pinggang
-        rightArm = -2.45 + Math.sin(t * 10) * 0.12;
-        leftArm = 0.55;
-        leftHip = -0.14;
-        rightHip = 0.14;
-        leftKnee = jump * 0.25;
-        rightKnee = jump * 0.25;
-
-        // Cincin aura hijau di belakang Abi
-        const pulse = (Math.sin(t * 5.2) + 1) * 0.5;
-        ctx.strokeStyle = `rgba(74, 222, 128, ${0.55 - pulse * 0.4})`;
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.arc(cx, groundY - 220 + bobY, 130 + pulse * 65, 0, Math.PI * 2);
-        ctx.stroke();
+        bobY = Math.sin(t * 5) * 6;
+        lShoulder = 0.44;
+        rShoulder = -0.44;
       }
 
       const isSide = Math.abs(viewDir) === 1;
-      const hipY = groundY - 166 + bobY;
-      const shoulderY = hipY - 122;
-      const headY = shoulderY - 94;
+      const hipY = groundY - 224 + bobY;
+      const shoulderY = hipY - 172;
+      const headY = shoulderY - 134;
 
-      // Bayangan lantai dinamis
-      const shadowScale = Math.max(0.65, 1 + bobY / 160);
-      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      // Bayangan lantai lembut di bawah Crocs
+      const shScale = Math.max(0.7, 1 + bobY / 180);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.16)";
       ctx.beginPath();
-      ctx.ellipse(cx, groundY + 4, 88 * shadowScale, 20 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, groundY + 10, 120 * shScale, 24 * shScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Urutan layer menggambar (Belakang ke Depan agar realistis)
+      const blink = Math.sin(t * 1.8);
+
       if (isSide) {
         const dirSign = viewDir === -1 ? -1 : 1;
         ctx.save();
         ctx.translate(cx, 0);
         ctx.scale(dirSign, 1);
 
-        // 1. Lengan & Kaki sisi belakang
-        drawArm(0, shoulderY + 14, leftArm, true);
-        drawLeg(0, hipY, leftHip, leftKnee, true, true);
-
-        // 2. Badan & Kepala
-        drawTorso(0, shoulderY, bodyLean, 1);
-        drawHead(bodyLean * 65, headY, headNod, 1, Math.sin(t * 1.7), isHappyPose);
-
-        // 3. Kaki & Lengan sisi depan
-        drawLeg(0, hipY, rightHip, rightKnee, true, false);
-        drawArm(0, shoulderY + 14, rightArm, false);
+        drawArm(0, shoulderY + 16, lShoulder, lElbow, true, 1);
+        drawLeg(0, hipY, lHip, lKnee, 1, true, false);
+        drawTorso(0, shoulderY, leanAng, 1);
+        drawHead(leanAng * 85, headY, nodAng, 1, blink, isHappy);
+        drawLeg(0, hipY, rHip, rKnee, 1, false, true);
+        drawArm(0, shoulderY + 16, rShoulder, rElbow, false, 1);
 
         ctx.restore();
       } else {
-        // Tampilan Depan / Belakang
-        drawLeg(cx - 28, hipY, leftHip, leftKnee, false, false);
-        drawLeg(cx + 28, hipY, rightHip, rightKnee, false, false);
-        drawTorso(cx, shoulderY, bodyLean, viewDir);
-        drawArm(cx - 56, shoulderY + 14, leftArm, false);
-        drawArm(cx + 56, shoulderY + 14, rightArm, false);
-        drawHead(cx, headY, headNod, viewDir, Math.sin(t * 1.7), isHappyPose);
+        // Depan atau Belakang
+        drawLeg(cx - 38, hipY, lHip, lKnee, viewDir, false, true);
+        drawLeg(cx + 38, hipY, rHip, rKnee, viewDir, false, false);
+        drawTorso(cx, shoulderY, leanAng, viewDir);
+        drawArm(cx - 72, shoulderY + 16, lShoulder, lElbow, false, viewDir);
+        drawArm(cx + 72, shoulderY + 16, rShoulder, rElbow, false, viewDir);
+        drawHead(cx, headY, nodAng, viewDir, blink, isHappy);
       }
     }
 
     function renderFrame(t, dt, modeOverride = null) {
       const mode = modeOverride || currentMode;
 
-      // Latar Belakang Panggung Studio Hangat
+      // Studio Background Abu-Abu Cerah Bersih (Sama seperti lembar karakter)
       const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-      bgGrad.addColorStop(0, "#0f172a");
-      bgGrad.addColorStop(0.68, "#1e293b");
-      bgGrad.addColorStop(1, "#090d16");
+      bgGrad.addColorStop(0, "#e5e7eb");
+      bgGrad.addColorStop(0.76, "#d1d5db");
+      bgGrad.addColorStop(1, "#bfc5ce");
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // Garis jalan bergerak saat mode Walk atau Run
-      const groundY = H - 230;
-      ctx.fillStyle = "#162032";
-      ctx.fillRect(0, groundY - 20, W, H - groundY + 20);
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(0, groundY - 20);
-      ctx.lineTo(W, groundY - 20);
-      ctx.stroke();
+      const groundY = H - 190;
 
+      // Garis lantai bergerak saat mode Jalan / Lari
       if (mode === 'walk' || mode === 'run') {
-        const roadSpeed = mode === 'run' ? 420 : 150;
-        const offset = (t * roadSpeed) % 120;
-        ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
-        for (let rx = -120; rx < W + 120; rx += 120) {
+        const speed = mode === 'run' ? 420 : 150;
+        const offset = (t * speed) % 140;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.14)";
+        for (let rx = -140; rx < W + 140; rx += 140) {
           ctx.beginPath();
-          ctx.roundRect(rx - offset, groundY + 45, 65, 10, 5);
+          ctx.roundRect(rx - offset, groundY + 42, 70, 10, 5);
           ctx.fill();
         }
       }
 
-      // Header Judul Atas
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "900 36px sans-serif";
+      // Header Label
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "900 34px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("KARAKTER ABI — 2D RIG", W / 2, 82);
+      ctx.fillText("KARAKTER ABI", W / 2, 84);
 
-      const badges = {
+      const labels = {
+        idle: "🧍 BERDIRI (A-POSE PRESISI)",
         walk: "🚶 BERJALAN SANTAI",
-        run: "🏃 BERLARI SEMANGAT",
-        spin: "🔄 PUTAR 360° (3 SISI)",
-        pose: "💪 GAYA JAGOAN KUAT"
+        run: "🏃 BERLARI CEPAT",
+        spin: "🔄 PUTAR 3 SISI (DEPAN • SAMPING • BELAKANG)"
       };
-
-      ctx.fillStyle = "rgba(34, 197, 94, 0.18)";
+      ctx.fillStyle = "rgba(15, 23, 42, 0.1)";
       ctx.beginPath();
-      ctx.roundRect(W / 2 - 180, 106, 360, 44, 22);
+      ctx.roundRect(W / 2 - 240, 104, 480, 42, 21);
       ctx.fill();
-      ctx.fillStyle = "#4ade80";
-      ctx.font = "bold 21px sans-serif";
-      ctx.fillText(badges[mode], W / 2, 135);
+      ctx.fillStyle = "#334155";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText(labels[mode], W / 2, 131);
 
-      // Update & Gambar Debu Langkah Lari
+      // Update & gambar partikel debu
       for (let i = dustParticles.length - 1; i >= 0; i--) {
         const p = dustParticles[i];
         p.x += p.vx * dt;
@@ -742,20 +891,17 @@
           dustParticles.splice(i, 1);
           continue;
         }
-        ctx.fillStyle = `rgba(226, 232, 240, ${p.alpha})`;
+        ctx.fillStyle = `rgba(100, 116, 139, ${p.alpha})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Render Karakter Abi di Tengah Panggung
-      drawAbiCharacter(W / 2, groundY, mode, t);
+      renderAbi(W / 2, groundY, mode, t);
 
-      // Footer Keterangan
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "18px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("100% Pure HTML5 Canvas • @cekersemut", W / 2, H - 65);
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 17px sans-serif";
+      ctx.fillText("100% Pure HTML5 Canvas • @cekersemut", W / 2, H - 56);
     }
 
     let startTime = performance.now();
@@ -771,7 +917,7 @@
     }
     requestAnimationFrame(animate);
 
-    // Rekam Semua Gerakan Otomatis (12 Detik: 3 dtk Jalan, 3 dtk Lari, 3 dtk Putar, 3 dtk Gaya)
+    // Rekam Semua Gerakan Jadi Video (12 Detik)
     const btnRec = document.getElementById('btnRec');
     btnRec.addEventListener('click', () => {
       if (isRecording) return;
@@ -790,7 +936,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `abi_animasi_html.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`;
+        a.download = `abi_presisi_animasi.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`;
         a.click();
         URL.revokeObjectURL(url);
 
@@ -809,10 +955,10 @@
         const dt = Math.min((now - prevTick) / 1000, 0.05);
         prevTick = now;
 
-        let recMode = 'walk';
-        if (elapsed >= 3 && elapsed < 6) recMode = 'run';
-        else if (elapsed >= 6 && elapsed < 9) recMode = 'spin';
-        else if (elapsed >= 9) recMode = 'pose';
+        let recMode = 'idle';
+        if (elapsed >= 3 && elapsed < 6) recMode = 'walk';
+        else if (elapsed >= 6 && elapsed < 9) recMode = 'run';
+        else if (elapsed >= 9) recMode = 'spin';
 
         renderFrame(elapsed, dt, recMode);
         btnRec.textContent = `🔴 Merekam... ${Math.min(12, elapsed).toFixed(1)} / 12.0 dtk`;
