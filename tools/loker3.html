@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Banner Loker Mayora Home V3 — Auto-Fit Model & Animasi Gerak</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0709;
+      --card: #150e12;
+      --border: #2d1b22;
+      --red: #e11d48;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .wrap { width: 100%; max-width: 460px; }
+    h1 { font-size: 17px; text-align: center; margin-bottom: 3px; color: #fda4af; }
+    .sub { font-size: 11.5px; color: var(--muted); text-align: center; margin-bottom: 12px; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .panel h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #fda4af;
+      margin-bottom: 8px;
+    }
+    .field { margin-bottom: 8px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 3px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    input[type="text"], input[type="number"], select, textarea, input[type="file"] {
+      width: 100%;
+      background: #090608;
+      color: #f8fafc;
+      border: 1px solid #38222b;
+      border-radius: 8px;
+      padding: 8px 9px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    input[type="range"] { width: 100%; accent-color: #e11d48; }
+    textarea { resize: vertical; line-height: 1.4; }
+    .field-red input {
+      border-color: #e11d48;
+      background: rgba(225, 29, 72, 0.1);
+    }
+
+    .box-highlight {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 10px;
+      padding: 9px;
+      margin-bottom: 8px;
+    }
+    .box-model {
+      background: rgba(168, 85, 247, 0.09);
+      border: 1px solid rgba(168, 85, 247, 0.38);
+      border-radius: 10px;
+      padding: 9px;
+      margin-bottom: 8px;
+    }
+    .audio-box {
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 10px;
+      padding: 9px;
+      margin-bottom: 8px;
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-update { background: var(--blue); color: #ffffff; }
+    .btn-render { background: var(--green); color: #052e16; }
+    .btn-test-audio {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      width: 100%;
+      margin-top: 4px;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .review-box {
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #bbf7d0;
+    }
+    .review-box strong { color: #ffffff; }
+    .review-title {
+      font-weight: 800;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      color: #4ade80;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 12px;
+      color: #fbbf24;
+      margin-bottom: 8px;
+      min-height: 18px;
+    }
+
+    .stage-box {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: 68vh;
+      background: #0b0709;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.8);
+      margin-bottom: 24px;
+    }
+    canvas {
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🐜 Studio Banner Loker — Mayora Home</h1>
+    <p class="sub">Auto-Trim Ruang Kepala • Karakter Statis / Gerak (GIF) • Upload Foto / Video Sendiri</p>
+
+    <div class="panel">
+      <h2>🎨 Tema & Animasi Semut Pembuka</h2>
+      <div class="box-highlight">
+        <div class="row-2" style="margin-bottom:0;">
+          <div>
+            <label>Pilih Tema Banner</label>
+            <select id="inTheme">
+              <option value="light">☀️ Versi Fresh Terang (Cerah)</option>
+              <option value="dark">🌙 Versi Dark (Elegan Gelap)</option>
+            </select>
+          </div>
+          <div>
+            <label>Perilaku Semut Merah</label>
+            <select id="inAntMode">
+              <option value="intro">1. Hanya Pembuka Awal (Banner Bersih)</option>
+              <option value="always">2. Terus Berputar di Logo</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <h2>👤 Pilihan Karakter & Gerakan (Statis / GIF)</h2>
+      <div class="box-model">
+        <div class="row-2">
+          <div>
+            <label>Pilih Karakter Bawaan / Upload</label>
+            <select id="inCharPreset">
+              <option value="woman_navy">1. Mba Kaos Biru Dongker</option>
+              <option value="hijab_navy">2. Mba Berhijab Biru Dongker</option>
+              <option value="man_navy">3. Mas Sales Biru Dongker</option>
+              <option value="mom_navy">4. Ibu Rumah Tangga Berhijab</option>
+              <option value="custom_media">5. Pakai Foto / Video Upload Sendiri</option>
+            </select>
+          </div>
+          <div>
+            <label>Mode Gerak Karakter (GIF/Video)</label>
+            <select id="inCharMotion">
+              <option value="animated">👋 Gerak Hidup (Senyum & Melambai)</option>
+              <option value="static">🖼️ Diam / Statis</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>📸 Upload Foto (.png/.jpg) atau Video Pendek (.mp4/.webm) Sendiri</label>
+          <input type="file" id="inModelFile" accept="image/*,video/*" />
+        </div>
+
+        <div class="row-2" style="margin-bottom:2px;">
+          <div>
+            <label>Auto-Hapus Latar Putih Foto Upload</label>
+            <select id="inAutoCleanBg">
+              <option value="yes">✅ Ya (Otomatis Potong Margin & Latar Putih)</option>
+              <option value="no">❌ Tidak (Biarkan Foto Asli Utuh)</option>
+            </select>
+          </div>
+          <div>
+            <label>Zoom / Tinggi Badan Karakter: <span id="lblScale">105%</span></label>
+            <input type="range" id="inModelScale" min="75" max="145" value="105" />
+          </div>
+        </div>
+      </div>
+
+      <h2>✏️ Edit Naskah & Pita Merah</h2>
+      <div class="row-2">
+        <div class="field">
+          <label>Header Paling Atas</label>
+          <input type="text" id="inTopOrg" value="MAYORA UNITED HOME" />
+        </div>
+        <div class="field">
+          <label>Judul Utama</label>
+          <input type="text" id="inJudul" value="LOWONGAN KERJA" />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Posisi Besar</label>
+          <input type="text" id="inPosisi" value="SALES MAYORA HOME" />
+        </div>
+        <div class="field field-red">
+          <label>🔴 Pita Merah (Bisa Diubah)</label>
+          <input type="text" id="inRedRibbon" value="Gentle Gen - Wow Spageti" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Daftar Kualifikasi & Syarat (1 baris = 1 centang)</label>
+        <textarea id="inSyarat" rows="4">Pria / Wanita
+Pendidikan Min. SMA / SMK
+Usia Min. 28 Tahun
+Memiliki Sepeda Motor & SIM C
+Jujur, Ramah & Komunikatif</textarea>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Area Penempatan</label>
+          <input type="text" id="inArea" value="KEBUMEN & BANJARNEGARA" />
+        </div>
+        <div class="field">
+          <label>Watermark Bawah</label>
+          <input type="text" id="inWatermark" value="Mayora Home • @cekersemut" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Tagline Pita Bawah</label>
+        <input type="text" id="inTagline" value="Mayora Home - Ketuk Pintu Dekat dan Bersahabat" />
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Nomor WhatsApp (QR Asli)</label>
+          <input type="text" id="inWa" value="0851 5602 1413" />
+        </div>
+        <div class="field">
+          <label>Email Kontak</label>
+          <input type="text" id="inEmail" value="imamarif9007@gmail.com" />
+        </div>
+      </div>
+
+      <div class="audio-box">
+        <div class="row-2" style="margin-bottom:4px;">
+          <div>
+            <label>🎵 Musik Instrumental / MP3</label>
+            <select id="inMusicPreset">
+              <option value="upbeat">1. Semangat Pagi (Upbeat)</option>
+              <option value="epic">2. Rise & Impact (Tegas)</option>
+              <option value="chill">3. Bersahabat (Hangat)</option>
+              <option value="custom">4. Lagu MP3 Sendiri</option>
+              <option value="mute">5. Tanpa Suara</option>
+            </select>
+          </div>
+          <div>
+            <label>Upload MP3 & Detik Mulai</label>
+            <div style="display:grid; grid-template-columns:1.4fr 0.7fr; gap:4px;">
+              <input type="file" id="inAudioFile" accept="audio/*" />
+              <input type="number" id="inAudioOffset" value="0" min="0" />
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn-test-audio" id="btnTestAudio">🔊 Tes Dengar Musik (5 Detik)</button>
+      </div>
+
+      <div class="action-bar">
+        <button type="button" class="btn-update" id="btnUpdate">🔄 UPDATE & REVIEW</button>
+        <button type="button" class="btn-render" id="btnRender">🎬 RENDER VIDEO (12 Dtk)</button>
+      </div>
+    </div>
+
+    <div class="review-box" id="reviewBox">
+      <div class="review-title">
+        <span>📋 REVIEW BANNER & KARAKTER</span>
+        <span>✅ SIAP RENDER</span>
+      </div>
+      <div id="reviewContent"></div>
+    </div>
+
+    <div class="status" id="statusMsg">Foto upload otomatis dipangkas margin atasnya agar kepala tidak melompong</div>
+
+    <div class="stage-box">
+      <canvas id="storyCanvas" width="720" height="1280"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('storyCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    const statusMsg = document.getElementById('statusMsg');
+
+    let rawUploadedImg = null;
+    let processedModelCanvas = null;
+    let uploadedVideoEl = null;
+
+    let customAudioBuffer = null;
+    let customAudioName = "";
+    let audioCtx = null;
+    let activeAudioNodes = [];
+    let realQrObj = null;
+    let ants = [];
+    let pheromones = [];
+    let animStartTime = performance.now();
+    let isRecording = false;
+
+    let data = {
+      theme: "light",
+      antMode: "intro",
+      charPreset: "woman_navy",
+      charMotion: "animated",
+      autoCleanBg: "yes",
+      modelScale: 1.05,
+      topOrg: "MAYORA UNITED HOME",
+      judul: "LOWONGAN KERJA",
+      posisi: "SALES MAYORA HOME",
+      redRibbon: "Gentle Gen - Wow Spageti",
+      syarat: "Pria / Wanita\nPendidikan Min. SMA / SMK\nUsia Min. 28 Tahun\nMemiliki Sepeda Motor & SIM C\nJujur, Ramah & Komunikatif",
+      area: "KEBUMEN & BANJARNEGARA",
+      tagline: "Mayora Home - Ketuk Pintu Dekat dan Bersahabat",
+      wa: "0851 5602 1413",
+      email: "imamarif9007@gmail.com",
+      watermark: "Mayora Home • @cekersemut",
+      waUrl: "https://wa.me/6285156021413",
+      musicPreset: "upbeat",
+      audioOffset: 0
+    };
+
+    // Proses Auto-Clean Background Putih & Auto-Trim Ruang Kosong di Atas Kepala
+    function processUploadedImage(img, cleanWhite) {
+      const off = document.createElement('canvas');
+      off.width = img.width;
+      off.height = img.height;
+      const octx = off.getContext('2d');
+      octx.drawImage(img, 0, 0);
+
+      const imgData = octx.getImageData(0, 0, off.width, off.height);
+      const px = imgData.data;
+
+      let minX = off.width, minY = off.height, maxX = 0, maxY = 0;
+      let foundSubject = false;
+
+      for (let y = 0; y < off.height; y++) {
+        for (let x = 0; x < off.width; x++) {
+          const i = (y * off.width + x) * 4;
+          const r = px[i], g = px[i + 1], b = px[i + 2], a = px[i + 3];
+
+          if (cleanWhite && a > 10) {
+            // Deteksi latar putih terang & hapus halus
+            if (r > 236 && g > 236 && b > 236) {
+              px[i + 3] = 0;
+            } else if (r > 222 && g > 222 && b > 222) {
+              px[i + 3] = Math.round(a * 0.45);
+            }
+          }
+
+          if (px[i + 3] > 35) {
+            foundSubject = true;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      octx.putImageData(imgData, 0, 0);
+
+      if (!foundSubject) return off;
+
+      // Pangkas semua ruang kosong di atas kepala dan samping kiri-kanan
+      const padSide = 6;
+      const cropX = Math.max(0, minX - padSide);
+      const cropY = Math.max(0, minY - 2); // Kepala mepet ke atas agar tidak ada ruang kosong!
+      const cropW = Math.min(off.width - cropX, (maxX - minX) + padSide * 2);
+      const cropH = Math.min(off.height - cropY, (maxY - minY) + 2);
+
+      const trimmed = document.createElement('canvas');
+      trimmed.width = Math.max(1, cropW);
+      trimmed.height = Math.max(1, cropH);
+      trimmed.getContext('2d').drawImage(off, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+      return trimmed;
+    }
+
+    document.getElementById('inModelFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (file.type.startsWith('video/')) {
+        const url = URL.createObjectURL(file);
+        const vid = document.createElement('video');
+        vid.src = url;
+        vid.muted = true;
+        vid.loop = true;
+        vid.playsInline = true;
+        vid.onloadeddata = () => {
+          vid.play();
+          uploadedVideoEl = vid;
+          rawUploadedImg = null;
+          processedModelCanvas = null;
+          document.getElementById('inCharPreset').value = "custom_media";
+          syncAndReview();
+          statusMsg.textContent = "✅ Video model berhasil dimuat & akan berputar otomatis!";
+        };
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          rawUploadedImg = img;
+          uploadedVideoEl = null;
+          processedModelCanvas = processUploadedImage(img, data.autoCleanBg === 'yes');
+          document.getElementById('inCharPreset').value = "custom_media";
+          syncAndReview();
+          statusMsg.textContent = "✅ Foto dipangkas pas di atas kepala & dipasang!";
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('inAutoCleanBg').addEventListener('change', () => {
+      data.autoCleanBg = document.getElementById('inAutoCleanBg').value;
+      if (rawUploadedImg) {
+        processedModelCanvas = processUploadedImage(rawUploadedImg, data.autoCleanBg === 'yes');
+      }
+      syncAndReview();
+    });
+
+    document.getElementById('inModelScale').addEventListener('input', e => {
+      document.getElementById('lblScale').textContent = `${e.target.value}%`;
+      data.modelScale = Number(e.target.value) / 100;
+    });
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function stopAllAudio() {
+      activeAudioNodes.forEach(node => {
+        try { node.stop(); } catch (e) {}
+        try { node.disconnect(); } catch (e) {}
+      });
+      activeAudioNodes = [];
+    }
+
+    document.getElementById('inAudioFile').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const arrayBuf = await file.arrayBuffer();
+        const ctxAudio = getAudioContext();
+        customAudioBuffer = await ctxAudio.decodeAudioData(arrayBuf);
+        customAudioName = file.name;
+        document.getElementById('inMusicPreset').value = "custom";
+        syncAndReview();
+        statusMsg.textContent = `✅ MP3 "${file.name}" siap dipakai!`;
+      } catch (err) {
+        statusMsg.textContent = "❌ Gagal membaca file MP3.";
+      }
+    });
+
+    function playScheduledMusic(preset, durationSec, destNode = null) {
+      stopAllAudio();
+      if (preset === 'mute') return;
+
+      const ctxA = getAudioContext();
+      const masterGain = ctxA.createGain();
+      masterGain.gain.setValueAtTime(0.01, ctxA.currentTime);
+      masterGain.gain.linearRampToValueAtTime(0.38, ctxA.currentTime + 0.4);
+      masterGain.gain.setValueAtTime(0.38, ctxA.currentTime + durationSec - 1.2);
+      masterGain.gain.linearRampToValueAtTime(0.001, ctxA.currentTime + durationSec);
+
+      masterGain.connect(ctxA.destination);
+      if (destNode) masterGain.connect(destNode);
+
+      if (preset === 'custom') {
+        if (!customAudioBuffer) return;
+        const src = ctxA.createBufferSource();
+        src.buffer = customAudioBuffer;
+        src.loop = true;
+        const offset = Math.max(0, Math.min(data.audioOffset, Math.max(0, customAudioBuffer.duration - 1)));
+        src.connect(masterGain);
+        src.start(ctxA.currentTime, offset);
+        src.stop(ctxA.currentTime + durationSec);
+        activeAudioNodes.push(src);
+        return;
+      }
+
+      const now = ctxA.currentTime;
+      const tempo = preset === 'upbeat' ? 124 : (preset === 'epic' ? 112 : 98);
+      const stepTime = 60 / tempo / 2;
+      const totalSteps = Math.floor(durationSec / stepTime);
+
+      const scaleUpbeat = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+      const scaleEpic   = [261.63, 329.63, 392.00, 493.88, 523.25, 659.25];
+      const scaleChill  = [392.00, 440.00, 523.25, 587.33, 659.25, 783.99];
+      const notes = preset === 'upbeat' ? scaleUpbeat : (preset === 'epic' ? scaleEpic : scaleChill);
+      const bassNotes = [130.81, 174.61, 196.00, 164.81];
+
+      for (let s = 0; s < totalSteps; s++) {
+        const t = now + s * stepTime;
+        const elapsedSim = s * stepTime;
+
+        if (s % 2 === 0) {
+          const oscKick = ctxA.createOscillator();
+          const gainKick = ctxA.createGain();
+          oscKick.type = 'sine';
+          oscKick.frequency.setValueAtTime(preset === 'epic' && elapsedSim >= 3.2 ? 135 : 105, t);
+          oscKick.frequency.exponentialRampToValueAtTime(38, t + 0.14);
+
+          const kickVol = (preset === 'chill') ? 0.18 : (elapsedSim >= 3.2 ? 0.36 : 0.22);
+          gainKick.gain.setValueAtTime(kickVol, t);
+          gainKick.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+
+          oscKick.connect(gainKick);
+          gainKick.connect(masterGain);
+          oscKick.start(t);
+          oscKick.stop(t + 0.17);
+          activeAudioNodes.push(oscKick);
+        }
+
+        if (s % 4 === 0) {
+          const barIdx = Math.floor(s / 8) % bassNotes.length;
+          const oscBass = ctxA.createOscillator();
+          const gainBass = ctxA.createGain();
+          oscBass.type = 'triangle';
+          oscBass.frequency.setValueAtTime(bassNotes[barIdx], t);
+          gainBass.gain.setValueAtTime(0.22, t);
+          gainBass.gain.exponentialRampToValueAtTime(0.001, t + stepTime * 3.5);
+          oscBass.connect(gainBass);
+          gainBass.connect(masterGain);
+          oscBass.start(t);
+          oscBass.stop(t + stepTime * 3.6);
+          activeAudioNodes.push(oscBass);
+        }
+
+        const playLead = (preset === 'upbeat') || (elapsedSim >= 3.2) || (s % 2 === 0);
+        if (playLead) {
+          const pattern = [0, 2, 3, 4, 2, 5, 3, 1];
+          const noteFreq = notes[pattern[s % pattern.length]];
+          const oscLead = ctxA.createOscillator();
+          const gainLead = ctxA.createGain();
+          oscLead.type = preset === 'chill' ? 'sine' : 'triangle';
+          oscLead.frequency.setValueAtTime(noteFreq, t);
+          const leadVol = elapsedSim >= 3.2 ? 0.17 : 0.10;
+          gainLead.gain.setValueAtTime(leadVol, t);
+          gainLead.gain.exponentialRampToValueAtTime(0.001, t + stepTime * 1.4);
+          oscLead.connect(gainLead);
+          gainLead.connect(masterGain);
+          oscLead.start(t);
+          oscLead.stop(t + stepTime * 1.5);
+          activeAudioNodes.push(oscLead);
+        }
+      }
+    }
+
+    document.getElementById('btnTestAudio').addEventListener('click', () => {
+      syncAndReview();
+      playScheduledMusic(data.musicPreset, 5.0, null);
+      statusMsg.textContent = "🔊 Memutar tes musik 5 detik...";
+    });
+
+    function formatWaLink(rawPhone, message) {
+      let digits = rawPhone.replace(/\D/g, '');
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      else if (!digits.startsWith('62')) digits = '62' + digits;
+      return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+    }
+
+    function buildRealQR(urlText) {
+      if (typeof qrcode !== 'undefined') {
+        const qr = qrcode(0, 'M');
+        qr.addData(urlText);
+        qr.make();
+        realQrObj = qr;
+      }
+    }
+
+    function syncAndReview() {
+      data.theme = document.getElementById('inTheme').value;
+      data.antMode = document.getElementById('inAntMode').value;
+      data.charPreset = document.getElementById('inCharPreset').value;
+      data.charMotion = document.getElementById('inCharMotion').value;
+      data.autoCleanBg = document.getElementById('inAutoCleanBg').value;
+      data.modelScale = Number(document.getElementById('inModelScale').value) / 100;
+
+      data.topOrg = document.getElementById('inTopOrg').value.trim();
+      data.judul = document.getElementById('inJudul').value.trim();
+      data.posisi = document.getElementById('inPosisi').value.trim();
+      data.redRibbon = document.getElementById('inRedRibbon').value.trim();
+      data.syarat = document.getElementById('inSyarat').value.trim();
+      data.area = document.getElementById('inArea').value.trim();
+      data.tagline = document.getElementById('inTagline').value.trim();
+      data.wa = document.getElementById('inWa').value.trim();
+      data.email = document.getElementById('inEmail').value.trim();
+      data.watermark = document.getElementById('inWatermark').value.trim();
+      data.musicPreset = document.getElementById('inMusicPreset').value;
+      data.audioOffset = Number(document.getElementById('inAudioOffset').value) || 0;
+
+      const msg = `Halo Pak Imam, saya berminat melamar posisi ${data.posisi}.`;
+      data.waUrl = formatWaLink(data.wa || "085156021413", msg);
+      buildRealQR(data.waUrl);
+
+      const charNames = {
+        woman_navy: "Mba Kaos Biru Dongker",
+        hijab_navy: "Mba Berhijab Biru Dongker",
+        man_navy: "Mas Sales Biru Dongker",
+        mom_navy: "Ibu Rumah Tangga Berhijab",
+        custom_media: uploadedVideoEl ? "Video Upload Sendiri" : (processedModelCanvas ? "Foto Upload Sendiri (Auto-Trim)" : "Mba Kaos Biru Dongker")
+      };
+
+      document.getElementById('reviewContent').innerHTML = `
+        • <strong>Tema & Karakter:</strong> ${data.theme === 'dark' ? 'Versi Dark' : 'Versi Fresh Terang'} | ${charNames[data.charPreset]} (${data.charMotion === 'animated' ? 'Gerak Hidup' : 'Statis'})<br>
+        • <strong>Headline & Pita:</strong> ${data.judul} — ${data.posisi} (<em>${data.redRibbon}</em>)<br>
+        • <strong>Penempatan & Kontak:</strong> ${data.area} | WA ${data.wa}
+      `;
+
+      initRedOrganikAnts();
+      animStartTime = performance.now();
+    }
+
+    ['inTheme', 'inAntMode', 'inCharPreset', 'inCharMotion'].forEach(id => {
+      document.getElementById(id).addEventListener('change', syncAndReview);
+    });
+
+    function initRedOrganikAnts() {
+      ants = [];
+      pheromones = [];
+      const count = 24;
+      for (let i = 0; i < count; i++) {
+        ants.push({
+          theta: (i / count) * Math.PI * 2,
+          angularSpeed: 0.72 + (i % 4) * 0.04,
+          baseRadius: 168 + (i % 3) * 8,
+          wobbleFreq: 3.3 + (i % 5) * 0.5,
+          wobblePhase: i * 1.15,
+          stepPhase: i * 0.85,
+          scale: 1.02 + (i % 3) * 0.05,
+          prevX: null,
+          prevY: null
+        });
+      }
+    }
+
+    function drawRedOrganicAnt(x, y, angle, headYaw, stepPhase, scale, alpha = 1) {
+      if (alpha <= 0.02) return;
+      const gait = Math.sin(stepPhase);
+      const gaitOpp = Math.cos(stepPhase);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(scale, scale);
+
+      ctx.shadowColor = 'rgba(239, 68, 68, 0.5)';
+      ctx.shadowBlur = 3.5;
+
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 1.85;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const legs = [
+        { bx: 3.2,  dir: 1,  swing: gait * 4.5,   kneeOut: 8.5, footOut: 14.2, shift: 5.2 },
+        { bx: 3.2,  dir: -1, swing: -gait * 4.5,  kneeOut: 8.5, footOut: 14.2, shift: 5.2 },
+        { bx: 0.2,  dir: 1,  swing: -gait * 4.0,  kneeOut: 9.5, footOut: 15.5, shift: -0.5 },
+        { bx: 0.2,  dir: -1, swing: gait * 4.0,   kneeOut: 9.5, footOut: 15.5, shift: -0.5 },
+        { bx: -2.8, dir: 1,  swing: gait * 4.8,   kneeOut: 9.0, footOut: 16.0, shift: -7.0 },
+        { bx: -2.8, dir: -1, swing: -gait * 4.8,  kneeOut: 9.0, footOut: 16.0, shift: -7.0 }
+      ];
+
+      legs.forEach(l => {
+        const kx = l.bx + l.shift * 0.45 + l.swing * 0.55;
+        const ky = l.dir * l.kneeOut;
+        const fx = l.bx + l.shift + l.swing;
+        const fy = l.dir * l.footOut;
+        ctx.beginPath();
+        ctx.moveTo(l.bx, 0);
+        ctx.lineTo(kx, ky);
+        ctx.lineTo(fx, fy);
+        ctx.stroke();
+      });
+
+      ctx.save();
+      ctx.translate(-5.2, 0);
+      ctx.rotate(gaitOpp * 0.08);
+      const abdGrad = ctx.createRadialGradient(-4.5, -1.5, 1, -5.2, 0, 8.5);
+      abdGrad.addColorStop(0, '#f97316');
+      abdGrad.addColorStop(0.6, '#dc2626');
+      abdGrad.addColorStop(1, '#991b1b');
+      ctx.fillStyle = abdGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-1.5, -5.0, -9.2, -5.0, -11.8, 0);
+      ctx.bezierCurveTo(-9.2, 5.0, -1.5, 5.0, 0, 0);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.arc(-4.1, 0, 1.3, 0, Math.PI * 2);
+      ctx.arc(-2.7, 0, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.ellipse(0.7, 0, 4.2, 2.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(6.5, 0);
+      ctx.rotate(headYaw);
+      ctx.strokeStyle = '#ea580c';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(2.4, -1.5);
+      ctx.lineTo(6.0, -4.4 + gaitOpp * 1.1);
+      ctx.lineTo(9.8, -6.2 + gait * 1.3);
+      ctx.moveTo(2.4, 1.5);
+      ctx.lineTo(6.0, 4.4 - gaitOpp * 1.1);
+      ctx.lineTo(9.8, 6.2 - gait * 1.3);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.ellipse(0.4, 0, 3.3, 2.85, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function drawMayoraHomeOfficialLogo(cx, cy, scale) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+      ctx.shadowBlur = 18;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, 0, 142, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      const navy = '#0f2342';
+      const brandRed = '#c81e1e';
+
+      ctx.fillStyle = brandRed;
+      ctx.beginPath();
+      ctx.roundRect(36, -82, 16, 28, 2);
+      ctx.fill();
+
+      ctx.strokeStyle = navy;
+      ctx.lineWidth = 13.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-74, -34);
+      ctx.lineTo(0, -84);
+      ctx.lineTo(74, -34);
+      ctx.stroke();
+
+      ctx.lineWidth = 12.5;
+      ctx.beginPath();
+      ctx.moveTo(-52, -46);
+      ctx.lineTo(-52, -8);
+      ctx.moveTo(52, -46);
+      ctx.lineTo(52, -8);
+      ctx.stroke();
+
+      ctx.fillStyle = brandRed;
+      const winSize = 11;
+      const gap = 4.2;
+      ctx.fillRect(-winSize - gap / 2, -44, winSize, winSize);
+      ctx.fillRect(gap / 2, -44, winSize, winSize);
+      ctx.fillRect(-winSize - gap / 2, -44 + winSize + gap, winSize, winSize);
+      ctx.fillRect(gap / 2, -44 + winSize + gap, winSize, winSize);
+
+      ctx.fillStyle = navy;
+      ctx.beginPath();
+      ctx.moveTo(-80, 3);
+      ctx.quadraticCurveTo(0, -13, 80, 3);
+      ctx.quadraticCurveTo(0, -4, -80, 3);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = brandRed;
+      ctx.font = '900 35px Georgia, "Times New Roman", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('MAYORA', 0, 40);
+
+      ctx.fillStyle = navy;
+      ctx.font = '700 17px sans-serif';
+      ctx.fillText('H O M E', 0, 65);
+
+      ctx.strokeStyle = navy;
+      ctx.lineWidth = 2.3;
+      ctx.beginPath();
+      ctx.moveTo(-70, 59);
+      ctx.lineTo(-42, 59);
+      ctx.moveTo(42, 59);
+      ctx.lineTo(70, 59);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawMegaphone(cx, cy) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.22);
+
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(-26, -12);
+      ctx.lineTo(28, -32);
+      ctx.lineTo(28, 32);
+      ctx.lineTo(-26, 12);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.ellipse(28, 0, 9, 32, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.roundRect(-14, 10, 12, 24, 5);
+      ctx.fill();
+
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(44, -16); ctx.lineTo(58, -24);
+      ctx.moveTo(46, 0);   ctx.lineTo(62, 0);
+      ctx.moveTo(44, 16);  ctx.lineTo(58, 24);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Karakter / Model Biru Dongker (Mendukung Auto-Fit Foto Upload, Video Upload, & 4 Karakter Bawaan Hidup)
+    function drawCharacterSection(slotX, slotY, slotW, slotH, elapsed) {
+      const isAnim = data.charMotion === 'animated';
+      const breatheY = isAnim ? Math.sin(elapsed * 3.2) * 3.5 : 0;
+      const swayAngle = isAnim ? Math.sin(elapsed * 2.1) * 0.025 : 0;
+      const waveAngle = isAnim ? Math.sin(elapsed * 5.2) * 0.24 - 0.15 : -0.1;
+
+      ctx.save();
+      const baseBottomY = slotY + slotH;
+      const centerX = slotX + slotW * 0.54;
+
+      // 1. Jika user upload Video sendiri (.mp4 / .webm / .gif)
+      if (data.charPreset === 'custom_media' && uploadedVideoEl && uploadedVideoEl.readyState >= 2) {
+        const targetH = slotH * data.modelScale;
+        const ratio = targetH / uploadedVideoEl.videoHeight;
+        const dw = uploadedVideoEl.videoWidth * ratio;
+        const dh = targetH;
+        ctx.drawImage(uploadedVideoEl, centerX - dw / 2, baseBottomY - dh, dw, dh);
+        ctx.restore();
+        return;
+      }
+
+      // 2. Jika user upload Foto sendiri (Sudah dipangkas pas di atas kepala!)
+      if (data.charPreset === 'custom_media' && processedModelCanvas) {
+        // Kunci tinggi berdasarkan tinggi slot agar kepala naik pas sejajar judul Kualifikasi!
+        const targetH = slotH * data.modelScale;
+        const ratio = targetH / processedModelCanvas.height;
+        const dw = processedModelCanvas.width * ratio;
+        const dh = targetH;
+
+        ctx.translate(centerX, baseBottomY + breatheY);
+        ctx.rotate(swayAngle);
+        ctx.drawImage(processedModelCanvas, -dw / 2, -dh, dw, dh);
+        ctx.restore();
+        return;
+      }
+
+      // 3. Karakter Ilustrasi Bawaan Berseragam Polo Biru Dongker Mayora Home (Proporsional Penuh Tinggi Slot)
+      const scaleFactor = (slotH / 345) * data.modelScale;
+      ctx.translate(centerX, baseBottomY + breatheY);
+      ctx.scale(scaleFactor, scaleFactor);
+      ctx.rotate(swayAngle);
+
+      const preset = data.charPreset; // woman_navy, hijab_navy, man_navy, mom_navy
+      const isMan = preset === 'man_navy';
+      const isHijab = preset === 'hijab_navy' || preset === 'mom_navy';
+      const isMom = preset === 'mom_navy';
+
+      // Lengan Kiri Melambai Ramah
+      ctx.save();
+      ctx.translate(-68, -142);
+      ctx.rotate(waveAngle);
+      ctx.fillStyle = '#0f2342';
+      ctx.beginPath();
+      ctx.roundRect(-24, -68, 28, 74, 14);
+      ctx.fill();
+      // Telapak tangan menyapa
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath();
+      ctx.ellipse(-10, -76, 13, 16, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Badan & Kaos Polo Biru Dongker (#0f2342)
+      ctx.fillStyle = '#0f2342';
+      ctx.beginPath();
+      ctx.moveTo(-98, 0);
+      ctx.quadraticCurveTo(-94, -155, -36, -172);
+      ctx.lineTo(36, -172);
+      ctx.quadraticCurveTo(94, -155, 98, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Kerah Polo Biru Dongker & List Putih
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(-28, -172);
+      ctx.lineTo(0, -134);
+      ctx.lineTo(28, -172);
+      ctx.stroke();
+
+      // Tali Lanyard Merah & ID Card
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-20, -168);
+      ctx.lineTo(0, -96);
+      ctx.lineTo(20, -168);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(-14, -98, 28, 40, 4);
+      ctx.fill();
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(-14, -98, 28, 9);
+
+      // Badge Bulat Logo Mayora Home di Dada
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(42, -112, 19, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#dc2626';
+      ctx.font = '900 7.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('MAYORA', 42, -111);
+      ctx.fillStyle = '#0f2342';
+      ctx.font = '700 6px sans-serif';
+      ctx.fillText('HOME', 42, -103);
+
+      // Leher
+      ctx.fillStyle = '#fed7aa';
+      ctx.fillRect(-15, -202, 30, 36);
+
+      // Kepala & Gaya Rambut / Hijab
+      const headY = -244;
+      if (isHijab) {
+        // Kerudung / Hijab rapi (Krem hangat untuk Ibu, Navy-Abu untuk Mba)
+        ctx.fillStyle = isMom ? '#e7e5e4' : '#cbd5e1';
+        ctx.beginPath();
+        ctx.ellipse(0, headY + 12, 54, 66, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-48, headY + 16);
+        ctx.quadraticCurveTo(0, -138, 48, headY + 16);
+        ctx.fill();
+      } else if (isMan) {
+        // Rambut Pria Rapi
+        ctx.fillStyle = '#1c1917';
+        ctx.beginPath();
+        ctx.ellipse(0, headY - 8, 44, 48, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Rambut Wanita Kuncir Kuda Rapi
+        ctx.fillStyle = '#1c1917';
+        ctx.beginPath();
+        ctx.ellipse(0, headY - 4, 48, 54, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Wajah
+      ctx.fillStyle = '#ffedd5';
+      ctx.beginPath();
+      ctx.ellipse(0, headY, isMan ? 38 : 35, 44, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (!isHijab) {
+        ctx.fillStyle = '#1c1917';
+        ctx.beginPath();
+        ctx.arc(0, headY - 12, isMan ? 39 : 37, Math.PI, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Alis, Mata, & Senyum Ramah
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(-13, headY - 2, 3.4, 0, Math.PI * 2);
+      ctx.arc(13, headY - 2, 3.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Senyum cerah
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, headY + 11, 13, 0, Math.PI);
+      ctx.fill();
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Clipboard Biru di Tangan Kanan
+      ctx.save();
+      ctx.translate(46, -54);
+      ctx.rotate(0.16);
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath();
+      ctx.roundRect(-34, -48, 68, 96, 8);
+      ctx.fill();
+      ctx.strokeStyle = '#93c5fd';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // Kotak Kontak & QR Asli — Rata Tengah Penuh (Tidak Njomplang)
+    function drawCenteredContactCard(x, y, w, h, isDark) {
+      ctx.save();
+
+      ctx.fillStyle = isDark ? 'rgba(20, 14, 19, 0.96)' : '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 22);
+      ctx.fill();
+
+      ctx.strokeStyle = isDark ? 'rgba(251, 191, 36, 0.45)' : '#cbd5e1';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      const pad = 16;
+      const qrBoxSize = h - pad * 2;
+      const qrX = x + pad;
+      const qrY = y + pad;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(qrX, qrY, qrBoxSize, qrBoxSize, 12);
+      ctx.fill();
+      if (!isDark) {
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      if (realQrObj) {
+        const count = realQrObj.getModuleCount();
+        const quiet = 8;
+        const inner = qrBoxSize - quiet * 2;
+        const cell = inner / count;
+        ctx.fillStyle = '#090d16';
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (realQrObj.isDark(r, c)) {
+              ctx.fillRect(
+                Math.floor(qrX + quiet + c * cell),
+                Math.floor(qrY + quiet + r * cell),
+                Math.ceil(cell),
+                Math.ceil(cell)
+              );
+            }
+          }
+        }
+      }
+
+      const rightX = qrX + qrBoxSize + 14;
+      const rightW = (x + w - pad) - rightX;
+      const rightCenterX = rightX + rightW / 2;
+
+      ctx.fillStyle = '#0f2342';
+      ctx.beginPath();
+      ctx.roundRect(rightX, qrY, rightW, qrBoxSize, 14);
+      ctx.fill();
+
+      if (isDark) {
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      ctx.textAlign = 'center';
+
+      ctx.fillStyle = '#fda4af';
+      ctx.font = '800 15px sans-serif';
+      ctx.fillText('HUBUNGI / SCAN QR VIA WHATSAPP', rightCenterX, qrY + 30);
+
+      ctx.fillStyle = '#facc15';
+      ctx.font = '900 35px Arial Black, sans-serif';
+      ctx.fillText(data.wa, rightCenterX, qrY + 72);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 17px sans-serif';
+      ctx.fillText(`email: ${data.email}`, rightCenterX, qrY + 104);
+
+      ctx.fillStyle = '#93c5fd';
+      ctx.font = '600 13.5px sans-serif';
+      ctx.fillText('Arahkan kamera HP ke QR Code untuk chat langsung', rightCenterX, qrY + 132);
+
+      ctx.restore();
+    }
+
+    function easeInOutCubic(x) {
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    }
+
+    function renderBannerStory(elapsed, dt) {
+      const isDark = data.theme === 'dark';
+
+      if (isDark) {
+        const bg = ctx.createRadialGradient(W / 2, H * 0.42, 60, W / 2, H * 0.5, H * 0.85);
+        bg.addColorStop(0, '#221016');
+        bg.addColorStop(0.55, '#110a0d');
+        bg.addColorStop(1, '#070406');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#f8fafc');
+        bg.addColorStop(0.5, '#fefce8');
+        bg.addColorStop(1, '#f1f5f9');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.035)' : 'rgba(15, 35, 66, 0.04)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < W; gx += 48) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+      }
+      for (let gy = 0; gy < H; gy += 48) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+      }
+
+      let moveProgress = 0;
+      if (elapsed > 3.0) {
+        moveProgress = easeInOutCubic(Math.min(1, (elapsed - 3.0) / 1.6));
+      }
+
+      ctx.save();
+      ctx.fillStyle = isDark ? '#7f1d1d' : '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(W, 0);
+      ctx.lineTo(W, 145);
+      ctx.quadraticCurveTo(W * 0.5, 195, 0, 145);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(data.topOrg.toUpperCase(), W / 2, 44);
+      ctx.restore();
+
+      const logoY = (H * 0.48) + moveProgress * (162 - (H * 0.48));
+      const logoScale = 1.05 - moveProgress * 0.36;
+
+      let antAlpha = 1.0;
+      if (data.antMode === 'intro' && elapsed > 2.8) {
+        antAlpha = Math.max(0, 1 - (elapsed - 2.8) / 1.2);
+      }
+
+      for (let i = pheromones.length - 1; i >= 0; i--) {
+        const p = pheromones[i];
+        p.alpha -= dt * 0.85;
+        if (p.alpha <= 0 || antAlpha <= 0.05) {
+          pheromones.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = `rgba(239, 68, 68, ${p.alpha * 0.28 * antAlpha})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      drawMayoraHomeOfficialLogo(W / 2, logoY, logoScale);
+
+      if (antAlpha > 0.02) {
+        const orbitScale = 1.05 - moveProgress * 0.36;
+        ants.forEach(ant => {
+          ant.theta += ant.angularSpeed * dt;
+          ant.wobblePhase += ant.wobbleFreq * dt;
+          ant.stepPhase += 15 * dt;
+
+          const r = (ant.baseRadius + Math.sin(ant.wobblePhase) * 10) * orbitScale;
+          const ax = W / 2 + Math.cos(ant.theta) * r;
+          const ay = logoY + Math.sin(ant.theta) * r;
+
+          let heading = ant.theta + Math.PI / 2;
+          if (ant.prevX !== null) {
+            heading = Math.atan2(ay - ant.prevY, ax - ant.prevX);
+          }
+          ant.prevX = ax;
+          ant.prevY = ay;
+
+          const headYaw = Math.cos(ant.wobblePhase) * 0.22;
+          drawRedOrganicAnt(ax, ay, heading, headYaw, ant.stepPhase, ant.scale * orbitScale, antAlpha);
+
+          if (Math.random() < 0.22) {
+            pheromones.push({ x: ax, y: ay, alpha: 1 });
+          }
+        });
+      }
+
+      if (moveProgress < 0.8) {
+        ctx.save();
+        ctx.globalAlpha = 1 - moveProgress;
+        ctx.fillStyle = isDark ? '#fda4af' : '#dc2626';
+        ctx.font = '800 22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('MEMUAT INFO LOWONGAN KERJA...', W / 2, logoY + 235);
+        ctx.restore();
+      }
+
+      let bannerAlpha = 0;
+      if (elapsed > 3.8) {
+        bannerAlpha = Math.min(1, (elapsed - 3.8) / 0.8);
+      }
+
+      if (bannerAlpha > 0) {
+        const slideUp = (1 - easeInOutCubic(bannerAlpha)) * 32;
+        ctx.save();
+        ctx.globalAlpha = bannerAlpha;
+        ctx.translate(0, slideUp);
+
+        drawMegaphone(W - 82, 232);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isDark ? '#f8fafc' : '#0f2342';
+        ctx.font = '900 42px Arial Black, sans-serif';
+        ctx.fillText(data.judul.toUpperCase(), W / 2, 316);
+
+        ctx.font = '900 48px Arial Black, sans-serif';
+        ctx.fillStyle = isDark ? '#facc15' : '#dc2626';
+        ctx.fillText(data.posisi.toUpperCase(), W / 2, 372);
+
+        const ribW = W - 120;
+        const ribX = 60;
+        const ribY = 390;
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.roundRect(ribX, ribY, ribW, 46, 12);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 25px sans-serif';
+        ctx.fillText(data.redRibbon, W / 2, ribY + 32);
+
+        const midY = 456;
+        const tagY = midY + 372;
+
+        // Gambar Karakter / Model (Tinggi penuh sampai pita tagline sehingga kepala pas sejajar atas kartu syarat!)
+        drawCharacterSection(W - 305, midY - 4, 290, (tagY - midY) + 4, elapsed);
+
+        // Kartu Kualifikasi & Syarat di Sisi Kiri
+        const reqX = 36;
+        const reqW = 415;
+        ctx.fillStyle = isDark ? 'rgba(24, 16, 22, 0.94)' : 'rgba(255, 255, 255, 0.96)';
+        ctx.beginPath();
+        ctx.roundRect(reqX, midY, reqW, 355, 18);
+        ctx.fill();
+        ctx.strokeStyle = isDark ? 'rgba(225, 29, 72, 0.45)' : '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.roundRect(reqX, midY, reqW - 30, 44, [18, 0, 18, 0]);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 19px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('KUALIFIKASI & SYARAT :', reqX + 18, midY + 29);
+
+        const reqLines = data.syarat.split('\n').filter(l => l.trim() !== '');
+        reqLines.forEach((line, idx) => {
+          const ly = midY + 78 + idx * 36;
+          ctx.fillStyle = isDark ? '#4ade80' : '#dc2626';
+          ctx.font = '900 20px sans-serif';
+          ctx.fillText('✔', reqX + 18, ly);
+
+          ctx.fillStyle = isDark ? '#f1f5f9' : '#1e293b';
+          ctx.font = '700 18.5px sans-serif';
+          ctx.fillText(line.trim(), reqX + 46, ly);
+        });
+
+        const areaY = midY + 272;
+        ctx.fillStyle = isDark ? 'rgba(250, 204, 21, 0.16)' : '#fef08a';
+        ctx.beginPath();
+        ctx.roundRect(reqX + 16, areaY, reqW - 32, 66, 12);
+        ctx.fill();
+
+        ctx.fillStyle = isDark ? '#facc15' : '#b91c1c';
+        ctx.font = '900 16px sans-serif';
+        ctx.fillText('📍 AREA PENEMPATAN:', reqX + 28, areaY + 24);
+
+        ctx.fillStyle = isDark ? '#ffffff' : '#0f2342';
+        ctx.font = '900 19px sans-serif';
+        ctx.fillText(data.area.toUpperCase(), reqX + 28, areaY + 50);
+
+        // Pita Tagline Penuh
+        ctx.fillStyle = isDark ? 'rgba(225, 29, 72, 0.28)' : '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(36, tagY, W - 72, 48, 14);
+        ctx.fill();
+        ctx.strokeStyle = isDark ? 'rgba(251, 191, 36, 0.45)' : '#dc2626';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = isDark ? '#fecdd3' : '#991b1b';
+        ctx.font = 'italic 800 20px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`"${data.tagline}"`, W / 2, tagY + 31);
+
+        // Kotak Kontak & QR Asli Rata Tengah Penuh
+        const contactY = tagY + 62;
+        const contactH = 180;
+        drawCenteredContactCard(36, contactY, W - 72, contactH, isDark);
+
+        ctx.fillStyle = isDark ? 'rgba(248, 250, 252, 0.6)' : '#475569';
+        ctx.font = '700 17px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(data.watermark, W / 2, contactY + contactH + 34);
+
+        ctx.restore();
+      }
+    }
+
+    document.getElementById('btnUpdate').addEventListener('click', () => {
+      if (isRecording) return;
+      stopAllAudio();
+      syncAndReview();
+      statusMsg.textContent = "✅ Banner & karakter diperbarui! Memutar ulang animasi.";
+    });
+
+    syncAndReview();
+
+    let lastFrameTime = performance.now();
+    function loop(now) {
+      const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = now;
+      if (!isRecording) {
+        const elapsed = ((now - animStartTime) / 1000) % 13.0;
+        if (elapsed < 0.05 && (now - animStartTime) > 1000) {
+          pheromones = [];
+        }
+        renderBannerStory(elapsed, dt);
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    const btnRender = document.getElementById('btnRender');
+    btnRender.addEventListener('click', () => {
+      if (isRecording) return;
+      isRecording = true;
+      btnRender.disabled = true;
+      document.getElementById('btnUpdate').disabled = true;
+
+      syncAndReview();
+      const DURATION = 12.0;
+
+      const canvasStream = canvas.captureStream(30);
+      const ctxA = getAudioContext();
+      const audioDest = ctxA.createMediaStreamDestination();
+
+      if (data.musicPreset !== 'mute') {
+        playScheduledMusic(data.musicPreset, DURATION, audioDest);
+      }
+
+      const combinedTracks = [
+        ...canvasStream.getVideoTracks(),
+        ...audioDest.stream.getAudioTracks()
+      ];
+      const combinedStream = new MediaStream(combinedTracks);
+
+      const mimeType = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
+      const recorder = new MediaRecorder(combinedStream, { mimeType });
+      const chunks = [];
+
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        stopAllAudio();
+        const blob = new Blob(chunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `banner_loker_mayora_${data.theme}.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        isRecording = false;
+        btnRender.disabled = false;
+        document.getElementById('btnUpdate').disabled = false;
+        btnRender.textContent = "🎬 RENDER VIDEO (12 Dtk)";
+        statusMsg.textContent = "✅ Video Banner Loker berhasil diunduh!";
+        animStartTime = performance.now();
+      };
+
+      recorder.start();
+      const recStart = performance.now();
+      let prevTick = recStart;
+
+      function tickRec(now) {
+        const elapsed = (now - recStart) / 1000;
+        const dt = Math.min((now - prevTick) / 1000, 0.05);
+        prevTick = now;
+
+        renderBannerStory(elapsed, dt);
+        btnRender.textContent = `🔴 Merender... ${Math.min(12, elapsed).toFixed(1)} / 12.0 dtk`;
+
+        if (elapsed < DURATION) {
+          requestAnimationFrame(tickRec);
+        } else {
+          recorder.stop();
+        }
+      }
+      requestAnimationFrame(tickRec);
+    });
+  </script>
+</body>
+</html>
