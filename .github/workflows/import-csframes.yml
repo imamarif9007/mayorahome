@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Ambil repository tujuan
       - name: Checkout MayoraHome
         uses: actions/checkout@v4
         with:
@@ -19,10 +20,12 @@ jobs:
           lfs: true
           fetch-depth: 0
 
+      # 2. Install Git LFS
       - name: Install Git LFS
         run: |
           git lfs install
 
+      # 3. Ambil repository sumber
       - name: Checkout csframe
         uses: actions/checkout@v4
         with:
@@ -32,17 +35,20 @@ jobs:
           lfs: true
           fetch-depth: 0
 
-      - name: Fetch all source LFS objects
+      # 4. Download seluruh aset LFS sumber
+      - name: Fetch source LFS objects
         working-directory: source
         run: |
           git lfs fetch --all
           git lfs checkout
 
+      # 5. Atur identitas Git
       - name: Configure Git
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+      # 6. Salin HyperFrames ke folder frame
       - name: Copy HyperFrames files
         run: |
           mkdir -p frame
@@ -50,10 +56,33 @@ jobs:
             --exclude='.git' \
             source/ frame/
 
+      # 7. Periksa jumlah aset
+      - name: Verify imported assets
+        run: |
+          echo "===== SOURCE ASSETS ====="
+          find source -type f | grep -Ei '\.(png|jpg|jpeg|webp|svg|gif|mp4|mp3|woff2?|ttf|otf)$' | wc -l || true
+
+          echo "===== DESTINATION ASSETS ====="
+          find frame -type f | grep -Ei '\.(png|jpg|jpeg|webp|svg|gif|mp4|mp3|woff2?|ttf|otf)$' | wc -l || true
+
+          echo "===== ASSETS DIRECTORY ====="
+          find frame/assets -type f 2>/dev/null || true
+
+          echo "===== LFS FILE CHECK ====="
+          git -C source lfs ls-files | head -50
+
+      # 8. Periksa file LFS
+      - name: Validate LFS files
+        working-directory: source
+        run: |
+          git lfs fsck
+
+      # 9. Stage file
       - name: Stage changes
         run: |
           git add frame/
 
+      # 10. Commit perubahan
       - name: Commit changes
         run: |
           if git diff --cached --quiet; then
@@ -62,10 +91,22 @@ jobs:
             git commit -m "Import HyperFrames from csframe"
           fi
 
+      # 11. Upload objek LFS
       - name: Push LFS objects
         run: |
           git lfs push --all origin main
 
-      - name: Push changes to MayoraHome
+      # 12. Push perubahan ke GitHub
+      - name: Push changes
         run: |
           git push origin HEAD:main
+
+      # 13. Laporan akhir
+      - name: Import Summary
+        if: success()
+        run: |
+          echo "================================"
+          echo "HYPERFRAMES IMPORT SUCCESS"
+          echo "Source: csframe"
+          echo "Destination: MayoraHome/frame"
+          echo "================================"
