@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Studio Banner Loker Mayora Home V3 — Auto-Fit Model & Animasi Gerak</title>
+  <title>Studio Banner Loker Mayora Home — Foto Asli + Upload Sendiri</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <style>
     :root {
@@ -125,27 +125,6 @@
     }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .review-box {
-      background: rgba(34, 197, 94, 0.08);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      font-size: 11.5px;
-      line-height: 1.45;
-      color: #bbf7d0;
-    }
-    .review-box strong { color: #ffffff; }
-    .review-title {
-      font-weight: 800;
-      font-size: 11.5px;
-      text-transform: uppercase;
-      color: #4ade80;
-      margin-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
-    }
-
     .status {
       text-align: center;
       font-size: 12px;
@@ -179,7 +158,7 @@
 <body>
   <div class="wrap">
     <h1>🐜 Studio Banner Loker — Mayora Home</h1>
-    <p class="sub">Auto-Trim Ruang Kepala • Karakter Statis / Gerak (GIF) • Upload Foto / Video Sendiri</p>
+    <p class="sub">4 Pilihan Foto Asli (Folder img/) + Upload Foto/Video Sendiri • Auto-Trim & Cutout</p>
 
     <div class="panel">
       <h2>🎨 Tema & Animasi Semut Pembuka</h2>
@@ -202,44 +181,44 @@
         </div>
       </div>
 
-      <h2>👤 Pilihan Karakter & Gerakan (Statis / GIF)</h2>
+      <h2>📸 Pilihan Foto Model Asli / Upload Sendiri</h2>
       <div class="box-model">
         <div class="row-2">
           <div>
-            <label>Pilih Karakter Bawaan / Upload</label>
-            <select id="inCharPreset">
-              <option value="woman_navy">1. Mba Kaos Biru Dongker</option>
-              <option value="hijab_navy">2. Mba Berhijab Biru Dongker</option>
-              <option value="man_navy">3. Mas Sales Biru Dongker</option>
-              <option value="mom_navy">4. Ibu Rumah Tangga Berhijab</option>
-              <option value="custom_media">5. Pakai Foto / Video Upload Sendiri</option>
+            <label>Pilih Foto Model Asli (GitHub img/)</label>
+            <select id="inPhotoPreset">
+              <option value="img/model_mba.png">1. Foto Mba Kaos Biru Dongker</option>
+              <option value="img/model_hijab.png">2. Foto Mba Berhijab Biru Dongker</option>
+              <option value="img/model_mas.png">3. Foto Mas Sales Biru Dongker</option>
+              <option value="img/model_ibu.png">4. Foto Ibu Berhijab Biru Dongker</option>
+              <option value="custom_upload">5. Pakai Foto / Video Upload Sendiri</option>
             </select>
           </div>
           <div>
-            <label>Mode Gerak Karakter (GIF/Video)</label>
+            <label>Efek Gerak Foto di Video</label>
             <select id="inCharMotion">
-              <option value="animated">👋 Gerak Hidup (Senyum & Melambai)</option>
+              <option value="animated">👋 Hidup (Bernapas & Menyapa Lembut)</option>
               <option value="static">🖼️ Diam / Statis</option>
             </select>
           </div>
         </div>
 
         <div class="field">
-          <label>📸 Upload Foto (.png/.jpg) atau Video Pendek (.mp4/.webm) Sendiri</label>
+          <label>📤 Upload Foto (.png/.jpg) atau Video Pendek (.mp4/.webm) Sendiri</label>
           <input type="file" id="inModelFile" accept="image/*,video/*" />
         </div>
 
         <div class="row-2" style="margin-bottom:2px;">
           <div>
-            <label>Auto-Hapus Latar Putih Foto Upload</label>
+            <label>Auto-Hapus Latar Putih & Potong Kepala</label>
             <select id="inAutoCleanBg">
-              <option value="yes">✅ Ya (Otomatis Potong Margin & Latar Putih)</option>
+              <option value="yes">✅ Ya (Otomatis Potong Ruang Kepala & BG)</option>
               <option value="no">❌ Tidak (Biarkan Foto Asli Utuh)</option>
             </select>
           </div>
           <div>
-            <label>Zoom / Tinggi Badan Karakter: <span id="lblScale">105%</span></label>
-            <input type="range" id="inModelScale" min="75" max="145" value="105" />
+            <label>Ukuran Model: <span id="lblScale">102%</span></label>
+            <input type="range" id="inModelScale" min="75" max="140" value="102" />
           </div>
         </div>
       </div>
@@ -248,7 +227,7 @@
       <div class="row-2">
         <div class="field">
           <label>Header Paling Atas</label>
-          <input type="text" id="inTopOrg" value="MAYORA UNITED HOME" />
+          <input type="text" id="inTopOrg" value="MAYORA HOME" />
         </div>
         <div class="field">
           <label>Judul Utama</label>
@@ -289,7 +268,7 @@ Jujur, Ramah & Komunikatif</textarea>
 
       <div class="field">
         <label>Tagline Pita Bawah</label>
-        <input type="text" id="inTagline" value="Mayora Home - Ketuk Pintu Dekat dan Bersahabat" />
+        <input type="text" id="inTagline" value="Mayora Home - Ketuk Pintu, Dekat dan Bersahabat" />
       </div>
 
       <div class="row-2">
@@ -327,20 +306,12 @@ Jujur, Ramah & Komunikatif</textarea>
       </div>
 
       <div class="action-bar">
-        <button type="button" class="btn-update" id="btnUpdate">🔄 UPDATE & REVIEW</button>
+        <button type="button" class="btn-update" id="btnUpdate">🔄 UPDATE & PREVIEW</button>
         <button type="button" class="btn-render" id="btnRender">🎬 RENDER VIDEO (12 Dtk)</button>
       </div>
     </div>
 
-    <div class="review-box" id="reviewBox">
-      <div class="review-title">
-        <span>📋 REVIEW BANNER & KARAKTER</span>
-        <span>✅ SIAP RENDER</span>
-      </div>
-      <div id="reviewContent"></div>
-    </div>
-
-    <div class="status" id="statusMsg">Foto upload otomatis dipangkas margin atasnya agar kepala tidak melompong</div>
+    <div class="status" id="statusMsg">Memuat foto model asli dari folder img/...</div>
 
     <div class="stage-box">
       <canvas id="storyCanvas" width="720" height="1280"></canvas>
@@ -354,7 +325,7 @@ Jujur, Ramah & Komunikatif</textarea>
     const H = canvas.height;
     const statusMsg = document.getElementById('statusMsg');
 
-    let rawUploadedImg = null;
+    let currentRawImg = null;
     let processedModelCanvas = null;
     let uploadedVideoEl = null;
 
@@ -371,10 +342,10 @@ Jujur, Ramah & Komunikatif</textarea>
     let data = {
       theme: "light",
       antMode: "intro",
-      charPreset: "woman_navy",
+      photoPreset: "img/model_mba.png",
       charMotion: "animated",
       autoCleanBg: "yes",
-      modelScale: 1.05,
+      modelScale: 1.02,
       topOrg: "MAYORA UNITED HOME",
       judul: "LOWONGAN KERJA",
       posisi: "SALES MAYORA HOME",
@@ -390,36 +361,68 @@ Jujur, Ramah & Komunikatif</textarea>
       audioOffset: 0
     };
 
-    // Proses Auto-Clean Background Putih & Auto-Trim Ruang Kosong di Atas Kepala
-    function processUploadedImage(img, cleanWhite) {
+    // Fungsi Auto-Hapus Background Putih dari Pinggir (Flood-Fill) & Auto-Potong Ruang Kepala
+    function processPhotoAsset(img, cleanWhite) {
       const off = document.createElement('canvas');
       off.width = img.width;
       off.height = img.height;
       const octx = off.getContext('2d');
       octx.drawImage(img, 0, 0);
 
-      const imgData = octx.getImageData(0, 0, off.width, off.height);
-      const px = imgData.data;
+      let imgData;
+      try {
+        imgData = octx.getImageData(0, 0, off.width, off.height);
+      } catch (e) {
+        // Jika dibuka langsung lewat file:// lokal tanpa server, kembalikan gambar utuh
+        return off;
+      }
 
-      let minX = off.width, minY = off.height, maxX = 0, maxY = 0;
-      let foundSubject = false;
+      const d = imgData.data;
+      const w = off.width;
+      const h = off.height;
 
-      for (let y = 0; y < off.height; y++) {
-        for (let x = 0; x < off.width; x++) {
-          const i = (y * off.width + x) * 4;
-          const r = px[i], g = px[i + 1], b = px[i + 2], a = px[i + 3];
+      if (cleanWhite) {
+        const visited = new Uint8Array(w * h);
+        const stack = [];
 
-          if (cleanWhite && a > 10) {
-            // Deteksi latar putih terang & hapus halus
-            if (r > 236 && g > 236 && b > 236) {
-              px[i + 3] = 0;
-            } else if (r > 222 && g > 222 && b > 222) {
-              px[i + 3] = Math.round(a * 0.45);
-            }
+        function isWhiteBg(idx) {
+          return d[idx] > 234 && d[idx + 1] > 234 && d[idx + 2] > 234;
+        }
+
+        // Mulai pembersihan hanya dari tepi luar gambar sehingga bagian putih logo di dada aman!
+        for (let x = 0; x < w; x++) {
+          stack.push(x);
+          stack.push((h - 1) * w + x);
+        }
+        for (let y = 0; y < h; y++) {
+          stack.push(y * w);
+          stack.push(y * w + (w - 1));
+        }
+
+        while (stack.length > 0) {
+          const pos = stack.pop();
+          if (visited[pos]) continue;
+          visited[pos] = 1;
+          const pIdx = pos * 4;
+          if (isWhiteBg(pIdx)) {
+            d[pIdx + 3] = 0;
+            const x = pos % w;
+            const y = (pos - x) / w;
+            if (x > 0 && !visited[pos - 1]) stack.push(pos - 1);
+            if (x < w - 1 && !visited[pos + 1]) stack.push(pos + 1);
+            if (y > 0 && !visited[pos - w]) stack.push(pos - w);
+            if (y < h - 1 && !visited[pos + w]) stack.push(pos + w);
           }
+        }
+      }
 
-          if (px[i + 3] > 35) {
-            foundSubject = true;
+      // Cari batas kepala paling atas & samping agar tidak ada ruang kosong di atas kepala
+      let minX = w, minY = h, maxX = 0, maxY = 0, found = false;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const a = d[(y * w + x) * 4 + 3];
+          if (a > 30) {
+            found = true;
             if (x < minX) minX = x;
             if (x > maxX) maxX = x;
             if (y < minY) minY = y;
@@ -429,15 +432,13 @@ Jujur, Ramah & Komunikatif</textarea>
       }
 
       octx.putImageData(imgData, 0, 0);
+      if (!found) return off;
 
-      if (!foundSubject) return off;
-
-      // Pangkas semua ruang kosong di atas kepala dan samping kiri-kanan
-      const padSide = 6;
+      const padSide = 4;
       const cropX = Math.max(0, minX - padSide);
-      const cropY = Math.max(0, minY - 2); // Kepala mepet ke atas agar tidak ada ruang kosong!
-      const cropW = Math.min(off.width - cropX, (maxX - minX) + padSide * 2);
-      const cropH = Math.min(off.height - cropY, (maxY - minY) + 2);
+      const cropY = Math.max(0, minY - 2);
+      const cropW = Math.min(w - cropX, (maxX - minX) + padSide * 2);
+      const cropH = Math.min(h - cropY, (maxY - minY) + 2);
 
       const trimmed = document.createElement('canvas');
       trimmed.width = Math.max(1, cropW);
@@ -446,6 +447,33 @@ Jujur, Ramah & Komunikatif</textarea>
       return trimmed;
     }
 
+    // Muat foto pilihan bawaan dari folder img/ di GitHub
+    function loadPresetPhoto(path) {
+      if (path === 'custom_upload') return;
+      statusMsg.textContent = `⏳ Memuat foto asli (${path})...`;
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        currentRawImg = img;
+        uploadedVideoEl = null;
+        processedModelCanvas = processPhotoAsset(img, data.autoCleanBg === 'yes');
+        statusMsg.textContent = `✅ Foto asli siap & otomatis dipangkas pas di atas kepala!`;
+      };
+      img.onerror = () => {
+        statusMsg.textContent = `⚠️ File "${path}" belum ada di folder GitHub img/. Silakan upload foto atau unggah file ke GitHub.`;
+      };
+      img.src = path;
+    }
+
+    document.getElementById('inPhotoPreset').addEventListener('change', e => {
+      data.photoPreset = e.target.value;
+      if (data.photoPreset !== 'custom_upload') {
+        loadPresetPhoto(data.photoPreset);
+      }
+      syncAndReview();
+    });
+
+    // Proses Upload Foto / Video Sendiri (Lewat proses auto-trim & cutout yang sama!)
     document.getElementById('inModelFile').addEventListener('change', e => {
       const file = e.target.files[0];
       if (!file) return;
@@ -460,11 +488,11 @@ Jujur, Ramah & Komunikatif</textarea>
         vid.onloadeddata = () => {
           vid.play();
           uploadedVideoEl = vid;
-          rawUploadedImg = null;
+          currentRawImg = null;
           processedModelCanvas = null;
-          document.getElementById('inCharPreset').value = "custom_media";
+          document.getElementById('inPhotoPreset').value = "custom_upload";
           syncAndReview();
-          statusMsg.textContent = "✅ Video model berhasil dimuat & akan berputar otomatis!";
+          statusMsg.textContent = "✅ Video model sendiri terpasang & diputar otomatis!";
         };
         return;
       }
@@ -473,12 +501,12 @@ Jujur, Ramah & Komunikatif</textarea>
       reader.onload = ev => {
         const img = new Image();
         img.onload = () => {
-          rawUploadedImg = img;
+          currentRawImg = img;
           uploadedVideoEl = null;
-          processedModelCanvas = processUploadedImage(img, data.autoCleanBg === 'yes');
-          document.getElementById('inCharPreset').value = "custom_media";
+          processedModelCanvas = processPhotoAsset(img, data.autoCleanBg === 'yes');
+          document.getElementById('inPhotoPreset').value = "custom_upload";
           syncAndReview();
-          statusMsg.textContent = "✅ Foto dipangkas pas di atas kepala & dipasang!";
+          statusMsg.textContent = "✅ Foto upload sendiri otomatis dipangkas & dibersihkan!";
         };
         img.src = ev.target.result;
       };
@@ -487,10 +515,9 @@ Jujur, Ramah & Komunikatif</textarea>
 
     document.getElementById('inAutoCleanBg').addEventListener('change', () => {
       data.autoCleanBg = document.getElementById('inAutoCleanBg').value;
-      if (rawUploadedImg) {
-        processedModelCanvas = processUploadedImage(rawUploadedImg, data.autoCleanBg === 'yes');
+      if (currentRawImg) {
+        processedModelCanvas = processPhotoAsset(currentRawImg, data.autoCleanBg === 'yes');
       }
-      syncAndReview();
     });
 
     document.getElementById('inModelScale').addEventListener('input', e => {
@@ -651,7 +678,7 @@ Jujur, Ramah & Komunikatif</textarea>
     function syncAndReview() {
       data.theme = document.getElementById('inTheme').value;
       data.antMode = document.getElementById('inAntMode').value;
-      data.charPreset = document.getElementById('inCharPreset').value;
+      data.photoPreset = document.getElementById('inPhotoPreset').value;
       data.charMotion = document.getElementById('inCharMotion').value;
       data.autoCleanBg = document.getElementById('inAutoCleanBg').value;
       data.modelScale = Number(document.getElementById('inModelScale').value) / 100;
@@ -673,25 +700,11 @@ Jujur, Ramah & Komunikatif</textarea>
       data.waUrl = formatWaLink(data.wa || "085156021413", msg);
       buildRealQR(data.waUrl);
 
-      const charNames = {
-        woman_navy: "Mba Kaos Biru Dongker",
-        hijab_navy: "Mba Berhijab Biru Dongker",
-        man_navy: "Mas Sales Biru Dongker",
-        mom_navy: "Ibu Rumah Tangga Berhijab",
-        custom_media: uploadedVideoEl ? "Video Upload Sendiri" : (processedModelCanvas ? "Foto Upload Sendiri (Auto-Trim)" : "Mba Kaos Biru Dongker")
-      };
-
-      document.getElementById('reviewContent').innerHTML = `
-        • <strong>Tema & Karakter:</strong> ${data.theme === 'dark' ? 'Versi Dark' : 'Versi Fresh Terang'} | ${charNames[data.charPreset]} (${data.charMotion === 'animated' ? 'Gerak Hidup' : 'Statis'})<br>
-        • <strong>Headline & Pita:</strong> ${data.judul} — ${data.posisi} (<em>${data.redRibbon}</em>)<br>
-        • <strong>Penempatan & Kontak:</strong> ${data.area} | WA ${data.wa}
-      `;
-
       initRedOrganikAnts();
       animStartTime = performance.now();
     }
 
-    ['inTheme', 'inAntMode', 'inCharPreset', 'inCharMotion'].forEach(id => {
+    ['inTheme', 'inAntMode', 'inCharMotion'].forEach(id => {
       document.getElementById(id).addEventListener('change', syncAndReview);
     });
 
@@ -920,19 +933,17 @@ Jujur, Ramah & Komunikatif</textarea>
       ctx.restore();
     }
 
-    // Karakter / Model Biru Dongker (Mendukung Auto-Fit Foto Upload, Video Upload, & 4 Karakter Bawaan Hidup)
-    function drawCharacterSection(slotX, slotY, slotW, slotH, elapsed) {
+    // Menggambar Foto Model Asli (baik dari folder img/ maupun upload sendiri) dengan tinggi penuh slot
+    function drawRealModelSlot(slotX, slotY, slotW, slotH, elapsed) {
       const isAnim = data.charMotion === 'animated';
-      const breatheY = isAnim ? Math.sin(elapsed * 3.2) * 3.5 : 0;
-      const swayAngle = isAnim ? Math.sin(elapsed * 2.1) * 0.025 : 0;
-      const waveAngle = isAnim ? Math.sin(elapsed * 5.2) * 0.24 - 0.15 : -0.1;
+      const breatheY = isAnim ? Math.sin(elapsed * 3.0) * 3.2 : 0;
+      const swayAngle = isAnim ? Math.sin(elapsed * 2.0) * 0.018 : 0;
 
       ctx.save();
       const baseBottomY = slotY + slotH;
       const centerX = slotX + slotW * 0.54;
 
-      // 1. Jika user upload Video sendiri (.mp4 / .webm / .gif)
-      if (data.charPreset === 'custom_media' && uploadedVideoEl && uploadedVideoEl.readyState >= 2) {
+      if (uploadedVideoEl && uploadedVideoEl.readyState >= 2) {
         const targetH = slotH * data.modelScale;
         const ratio = targetH / uploadedVideoEl.videoHeight;
         const dw = uploadedVideoEl.videoWidth * ratio;
@@ -942,9 +953,8 @@ Jujur, Ramah & Komunikatif</textarea>
         return;
       }
 
-      // 2. Jika user upload Foto sendiri (Sudah dipangkas pas di atas kepala!)
-      if (data.charPreset === 'custom_media' && processedModelCanvas) {
-        // Kunci tinggi berdasarkan tinggi slot agar kepala naik pas sejajar judul Kualifikasi!
+      if (processedModelCanvas) {
+        // Kunci tinggi foto sesuai tinggi slot (sejajar atas kartu Kualifikasi hingga pita tagline)
         const targetH = slotH * data.modelScale;
         const ratio = targetH / processedModelCanvas.height;
         const dw = processedModelCanvas.width * ratio;
@@ -957,156 +967,18 @@ Jujur, Ramah & Komunikatif</textarea>
         return;
       }
 
-      // 3. Karakter Ilustrasi Bawaan Berseragam Polo Biru Dongker Mayora Home (Proporsional Penuh Tinggi Slot)
-      const scaleFactor = (slotH / 345) * data.modelScale;
-      ctx.translate(centerX, baseBottomY + breatheY);
-      ctx.scale(scaleFactor, scaleFactor);
-      ctx.rotate(swayAngle);
-
-      const preset = data.charPreset; // woman_navy, hijab_navy, man_navy, mom_navy
-      const isMan = preset === 'man_navy';
-      const isHijab = preset === 'hijab_navy' || preset === 'mom_navy';
-      const isMom = preset === 'mom_navy';
-
-      // Lengan Kiri Melambai Ramah
-      ctx.save();
-      ctx.translate(-68, -142);
-      ctx.rotate(waveAngle);
-      ctx.fillStyle = '#0f2342';
-      ctx.beginPath();
-      ctx.roundRect(-24, -68, 28, 74, 14);
-      ctx.fill();
-      // Telapak tangan menyapa
-      ctx.fillStyle = '#fed7aa';
-      ctx.beginPath();
-      ctx.ellipse(-10, -76, 13, 16, -0.1, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Badan & Kaos Polo Biru Dongker (#0f2342)
-      ctx.fillStyle = '#0f2342';
-      ctx.beginPath();
-      ctx.moveTo(-98, 0);
-      ctx.quadraticCurveTo(-94, -155, -36, -172);
-      ctx.lineTo(36, -172);
-      ctx.quadraticCurveTo(94, -155, 98, 0);
-      ctx.closePath();
-      ctx.fill();
-
-      // Kerah Polo Biru Dongker & List Putih
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.8;
-      ctx.beginPath();
-      ctx.moveTo(-28, -172);
-      ctx.lineTo(0, -134);
-      ctx.lineTo(28, -172);
-      ctx.stroke();
-
-      // Tali Lanyard Merah & ID Card
-      ctx.strokeStyle = '#dc2626';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(-20, -168);
-      ctx.lineTo(0, -96);
-      ctx.lineTo(20, -168);
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.roundRect(-14, -98, 28, 40, 4);
-      ctx.fill();
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(-14, -98, 28, 9);
-
-      // Badge Bulat Logo Mayora Home di Dada
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(42, -112, 19, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#dc2626';
-      ctx.font = '900 7.5px sans-serif';
+      // Kotak panduan halus jika foto di folder img/ belum terunggah
+      ctx.strokeStyle = 'rgba(225, 29, 72, 0.45)';
+      ctx.setLineDash([6, 6]);
+      ctx.strokeRect(slotX + 24, slotY + 20, slotW - 48, slotH - 30);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 14px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('MAYORA', 42, -111);
-      ctx.fillStyle = '#0f2342';
-      ctx.font = '700 6px sans-serif';
-      ctx.fillText('HOME', 42, -103);
-
-      // Leher
-      ctx.fillStyle = '#fed7aa';
-      ctx.fillRect(-15, -202, 30, 36);
-
-      // Kepala & Gaya Rambut / Hijab
-      const headY = -244;
-      if (isHijab) {
-        // Kerudung / Hijab rapi (Krem hangat untuk Ibu, Navy-Abu untuk Mba)
-        ctx.fillStyle = isMom ? '#e7e5e4' : '#cbd5e1';
-        ctx.beginPath();
-        ctx.ellipse(0, headY + 12, 54, 66, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(-48, headY + 16);
-        ctx.quadraticCurveTo(0, -138, 48, headY + 16);
-        ctx.fill();
-      } else if (isMan) {
-        // Rambut Pria Rapi
-        ctx.fillStyle = '#1c1917';
-        ctx.beginPath();
-        ctx.ellipse(0, headY - 8, 44, 48, 0, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        // Rambut Wanita Kuncir Kuda Rapi
-        ctx.fillStyle = '#1c1917';
-        ctx.beginPath();
-        ctx.ellipse(0, headY - 4, 48, 54, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Wajah
-      ctx.fillStyle = '#ffedd5';
-      ctx.beginPath();
-      ctx.ellipse(0, headY, isMan ? 38 : 35, 44, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (!isHijab) {
-        ctx.fillStyle = '#1c1917';
-        ctx.beginPath();
-        ctx.arc(0, headY - 12, isMan ? 39 : 37, Math.PI, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Alis, Mata, & Senyum Ramah
-      ctx.fillStyle = '#1e293b';
-      ctx.beginPath();
-      ctx.arc(-13, headY - 2, 3.4, 0, Math.PI * 2);
-      ctx.arc(13, headY - 2, 3.4, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Senyum cerah
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(0, headY + 11, 13, 0, Math.PI);
-      ctx.fill();
-      ctx.strokeStyle = '#dc2626';
-      ctx.lineWidth = 2.4;
-      ctx.stroke();
-
-      // Clipboard Biru di Tangan Kanan
-      ctx.save();
-      ctx.translate(46, -54);
-      ctx.rotate(0.16);
-      ctx.fillStyle = '#1d4ed8';
-      ctx.beginPath();
-      ctx.roundRect(-34, -48, 68, 96, 8);
-      ctx.fill();
-      ctx.strokeStyle = '#93c5fd';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.restore();
-
+      ctx.fillText('Slot Foto Model', centerX, slotY + slotH / 2 - 8);
+      ctx.fillText('(Folder img/)', centerX, slotY + slotH / 2 + 12);
       ctx.restore();
     }
 
-    // Kotak Kontak & QR Asli — Rata Tengah Penuh (Tidak Njomplang)
     function drawCenteredContactCard(x, y, w, h, isDark) {
       ctx.save();
 
@@ -1340,8 +1212,8 @@ Jujur, Ramah & Komunikatif</textarea>
         const midY = 456;
         const tagY = midY + 372;
 
-        // Gambar Karakter / Model (Tinggi penuh sampai pita tagline sehingga kepala pas sejajar atas kartu syarat!)
-        drawCharacterSection(W - 305, midY - 4, 290, (tagY - midY) + 4, elapsed);
+        // Gambar Foto Model Asli (Tinggi penuh sampai pita tagline sehingga kepala pas sejajar atas kartu syarat!)
+        drawRealModelSlot(W - 305, midY - 6, 290, (tagY - midY) + 6, elapsed);
 
         // Kartu Kualifikasi & Syarat di Sisi Kiri
         const reqX = 36;
@@ -1422,9 +1294,11 @@ Jujur, Ramah & Komunikatif</textarea>
       if (isRecording) return;
       stopAllAudio();
       syncAndReview();
-      statusMsg.textContent = "✅ Banner & karakter diperbarui! Memutar ulang animasi.";
+      statusMsg.textContent = "✅ Banner & foto diperbarui! Memutar ulang animasi.";
     });
 
+    // Muat foto bawaan pertama saat halaman dibuka
+    loadPresetPhoto(data.photoPreset);
     syncAndReview();
 
     let lastFrameTime = performance.now();
