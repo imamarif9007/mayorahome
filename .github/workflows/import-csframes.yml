@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout MayoraHome
         uses: actions/checkout@v4
+        with:
+          lfs: false
 
       - name: Checkout csframe
         uses: actions/checkout@v4
@@ -21,14 +23,15 @@ jobs:
           repository: imamarif9007/csframe
           ref: main
           path: csframe-source
+          lfs: false
 
       - name: Copy HyperFrames
         run: |
           mkdir -p frame
           rsync -a --delete \
-  --exclude='.git' \
-  --exclude='packages/producer/tests/dogs-captions/output/output.mp4' \
-  csframe-source/ frame/
+            --exclude='.git' \
+            --exclude='packages/producer/tests/dogs-captions/output/output.mp4' \
+            csframe-source/ frame/
 
       - name: Commit changes
         run: |
