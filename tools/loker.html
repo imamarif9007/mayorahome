@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Studio Story & Video Loker — Mayora Home</title>
+  <title>Studio Story Mayora Home — Logo & Semut Merah Organik</title>
   <style>
     :root {
-      --bg: #090c10;
-      --card: #121822;
-      --border: #212c3d;
+      --bg: #0b0709;
+      --card: #150e12;
+      --border: #2d1b22;
       --red: #e11d48;
       --green: #22c55e;
       --blue: #3b82f6;
@@ -43,7 +43,7 @@
       font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      color: #93c5fd;
+      color: #fda4af;
       margin-bottom: 8px;
     }
     .field { margin-bottom: 8px; }
@@ -62,9 +62,9 @@
     }
     input[type="text"], textarea, input[type="file"] {
       width: 100%;
-      background: #090d14;
+      background: #090608;
       color: #f8fafc;
-      border: 1px solid #2d3b52;
+      border: 1px solid #38222b;
       border-radius: 8px;
       padding: 8px 9px;
       font-size: 12px;
@@ -72,10 +72,9 @@
     }
     textarea { resize: vertical; line-height: 1.4; }
 
-    /* Highlight khusus field pita merah */
     .field-red input {
       border-color: #e11d48;
-      background: rgba(225, 29, 72, 0.08);
+      background: rgba(225, 29, 72, 0.1);
     }
 
     .action-bar {
@@ -137,14 +136,14 @@
       width: 100%;
       aspect-ratio: 9 / 16;
       max-height: 66vh;
-      background: #080b10;
+      background: #0b0709;
       border: 2px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
       display: flex;
       justify-content: center;
       align-items: center;
-      box-shadow: 0 14px 34px rgba(0,0,0,0.75);
+      box-shadow: 0 14px 34px rgba(0,0,0,0.8);
       margin-bottom: 24px;
     }
     canvas {
@@ -158,10 +157,10 @@
 <body>
   <div class="wrap">
     <h1>🐜 Studio Story — Mayora Home</h1>
-    <p class="sub">Logo Persis Awal • Semut Organik • Edit Teks & Review • Render Video</p>
+    <p class="sub">Logo Asli Mayora Home • Semut Merah Organik • Edit & Review • Render Video</p>
 
     <div class="panel">
-      <h2>✏️ Edit Semua Teks & Pita Merah</h2>
+      <h2>✏️ Edit Semua Kata & Pita Merah</h2>
 
       <div class="row-2">
         <div class="field">
@@ -207,7 +206,7 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       </div>
 
       <div class="field">
-        <label>Ganti Logo Custom (Opsional, Kosongkan untuk Logo Mayora Home)</label>
+        <label>Upload Logo Custom (Opsional, Kosongkan untuk Logo Asli Mayora Home)</label>
         <input type="file" id="inLogoFile" accept="image/*" />
       </div>
 
@@ -217,11 +216,11 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       </div>
     </div>
 
-    <!-- Panel Review Otomatis Sebelum Render -->
+    <!-- Kotak Review Otomatis Sebelum Render -->
     <div class="review-box" id="reviewBox">
       <div class="review-title">
         <span>📋 REVIEW NASKAH AKTIF</span>
-        <span id="reviewBadge">✅ SIAP RENDER</span>
+        <span>✅ SIAP RENDER</span>
       </div>
       <div id="reviewContent"></div>
     </div>
@@ -303,7 +302,6 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       }
     }
 
-    // Sinkronkan input + tampilkan kotak Review Naskah sebelum Render
     function syncAndReview() {
       data.judul = document.getElementById('inJudul').value.trim();
       data.posisi = document.getElementById('inPosisi').value.trim();
@@ -316,81 +314,55 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
 
       buildQRMatrix(data.wa || "085156021413");
 
-      // Isi Panel Review
       const reviewContent = document.getElementById('reviewContent');
       reviewContent.innerHTML = `
         • <strong>Posisi & Pita Merah:</strong> ${data.posisi} — <em>${data.redRibbon}</em><br>
         • <strong>Area & Syarat:</strong> ${data.area} | ${data.syarat.replace(/\n/g, ' • ')}<br>
-        • <strong>Kontak & Tagline:</strong> WA ${data.wa} | Email ${data.email}<br>
+        • <strong>Kontak:</strong> WA ${data.wa} | email: ${data.email}<br>
         • <strong>Tagline:</strong> "${data.tagline}"
       `;
 
-      initOrganikAnts();
+      initRedOrganikAnts();
       animStartTime = performance.now();
       statusMsg.textContent = "✅ Naskah diperbarui! Cek preview di bawah lalu klik RENDER VIDEO.";
     }
 
-    // 24 Semut Organik (Merah & Hitam) mengelilingi logo persis versi awal
-    function initOrganikAnts() {
+    // 26 Semut Merah Organik mengelilingi lingkaran putih logo persis seperti under construction
+    function initRedOrganikAnts() {
       ants = [];
       pheromones = [];
-      const count = 24;
+      const count = 26;
       for (let i = 0; i < count; i++) {
-        const isBlack = i % 3 === 0;
         ants.push({
-          isBlack,
           theta: (i / count) * Math.PI * 2,
-          angularSpeed: 0.72 + (i % 4) * 0.05,
-          baseRadius: 194 + (i % 3) * 13,
-          wobbleFreq: 3.4 + (i % 5) * 0.55,
+          angularSpeed: 0.68 + (i % 4) * 0.04,
+          baseRadius: 174 + (i % 3) * 9,
+          wobbleFreq: 3.2 + (i % 5) * 0.5,
           wobblePhase: i * 1.15,
           stepPhase: i * 0.85,
-          scale: isBlack ? 1.16 : 1.08,
+          scale: 1.05 + (i % 3) * 0.06,
           prevX: null,
           prevY: null
         });
       }
     }
 
-    // Gambar Semut Organik (Standar Terkunci: Tripod Gait 3 Sendi + Ruas Anatomi)
-    function drawOrganicAnt(x, y, angle, headYaw, stepPhase, scale, isBlack) {
+    // Gambar Semut Merah Organik Natural (Tripod Gait + Pendaran Merah + Anatomi Ruas)
+    function drawRedOrganicAnt(x, y, angle, headYaw, stepPhase, scale) {
       const gait = Math.sin(stepPhase);
       const gaitOpp = Math.cos(stepPhase);
-
-      const pal = isBlack
-        ? {
-            glow: 'rgba(148, 163, 184, 0.35)',
-            leg: '#334155',
-            antenna: '#64748b',
-            abdomenDark: '#090d16',
-            abdomenMid: '#1e293b',
-            abdomenHi: 'rgba(203, 213, 225, 0.3)',
-            petiole: '#1e293b',
-            thorax: '#1e293b',
-            head: '#0f172a'
-          }
-        : {
-            glow: 'rgba(255, 87, 34, 0.8)',
-            leg: '#ef4444',
-            antenna: '#ff7043',
-            abdomenDark: '#991b1b',
-            abdomenMid: '#dc2626',
-            abdomenHi: 'rgba(254, 202, 202, 0.45)',
-            petiole: '#b91c1c',
-            thorax: '#f97316',
-            head: '#ff5722'
-          };
 
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
       ctx.scale(scale, scale);
 
-      ctx.shadowColor = pal.glow;
-      ctx.shadowBlur = isBlack ? 5 : 8;
+      // Pendaran merah hangat di sekitar semut seperti screenshot under construction
+      ctx.shadowColor = 'rgba(255, 65, 30, 0.9)';
+      ctx.shadowBlur = 10;
 
-      // 6 Kaki Tripod Gait
-      ctx.strokeStyle = pal.leg;
+      // 6 Kaki Tripod Gait berartikulasi
+      ctx.strokeStyle = '#ef4444';
       ctx.lineWidth = 1.9;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -416,13 +388,14 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
         ctx.stroke();
       });
 
-      // Abdomen
+      // Abdomen merah-oranye menyala
       ctx.save();
       ctx.translate(-5.2, 0);
       ctx.rotate(gaitOpp * 0.08);
       const abdGrad = ctx.createRadialGradient(-4.5, -1.5, 1, -5.2, 0, 8.5);
-      abdGrad.addColorStop(0, pal.abdomenMid);
-      abdGrad.addColorStop(1, pal.abdomenDark);
+      abdGrad.addColorStop(0, '#f97316');
+      abdGrad.addColorStop(0.6, '#dc2626');
+      abdGrad.addColorStop(1, '#991b1b');
       ctx.fillStyle = abdGrad;
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -430,31 +403,31 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       ctx.bezierCurveTo(-9.2, 5.0, -1.5, 5.0, 0, 0);
       ctx.fill();
 
-      ctx.fillStyle = pal.abdomenHi;
+      ctx.fillStyle = 'rgba(254, 215, 170, 0.55)';
       ctx.beginPath();
       ctx.ellipse(-4.8, -1.3, 3.2, 1.2, -0.1, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // Pinggang
-      ctx.fillStyle = pal.petiole;
+      // Pinggang (Petiole)
+      ctx.fillStyle = '#b91c1c';
       ctx.beginPath();
       ctx.arc(-4.1, 0, 1.3, 0, Math.PI * 2);
       ctx.arc(-2.7, 0, 1.1, 0, Math.PI * 2);
       ctx.fill();
 
-      // Dada
-      ctx.fillStyle = pal.thorax;
+      // Dada (Thorax)
+      ctx.fillStyle = '#f97316';
       ctx.beginPath();
       ctx.ellipse(0.7, 0, 4.2, 2.3, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Kepala & Antena
+      // Kepala menoleh mengikuti belokan + Antena
       ctx.save();
       ctx.translate(6.5, 0);
       ctx.rotate(headYaw);
 
-      ctx.strokeStyle = pal.antenna;
+      ctx.strokeStyle = '#ff7043';
       ctx.lineWidth = 1.45;
       ctx.beginPath();
       ctx.moveTo(2.4, -1.5);
@@ -465,7 +438,7 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       ctx.lineTo(9.8, 6.2 - gait * 1.3);
       ctx.stroke();
 
-      ctx.fillStyle = pal.head;
+      ctx.fillStyle = '#ff5722';
       ctx.beginPath();
       ctx.ellipse(0.4, 0, 3.3, 2.85, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -474,85 +447,103 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       ctx.restore();
     }
 
-    // Logo Mayora Home Persis Versi Awal (Medali Putih Bersih + Bingkai Merah-Oranye + Atap Rumah)
-    function drawMayoraHomeLogoInitial(cx, cy, scale) {
+    // Logo Asli Mayora Home Persis Screenshot Under Construction
+    function drawMayoraHomeOfficialLogo(cx, cy, scale) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(scale, scale);
 
-      // Cahaya halus di belakang medali
-      ctx.shadowColor = 'rgba(239, 68, 68, 0.45)';
-      ctx.shadowBlur = 26;
+      // Pendaran cahaya merah lembut di luar lingkaran putih
+      ctx.shadowColor = 'rgba(220, 38, 38, 0.55)';
+      ctx.shadowBlur = 36;
 
-      // Bingkai luar merah-oranye Mayora
-      const rimGrad = ctx.createLinearGradient(-136, -136, 136, 136);
-      rimGrad.addColorStop(0, '#dc2626');
-      rimGrad.addColorStop(0.5, '#ef4444');
-      rimGrad.addColorStop(1, '#f97316');
-      ctx.fillStyle = rimGrad;
+      // Lingkaran Putih Bersih Utama (R = 148)
+      ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(0, 0, 140, 0, Math.PI * 2);
+      ctx.arc(0, 0, 148, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.shadowBlur = 0;
 
-      // Lingkaran dalam putih bersih (khas emblem Mayora Home)
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(0, 0, 128, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Garis aksen tipis di dalam lingkaran putih
-      ctx.strokeStyle = 'rgba(220, 38, 38, 0.25)';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, 121, 0, Math.PI * 2);
-      ctx.stroke();
-
       if (customLogoImg) {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(0, 0, 124, 0, Math.PI * 2);
+        ctx.arc(0, 0, 142, 0, Math.PI * 2);
         ctx.clip();
-        ctx.drawImage(customLogoImg, -124, -124, 248, 248);
+        ctx.drawImage(customLogoImg, -142, -142, 284, 284);
         ctx.restore();
-      } else {
-        // Ikon Atap Rumah hangat (khas Mayora Home)
-        ctx.strokeStyle = '#dc2626';
-        ctx.lineWidth = 8;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-62, -26);
-        ctx.lineTo(0, -72);
-        ctx.lineTo(62, -26);
-        ctx.stroke();
-
-        // Cerobong / aksen hangat oranye
-        ctx.fillStyle = '#f97316';
-        ctx.beginPath();
-        ctx.roundRect(28, -62, 12, 22, 3);
-        ctx.fill();
-
-        // Tulisan MAYORA merah tegas
-        ctx.fillStyle = '#dc2626';
-        ctx.font = '900 40px Arial Black, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('MAYORA', 0, 18);
-
-        // Pita Merah-Oranye bertuliskan HOME
-        const pillGrad = ctx.createLinearGradient(-64, 30, 64, 62);
-        pillGrad.addColorStop(0, '#b91c1c');
-        pillGrad.addColorStop(1, '#ea580c');
-        ctx.fillStyle = pillGrad;
-        ctx.beginPath();
-        ctx.roundRect(-64, 30, 128, 34, 17);
-        ctx.fill();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 22px sans-serif';
-        ctx.fillText('HOME', 0, 54);
+        ctx.restore();
+        return;
       }
+
+      const navy = '#0f2342';
+      const brandRed = '#c81e1e';
+
+      // 1. Cerobong Asap Merah di sisi kanan atap
+      ctx.fillStyle = brandRed;
+      ctx.beginPath();
+      ctx.roundRect(38, -86, 17, 30, 2);
+      ctx.fill();
+
+      // 2. Siluet Atap & Dinding Rumah Biru Dongker (#0f2342)
+      ctx.strokeStyle = navy;
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      // Atap segitiga lebar
+      ctx.moveTo(-78, -36);
+      ctx.lineTo(0, -88);
+      ctx.lineTo(78, -36);
+      ctx.stroke();
+
+      // Dinding kiri & kanan rumah masuk sedikit ke dalam atap
+      ctx.lineWidth = 13;
+      ctx.beginPath();
+      ctx.moveTo(-54, -48);
+      ctx.lineTo(-54, -8);
+      ctx.moveTo(54, -48);
+      ctx.lineTo(54, -8);
+      ctx.stroke();
+
+      // 3. 4 Kotak Jendela Merah di Tengah Rumah
+      ctx.fillStyle = brandRed;
+      const winSize = 11.5;
+      const gap = 4.5;
+      // Kiri atas, kanan atas, kiri bawah, kanan bawah
+      ctx.fillRect(-winSize - gap / 2, -46, winSize, winSize);
+      ctx.fillRect(gap / 2, -46, winSize, winSize);
+      ctx.fillRect(-winSize - gap / 2, -46 + winSize + gap, winSize, winSize);
+      ctx.fillRect(gap / 2, -46 + winSize + gap, winSize, winSize);
+
+      // 4. Lengkungan Dasar Rumah (Swoosh Biru Dongker)
+      ctx.fillStyle = navy;
+      ctx.beginPath();
+      ctx.moveTo(-84, 3);
+      ctx.quadraticCurveTo(0, -14, 84, 3);
+      ctx.quadraticCurveTo(0, -4, -84, 3);
+      ctx.closePath();
+      ctx.fill();
+
+      // 5. Tulisan "MAYORA" Merah Serif Tegas
+      ctx.fillStyle = brandRed;
+      ctx.font = '900 36px Georgia, "Times New Roman", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('MAYORA', 0, 42);
+
+      // 6. Tulisan "H O M E" dengan Garis Kiri & Kanan
+      ctx.fillStyle = navy;
+      ctx.font = '700 18px sans-serif';
+      ctx.fillText('H O M E', 0, 68);
+
+      ctx.strokeStyle = navy;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-74, 62);
+      ctx.lineTo(-44, 62);
+      ctx.moveTo(44, 62);
+      ctx.lineTo(74, 62);
+      ctx.stroke();
 
       ctx.restore();
     }
@@ -565,11 +556,10 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       ctx.roundRect(x, y, w, h, 18);
       ctx.fill();
 
-      ctx.strokeStyle = '#fbbf24';
+      ctx.strokeStyle = '#e11d48';
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      // QR Matrix di kiri
       const qrSize = 144;
       const qrX = x + 20;
       const qrY = y + (h - qrSize) / 2;
@@ -584,7 +574,6 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
         }
       }
 
-      // Badge WA di tengah QR
       ctx.fillStyle = '#22c55e';
       ctx.beginPath();
       ctx.roundRect(qrX + qrSize / 2 - 15, qrY + qrSize / 2 - 15, 30, 30, 7);
@@ -594,7 +583,6 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       ctx.textAlign = 'center';
       ctx.fillText('WA', qrX + qrSize / 2, qrY + qrSize / 2 + 4);
 
-      // Info Kontak di kanan QR
       const tx = qrX + qrSize + 20;
       ctx.textAlign = 'left';
 
@@ -606,12 +594,10 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       ctx.font = '900 28px sans-serif';
       ctx.fillText(`WA: ${data.wa}`, tx, y + 70);
 
-      // Email di bawah WA (ejaan "email" rapi)
       ctx.fillStyle = '#1e293b';
       ctx.font = '700 15px sans-serif';
       ctx.fillText(`email: ${data.email}`, tx, y + 94);
 
-      // Barcode garis
       ctx.fillStyle = '#0f172a';
       for (let b = 0; b < 45; b++) {
         const bw = (b % 3 === 0) ? 4 : 2;
@@ -654,20 +640,32 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
     }
 
     function renderStory(elapsed, dt) {
-      // Latar Belakang Gelap Kontras Tinggi
-      const bg = ctx.createRadialGradient(W / 2, H * 0.42, 70, W / 2, H * 0.5, H * 0.85);
-      bg.addColorStop(0, '#1e1b2e');
-      bg.addColorStop(0.55, '#0f172a');
-      bg.addColorStop(1, '#06080f');
+      // 1. Latar Belakang Gelap Bernuansa Merah-Hitam + Grid Halus persis mayorahome.web.id
+      const bg = ctx.createRadialGradient(W / 2, H * 0.42, 60, W / 2, H * 0.5, H * 0.85);
+      bg.addColorStop(0, '#221016');
+      bg.addColorStop(0.55, '#110a0d');
+      bg.addColorStop(1, '#070406');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(22, 22, W - 44, H - 44);
+      // Pola grid tipis persis screenshot under construction
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+      ctx.lineWidth = 1;
+      const gridStep = 48;
+      for (let gx = 0; gx < W; gx += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, H);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < H; gy += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(W, gy);
+        ctx.stroke();
+      }
 
-      // Detik 0 - 3.2: Logo & Semut di tengah
-      // Detik 3.2 - 5.0: Naik mulus ke atas
+      // 2. Transisi Posisi Logo & Semut (Tengah -> Naik ke Atas)
       let moveProgress = 0;
       if (elapsed > 3.2) {
         moveProgress = easeInOutCubic(Math.min(1, (elapsed - 3.2) / 1.8));
@@ -675,9 +673,9 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
 
       const centerY = (H * 0.48) + moveProgress * ((H * 0.205) - (H * 0.48));
       const logoScale = 1.0 - moveProgress * 0.22;
-      const orbitScale = 1.0 - moveProgress * 0.20;
+      const orbitScale = 1.0 - moveProgress * 0.21;
 
-      // Jejak Feromon Semut
+      // 3. Jejak Feromon Semut Merah Memudar
       for (let i = pheromones.length - 1; i >= 0; i--) {
         const p = pheromones[i];
         p.alpha -= dt * 0.65;
@@ -685,24 +683,22 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
           pheromones.splice(i, 1);
           continue;
         }
-        ctx.fillStyle = p.isBlack
-          ? `rgba(148, 163, 184, ${p.alpha * 0.25})`
-          : `rgba(244, 63, 94, ${p.alpha * 0.3})`;
+        ctx.fillStyle = `rgba(239, 68, 68, ${p.alpha * 0.34})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Gambar Logo Mayora Home Persis Awal
-      drawMayoraHomeLogoInitial(W / 2, centerY, logoScale);
+      // 4. Logo Asli Mayora Home
+      drawMayoraHomeOfficialLogo(W / 2, centerY, logoScale);
 
-      // Update & Gambar Koloni Semut Organik
+      // 5. Update & Gambar Semut Merah Organik Mengelilingi Logo
       ants.forEach(ant => {
         ant.theta += ant.angularSpeed * dt;
         ant.wobblePhase += ant.wobbleFreq * dt;
         ant.stepPhase += 15 * dt;
 
-        const r = (ant.baseRadius + Math.sin(ant.wobblePhase) * 14) * orbitScale;
+        const r = (ant.baseRadius + Math.sin(ant.wobblePhase) * 12) * orbitScale;
         const ax = W / 2 + Math.cos(ant.theta) * r;
         const ay = centerY + Math.sin(ant.theta) * r;
 
@@ -714,25 +710,25 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
         ant.prevY = ay;
 
         const headYaw = Math.cos(ant.wobblePhase) * 0.22;
-        drawOrganicAnt(ax, ay, heading, headYaw, ant.stepPhase, ant.scale * orbitScale, ant.isBlack);
+        drawRedOrganicAnt(ax, ay, heading, headYaw, ant.stepPhase, ant.scale * orbitScale);
 
-        if (Math.random() < 0.22) {
-          pheromones.push({ x: ax, y: ay, alpha: 1, isBlack: ant.isBlack });
+        if (Math.random() < 0.24) {
+          pheromones.push({ x: ax, y: ay, alpha: 1 });
         }
       });
 
-      // Teks pembuka saat logo di tengah
+      // Teks pengantar saat logo masih di tengah
       if (moveProgress < 0.85) {
         ctx.save();
         ctx.globalAlpha = 1 - moveProgress;
-        ctx.fillStyle = '#fde68a';
-        ctx.font = '800 24px sans-serif';
+        ctx.fillStyle = '#fda4af';
+        ctx.font = '800 23px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('BERGABUNG BERSAMA KAMI', W / 2, centerY + 255);
+        ctx.fillText('BERGABUNG BERSAMA KAMI', W / 2, centerY + 246);
         ctx.restore();
       }
 
-      // Konten Bawah (Muncul setelah logo naik — statis rapi agar mudah dibaca)
+      // 6. Konten Loker di Bagian Bawah (Statis Rapi Setelah Logo Naik)
       let cardAlpha = 0;
       if (elapsed > 4.2) {
         cardAlpha = Math.min(1, (elapsed - 4.2) / 0.85);
@@ -749,16 +745,16 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
         const cardW = W - 88;
         const cardH = 456;
 
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+        ctx.fillStyle = 'rgba(21, 14, 18, 0.94)';
         ctx.beginPath();
         ctx.roundRect(cardX, cardY, cardW, cardH, 24);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+        ctx.strokeStyle = 'rgba(225, 29, 72, 0.5)';
         ctx.lineWidth = 2.5;
         ctx.stroke();
 
         // Judul Atas
-        ctx.fillStyle = '#93c5fd';
+        ctx.fillStyle = '#fda4af';
         ctx.font = '800 22px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(data.judul.toUpperCase(), W / 2, cardY + 42);
@@ -768,11 +764,11 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
         ctx.font = '900 68px Arial Black, sans-serif';
         ctx.fillText(data.posisi.toUpperCase(), W / 2, cardY + 114);
 
-        // PITA MERAH (Yang bisa diubah bebas: default "Gentle Gen - Wow Spageti")
+        // PITA MERAH (Yang bisa diubah bebas)
         const ribGrad = ctx.createLinearGradient(cardX + 36, cardY + 132, cardX + cardW - 36, cardY + 180);
-        ribGrad.addColorStop(0, '#be123c');
+        ribGrad.addColorStop(0, '#b91c1c');
         ribGrad.addColorStop(0.5, '#e11d48');
-        ribGrad.addColorStop(1, '#be123c');
+        ribGrad.addColorStop(1, '#b91c1c');
         ctx.fillStyle = ribGrad;
         ctx.beginPath();
         ctx.roundRect(cardX + 36, cardY + 132, cardW - 72, 48, 24);
@@ -788,17 +784,17 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
         ctx.fillText(`📍 ${data.area}`, W / 2, cardY + 216);
 
         // Persyaratan Statis Rapi
-        ctx.fillStyle = '#e2e8f0';
+        ctx.fillStyle = '#f1f5f9';
         ctx.font = '600 20px sans-serif';
         drawMultilineCentered(data.syarat, W / 2, cardY + 256, cardW - 64, 30);
 
-        // Tagline Resmi di bagian bawah kartu
-        ctx.fillStyle = 'rgba(225, 29, 72, 0.22)';
+        // Tagline Resmi
+        ctx.fillStyle = 'rgba(225, 29, 72, 0.24)';
         ctx.beginPath();
         ctx.roundRect(cardX + 22, cardY + 376, cardW - 44, 54, 14);
         ctx.fill();
 
-        ctx.fillStyle = '#fda4af';
+        ctx.fillStyle = '#fecdd3';
         ctx.font = 'italic 800 21px Georgia, serif';
         ctx.fillText(`"${data.tagline}"`, W / 2, cardY + 410);
 
@@ -808,7 +804,7 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
         ctx.restore();
       }
 
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.5)';
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.45)';
       ctx.font = '600 16px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('Mayora United Home • @cekersemut', W / 2, H - 36);
@@ -819,7 +815,6 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       syncAndReview();
     });
 
-    // Jalankan inisialisasi awal
     syncAndReview();
 
     let lastFrameTime = performance.now();
