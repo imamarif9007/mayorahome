@@ -13,12 +13,12 @@ jobs:
 
     steps:
       - name: Checkout MayoraHome
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           lfs: false
 
       - name: Checkout csframe
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: imamarif9007/csframe
           ref: main
@@ -30,8 +30,12 @@ jobs:
           mkdir -p frame
           rsync -a --delete \
             --exclude='.git' \
-            --exclude='packages/producer/tests/dogs-captions/output/output.mp4' \
             csframe-source/ frame/
+
+      - name: Disable LFS filter inside frame
+        run: |
+          mkdir -p .git/info
+          echo 'frame/** -filter' >> .git/info/attributes
 
       - name: Commit changes
         run: |
