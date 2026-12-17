@@ -1,0 +1,3012 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Monitoring Outlet & Deteksi Anomali GPS (SKH & MUH)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet.js CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Leaflet MarkerCluster CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* Custom Dark Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Pulsing Critical Alert Marker */
+    @keyframes pulseRingCritical {
+      0% {
+        transform: scale(0.75);
+        opacity: 0.95;
+      }
+      70% {
+        transform: scale(2.25);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(2.25);
+        opacity: 0;
+      }
+    }
+
+    .marker-pulse-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .marker-pulse-ring {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: rgba(239, 68, 68, 0.65);
+      animation: pulseRingCritical 1.5s infinite ease-out;
+      pointer-events: none;
+    }
+
+    .marker-core-high {
+      position: relative;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.9);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .marker-core-cluster-old {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #f97316;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 8px rgba(249, 115, 22, 0.7);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Leaflet Popup Styling */
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      padding: 2px;
+    }
+    .leaflet-popup-tip {
+      background: #0f172a;
+      border: 1px solid #334155;
+    }
+    .leaflet-popup-content {
+      margin: 10px 12px;
+      font-family: 'Inter', sans-serif;
+      line-height: 1.45;
+    }
+
+    /* Custom MarkerCluster Dark Override */
+    .marker-cluster-small,
+    .marker-cluster-medium,
+    .marker-cluster-large {
+      background-color: rgba(14, 165, 233, 0.25);
+    }
+    .marker-cluster-small div,
+    .marker-cluster-medium div,
+    .marker-cluster-large div {
+      background-color: #0284c7;
+      color: #ffffff;
+      font-weight: 800;
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TRIPLE-METHOD UPLOAD MODAL (ANTI-GAGAL DI ANDROID CHROME & WEBVIEW)   -->
+  <!-- ===================================================================== -->
+  <div id="uploadModal" class="hidden fixed inset-0 z-[9990] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden my-auto">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center">
+            <i class="fa-solid fa-file-csv text-base"></i>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white">Upload Data EDI (CSV / Pipe `|` / TXT)</h2>
+            <p class="text-[11px] text-slate-400">Mendukung file besar 28.000+ baris &bull; Anti-blokir Android File Manager</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseUploadModal" class="w-9 h-9 rounded-xl bg-slate-700/70 hover:bg-slate-600 text-slate-300 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Streaming Progress Bar (Visible during chunk parsing) -->
+      <div id="uploadProgressBox" class="hidden px-5 py-4 bg-indigo-950/60 border-b border-indigo-800/70">
+        <div class="flex items-center justify-between text-xs font-bold text-indigo-200 mb-1.5">
+          <span id="uploadProgressLabel"><i class="fa-solid fa-spinner fa-spin mr-1.5 text-emerald-400"></i>Membaca file EDI secara bertahap...</span>
+          <span id="uploadProgressPct" class="font-mono text-emerald-400">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+          <div id="uploadProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-150" style="width: 0%"></div>
+        </div>
+        <div id="uploadProgressDetail" class="text-[11px] text-slate-400 mt-1.5 font-mono">0 baris diproses...</div>
+      </div>
+
+      <!-- Upload Method Tabs -->
+      <div class="flex border-b border-slate-700 bg-slate-950/50 px-4 pt-3 gap-1.5">
+        <button type="button" data-upload-tab="upMethodA" class="up-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-bold bg-slate-900 text-emerald-400 border-t border-x border-slate-700 -mb-px">
+          <i class="fa-solid fa-folder-open mr-1"></i>1. Pilih File (HP / PC)
+        </button>
+        <button type="button" data-upload-tab="upMethodB" class="up-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-semibold text-slate-400 hover:text-white">
+          <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>2. File Picker Modern
+        </button>
+        <button type="button" data-upload-tab="upMethodC" class="up-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-semibold text-slate-400 hover:text-white">
+          <i class="fa-solid fa-paste mr-1"></i>3. Paste Teks / URL CSV
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 space-y-4">
+        <!-- METHOD A: Standard File Input (No restrictive accept + Wildcard fallback) -->
+        <div id="upMethodA" class="up-tab-panel space-y-4">
+          <div id="dropZoneArea" class="border-2 border-dashed border-emerald-500/50 hover:border-emerald-400 bg-emerald-950/15 rounded-2xl p-6 text-center transition">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl mx-auto mb-3">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <h3 class="text-sm sm:text-base font-extrabold text-white">Pilih File `edi-export-...csv` dari Memori HP / PC</h3>
+            <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+              Tombol di bawah tanpa filter ekstensi sehingga file CSV di folder <strong>Download / Google Drive / File Manager Android</strong> tidak terkunci abu-abu.
+            </p>
+
+            <!-- Primary Input: NO accept attribute -->
+            <div class="mt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <label for="fileInputNoAccept" class="w-full sm:w-auto cursor-pointer inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-sm font-extrabold shadow-lg shadow-emerald-950/60 transition">
+                <i class="fa-solid fa-file-arrow-up text-base"></i>
+                <span>Pilih File CSV EDI</span>
+                <input type="file" id="fileInputNoAccept" class="hidden" />
+              </label>
+
+              <!-- Secondary Input: Explicit wildcard accept="*/*" for strict WebViews -->
+              <label for="fileInputWildcard" class="w-full sm:w-auto cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold border border-slate-600 transition">
+                <i class="fa-solid fa-mobile-screen-button text-cyan-400"></i>
+                <span>Alternatif Browser HP (*/*)</span>
+                <input type="file" id="fileInputWildcard" accept="*/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-slate-800/70 rounded-xl p-3.5 border border-slate-700/80 text-xs text-slate-300 space-y-1.5">
+            <div class="font-bold text-amber-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-lightbulb"></i>
+              <span>Tips Jika Tombol File Tidak Merespons di HP Android:</span>
+            </div>
+            <ul class="list-disc list-inside text-[11px] text-slate-400 space-y-1">
+              <li>Pastikan Anda membuka halaman ini di <strong>Google Chrome</strong> (bukan di previewer file HTML bawaan HP).</li>
+              <li>Atau gunakan tab <strong>"3. Paste Teks / URL CSV"</strong> di atas untuk memuat langsung tanpa dialog file Android.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- METHOD B: Modern File System Access API -->
+        <div id="upMethodB" class="up-tab-panel hidden space-y-4">
+          <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-6 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xl mx-auto mb-3">
+              <i class="fa-solid fa-microchip"></i>
+            </div>
+            <h3 class="text-sm sm:text-base font-extrabold text-white">Modern File System Access API</h3>
+            <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+              Menggunakan <code class="text-cyan-300">window.showOpenFilePicker()</code> langsung ke sistem file OS. Sangat efektif jika input standar dibatasi oleh sandbox browser.
+            </p>
+            <button type="button" id="btnModernFilePicker" class="mt-4 inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-extrabold shadow-lg transition">
+              <i class="fa-solid fa-folder-tree"></i>
+              <span>Buka File via System Picker</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- METHOD C: Direct Paste CSV or Fetch URL -->
+        <div id="upMethodC" class="up-tab-panel hidden space-y-4">
+          <!-- URL Fetch Option -->
+          <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-4 space-y-2.5">
+            <label for="csvUrlInput" class="block text-xs font-bold text-slate-200">
+              <i class="fa-solid fa-globe text-cyan-400 mr-1"></i>Ambil dari URL / Nama File di Hosting yang Sama
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="csvUrlInput" placeholder="Contoh: edi-export-2026-12-16.csv atau https://..." class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" id="btnLoadFromUrl" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shrink-0 transition">
+                <i class="fa-solid fa-cloud-arrow-down mr-1"></i>Ambil URL
+              </button>
+            </div>
+          </div>
+
+          <!-- Raw CSV Paste Option -->
+          <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-4 space-y-2.5">
+            <label for="csvPasteArea" class="block text-xs font-bold text-slate-200">
+              <i class="fa-solid fa-clipboard text-emerald-400 mr-1"></i>Atau Paste Isi Teks CSV EDI Langsung di Sini
+            </label>
+            <textarea id="csvPasteArea" rows="5" placeholder="SKH ID|SKH NAME|MUH ID|MUH NAME|OUTLET CODE|OUTLET NAME|CUSTOMER STATUS|CREATED DATE|CREATED WEEK|..." class="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-xs font-mono text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            <div class="flex justify-end">
+              <button type="button" id="btnLoadFromPaste" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold transition">
+                <i class="fa-solid fa-play mr-1"></i>Proses Teks CSV
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER & STATUS BAR                                               -->
+  <!-- ===================================================================== -->
+  <header class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40 shadow-xl">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Left: Brand & Active Dataset Status -->
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-satellite-dish text-emerald-400 text-lg"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-sm sm:text-lg md:text-xl font-extrabold tracking-tight text-white">
+              MONITORING OUTLET EDI — SKH & MUH
+            </h1>
+            <span id="datasetModeBadge" class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              Mode Sampel — Klik Upload CSV EDI
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 mt-0.5">
+            <span class="truncate max-w-[260px] sm:max-w-md"><i class="fa-regular fa-file-lines text-emerald-400 mr-1"></i>File: <strong id="metaFileName" class="text-slate-200 font-semibold">sample_kebumen_edi.csv</strong></span>
+            <span><i class="fa-regular fa-calendar text-cyan-400 mr-1"></i>Periode: <strong id="metaDateRange" class="text-slate-200 font-semibold">-</strong></span>
+            <span><i class="fa-solid fa-database text-indigo-400 mr-1"></i>Total: <strong id="metaTotalRows" class="text-emerald-400 font-bold">0</strong> outlet</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Prominent Green Upload CSV EDI Button -->
+        <button type="button" id="btnOpenUploadModal" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-950/70 border border-emerald-400/40 transition">
+          <span class="text-base leading-none">📂</span>
+          <span>Upload CSV EDI</span>
+        </button>
+
+        <!-- Clear IndexedDB Cache Button (Shown when cached EDI is loaded) -->
+        <button type="button" id="btnClearCache" class="hidden inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-950 text-slate-300 hover:text-rose-200 text-xs font-bold border border-slate-700 hover:border-rose-700 transition" title="Hapus cache EDI dari browser dan kembali ke data sampel">
+          <i class="fa-solid fa-trash-can text-rose-400"></i>
+          <span>Hapus Cache EDI</span>
+        </button>
+
+        <!-- Export Alert CSV Button -->
+        <button type="button" id="btnExportAlerts" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 text-xs font-bold border border-rose-700/70 transition">
+          <i class="fa-solid fa-file-export text-rose-400"></i>
+          <span>Export Alert CSV</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5">
+
+    <!-- =================================================================== -->
+    <!-- FILTER BAR (MOBILE-RESPONSIVE GRID)                                 -->
+    <!-- =================================================================== -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg">
+      <!-- Top Row: Title & Quick Time Shortcuts -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3.5 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-filter"></i>
+          </span>
+          <h2 class="text-xs sm:text-sm font-extrabold text-white uppercase tracking-wide">Filter Monitoring & Deteksi Tumpukan GPS</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="btnQuickLatestDay" class="px-2.5 py-1.5 rounded-lg bg-cyan-950 hover:bg-cyan-900 text-cyan-300 text-xs font-bold border border-cyan-700/60 transition">
+            <i class="fa-solid fa-calendar-day mr-1"></i>Hari Ini / Terbaru (<span id="lblLatestDay">-</span>)
+          </button>
+          <button type="button" id="btnQuickLast7Days" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+            7 Hari Terakhir
+          </button>
+          <button type="button" id="btnQuickLatestWeek" class="px-2.5 py-1.5 rounded-lg bg-indigo-950 hover:bg-indigo-900 text-indigo-300 text-xs font-bold border border-indigo-700/60 transition">
+            Week Terakhir (<span id="lblLatestWeek">W51</span>)
+          </button>
+          <button type="button" id="btnResetFilters" class="px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-rose-300 text-xs font-bold border border-rose-800/60 transition">
+            <i class="fa-solid fa-rotate-left mr-1"></i>Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Row 1: SKH, MUH, Mode Waktu, Week/Date, Status -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <!-- SKH -->
+        <div>
+          <label for="filterSkh" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">SKH Name</label>
+          <select id="filterSkh" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">Semua SKH</option>
+          </select>
+        </div>
+
+        <!-- MUH / Sales -->
+        <div>
+          <label for="filterMuh" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">MUH / Sales</label>
+          <select id="filterMuh" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">Semua MUH</option>
+          </select>
+        </div>
+
+        <!-- Mode Waktu -->
+        <div>
+          <label for="filterTimeMode" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Mode Waktu</label>
+          <select id="filterTimeMode" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm font-semibold text-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            <option value="ALL">Semua Waktu</option>
+            <option value="WEEK">Per Week (CREATED WEEK)</option>
+            <option value="DAY">Per Hari (CREATED DATE)</option>
+            <option value="RANGE">Rentang Tanggal</option>
+          </select>
+        </div>
+
+        <!-- Dynamic Time Input Container (Week / Single Date / Date Range) -->
+        <div id="timeInputWrapper" class="sm:col-span-2 lg:col-span-2">
+          <!-- Mode: ALL -->
+          <div id="timeBoxAll">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Periode Aktif</label>
+            <div class="w-full rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs sm:text-sm text-slate-400 truncate" id="allTimeSummaryText">
+              Menampilkan seluruh periode dataset
+            </div>
+          </div>
+
+          <!-- Mode: WEEK -->
+          <div id="timeBoxWeek" class="hidden">
+            <label for="filterWeek" class="block text-[11px] font-bold uppercase tracking-wider text-indigo-400 mb-1">Pilih Week (CREATED WEEK)</label>
+            <select id="filterWeek" class="w-full rounded-xl bg-slate-950 border border-indigo-700/70 px-3 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">Semua Week</option>
+            </select>
+          </div>
+
+          <!-- Mode: SINGLE DAY -->
+          <div id="timeBoxDay" class="hidden">
+            <label for="filterSingleDate" class="block text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-1">Pilih Tanggal (CREATED DATE)</label>
+            <input type="date" id="filterSingleDate" class="w-full rounded-xl bg-slate-950 border border-cyan-700/70 px-3 py-1.5 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          </div>
+
+          <!-- Mode: DATE RANGE -->
+          <div id="timeBoxRange" class="hidden grid grid-cols-2 gap-2">
+            <div>
+              <label for="filterDateFrom" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Dari Tgl</label>
+              <input type="date" id="filterDateFrom" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="filterDateTo" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Sampai Tgl</label>
+              <input type="date" id="filterDateTo" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Customer Status -->
+        <div>
+          <label for="filterStatus" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Status Customer</label>
+          <select id="filterStatus" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">Semua (ACTIVE & INACTIVE)</option>
+            <option value="ACTIVE">ACTIVE Saja</option>
+            <option value="INACTIVE">INACTIVE Saja</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Filter Row 2: Status Alert / Anomali, Sensitivitas Radius, Min Tumpukan -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3 pt-3 border-t border-slate-800">
+        <!-- Status Alert / Anomali -->
+        <div class="sm:col-span-2">
+          <label for="filterAlertMode" class="block text-[11px] font-bold uppercase tracking-wider text-rose-400 mb-1">Status Alert / Anomali GPS</label>
+          <select id="filterAlertMode" class="w-full rounded-xl bg-slate-950 border border-rose-800/70 px-3 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+            <option value="ALL">Semua Titik</option>
+            <option value="CLUSTER_NEW">🚨 Alert: Buatan Baru & Menumpuk (High Risk)</option>
+            <option value="CLUSTER_ALL">⚠️ Alert: Semua Titik Menumpuk (1 Titik / Cluster)</option>
+            <option value="NEW_SAFE">🆕 Buatan Baru Saja (Tanpa Tumpukan)</option>
+          </select>
+        </div>
+
+        <!-- Sensitivitas Radius Tumpukan -->
+        <div>
+          <label for="gpsRadiusSelect" class="block text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-1">Sensitivitas Radius Tumpukan</label>
+          <select id="gpsRadiusSelect" class="w-full rounded-xl bg-slate-950 border border-amber-700/70 px-3 py-2 text-xs sm:text-sm font-bold text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="2">Exact / ≤ 2 m</option>
+            <option value="5" selected>≤ 5 m (Sangat Rapat)</option>
+            <option value="15">≤ 15 m (Rapat)</option>
+            <option value="30">≤ 30 m (Area Dekat)</option>
+          </select>
+        </div>
+
+        <!-- Ambang Minimum Tumpukan -->
+        <div>
+          <label for="minClusterSize" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Ambang Minimum Tumpukan</label>
+          <select id="minClusterSize" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="2" selected>≥ 2 outlet di 1 titik</option>
+            <option value="3">≥ 3 outlet di 1 titik</option>
+            <option value="5">≥ 5 outlet di 1 titik</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- KPI SUMMARY CARDS                                                   -->
+    <!-- =================================================================== -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+      <!-- KPI 1: Total Outlet Terfilter -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-md flex flex-col justify-between">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Outlet Terfilter</p>
+            <h3 id="kpiTotalOutlet" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</h3>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center">
+            <i class="fa-solid fa-store"></i>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs">
+          <span class="text-emerald-400 font-bold"><i class="fa-solid fa-circle-check mr-1"></i>Active: <span id="kpiActiveCount">0</span></span>
+          <span class="text-slate-400 font-medium"><i class="fa-solid fa-circle-xmark mr-1"></i>Inactive: <span id="kpiInactiveCount">0</span></span>
+        </div>
+      </div>
+
+      <!-- KPI 2: Outlet Buatan Baru -->
+      <div class="bg-slate-900 border border-cyan-900/70 rounded-2xl p-4 shadow-md flex flex-col justify-between">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">Outlet Buatan Baru</p>
+            <h3 id="kpiNewOutlet" class="text-2xl sm:text-3xl font-extrabold text-cyan-300 mt-1">0</h3>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-cyan-950 text-cyan-400 border border-cyan-800/60 flex items-center justify-center">
+            <i class="fa-solid fa-sparkles"></i>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs">
+          <span id="kpiNewLabel" class="text-slate-400 truncate max-w-[180px]">Acuan: Week Terakhir</span>
+          <span id="kpiNewPct" class="px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800/60 font-bold">0%</span>
+        </div>
+      </div>
+
+      <!-- KPI 3: Titik Lokasi Menumpuk -->
+      <div class="bg-slate-900 border border-amber-900/70 rounded-2xl p-4 shadow-md flex flex-col justify-between">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Titik Lokasi Menumpuk</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="kpiClusterCount" class="text-2xl sm:text-3xl font-extrabold text-amber-400">0</h3>
+              <span class="text-xs font-semibold text-amber-200/80">titik cluster</span>
+            </div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-950 text-amber-400 border border-amber-800/60 flex items-center justify-center">
+            <i class="fa-solid fa-layer-group"></i>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs">
+          <span class="text-slate-300">Total di tumpukan: <strong id="kpiClusterOutlets" class="text-amber-300">0</strong> outlet</span>
+          <span id="kpiClusterPct" class="px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-800/60 font-bold">0%</span>
+        </div>
+      </div>
+
+      <!-- KPI 4: Alert Kritis (Buatan Baru di Titik Menumpuk) -->
+      <div class="bg-gradient-to-br from-rose-950/70 to-slate-900 border border-rose-700/80 rounded-2xl p-4 shadow-md flex flex-col justify-between">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-rose-400">Alert Kritis: Baru & Menumpuk</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="kpiHighRiskOutlets" class="text-2xl sm:text-3xl font-extrabold text-rose-400">0</h3>
+              <span class="text-xs font-semibold text-rose-200">outlet baru</span>
+            </div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-rose-900/60 text-rose-300 border border-rose-600/60 flex items-center justify-center animate-pulse">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-rose-900/60 flex items-center justify-between text-xs">
+          <span class="text-rose-200">Pada <strong id="kpiHighRiskClusters" class="text-white">0</strong> titik alert</span>
+          <button type="button" onclick="quickFilterHighRisk()" class="text-rose-300 hover:text-white font-extrabold underline">
+            Filter Alert &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MAIN NAVIGATION TABS                                                -->
+    <!-- =================================================================== -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+      <div class="flex flex-wrap border-b border-slate-800 bg-slate-950/60 px-3 pt-3 gap-1.5">
+        <button type="button" data-tab="tabMap" class="tab-btn active-tab px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-extrabold flex items-center gap-2 transition bg-slate-900 text-emerald-400 border-t border-x border-slate-800 -mb-px">
+          <i class="fa-solid fa-map-location-dot"></i>
+          <span>1. Peta GPS & Alert Inspector</span>
+          <span id="badgeTabMapAlert" class="px-2 py-0.5 text-[10px] rounded-full bg-rose-600 text-white font-extrabold">0</span>
+        </button>
+
+        <button type="button" data-tab="tabSummary" class="tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition text-slate-400 hover:text-white hover:bg-slate-800/50">
+          <i class="fa-solid fa-chart-column"></i>
+          <span>2. Monitoring Per SKH, MUH & Tren</span>
+        </button>
+
+        <button type="button" data-tab="tabDetails" class="tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition text-slate-400 hover:text-white hover:bg-slate-800/50">
+          <i class="fa-solid fa-table-list"></i>
+          <span>3. Tabel Lengkap Outlet & Klaster</span>
+        </button>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB 1: INTERACTIVE MAP & ALERT INSPECTOR PANEL                    -->
+      <!-- ================================================================= -->
+      <div id="tabMap" class="tab-panel p-3.5 sm:p-5 space-y-4">
+        <!-- Legend & Layer Toggles -->
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-300 mr-1"><i class="fa-solid fa-layer-group text-emerald-400 mr-1"></i>Layer Titik:</span>
+
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-rose-800/80 cursor-pointer text-xs font-bold text-rose-300 select-none">
+              <input type="checkbox" id="layerHighRisk" checked class="accent-rose-500 w-3.5 h-3.5" />
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block animate-ping"></span>
+              <span>Baru + Menumpuk (<span id="cntLayerHighRisk">0</span>)</span>
+            </label>
+
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-amber-800/80 cursor-pointer text-xs font-bold text-amber-300 select-none">
+              <input type="checkbox" id="layerClusterOld" checked class="accent-amber-500 w-3.5 h-3.5" />
+              <span class="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block"></span>
+              <span>Menumpuk Lama (<span id="cntLayerClusterOld">0</span>)</span>
+            </label>
+
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-cyan-800/80 cursor-pointer text-xs font-bold text-cyan-300 select-none">
+              <input type="checkbox" id="layerNewSafe" checked class="accent-cyan-500 w-3.5 h-3.5" />
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-500 inline-block"></span>
+              <span>Buatan Baru Aman (<span id="cntLayerNewSafe">0</span>)</span>
+            </label>
+
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-emerald-800/80 cursor-pointer text-xs font-bold text-emerald-300 select-none">
+              <input type="checkbox" id="layerNormal" checked class="accent-emerald-500 w-3.5 h-3.5" />
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+              <span>Lama Active (<span id="cntLayerNormal">0</span>)</span>
+            </label>
+
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 cursor-pointer text-xs font-semibold text-slate-400 select-none">
+              <input type="checkbox" id="layerInactive" checked class="accent-slate-500 w-3.5 h-3.5" />
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></span>
+              <span>Inactive (<span id="cntLayerInactive">0</span>)</span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 cursor-pointer text-xs font-semibold text-slate-200 select-none">
+              <input type="checkbox" id="toggleRadiusCircles" checked class="accent-emerald-500 w-3.5 h-3.5" />
+              <span>Lingkaran Radius</span>
+            </label>
+
+            <button type="button" id="btnFitMapBounds" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+              <i class="fa-solid fa-expand mr-1"></i>Zoom Semua Titik
+            </button>
+          </div>
+        </div>
+
+        <!-- Performance Notice for Large Datasets -->
+        <div id="mapRenderNotice" class="hidden bg-amber-950/60 border border-amber-700/70 rounded-xl px-3.5 py-2 text-xs text-amber-200">
+          <i class="fa-solid fa-gauge-high mr-1.5 text-amber-400"></i><span id="mapRenderNoticeText"></span>
+        </div>
+
+        <!-- Offline Fallback Notice if Leaflet CDN blocked -->
+        <div id="mapOfflineFallback" class="hidden bg-slate-950 border border-slate-700 rounded-2xl p-6 text-center space-y-2">
+          <i class="fa-solid fa-wifi text-3xl text-amber-400"></i>
+          <h4 class="text-sm font-bold text-white">Peta Interaktif Offline / CDN Tidak Terjangkau</h4>
+          <p class="text-xs text-slate-400">Gunakan panel <strong>"Daftar Titik Menumpuk (1 Titik Alert)"</strong> di samping/bawah untuk membuka koordinat langsung di aplikasi Google Maps HP Anda.</p>
+        </div>
+
+        <!-- Map + Alert Inspector Split Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Map Container -->
+          <div id="mapWrapper" class="lg:col-span-8 xl:col-span-9 relative rounded-2xl overflow-hidden border border-slate-700 bg-slate-950">
+            <div id="outletMap" class="w-full h-[460px] sm:h-[580px] z-10"></div>
+          </div>
+
+          <!-- Side / Bottom Alert Inspector Panel -->
+          <div class="lg:col-span-4 xl:col-span-3 flex flex-col bg-slate-950 rounded-2xl border border-slate-800 h-[460px] sm:h-[580px]">
+            <div class="p-3.5 border-b border-slate-800 bg-slate-900/90 rounded-t-2xl">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5">
+                  <i class="fa-solid fa-bell text-rose-500"></i>
+                  <span>Daftar Titik Menumpuk (1 Titik Alert)</span>
+                </h3>
+                <span id="sidebarAlertTotal" class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-xs font-extrabold">0</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Klik item untuk zoom ke koordinat & buka Google Maps</p>
+            </div>
+
+            <div id="alertSidebarList" class="flex-1 overflow-y-auto p-2.5 space-y-2">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB 2: ANALYTICS (CUSTOM LIGHTWEIGHT CHART + SKH & MUH TABLES)    -->
+      <!-- ================================================================= -->
+      <div id="tabSummary" class="tab-panel hidden p-3.5 sm:p-5 space-y-6">
+        <!-- Lightweight Custom Canvas Stacked Bar Chart -->
+        <div class="bg-slate-950/70 rounded-2xl border border-slate-800 p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-white">Grafik Tren Outlet Baru & Titik Menumpuk</h3>
+              <p class="text-xs text-slate-400">Perbandingan outlet aman vs outlet menumpuk (Alert) berdasarkan Week atau Hari</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl bg-slate-900 border border-slate-700 p-1">
+                <button type="button" id="btnChartByWeek" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold transition">
+                  Tren Per Week
+                </button>
+                <button type="button" id="btnChartByDay" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white text-xs font-bold transition">
+                  Tren Per Hari
+                </button>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] font-semibold px-2">
+                <span class="flex items-center gap-1 text-cyan-300"><span class="w-2.5 h-2.5 rounded-xs bg-cyan-500 inline-block"></span>Normal / Aman</span>
+                <span class="flex items-center gap-1 text-rose-400"><span class="w-2.5 h-2.5 rounded-xs bg-rose-500 inline-block"></span>Menumpuk (Alert)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative w-full h-64 sm:h-72 bg-slate-900/60 rounded-xl border border-slate-800/80 p-2">
+            <canvas id="trendCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- Rekapitulasi Per SKH -->
+        <div>
+          <div class="mb-3">
+            <h3 class="text-sm sm:text-base font-extrabold text-white">Rekapitulasi Per SKH</h3>
+            <p class="text-xs text-slate-400">Klik baris SKH mana saja untuk memfilter seluruh dashboard ke wilayah SKH tersebut</p>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-950 text-slate-300 border-b border-slate-800 text-[11px] uppercase tracking-wider">
+                  <th class="py-3 px-3.5 font-bold">SKH Name</th>
+                  <th class="py-3 px-3 text-right font-bold">Total Outlet</th>
+                  <th class="py-3 px-3 text-right font-bold text-cyan-400">Buatan Baru</th>
+                  <th class="py-3 px-3 text-right font-bold text-amber-400">Titik Menumpuk</th>
+                  <th class="py-3 px-3 text-right font-bold text-rose-400">Outlet Menumpuk</th>
+                  <th class="py-3 px-3 text-right font-bold text-rose-300">Alert Baru+Menumpuk</th>
+                  <th class="py-3 px-3.5 text-right font-bold">% Anomali</th>
+                </tr>
+              </thead>
+              <tbody id="skhSummaryBody" class="divide-y divide-slate-800/80 bg-slate-900">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Rekapitulasi Per MUH (Sales) -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-white">Rekapitulasi Per MUH (Sales)</h3>
+              <p class="text-xs text-slate-400">Diurutkan otomatis berdasarkan jumlah Alert Menumpuk terbanyak</p>
+            </div>
+            <div class="relative w-full sm:w-72">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+              <input type="text" id="searchMuhTable" placeholder="Cari nama MUH atau SKH..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-800 max-h-[460px]">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-slate-950 text-slate-300 border-b border-slate-800 text-[11px] uppercase tracking-wider">
+                  <th class="py-3 px-3.5 font-bold">MUH Name</th>
+                  <th class="py-3 px-3 font-bold">SKH Induk</th>
+                  <th class="py-3 px-3 text-right font-bold">Total Outlet</th>
+                  <th class="py-3 px-3 text-right font-bold text-cyan-400">Buatan Baru</th>
+                  <th class="py-3 px-3 text-right font-bold text-amber-400">Titik Menumpuk</th>
+                  <th class="py-3 px-3 text-right font-bold text-rose-400">Outlet Menumpuk</th>
+                  <th class="py-3 px-3 text-right font-bold text-rose-300">Alert Baru+Menumpuk</th>
+                  <th class="py-3 px-3.5 text-center font-bold">Status Risiko</th>
+                </tr>
+              </thead>
+              <tbody id="muhSummaryBody" class="divide-y divide-slate-800/80 bg-slate-900">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB 3: DETAIL KLASTER ALERT & TABEL OUTLET TERFILTER              -->
+      <!-- ================================================================= -->
+      <div id="tabDetails" class="tab-panel hidden p-3.5 sm:p-5 space-y-6">
+        <!-- Klaster Alert Table -->
+        <div>
+          <div class="mb-3">
+            <h3 class="text-sm sm:text-base font-extrabold text-rose-400 flex items-center gap-2">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <span>Daftar Klaster Titik Menumpuk (1 Titik Alert)</span>
+            </h3>
+            <p class="text-xs text-slate-400">Menampilkan koordinat dengan ≥ <span id="lblClusterMin">2</span> outlet dalam radius <span id="lblClusterRadius">5</span> meter</p>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-rose-900/60 max-h-[380px]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-rose-950/90 text-rose-200 border-b border-rose-800/80 text-[11px] uppercase tracking-wider">
+                  <th class="py-3 px-3 font-bold">#</th>
+                  <th class="py-3 px-3 font-bold">Koordinat (Lat, Lon)</th>
+                  <th class="py-3 px-3 font-bold">Wilayah</th>
+                  <th class="py-3 px-3 text-center font-bold">Jml Outlet</th>
+                  <th class="py-3 px-3 text-center font-bold">Baru</th>
+                  <th class="py-3 px-3 font-bold">SKH & MUH Terlibat</th>
+                  <th class="py-3 px-3 font-bold">Daftar Outlet</th>
+                  <th class="py-3 px-3 text-center font-bold">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="clusterTableBody" class="divide-y divide-slate-800 bg-slate-900">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Paginated Filtered Outlets Table -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-white">Data Outlet Terfilter</h3>
+              <p class="text-xs text-slate-400">Total <span id="outletTableInfo">0</span> outlet sesuai filter aktif</p>
+            </div>
+            <div class="relative w-full sm:w-80">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+              <input type="text" id="searchOutletInput" placeholder="Cari nama outlet, kode, MUH, barcode..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-950 text-slate-300 border-b border-slate-800 text-[11px] uppercase tracking-wider">
+                  <th class="py-2.5 px-3 font-bold">Kode & Nama Outlet</th>
+                  <th class="py-2.5 px-3 font-bold">SKH / MUH</th>
+                  <th class="py-2.5 px-3 font-bold">Status</th>
+                  <th class="py-2.5 px-3 font-bold">Created Date & Week</th>
+                  <th class="py-2.5 px-3 font-bold">Cycle / Visit</th>
+                  <th class="py-2.5 px-3 font-bold">Koordinat GPS</th>
+                  <th class="py-2.5 px-3 font-bold">Status Tumpukan</th>
+                  <th class="py-2.5 px-3 text-center font-bold">Peta</th>
+                </tr>
+              </thead>
+              <tbody id="outletTableBody" class="divide-y divide-slate-800/80 bg-slate-900">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs text-slate-400">
+            <div id="paginationSummary">Halaman 1 dari 1</div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnPrevPage" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 disabled:opacity-40 font-bold">
+                &larr; Sebelumnya
+              </button>
+              <button type="button" id="btnNextPage" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 disabled:opacity-40 font-bold">
+                Berikutnya &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. REALISTIC PRELOADED SAMPLE DATA (45 KEBUMEN EDI OUTLETS WITH STACKS)
+     * =========================================================================
+     */
+    const SAMPLE_EDI_OUTLETS = [
+      // Stacked Cluster 1: Kutowinangun (-7.70438, 109.74244) - High Risk Baru + Menumpuk
+      { skhId: 'SKH03', skhName: 'SKH KUTOWINANGUN', muhId: 'MUH301', muhName: 'RIAN HIDAYAT', outletCode: 'EDI-770101', outletName: 'TOKO KULON KALI', customerStatus: 'ACTIVE', createdDate: '2026-12-15', createdWeek: 51, channelName: 'RETAIL TRADISIONAL', cycle: 'C1', visitDay: 'SELASA', gpsAddress: 'Jalan Raya, Tanjungsari, Kecamatan Kutowinangun, Jawa Tengah, 54393', subdistrict: 'KUTOWINANGUN', village: 'TANJUNGSARI', lat: -7.70438, lon: 109.74244, phone: '081227100101', barcode: 'BC-770101', omzetYtd: 1250000, ftoYtd: 3 },
+      { skhId: 'SKH03', skhName: 'SKH KUTOWINANGUN', muhId: 'MUH301', muhName: 'RIAN HIDAYAT', outletCode: 'EDI-770102', outletName: 'TOKO PAK JATMIKO', customerStatus: 'ACTIVE', createdDate: '2026-12-15', createdWeek: 51, channelName: 'WARUNG KELONTONG', cycle: 'C1', visitDay: 'SELASA', gpsAddress: 'Jalan Raya, Tanjungsari, Kecamatan Kutowinangun, Jawa Tengah, 54393', subdistrict: 'KUTOWINANGUN', village: 'TANJUNGSARI', lat: -7.70438, lon: 109.74244, phone: '081227100102', barcode: 'BC-770102', omzetYtd: 0, ftoYtd: 0 },
+      { skhId: 'SKH03', skhName: 'SKH KUTOWINANGUN', muhId: 'MUH301', muhName: 'RIAN HIDAYAT', outletCode: 'EDI-770103', outletName: 'TOKO BU JATMIKO', customerStatus: 'ACTIVE', createdDate: '2026-12-15', createdWeek: 51, channelName: 'WARUNG KELONTONG', cycle: 'C1', visitDay: 'SELASA', gpsAddress: 'Jalan Raya, Tanjungsari, Kecamatan Kutowinangun, Jawa Tengah, 54393', subdistrict: 'KUTOWINANGUN', village: 'TANJUNGSARI', lat: -7.70439, lon: 109.74245, phone: '081227100103', barcode: 'BC-770103', omzetYtd: 0, ftoYtd: 0 },
+      { skhId: 'SKH03', skhName: 'SKH KUTOWINANGUN', muhId: 'MUH302', muhName: 'SLAMET RIYADI', outletCode: 'EDI-770104', outletName: 'TOKO PAK AGUS', customerStatus: 'ACTIVE', createdDate: '2026-12-10', createdWeek: 50, channelName: 'SEMI GROSIR', cycle: 'C2', visitDay: 'KAMIS', gpsAddress: 'Jalan Raya, Tanjungsari, Kecamatan Kutowinangun, Jawa Tengah, 54393', subdistrict: 'KUTOWINANGUN', village: 'TANJUNGSARI', lat: -7.70438, lon: 109.74244, phone: '081227100104', barcode: 'BC-770104', omzetYtd: 4800000, ftoYtd: 8 },
+
+      // Stacked Cluster 2: SKH PREMBUN (-7.72011, 109.79321) - 5 outlets stacked
+      { skhId: 'SKH01', skhName: 'SKH PREMBUN', muhId: 'MUH101', muhName: 'AGUS SETIAWAN', outletCode: 'EDI-770201', outletName: 'WARUNG BAROKAH PREMBUN', customerStatus: 'ACTIVE', createdDate: '2026-12-15', createdWeek: 51, channelName: 'WARUNG KELONTONG', cycle: 'C1', visitDay: 'SENIN', gpsAddress: 'Jl. Raya Prembun No. 14, Kabekelan, Prembun', subdistrict: 'PREMBUN', village: 'KABEKELAN', lat: -7.72011, lon: 109.79321, phone: '081328100201', barcode: 'BC-770201', omzetYtd: 0, ftoYtd: 0 },
+      { skhId: 'SKH01', skhName: 'SKH PREMBUN', muhId: 'MUH101', muhName: 'AGUS SETIAWAN', outletCode: 'EDI-770202', outletName: 'KIOS BU SITI KABEKELAN', customerStatus: 'ACTIVE', createdDate: '2026-12-15', createdWeek: 51, channelName: 'WARUNG KELONTONG', cycle: 'C1', visitDay: 'SENIN', gpsAddress: 'Jl. Raya Prembun No. 14, Kabekelan, Prembun', subdistrict: 'PREMBUN', village: 'KABEKELAN', lat: -7.72011, lon: 109.79321, phone: '081328100202', barcode: 'BC-770202', omzetYtd: 0, ftoYtd: 0 },
+      { skhId: 'SKH01', skhName: 'SKH PREMBUN', muhId: 'MUH101', muhName: 'AGUS SETIAWAN', outletCode: 'EDI-770203', outletName: 'SRC MAKMUR PREMBUN', customerStatus: 'ACTIVE', createdDate: '2026-12-14', createdWeek: 51, channelName: 'RETAIL TRADISIONAL', cycle: 'C1', visitDay: 'SENIN', gpsAddress: 'Jl. Raya Prembun No. 14, Kabekelan, Prembun', subdistrict: 'PREMBUN', village: 'KABEKELAN', lat: -7.72012, lon: 109.79322, phone: '081328100203', barcode: 'BC-770203', omzetYtd: 750000, ftoYtd: 2 },
+      { skhId: 'SKH01', skhName: 'SKH PREMBUN', muhId: 'MUH102', muhName: 'BUDI SANTOSO', outletCode: 'EDI-770204', outletName: 'TOKO BERKAH JAYA', customerStatus: 'ACTIVE', createdDate: '2026-11-26', createdWeek: 48, channelName: 'GROSIR', cycle: 'C2', visitDay: 'RABU', gpsAddress: 'Jl. Raya Prembun No. 14, Kabekelan, Prembun', subdistrict: 'PREMBUN', village: 'KABEKELAN', lat: -7.72011, lon: 109.79321, phone: '081328100204', barcode: 'BC-770204', omzetYtd: 18500000, ftoYtd: 14 },
+
+      // Stacked Cluster 3: SKH GOMBONG (-7.60542, 109.51289) - 4 outlets stacked
+      { skhId: 'SKH02', skhName: 'SKH GOMBONG', muhId: 'MUH201', muhName: 'IRFAN HAKIM', outletCode: 'EDI-770301', outletName: 'TOKO SEJAHTERA GOMBONG', customerStatus: 'ACTIVE', createdDate: '2026-12-15', createdWeek: 51, channelName: 'SEMI GROSIR', cycle: 'C1', visitDay: 'SELASA', gpsAddress: 'Jl. Yos Sudarso, Wonokriyo, Gombong', subdistrict: 'GOMBONG', village: 'WONOKRIYO', lat: -7.60542, lon: 109.51289, phone: '085729100301', barcode: 'BC-770301', omzetYtd: 0, ftoYtd: 0 },
+      { skhId: 'SKH02', skhName: 'SKH GOMBONG', muhId: 'MUH201', muhName: 'IRFAN HAKIM', outletCode: 'EDI-770302', outletName: 'WARUNG MBAK YUNI', customerStatus: 'ACTIVE', createdDate: '2026-12-15', createdWeek: 51, channelName: 'WARUNG KELONTONG', cycle: 'C1', visitDay: 'SELASA', gpsAddress: 'Jl. Yos Sudarso, Wonokriyo, Gombong', subdistrict: 'GOMBONG', village: 'WONOKRIYO', lat: -7.60542, lon: 109.51289, phone: '085729100302', barcode: 'BC-770302', omzetYtd: 0, ftoYtd: 0 },
+      { skhId: 'SKH02', skhName: 'SKH GOMBONG', muhId: 'MUH202', muhName: 'JOKO SUSILO', outletCode: 'EDI-770303', outletName: 'TOKO LANCAR REJEKI', customerStatus: 'ACTIVE', createdDate: '2026-12-13', createdWeek: 51, channelName: 'RETAIL TRADISIONAL', cycle: 'C2', visitDay: 'JUMAT', gpsAddress: 'Jl. Yos Sudarso, Wonokriyo, Gombong', subdistrict: 'GOMBONG', village: 'WONOKRIYO', lat: -7.60543, lon: 109.51290, phone: '085729100303', barcode: 'BC-770303', omzetYtd: 920000, ftoYtd: 2 },
+
+      // Stacked Cluster 4: SKH KEBUMEN KOTA (-7.67054, 109.65981) - 4 outlets stacked
+      { skhId: 'SKH04', skhName: 'SKH KEBUMEN KOTA', muhId: 'MUH401', muhName: 'WAHYU HIDAYAT', outletCode: 'EDI-770401', outletName: 'SRC KUTOSARI MART', customerStatus: 'ACTIVE', createdDate: '2026-12-14', createdWeek: 51, channelName: 'MINIMARKET LOKAL', cycle: 'C1', visitDay: 'KAMIS', gpsAddress: 'Jl. Pemuda No. 45, Kutosari, Kebumen', subdistrict: 'KEBUMEN', village: 'KUTOSARI', lat: -7.67054, lon: 109.65981, phone: '081920100401', barcode: 'BC-770401', omzetYtd: 1400000, ftoYtd: 3 },
+      { skhId: 'SKH04', skhName: 'SKH KEBUMEN KOTA', muhId: 'MUH401', muhName: 'WAHYU HIDAYAT', outletCode: 'EDI-770402', outletName: 'WARUNG BU PARTI', customerStatus: 'ACTIVE', createdDate: '2026-12-14', createdWeek: 51, channelName: 'WARUNG KELONTONG', cycle: 'C1', visitDay: 'KAMIS', gpsAddress: 'Jl. Pemuda No. 45, Kutosari, Kebumen', subdistrict: 'KEBUMEN', village: 'KUTOSARI', lat: -7.67054, lon: 109.65981, phone: '081920100402', barcode: 'BC-770402', omzetYtd: 0, ftoYtd: 0 },
+      { skhId: 'SKH04', skhName: 'SKH KEBUMEN KOTA', muhId: 'MUH401', muhName: 'WAHYU HIDAYAT', outletCode: 'EDI-770403', outletName: 'KIOS MAS DIMAS', customerStatus: 'ACTIVE', createdDate: '2026-12-14', createdWeek: 51, channelName: 'WARUNG KELONTONG', cycle: 'C1', visitDay: 'KAMIS', gpsAddress: 'Jl. Pemuda No. 45, Kutosari, Kebumen', subdistrict: 'KEBUMEN', village: 'KUTOSARI', lat: -7.67055, lon: 109.65982, phone: '081920100403', barcode: 'BC-770403', omzetYtd: 0, ftoYtd: 0 },
+
+      // Stacked Cluster 5: Old Stacked Cluster in SKH PURWONEGORO (-7.45198, 109.63041)
+      { skhId: 'SKH05', skhName: 'SKH PURWONEGORO', muhId: 'MUH501', muhName: 'ERWIN SUSANTO', outletCode: 'EDI-770501', outletName: 'TOKO MERDEN UTAMA', customerStatus: 'ACTIVE', createdDate: '2026-11-25', createdWeek: 48, channelName: 'GROSIR', cycle: 'C1', visitDay: 'SENIN', gpsAddress: 'Jl. Raya Merden, Purwonegoro', subdistrict: 'PURWONEGORO', village: 'MERDEN', lat: -7.45198, lon: 109.63041, phone: '082133100501', barcode: 'BC-770501', omzetYtd: 24500000, ftoYtd: 19 },
+      { skhId: 'SKH05', skhName: 'SKH PURWONEGORO', muhId: 'MUH501', muhName: 'ERWIN SUSANTO', outletCode: 'EDI-770502', outletName: 'WARUNG BU SRI MERDEN', customerStatus: 'ACTIVE', createdDate: '2026-11-27', createdWeek: 48, channelName: 'WARUNG KELONTONG', cycle: 'C1', visitDay: 'SENIN', gpsAddress: 'Jl. Raya Merden, Purwonegoro', subdistrict: 'PURWONEGORO', village: 'MERDEN', lat: -7.45198, lon: 109.63041, phone: '082133100502', barcode: 'BC-770502', omzetYtd: 6300000, ftoYtd: 11 },
+
+      // Normal & Safe New Outlets across all 6 SKH (29 outlets)
+      { skhId: 'SKH01', skhName: 'SKH PREMBUN', muhId: 'MUH102', muhName: 'BUDI SANTOSO', outletCode: 'EDI-770601', outletName: 'TOKO TERSOBO MANDIRI', customerStatus: 'ACTIVE', createdDate: '2026-12-15', createdWeek: 51, channelName: 'RETAIL TRADISIONAL', cycle: 'C1', visitDay: 'SELASA', gpsAddress: 'Desa Tersobo RT 01/02, Prembun', subdistrict: 'PREMBUN', village: 'TERSOBO', lat: -7.72850, lon: 109.79910, phone: '081328100601', barcode: 'BC-770601', omzetYtd: 850000, ftoYtd: 2 },
+      { skhId: 'SKH01', skhName: 'SKH PREMBUN', muhId: 'MUH103', muhName: 'DEDI KURNIAWAN', outletCode: 'EDI-770602', outletName: 'WARUNG BONOROWO JAYA', customerStatus: 'ACTIVE', createdDate: '2026-12-12', createdWeek: 50, channelName: 'WARUNG KELONTONG', cycle: 'C2', visitDay: 'KAMIS', gpsAddress: 'Desa Bonjokkidul, Bonorowo', subdistrict: 'BONOROWO', village: 'BONJOKKIDUL', lat: -7.74120, lon: 109.78240, phone: '081328100602', barcode: 'BC-770602', omzetYtd: 3200000, ftoYtd: 6 },
+      { skhId: 'SKH01', skhName: 'SKH PREMBUN', muhId: 'MUH103', muhName: 'DEDI KURNIAWAN', outletCode: 'EDI-770603', outletName: 'TOKO MIRIT PESISIR', customerStatus: 'ACTIVE', createdDate: '2026-12-03', createdWeek: 49, channelName: 'SEMI GROSIR', cycle: 'C1', visitDay: 'JUMAT', gpsAddress: 'Jl. Daendels Mirit, Kebumen', subdistrict: 'MIRIT', village: 'MIRIT', lat: -7.76840, lon: 109.76520, phone: '081328100603', barcode: 'BC-770603', omzetYtd: 9100000, ftoYtd: 12 },
+      { skhId: 'SKH01', skhName: 'SKH PREMBUN', muhId: 'MUH101', muhName: 'AGUS SETIAWAN', outletCode: 'EDI-770604', outletName: 'KIOS PADURESO', customerStatus: 'INACTIVE', createdDate: '2026-11-26', createdWeek: 48, channelName: 'WARUNG KELONTONG', cycle: 'C2', visitDay: 'SABTU', gpsAddress: 'Desa Merden, Padureso', subdistrict: 'PADURESO', village: 'MERDEN', lat: -7.67410, lon: 109.79850, phone: '081328100604', barcode: 'BC-770604', omzetYtd: 450000, ftoYtd: 1 },
+
+      { skhId: 'SKH02', skhName: 'SKH GOMBONG', muhId: 'MUH202', muhName: 'JOKO SUSILO', outletCode: 'EDI-770605', outletName: 'TOKO SEMPOR INDAH', customerStatus: 'ACTIVE', createdDate: '2026-12-15', createdWeek: 51, channelName: 'RETAIL TRADISIONAL', cycle: 'C1', visitDay: 'RABU', gpsAddress: 'Jl. Waduk Sempor, Semondo', subdistrict: 'SEMPOR', village: 'SEMONDO', lat: -7.58210, lon: 109.49120, phone: '085729100605', barcode: 'BC-770605', omzetYtd: 1100000, ftoYtd: 2 },
+      { skhId: 'SKH02', skhName: 'SKH GOMBONG', muhId: 'MUH203', muhName: 'KURNIAWAN SAPUTRA', outletCode: 'EDI-770606', outletName: 'SRC KUWARASAN', customerStatus: 'ACTIVE', createdDate: '2026-12-09', createdWeek: 50, channelName: 'MINIMARKET LOKAL', cycle: 'C1', visitDay: 'KAMIS', gpsAddress: 'Jl. Raya Kuwarasan, Banjarsari', subdistrict: 'KUWARASAN', village: 'BANJARSARI', lat: -7.64890, lon: 109.52410, phone: '085729100606', barcode: 'BC-770606', omzetYtd: 7400000, ftoYtd: 9 },
+      { skhId: 'SKH02', skhName: 'SKH GOMBONG', muhId: 'MUH203', muhName: 'KURNIAWAN SAPUTRA', outletCode: 'EDI-770607', outletName: 'WARUNG BUAYAN', customerStatus: 'ACTIVE', createdDate: '2026-12-02', createdWeek: 49, channelName: 'WARUNG KELONTONG', cycle: 'C2', visitDay: 'JUMAT', gpsAddress: 'Desa Jatinegara, Buayan', subdistrict: 'BUAYAN', village: 'JATINEGARA', lat: -7.68920, lon: 109.47650, phone: '085729100607', barcode: 'BC-770607', omzetYtd: 5100000, ftoYtd: 7 },
+      { skhId: 'SKH02', skhName: 'SKH GOMBONG', muhId: 'MUH201', muhName: 'IRFAN HAKIM', outletCode: 'EDI-770608', outletName: 'TOKO ROWOKELE LAMA', customerStatus: 'INACTIVE', createdDate: '2026-11-28', createdWeek: 48, channelName: 'WARUNG KELONTONG', cycle: 'C2', visitDay: 'SENIN', gpsAddress: 'Desa Rowokele, Kebumen', subdistrict: 'ROWOKELE', village: 'ROWOKELE', lat: -7.60120, lon: 109.44210, phone: '085729100608', barcode: 'BC-770608', omzetYtd: 0, ftoYtd: 0 },
+
+      { skhId: 'SKH03', skhName: 'SKH KUTOWINANGUN', muhId: 'MUH302', muhName: 'SLAMET RIYADI', outletCode: 'EDI-770609', outletName: 'TOKO LUNDONG BARU', customerStatus: 'ACTIVE', createdDate: '2026-12-15', createdWeek: 51, channelName: 'RETAIL TRADISIONAL', cycle: 'C1', visitDay: 'SENIN', gpsAddress: 'Desa Lundong, Kutowinangun', subdistrict: 'KUTOWINANGUN', village: 'LUNDONG', lat: -7.71420, lon: 109.73110, phone: '081227100609', barcode: 'BC-770609', omzetYtd: 600000, ftoYtd: 1 },
+      { skhId: 'SKH03', skhName: 'SKH KUTOWINANGUN', muhId: 'MUH303', muhName: 'TAUFIK ISMAIL', outletCode: 'EDI-770610', outletName: 'WARUNG AMBAL RESMI', customerStatus: 'ACTIVE', createdDate: '2026-12-11', createdWeek: 50, channelName: 'WARUNG KELONTONG', cycle: 'C1', visitDay: 'RABU', gpsAddress: 'Jl. Daendels Ambal, Babadsari', subdistrict: 'AMBAL', village: 'BABADSARI', lat: -7.77210, lon: 109.71450, phone: '081227100610', barcode: 'BC-770610', omzetYtd: 4200000, ftoYtd: 6 },
+      { skhId: 'SKH03', skhName: 'SKH KUTOWINANGUN', muhId: 'MUH303', muhName: 'TAUFIK ISMAIL', outletCode: 'EDI-770611', outletName: 'TOKO PONCOWARNO', customerStatus: 'ACTIVE', createdDate: '2026-12-04', createdWeek: 49, channelName: 'SEMI GROSIR', cycle: 'C2', visitDay: 'JUMAT', gpsAddress: 'Desa Korowelang, Poncowarno', subdistrict: 'PONCOWARNO', village: 'KOROWELANG', lat: -7.66950, lon: 109.74920, phone: '081227100611', barcode: 'BC-770611', omzetYtd: 11200000, ftoYtd: 13 },
+      { skhId: 'SKH03', skhName: 'SKH KUTOWINANGUN', muhId: 'MUH301', muhName: 'RIAN HIDAYAT', outletCode: 'EDI-770612', outletName: 'KIOS ALIAN', customerStatus: 'ACTIVE', createdDate: '2026-11-29', createdWeek: 48, channelName: 'WARUNG KELONTONG', cycle: 'C2', visitDay: 'SABTU', gpsAddress: 'Jl. Pemandian Krakal, Alian', subdistrict: 'ALIAN', village: 'KRAKAL', lat: -7.61980, lon: 109.69840, phone: '081227100612', barcode: 'BC-770612', omzetYtd: 8900000, ftoYtd: 10 },
+
+      { skhId: 'SKH04', skhName: 'SKH KEBUMEN KOTA', muhId: 'MUH402', muhName: 'YUSUF EFFENDI', outletCode: 'EDI-770613', outletName: 'TOKO PANJER MAKMUR', customerStatus: 'ACTIVE', createdDate: '2026-12-15', createdWeek: 51, channelName: 'GROSIR', cycle: 'C1', visitDay: 'SELASA', gpsAddress: 'Kelurahan Panjer, Kebumen', subdistrict: 'KEBUMEN', village: 'PANJER', lat: -7.67950, lon: 109.66820, phone: '081920100613', barcode: 'BC-770613', omzetYtd: 3500000, ftoYtd: 4 },
+      { skhId: 'SKH04', skhName: 'SKH KEBUMEN KOTA', muhId: 'MUH402', muhName: 'YUSUF EFFENDI', outletCode: 'EDI-770614', outletName: 'WARUNG BUMIREJO', customerStatus: 'ACTIVE', createdDate: '2026-12-08', createdWeek: 50, channelName: 'WARUNG KELONTONG', cycle: 'C1', visitDay: 'RABU', gpsAddress: 'Kelurahan Bumirejo, Kebumen', subdistrict: 'KEBUMEN', village: 'BUMIREJO', lat: -7.66420, lon: 109.65410, phone: '081920100614', barcode: 'BC-770614', omzetYtd: 5400000, ftoYtd: 8 },
+      { skhId: 'SKH04', skhName: 'SKH KEBUMEN KOTA', muhId: 'MUH403', muhName: 'ZAINAL ABIDIN', outletCode: 'EDI-770615', outletName: 'TOKO KLIRONG JAYA', customerStatus: 'ACTIVE', createdDate: '2026-12-01', createdWeek: 49, channelName: 'RETAIL TRADISIONAL', cycle: 'C2', visitDay: 'KAMIS', gpsAddress: 'Desa Klegenrejo, Klirong', subdistrict: 'KLIRONG', village: 'KLEGENREJO', lat: -7.71850, lon: 109.62140, phone: '081920100615', barcode: 'BC-770615', omzetYtd: 9800000, ftoYtd: 11 },
+      { skhId: 'SKH04', skhName: 'SKH KEBUMEN KOTA', muhId: 'MUH403', muhName: 'ZAINAL ABIDIN', outletCode: 'EDI-770616', outletName: 'KIOS BULUSPESANTREN', customerStatus: 'INACTIVE', createdDate: '2026-11-24', createdWeek: 48, channelName: 'WARUNG KELONTONG', cycle: 'C2', visitDay: 'JUMAT', gpsAddress: 'Desa Bocor, Buluspesantren', subdistrict: 'BULUSPESANTREN', village: 'BOCOR', lat: -7.74180, lon: 109.67120, phone: '081920100616', barcode: 'BC-770616', omzetYtd: 1200000, ftoYtd: 2 },
+
+      { skhId: 'SKH05', skhName: 'SKH PURWONEGORO', muhId: 'MUH502', muhName: 'FERI IRAWAN', outletCode: 'EDI-770617', outletName: 'TOKO KALIPELUS BARU', customerStatus: 'ACTIVE', createdDate: '2026-12-15', createdWeek: 51, channelName: 'RETAIL TRADISIONAL', cycle: 'C1', visitDay: 'SELASA', gpsAddress: 'Desa Kalipelus, Purwonegoro', subdistrict: 'PURWONEGORO', village: 'KALIPELUS', lat: -7.44120, lon: 109.61980, phone: '082133100617', barcode: 'BC-770617', omzetYtd: 950000, ftoYtd: 2 },
+      { skhId: 'SKH05', skhName: 'SKH PURWONEGORO', muhId: 'MUH502', muhName: 'FERI IRAWAN', outletCode: 'EDI-770618', outletName: 'WARUNG MANDIRAJA', customerStatus: 'ACTIVE', createdDate: '2026-12-10', createdWeek: 50, channelName: 'WARUNG KELONTONG', cycle: 'C1', visitDay: 'KAMIS', gpsAddress: 'Jl. Raya Mandiraja, Banjarnegara', subdistrict: 'MANDIRAJA', village: 'MANDIRAJA KULON', lat: -7.46850, lon: 109.52140, phone: '082133100618', barcode: 'BC-770618', omzetYtd: 6100000, ftoYtd: 9 },
+      { skhId: 'SKH05', skhName: 'SKH PURWONEGORO', muhId: 'MUH503', muhName: 'GALIH PERKASA', outletCode: 'EDI-770619', outletName: 'TOKO BAWANG SEJAHTERA', customerStatus: 'ACTIVE', createdDate: '2026-12-03', createdWeek: 49, channelName: 'SEMI GROSIR', cycle: 'C2', visitDay: 'JUMAT', gpsAddress: 'Desa Mantrianom, Bawang', subdistrict: 'BAWANG', village: 'MANTRIANOM', lat: -7.40210, lon: 109.64850, phone: '082133100619', barcode: 'BC-770619', omzetYtd: 14200000, ftoYtd: 15 },
+
+      { skhId: 'SKH06', skhName: 'SKH PEJAGOAN', muhId: 'MUH601', muhName: 'LUTFI HAKIM', outletCode: 'EDI-770620', outletName: 'TOKO KEDAWUNG PEJAGOAN', customerStatus: 'ACTIVE', createdDate: '2026-12-15', createdWeek: 51, channelName: 'RETAIL TRADISIONAL', cycle: 'C1', visitDay: 'SENIN', gpsAddress: 'Desa Kedawung, Pejagoan', subdistrict: 'PEJAGOAN', village: 'KEDAWUNG', lat: -7.65890, lon: 109.64120, phone: '087837100620', barcode: 'BC-770620', omzetYtd: 1300000, ftoYtd: 3 },
+      { skhId: 'SKH06', skhName: 'SKH PEJAGOAN', muhId: 'MUH601', muhName: 'LUTFI HAKIM', outletCode: 'EDI-770621', outletName: 'WARUNG SRUWENG', customerStatus: 'ACTIVE', createdDate: '2026-12-11', createdWeek: 50, channelName: 'WARUNG KELONTONG', cycle: 'C1', visitDay: 'RABU', gpsAddress: 'Desa Giwangretno, Sruweng', subdistrict: 'SRUWENG', village: 'GIWANGRETNO', lat: -7.63840, lon: 109.59120, phone: '087837100621', barcode: 'BC-770621', omzetYtd: 4900000, ftoYtd: 7 },
+      { skhId: 'SKH06', skhName: 'SKH PEJAGOAN', muhId: 'MUH602', muhName: 'PANJI KUSUMA', outletCode: 'EDI-770622', outletName: 'SRC KARANGANYAR', customerStatus: 'ACTIVE', createdDate: '2026-12-05', createdWeek: 49, channelName: 'MINIMARKET LOKAL', cycle: 'C2', visitDay: 'KAMIS', gpsAddress: 'Jl. Revolusi, Karanganyar', subdistrict: 'KARANGANYAR', village: 'KARANGANYAR', lat: -7.62950, lon: 109.57410, phone: '087837100622', barcode: 'BC-770622', omzetYtd: 15800000, ftoYtd: 16 },
+      { skhId: 'SKH06', skhName: 'SKH PEJAGOAN', muhId: 'MUH602', muhName: 'PANJI KUSUMA', outletCode: 'EDI-770623', outletName: 'TOKO ADIMULYO', customerStatus: 'INACTIVE', createdDate: '2026-11-26', createdWeek: 48, channelName: 'WARUNG KELONTONG', cycle: 'C2', visitDay: 'SABTU', gpsAddress: 'Desa Adikarto, Adimulyo', subdistrict: 'ADIMULYO', village: 'ADIKARTO', lat: -7.67450, lon: 109.57890, phone: '087837100623', barcode: 'BC-770623', omzetYtd: 800000, ftoYtd: 1 },
+      { skhId: 'SKH06', skhName: 'SKH PEJAGOAN', muhId: 'MUH601', muhName: 'LUTFI HAKIM', outletCode: 'EDI-770624', outletName: 'TOKO LOGEDE', customerStatus: 'ACTIVE', createdDate: '2026-12-14', createdWeek: 51, channelName: 'WARUNG KELONTONG', cycle: 'C1', visitDay: 'SELASA', gpsAddress: 'Desa Logede, Pejagoan', subdistrict: 'PEJAGOAN', village: 'LOGEDE', lat: -7.65120, lon: 109.63450, phone: '087837100624', barcode: 'BC-770624', omzetYtd: 400000, ftoYtd: 1 },
+      { skhId: 'SKH03', skhName: 'SKH KUTOWINANGUN', muhId: 'MUH301', muhName: 'RIAN HIDAYAT', outletCode: 'EDI-770625', outletName: 'TOKO MEKARSARI', customerStatus: 'ACTIVE', createdDate: '2026-12-15', createdWeek: 51, channelName: 'WARUNG KELONTONG', cycle: 'C1', visitDay: 'SELASA', gpsAddress: 'Desa Mekarsari, Kutowinangun', subdistrict: 'KUTOWINANGUN', village: 'MEKARSARI', lat: -7.70980, lon: 109.74950, phone: '081227100625', barcode: 'BC-770625', omzetYtd: 0, ftoYtd: 0 },
+      { skhId: 'SKH04', skhName: 'SKH KEBUMEN KOTA', muhId: 'MUH401', muhName: 'WAHYU HIDAYAT', outletCode: 'EDI-770626', outletName: 'WARUNG SELANG', customerStatus: 'ACTIVE', createdDate: '2026-12-15', createdWeek: 51, channelName: 'WARUNG KELONTONG', cycle: 'C1', visitDay: 'RABU', gpsAddress: 'Desa Selang, Kebumen', subdistrict: 'KEBUMEN', village: 'SELANG', lat: -7.68450, lon: 109.66120, phone: '081920100626', barcode: 'BC-770626', omzetYtd: 0, ftoYtd: 0 },
+      { skhId: 'SKH02', skhName: 'SKH GOMBONG', muhId: 'MUH201', muhName: 'IRFAN HAKIM', outletCode: 'EDI-770627', outletName: 'KIOS PATEMON', customerStatus: 'ACTIVE', createdDate: '2026-12-14', createdWeek: 51, channelName: 'WARUNG KELONTONG', cycle: 'C1', visitDay: 'KAMIS', gpsAddress: 'Desa Patemon, Gombong', subdistrict: 'GOMBONG', village: 'PATEMON', lat: -7.61240, lon: 109.52180, phone: '085729100627', barcode: 'BC-770627', omzetYtd: 550000, ftoYtd: 1 },
+      { skhId: 'SKH05', skhName: 'SKH PURWONEGORO', muhId: 'MUH501', muhName: 'ERWIN SUSANTO', outletCode: 'EDI-770628', outletName: 'TOKO GUMIWANG', customerStatus: 'ACTIVE', createdDate: '2026-12-15', createdWeek: 51, channelName: 'RETAIL TRADISIONAL', cycle: 'C1', visitDay: 'RABU', gpsAddress: 'Desa Gumiwang, Purwonegoro', subdistrict: 'PURWONEGORO', village: 'GUMIWANG', lat: -7.45890, lon: 109.63910, phone: '082133100628', barcode: 'BC-770628', omzetYtd: 720000, ftoYtd: 2 },
+      { skhId: 'SKH01', skhName: 'SKH PREMBUN', muhId: 'MUH101', muhName: 'AGUS SETIAWAN', outletCode: 'EDI-770629', outletName: 'WARUNG MANGUNRANAN', customerStatus: 'ACTIVE', createdDate: '2026-12-15', createdWeek: 51, channelName: 'WARUNG KELONTONG', cycle: 'C1', visitDay: 'SELASA', gpsAddress: 'Desa Mangunranan, Mirit', subdistrict: 'MIRIT', village: 'MANGUNRANAN', lat: -7.74950, lon: 109.77420, phone: '081328100629', barcode: 'BC-770629', omzetYtd: 0, ftoYtd: 0 }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. INDEXEDDB PERSISTENCE LAYER (AUTO-CACHE UPLOADED EDI ON MOBILE)
+     * =========================================================================
+     */
+    const DB_NAME = 'EdiOutletMonitorDB';
+    const DB_STORE = 'datasets';
+    const DB_KEY = 'activeEdiDataset';
+
+    function openEdiDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB tidak didukung'));
+          return;
+        }
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveDatasetToCache(fileName, outlets) {
+      try {
+        const db = await openEdiDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          const store = tx.objectStore(DB_STORE);
+          store.put({ fileName, savedAt: new Date().toISOString(), outlets }, DB_KEY);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch {
+        return false;
+      }
+    }
+
+    async function loadDatasetFromCache() {
+      try {
+        const db = await openEdiDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const store = tx.objectStore(DB_STORE);
+          const req = store.get(DB_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function clearDatasetCache() {
+      try {
+        const db = await openEdiDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).delete(DB_KEY);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch {
+        return false;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. APPLICATION STATE & CORE UTILITIES
+     * =========================================================================
+     */
+    const state = {
+      fileName: 'sample_kebumen_edi.csv',
+      isSample: true,
+      allOutlets: [],
+      filteredOutlets: [],
+      clusters: [],
+      datasetMeta: {
+        minDate: '',
+        maxDate: '',
+        maxWeek: 51,
+        allWeeks: [],
+        allSkhs: [],
+        skhToMuhs: new Map(),
+      },
+      filters: {
+        skh: 'ALL',
+        muh: 'ALL',
+        timeMode: 'ALL', // 'ALL' | 'WEEK' | 'DAY' | 'RANGE'
+        week: 'ALL',
+        singleDate: '',
+        dateFrom: '',
+        dateTo: '',
+        status: 'ALL',
+        alertMode: 'ALL', // 'ALL' | 'CLUSTER_NEW' | 'CLUSTER_ALL' | 'NEW_SAFE'
+        radiusMeters: 5,
+        minClusterSize: 2,
+      },
+      ui: {
+        activeTab: 'tabMap',
+        chartGroupBy: 'WEEK', // 'WEEK' | 'DAY'
+        currentPage: 1,
+        pageSize: 50,
+        searchOutletQuery: '',
+        searchMuhQuery: '',
+      },
+    };
+
+    let mapInstance = null;
+    let markerClusterGroup = null;
+    let radiusCirclesLayer = null;
+    let markerByOutletCode = new Map();
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-950 text-emerald-100 border-emerald-700',
+        error: 'bg-rose-950 text-rose-100 border-rose-700',
+        warning: 'bg-amber-950 text-amber-100 border-amber-700',
+        info: 'bg-slate-900 text-slate-100 border-slate-700',
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-circle-exclamation text-rose-400',
+        warning: 'fa-triangle-exclamation text-amber-400',
+        info: 'fa-circle-info text-cyan-400',
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.info} mt-0.5"></i>
+        <div class="flex-1">${escapeHtml(message)}</div>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatNumber(num) {
+      return new Intl.NumberFormat('id-ID').format(num || 0);
+    }
+
+    function formatCurrency(num) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        maximumFractionDigits: 0,
+      }).format(num || 0);
+    }
+
+    function fastDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const rad = Math.PI / 180;
+      const dLat = (lat2 - lat1) * rad;
+      const dLon = (lon2 - lon1) * rad * Math.cos(((lat1 + lat2) * 0.5) * rad);
+      return R * Math.sqrt(dLat * dLat + dLon * dLon);
+    }
+
+    /**
+     * =========================================================================
+     * 4. ZERO-CRASH STREAMING CHUNKED RFC-4180 CSV PARSER (512 KB CHUNKS)
+     * =========================================================================
+     */
+    function detectDelimiter(headerLine) {
+      const candidates = ['|', ',', ';', '\t'];
+      let bestDelim = '|';
+      let bestCount = -1;
+      for (const d of candidates) {
+        let count = 0;
+        let inQuotes = false;
+        for (let i = 0; i < headerLine.length; i++) {
+          const ch = headerLine[i];
+          if (ch === '"') inQuotes = !inQuotes;
+          else if (ch === d && !inQuotes) count++;
+        }
+        if (count > bestCount) {
+          bestCount = count;
+          bestDelim = d;
+        }
+      }
+      return bestDelim;
+    }
+
+    function splitRfc4180Line(line, delim) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delim && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function buildColumnMapper(rawHeaders) {
+      const normalized = rawHeaders.map((h) => h.replace(/^\uFEFF/, '').toUpperCase().trim());
+      const findIdx = (...names) => {
+        for (const n of names) {
+          const i = normalized.indexOf(n);
+          if (i !== -1) return i;
+        }
+        return -1;
+      };
+
+      const idx = {
+        skhId: findIdx('SKH ID', 'SKH_ID'),
+        skhName: findIdx('SKH NAME', 'SKH_NAME', 'SKH'),
+        muhId: findIdx('MUH ID', 'MUH_ID'),
+        muhName: findIdx('MUH NAME', 'MUH_NAME', 'MUH', 'SALES NAME', 'SALES'),
+        outletCode: findIdx('OUTLET CODE', 'OUTLET_CODE', 'CUST CODE', 'CUSTOMER CODE'),
+        outletName: findIdx('OUTLET NAME', 'OUTLET_NAME', 'CUST NAME', 'CUSTOMER NAME'),
+        customerStatus: findIdx('CUSTOMER STATUS', 'CUSTOMER_STATUS', 'STATUS'),
+        createdDate: findIdx('CREATED DATE', 'CREATED_DATE', 'DATE'),
+        createdWeek: findIdx('CREATED WEEK', 'CREATED_WEEK', 'WEEK'),
+        channelName: findIdx('CHANNEL NAME', 'CHANNEL_NAME', 'CHANNEL'),
+        cycle: findIdx('CYCLE'),
+        visitDay: findIdx('VISIT DAY', 'VISIT_DAY'),
+        gpsAddress: findIdx('GPS ADDRESS', 'GPS_ADDRESS', 'ADDRESS'),
+        subdistrict: findIdx('SUBDISTRICT', 'KECAMATAN'),
+        village: findIdx('URBANVILLAGE', 'URBAN VILLAGE', 'VILLAGE', 'KELURAHAN', 'DESA'),
+        lat: findIdx('LATITUDE', 'LAT'),
+        lon: findIdx('LONGITUDE', 'LON', 'LNG', 'LONG'),
+        phone: findIdx('PHONE NUMBER', 'PHONE_NUMBER', 'PHONE'),
+        barcode: findIdx('BARCODE'),
+        omzetYtd: findIdx('OMZET YTD', 'OMZET_YTD'),
+        ftoYtd: findIdx('FTO YTD', 'FTO_YTD'),
+      };
+
+      if (idx.lat === -1 || idx.lon === -1) {
+        throw new Error('Kolom LATITUDE atau LONGITUDE tidak ditemukan pada header CSV EDI.');
+      }
+
+      return idx;
+    }
+
+    function mapRowToOutlet(cols, idx, rowNumber) {
+      const latVal = parseFloat((cols[idx.lat] || '').replace(',', '.'));
+      const lonVal = parseFloat((cols[idx.lon] || '').replace(',', '.'));
+
+      let rawDate = idx.createdDate !== -1 ? (cols[idx.createdDate] || '').trim() : '';
+      let normDate = rawDate.slice(0, 10);
+      if (/^\d{2}\/\d{2}\/\d{4}/.test(normDate)) {
+        const [dd, mm, yyyy] = normDate.split('/');
+        normDate = `${yyyy}-${mm}-${dd}`;
+      } else if (/^\d{2}-\d{2}-\d{4}/.test(normDate)) {
+        const [dd, mm, yyyy] = normDate.split('-');
+        normDate = `${yyyy}-${mm}-${dd}`;
+      }
+
+      const rawMuhName = idx.muhName !== -1 ? (cols[idx.muhName] || '').trim() : '';
+      const rawMuhId = idx.muhId !== -1 ? (cols[idx.muhId] || '').trim() : '';
+      const finalMuh = (rawMuhName || rawMuhId || 'TANPA MUH').toUpperCase();
+
+      const weekNum = idx.createdWeek !== -1 ? parseInt(cols[idx.createdWeek], 10) || 0 : 0;
+      const omzetNum = idx.omzetYtd !== -1 ? parseFloat((cols[idx.omzetYtd] || '0').replace(/[^0-9.-]/g, '')) || 0 : 0;
+      const ftoNum = idx.ftoYtd !== -1 ? parseInt(cols[idx.ftoYtd], 10) || 0 : 0;
+
+      return {
+        skhId: idx.skhId !== -1 ? cols[idx.skhId] || '-' : '-',
+        skhName: idx.skhName !== -1 ? (cols[idx.skhName] || 'TANPA SKH').toUpperCase() : 'TANPA SKH',
+        muhId: rawMuhId || '-',
+        muhName: finalMuh,
+        outletCode: idx.outletCode !== -1 ? cols[idx.outletCode] || `ROW-${rowNumber}` : `ROW-${rowNumber}`,
+        outletName: idx.outletName !== -1 ? cols[idx.outletName] || 'TANPA NAMA' : 'TANPA NAMA',
+        customerStatus: idx.customerStatus !== -1 ? (cols[idx.customerStatus] || 'ACTIVE').toUpperCase() : 'ACTIVE',
+        createdDate: normDate || '1970-01-01',
+        createdWeek: weekNum,
+        channelName: idx.channelName !== -1 ? cols[idx.channelName] || '-' : '-',
+        cycle: idx.cycle !== -1 ? cols[idx.cycle] || '-' : '-',
+        visitDay: idx.visitDay !== -1 ? cols[idx.visitDay] || '-' : '-',
+        gpsAddress: idx.gpsAddress !== -1 ? cols[idx.gpsAddress] || '-' : '-',
+        subdistrict: idx.subdistrict !== -1 ? cols[idx.subdistrict] || '-' : '-',
+        village: idx.village !== -1 ? cols[idx.village] || '-' : '-',
+        lat: Number.isFinite(latVal) ? latVal : 0,
+        lon: Number.isFinite(lonVal) ? lonVal : 0,
+        phone: idx.phone !== -1 ? cols[idx.phone] || '-' : '-',
+        barcode: idx.barcode !== -1 ? cols[idx.barcode] || '-' : '-',
+        omzetYtd: omzetNum,
+        ftoYtd: ftoNum,
+      };
+    }
+
+    /**
+     * Streaming File.slice() + FileReader in 512 KB chunks (Zero-crash on Android)
+     */
+    async function parseCsvFileInChunks(file, onProgress) {
+      const CHUNK_SIZE = 512 * 1024; // 512 KB per slice
+      const totalSize = file.size;
+      let offset = 0;
+      let leftover = '';
+      let delimiter = null;
+      let colIdx = null;
+      let rowCounter = 0;
+      const outlets = [];
+
+      const readSlice = (start, end) =>
+        new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.onerror = () => reject(new Error('Gagal membaca potongan file dari memori HP.'));
+          reader.readAsText(file.slice(start, end), 'UTF-8');
+        });
+
+      while (offset < totalSize) {
+        const chunkText = await readSlice(offset, Math.min(offset + CHUNK_SIZE, totalSize));
+        offset += CHUNK_SIZE;
+
+        let combined = leftover + chunkText;
+        if (rowCounter === 0 && combined.charCodeAt(0) === 0xfeff) {
+          combined = combined.slice(1);
+        }
+
+        // Split into RFC-4180 aware lines (respecting newlines inside quotes)
+        const lines = [];
+        let lineStart = 0;
+        let inQuotes = false;
+
+        for (let i = 0; i < combined.length; i++) {
+          const ch = combined[i];
+          if (ch === '"') {
+            inQuotes = !inQuotes;
+          } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+            const rawLine = combined.slice(lineStart, i);
+            if (ch === '\r' && combined[i + 1] === '\n') i++;
+            lineStart = i + 1;
+            lines.push(rawLine);
+          }
+        }
+
+        leftover = combined.slice(lineStart);
+
+        for (const line of lines) {
+          if (!line || !line.trim()) continue;
+          if (colIdx === null) {
+            delimiter = detectDelimiter(line);
+            const headers = splitRfc4180Line(line, delimiter);
+            colIdx = buildColumnMapper(headers);
+          } else {
+            rowCounter++;
+            const cols = splitRfc4180Line(line, delimiter);
+            outlets.push(mapRowToOutlet(cols, colIdx, rowCounter));
+          }
+        }
+
+        const pct = Math.min(99, Math.round((Math.min(offset, totalSize) / totalSize) * 100));
+        onProgress(pct, rowCounter);
+
+        // Yield to UI thread so progress bar renders smoothly on mobile
+        await new Promise((r) => setTimeout(r, 0));
+      }
+
+      // Process remaining final line
+      if (leftover && leftover.trim() && colIdx !== null) {
+        rowCounter++;
+        const cols = splitRfc4180Line(leftover, delimiter);
+        outlets.push(mapRowToOutlet(cols, colIdx, rowCounter));
+      }
+
+      if (outlets.length === 0) {
+        throw new Error('Tidak ada baris data valid yang ditemukan di dalam file.');
+      }
+
+      onProgress(100, outlets.length);
+      return outlets;
+    }
+
+    /**
+     * Parse raw text string (for Paste or URL Fetch) in chunks
+     */
+    async function parseCsvRawString(rawText, onProgress) {
+      const blob = new Blob([rawText], { type: 'text/plain;charset=utf-8' });
+      return parseCsvFileInChunks(blob, onProgress);
+    }
+
+    /**
+     * =========================================================================
+     * 5. SPATIAL GRID HASHING O(N) FOR GPS STACKING DETECTION
+     * =========================================================================
+     */
+    function detectGpsClusters(outlets, radiusMeters, minSize, isNewPredicate) {
+      const clusters = [];
+      const outletClusterMap = new Map();
+
+      const validIndices = [];
+      for (let i = 0; i < outlets.length; i++) {
+        const o = outlets[i];
+        if (o.lat !== 0 && o.lon !== 0 && Math.abs(o.lat) <= 90 && Math.abs(o.lon) <= 180) {
+          validIndices.push(i);
+        }
+      }
+
+      const cellSizeDeg = Math.max(radiusMeters / 111320, 0.000015);
+      const grid = new Map();
+
+      for (const idx of validIndices) {
+        const o = outlets[idx];
+        const gx = Math.floor(o.lat / cellSizeDeg);
+        const gy = Math.floor(o.lon / cellSizeDeg);
+        const cellKey = `${gx}:${gy}`;
+        if (!grid.has(cellKey)) grid.set(cellKey, []);
+        grid.get(cellKey).push(idx);
+      }
+
+      const visited = new Uint8Array(outlets.length);
+      let clusterId = 1;
+
+      for (const idx of validIndices) {
+        if (visited[idx]) continue;
+
+        const queue = [idx];
+        visited[idx] = 1;
+        const component = [];
+
+        while (queue.length > 0) {
+          const currIdx = queue.pop();
+          component.push(currIdx);
+          const curr = outlets[currIdx];
+
+          const gx = Math.floor(curr.lat / cellSizeDeg);
+          const gy = Math.floor(curr.lon / cellSizeDeg);
+
+          for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -1; dy <= 1; dy++) {
+              const neighborCell = grid.get(`${gx + dx}:${gy + dy}`);
+              if (!neighborCell) continue;
+
+              for (const nIdx of neighborCell) {
+                if (visited[nIdx]) continue;
+                const cand = outlets[nIdx];
+                if (fastDistanceMeters(curr.lat, curr.lon, cand.lat, cand.lon) <= radiusMeters) {
+                  visited[nIdx] = 1;
+                  queue.push(nIdx);
+                }
+              }
+            }
+          }
+        }
+
+        if (component.length >= minSize) {
+          const members = component.map((i) => outlets[i]);
+          const newMembers = members.filter(isNewPredicate);
+          const clusterObj = buildClusterObject(clusterId++, members, newMembers, radiusMeters);
+          clusters.push(clusterObj);
+          for (const mIdx of component) {
+            outletClusterMap.set(mIdx, clusterObj);
+          }
+        }
+      }
+
+      // Sort clusters: Critical (has new outlets) first, then highest count, then newest date
+      clusters.sort((a, b) => {
+        if (b.isHighRisk !== a.isHighRisk) return b.isHighRisk ? 1 : -1;
+        if (b.count !== a.count) return b.count - a.count;
+        return b.maxDate.localeCompare(a.maxDate);
+      });
+
+      return { clusters, outletClusterMap };
+    }
+
+    function buildClusterObject(id, members, newMembers, radiusMeters) {
+      let sumLat = 0;
+      let sumLon = 0;
+      const skhSet = new Set();
+      const muhSet = new Set();
+      const dates = [];
+
+      for (const m of members) {
+        sumLat += m.lat;
+        sumLon += m.lon;
+        skhSet.add(m.skhName);
+        muhSet.add(m.muhName);
+        if (m.createdDate) dates.push(m.createdDate);
+      }
+
+      dates.sort();
+      const sample = members[0];
+
+      return {
+        id,
+        lat: Number((sumLat / members.length).toFixed(6)),
+        lon: Number((sumLon / members.length).toFixed(6)),
+        count: members.length,
+        newCount: newMembers.length,
+        isHighRisk: newMembers.length > 0,
+        radiusMeters,
+        members,
+        skhs: Array.from(skhSet),
+        muhs: Array.from(muhSet),
+        village: sample.village,
+        subdistrict: sample.subdistrict,
+        gpsAddress: sample.gpsAddress,
+        minDate: dates[0] || '-',
+        maxDate: dates[dates.length - 1] || '-',
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 6. DATASET INITIALIZATION & DYNAMIC FILTER SYNCHRONIZATION
+     * =========================================================================
+     */
+    function loadDataset(outlets, fileName, isSample = false) {
+      state.allOutlets = outlets;
+      state.fileName = fileName;
+      state.isSample = isSample;
+
+      const skhSet = new Set();
+      const skhToMuhs = new Map();
+      const weekSet = new Set();
+      let minDate = '9999-99-99';
+      let maxDate = '0000-00-00';
+
+      for (const o of outlets) {
+        skhSet.add(o.skhName);
+        if (!skhToMuhs.has(o.skhName)) skhToMuhs.set(o.skhName, new Set());
+        skhToMuhs.get(o.skhName).add(o.muhName);
+
+        if (o.createdWeek > 0) weekSet.add(o.createdWeek);
+        if (o.createdDate && o.createdDate !== '1970-01-01') {
+          if (o.createdDate < minDate) minDate = o.createdDate;
+          if (o.createdDate > maxDate) maxDate = o.createdDate;
+        }
+      }
+
+      const allWeeks = Array.from(weekSet).sort((a, b) => b - a);
+      const maxWeek = allWeeks.length > 0 ? allWeeks[0] : 51;
+
+      state.datasetMeta = {
+        minDate: minDate === '9999-99-99' ? '-' : minDate,
+        maxDate: maxDate === '0000-00-00' ? '-' : maxDate,
+        maxWeek,
+        allWeeks,
+        allSkhs: Array.from(skhSet).sort(),
+        skhToMuhs,
+      };
+
+      // Update Header Metadata & Badges
+      document.getElementById('metaFileName').textContent = fileName;
+      document.getElementById('metaDateRange').textContent = `${state.datasetMeta.minDate} s/d ${state.datasetMeta.maxDate}`;
+      document.getElementById('metaTotalRows').textContent = formatNumber(outlets.length);
+      document.getElementById('allTimeSummaryText').textContent = `Semua periode (${state.datasetMeta.minDate} s/d ${state.datasetMeta.maxDate})`;
+
+      const badge = document.getElementById('datasetModeBadge');
+      const clearBtn = document.getElementById('btnClearCache');
+
+      if (isSample) {
+        badge.textContent = 'Mode Sampel — Klik Upload CSV EDI';
+        badge.className = 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        clearBtn.classList.add('hidden');
+      } else {
+        badge.textContent = `Data EDI Aktif: ${formatNumber(outlets.length)} Outlet`;
+        badge.className = 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        clearBtn.classList.remove('hidden');
+      }
+
+      document.getElementById('lblLatestDay').textContent = state.datasetMeta.maxDate;
+      document.getElementById('lblLatestWeek').textContent = `W${maxWeek}`;
+
+      // Populate SKH Dropdown
+      const filterSkh = document.getElementById('filterSkh');
+      filterSkh.innerHTML = `<option value="ALL">Semua SKH (${state.datasetMeta.allSkhs.length})</option>`;
+      for (const skh of state.datasetMeta.allSkhs) {
+        const opt = document.createElement('option');
+        opt.value = skh;
+        opt.textContent = skh;
+        filterSkh.appendChild(opt);
+      }
+
+      // Populate Week Dropdown
+      const filterWeek = document.getElementById('filterWeek');
+      filterWeek.innerHTML = `<option value="ALL">Semua Week (${allWeeks.length})</option>`;
+      for (const w of allWeeks) {
+        const opt = document.createElement('option');
+        opt.value = String(w);
+        opt.textContent = w === maxWeek ? `Week ${w} (Terbaru)` : `Week ${w}`;
+        filterWeek.appendChild(opt);
+      }
+
+      // Reset filter state
+      state.filters.skh = 'ALL';
+      state.filters.muh = 'ALL';
+      state.filters.timeMode = 'ALL';
+      state.filters.week = 'ALL';
+      state.filters.singleDate = state.datasetMeta.maxDate !== '-' ? state.datasetMeta.maxDate : '';
+      state.filters.dateFrom = '';
+      state.filters.dateTo = '';
+      state.filters.status = 'ALL';
+      state.filters.alertMode = 'ALL';
+
+      document.getElementById('filterTimeMode').value = 'ALL';
+      document.getElementById('filterSingleDate').value = state.filters.singleDate;
+      document.getElementById('filterDateFrom').value = '';
+      document.getElementById('filterDateTo').value = '';
+      document.getElementById('filterStatus').value = 'ALL';
+      document.getElementById('filterAlertMode').value = 'ALL';
+
+      syncTimeModeVisibility();
+      updateMuhDropdown();
+      applyFiltersAndRender();
+    }
+
+    function syncTimeModeVisibility() {
+      const mode = state.filters.timeMode;
+      document.getElementById('timeBoxAll').classList.toggle('hidden', mode !== 'ALL');
+      document.getElementById('timeBoxWeek').classList.toggle('hidden', mode !== 'WEEK');
+      document.getElementById('timeBoxDay').classList.toggle('hidden', mode !== 'DAY');
+      document.getElementById('timeBoxRange').classList.toggle('hidden', mode !== 'RANGE');
+    }
+
+    function updateMuhDropdown() {
+      const filterMuh = document.getElementById('filterMuh');
+      const selectedSkh = state.filters.skh;
+      const muhSet = new Set();
+
+      if (selectedSkh === 'ALL') {
+        for (const set of state.datasetMeta.skhToMuhs.values()) {
+          for (const m of set) muhSet.add(m);
+        }
+      } else {
+        const set = state.datasetMeta.skhToMuhs.get(selectedSkh);
+        if (set) {
+          for (const m of set) muhSet.add(m);
+        }
+      }
+
+      const sortedMuhs = Array.from(muhSet).sort();
+      filterMuh.innerHTML = `<option value="ALL">Semua MUH (${sortedMuhs.length})</option>`;
+      for (const m of sortedMuhs) {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        filterMuh.appendChild(opt);
+      }
+
+      if (!muhSet.has(state.filters.muh)) {
+        state.filters.muh = 'ALL';
+      }
+      filterMuh.value = state.filters.muh;
+    }
+
+    /**
+     * =========================================================================
+     * 7. FILTER PIPELINE & KPI RENDERING
+     * =========================================================================
+     */
+    function getIsNewPredicate() {
+      const { timeMode, week, singleDate, dateFrom, dateTo } = state.filters;
+      const { maxWeek } = state.datasetMeta;
+
+      if (timeMode === 'DAY' && singleDate) {
+        return (o) => o.createdDate === singleDate;
+      }
+      if (timeMode === 'WEEK' && week !== 'ALL') {
+        return (o) => String(o.createdWeek) === week;
+      }
+      if (timeMode === 'RANGE' && (dateFrom || dateTo)) {
+        return (o) => {
+          if (dateFrom && o.createdDate < dateFrom) return false;
+          if (dateTo && o.createdDate > dateTo) return false;
+          return true;
+        };
+      }
+      // Default: Latest Week in dataset (e.g., Week 51)
+      return (o) => o.createdWeek === maxWeek;
+    }
+
+    function applyFiltersAndRender() {
+      const { skh, muh, timeMode, week, singleDate, dateFrom, dateTo, status, alertMode, radiusMeters, minClusterSize } = state.filters;
+      const isNewFn = getIsNewPredicate();
+
+      const baseFiltered = [];
+      for (let i = 0; i < state.allOutlets.length; i++) {
+        const o = state.allOutlets[i];
+        if (skh !== 'ALL' && o.skhName !== skh) continue;
+        if (muh !== 'ALL' && o.muhName !== muh) continue;
+
+        if (timeMode === 'WEEK' && week !== 'ALL' && String(o.createdWeek) !== week) continue;
+        if (timeMode === 'DAY' && singleDate && o.createdDate !== singleDate) continue;
+        if (timeMode === 'RANGE') {
+          if (dateFrom && o.createdDate < dateFrom) continue;
+          if (dateTo && o.createdDate > dateTo) continue;
+        }
+
+        if (status !== 'ALL' && o.customerStatus !== status) continue;
+
+        o._isNew = isNewFn(o);
+        baseFiltered.push(o);
+      }
+
+      const { clusters, outletClusterMap } = detectGpsClusters(baseFiltered, radiusMeters, minClusterSize, (o) => o._isNew);
+
+      for (let i = 0; i < baseFiltered.length; i++) {
+        baseFiltered[i]._cluster = outletClusterMap.get(i) || null;
+      }
+
+      let finalFiltered = baseFiltered;
+      let finalClusters = clusters;
+
+      if (alertMode === 'CLUSTER_NEW') {
+        finalFiltered = baseFiltered.filter((o) => o._cluster !== null && o._cluster.isHighRisk);
+        finalClusters = clusters.filter((c) => c.isHighRisk);
+      } else if (alertMode === 'CLUSTER_ALL') {
+        finalFiltered = baseFiltered.filter((o) => o._cluster !== null);
+      } else if (alertMode === 'NEW_SAFE') {
+        finalFiltered = baseFiltered.filter((o) => o._isNew && o._cluster === null);
+        finalClusters = [];
+      }
+
+      state.filteredOutlets = finalFiltered;
+      state.clusters = finalClusters;
+      state.ui.currentPage = 1;
+
+      renderKpiCards(finalFiltered, finalClusters);
+      renderMapAndSidebar(finalFiltered, finalClusters);
+      renderAnalyticsTab(baseFiltered);
+      renderDetailTables(finalFiltered, finalClusters);
+    }
+
+    function renderKpiCards(outlets, clusters) {
+      let activeCount = 0;
+      let inactiveCount = 0;
+      let newCount = 0;
+      let clusterOutletCount = 0;
+      let highRiskOutletCount = 0;
+
+      for (const o of outlets) {
+        if (o.customerStatus === 'ACTIVE') activeCount++;
+        else inactiveCount++;
+
+        if (o._isNew) newCount++;
+        if (o._cluster) {
+          clusterOutletCount++;
+          if (o._isNew) highRiskOutletCount++;
+        }
+      }
+
+      const highRiskClustersCount = clusters.filter((c) => c.isHighRisk).length;
+      const total = outlets.length;
+      const newPct = total > 0 ? ((newCount / total) * 100).toFixed(1) : '0.0';
+      const clusterPct = total > 0 ? ((clusterOutletCount / total) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpiTotalOutlet').textContent = formatNumber(total);
+      document.getElementById('kpiActiveCount').textContent = formatNumber(activeCount);
+      document.getElementById('kpiInactiveCount').textContent = formatNumber(inactiveCount);
+
+      document.getElementById('kpiNewOutlet').textContent = formatNumber(newCount);
+      document.getElementById('kpiNewPct').textContent = `${newPct}%`;
+
+      let newLabel = `Acuan: Week ${state.datasetMeta.maxWeek}`;
+      if (state.filters.timeMode === 'DAY' && state.filters.singleDate) newLabel = `Tgl: ${state.filters.singleDate}`;
+      else if (state.filters.timeMode === 'WEEK' && state.filters.week !== 'ALL') newLabel = `Week ${state.filters.week}`;
+      else if (state.filters.timeMode === 'RANGE' && (state.filters.dateFrom || state.filters.dateTo)) newLabel = `Rentang Terpilih`;
+      document.getElementById('kpiNewLabel').textContent = newLabel;
+
+      document.getElementById('kpiClusterCount').textContent = formatNumber(clusters.length);
+      document.getElementById('kpiClusterOutlets').textContent = formatNumber(clusterOutletCount);
+      document.getElementById('kpiClusterPct').textContent = `${clusterPct}%`;
+
+      document.getElementById('kpiHighRiskOutlets').textContent = formatNumber(highRiskOutletCount);
+      document.getElementById('kpiHighRiskClusters').textContent = formatNumber(highRiskClustersCount);
+
+      document.getElementById('badgeTabMapAlert').textContent = formatNumber(clusters.length);
+    }
+
+    /**
+     * =========================================================================
+     * 8. INTERACTIVE LEAFLET MAP + ALERT INSPECTOR PANEL
+     * =========================================================================
+     */
+    function initMap() {
+      if (typeof window.L === 'undefined') {
+        document.getElementById('mapOfflineFallback').classList.remove('hidden');
+        document.getElementById('mapWrapper').classList.add('hidden');
+        return false;
+      }
+      if (mapInstance) return true;
+
+      mapInstance = L.map('outletMap', {
+        center: [-7.675, 109.665],
+        zoom: 11,
+        preferCanvas: true,
+      });
+
+      const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 20,
+        attribution: '&copy; OpenStreetMap',
+      });
+
+      const satelliteLayer = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+          maxZoom: 20,
+          attribution: '&copy; Esri World Imagery',
+        }
+      );
+
+      osmLayer.addTo(mapInstance);
+
+      L.control.layers(
+        {
+          'Peta Jalan (OSM)': osmLayer,
+          'Citra Satelit (Esri)': satelliteLayer,
+        },
+        null,
+        { position: 'topright' }
+      ).addTo(mapInstance);
+
+      if (typeof L.markerClusterGroup === 'function') {
+        markerClusterGroup = L.markerClusterGroup({
+          chunkedLoading: true,
+          maxClusterRadius: 42,
+          spiderfyOnMaxZoom: true,
+          showCoverageOnHover: false,
+          disableClusteringAtZoom: 17,
+        });
+      } else {
+        markerClusterGroup = L.layerGroup();
+      }
+
+      radiusCirclesLayer = L.layerGroup();
+      mapInstance.addLayer(radiusCirclesLayer);
+      mapInstance.addLayer(markerClusterGroup);
+      return true;
+    }
+
+    function renderMapAndSidebar(outlets, clusters) {
+      const mapReady = initMap();
+      renderAlertSidebar(clusters);
+      if (!mapReady) return;
+
+      markerClusterGroup.clearLayers();
+      radiusCirclesLayer.clearLayers();
+      markerByOutletCode.clear();
+
+      const showHighRisk = document.getElementById('layerHighRisk').checked;
+      const showClusterOld = document.getElementById('layerClusterOld').checked;
+      const showNewSafe = document.getElementById('layerNewSafe').checked;
+      const showNormal = document.getElementById('layerNormal').checked;
+      const showInactive = document.getElementById('layerInactive').checked;
+      const showRadius = document.getElementById('toggleRadiusCircles').checked;
+
+      let cntHighRisk = 0;
+      let cntClusterOld = 0;
+      let cntNewSafe = 0;
+      let cntNormal = 0;
+      let cntInactive = 0;
+
+      const prioritizedMarkers = [];
+      const normalMarkers = [];
+      const boundsCoords = [];
+
+      if (showRadius) {
+        const displayRadius = Math.max(state.filters.radiusMeters, 8);
+        for (const c of clusters) {
+          if (c.isHighRisk && !showHighRisk) continue;
+          if (!c.isHighRisk && !showClusterOld) continue;
+
+          const circle = L.circle([c.lat, c.lon], {
+            radius: displayRadius,
+            color: c.isHighRisk ? '#ef4444' : '#f97316',
+            weight: 2,
+            fillColor: c.isHighRisk ? '#ef4444' : '#f97316',
+            fillOpacity: 0.25,
+          });
+          circle.bindPopup(() => buildClusterPopupHtml(c), { maxWidth: 350 });
+          radiusCirclesLayer.addLayer(circle);
+        }
+      }
+
+      for (const o of outlets) {
+        if (o.lat === 0 || o.lon === 0) continue;
+
+        let category = 'NORMAL';
+        if (o._cluster && o._cluster.isHighRisk) {
+          category = 'HIGH_RISK';
+          cntHighRisk++;
+        } else if (o._cluster && !o._cluster.isHighRisk) {
+          category = 'CLUSTER_OLD';
+          cntClusterOld++;
+        } else if (o._isNew) {
+          category = 'NEW_SAFE';
+          cntNewSafe++;
+        } else if (o.customerStatus === 'INACTIVE') {
+          category = 'INACTIVE';
+          cntInactive++;
+        } else {
+          category = 'NORMAL';
+          cntNormal++;
+        }
+
+        if (category === 'HIGH_RISK' && !showHighRisk) continue;
+        if (category === 'CLUSTER_OLD' && !showClusterOld) continue;
+        if (category === 'NEW_SAFE' && !showNewSafe) continue;
+        if (category === 'NORMAL' && !showNormal) continue;
+        if (category === 'INACTIVE' && !showInactive) continue;
+
+        let marker;
+        if (category === 'HIGH_RISK') {
+          const icon = L.divIcon({
+            className: '',
+            html: `<div class="marker-pulse-wrapper"><div class="marker-pulse-ring"></div><div class="marker-core-high">${o._cluster.count}</div></div>`,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14],
+          });
+          marker = L.marker([o.lat, o.lon], { icon, zIndexOffset: 1000 });
+        } else if (category === 'CLUSTER_OLD') {
+          const icon = L.divIcon({
+            className: '',
+            html: `<div class="marker-core-cluster-old">${o._cluster.count}</div>`,
+            iconSize: [16, 16],
+            iconAnchor: [8, 8],
+          });
+          marker = L.marker([o.lat, o.lon], { icon, zIndexOffset: 500 });
+        } else {
+          const colorMap = {
+            NEW_SAFE: { fill: '#06b6d4', radius: 6.5 },
+            NORMAL: { fill: '#10b981', radius: 5.5 },
+            INACTIVE: { fill: '#64748b', radius: 4.5 },
+          };
+          const style = colorMap[category];
+          marker = L.circleMarker([o.lat, o.lon], {
+            radius: style.radius,
+            fillColor: style.fill,
+            color: '#ffffff',
+            weight: 1.5,
+            opacity: 1,
+            fillOpacity: 0.92,
+          });
+        }
+
+        marker.bindPopup(() => buildOutletPopupHtml(o), { maxWidth: 360 });
+        markerByOutletCode.set(o.outletCode, marker);
+
+        if (category === 'HIGH_RISK' || category === 'CLUSTER_OLD' || category === 'NEW_SAFE') {
+          prioritizedMarkers.push(marker);
+          boundsCoords.push([o.lat, o.lon]);
+        } else {
+          normalMarkers.push(marker);
+          if (boundsCoords.length < 2500) boundsCoords.push([o.lat, o.lon]);
+        }
+      }
+
+      document.getElementById('cntLayerHighRisk').textContent = formatNumber(cntHighRisk);
+      document.getElementById('cntLayerClusterOld').textContent = formatNumber(cntClusterOld);
+      document.getElementById('cntLayerNewSafe').textContent = formatNumber(cntNewSafe);
+      document.getElementById('cntLayerNormal').textContent = formatNumber(cntNormal);
+      document.getElementById('cntLayerInactive').textContent = formatNumber(cntInactive);
+
+      const MAX_MARKERS = 5500;
+      const noticeEl = document.getElementById('mapRenderNotice');
+      let markersToRender = [...prioritizedMarkers];
+      if (markersToRender.length < MAX_MARKERS) {
+        markersToRender = markersToRender.concat(normalMarkers.slice(0, MAX_MARKERS - markersToRender.length));
+      }
+
+      if (prioritizedMarkers.length + normalMarkers.length > MAX_MARKERS) {
+        noticeEl.classList.remove('hidden');
+        document.getElementById('mapRenderNoticeText').textContent =
+          `Menampilkan ${formatNumber(markersToRender.length)} titik prioritas (seluruh titik Alert & Buatan Baru diprioritaskan) dari total ${formatNumber(prioritizedMarkers.length + normalMarkers.length)} titik agar peta tetap responsif di HP.`;
+      } else {
+        noticeEl.classList.add('hidden');
+      }
+
+      if (typeof markerClusterGroup.addLayers === 'function') {
+        markerClusterGroup.addLayers(markersToRender);
+      } else {
+        markersToRender.forEach((m) => markerClusterGroup.addLayer(m));
+      }
+
+      if (boundsCoords.length > 0) {
+        mapInstance.fitBounds(L.latLngBounds(boundsCoords), { padding: [35, 35], maxZoom: 15 });
+      }
+    }
+
+    function buildOutletPopupHtml(o) {
+      const statusBadge =
+        o.customerStatus === 'ACTIVE'
+          ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold text-[10px]">ACTIVE</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 font-bold text-[10px]">INACTIVE</span>';
+
+      const newBadge = o._isNew
+        ? '<span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-bold text-[10px]">BUATAN BARU</span>'
+        : '';
+
+      const gmapsUrl = `https://www.google.com/maps?q=${o.lat},${o.lon}`;
+
+      let clusterSection = '';
+      if (o._cluster) {
+        const listItems = o._cluster.members
+          .slice(0, 12)
+          .map(
+            (m) => `
+            <li class="py-1.5 border-b border-rose-900/50 last:border-0 flex items-start justify-between gap-2 text-[11px]">
+              <div>
+                <div class="font-bold text-white">${escapeHtml(m.outletName)} <span class="text-slate-400 font-mono">(${escapeHtml(m.outletCode)})</span></div>
+                <div class="text-slate-400">${escapeHtml(m.muhName)} &bull; ${escapeHtml(m.createdDate)} (W${m.createdWeek})</div>
+                <div class="text-[10px] text-slate-400">Omzet: ${formatCurrency(m.omzetYtd)} &bull; Barcode: ${escapeHtml(m.barcode)}</div>
+              </div>
+              ${m._isNew ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-extrabold text-[9px] shrink-0">BARU</span>' : ''}
+            </li>`
+          )
+          .join('');
+
+        clusterSection = `
+          <div class="mt-2.5 p-2.5 rounded-xl bg-rose-950/60 border border-rose-700/70">
+            <div class="text-[11px] font-extrabold text-rose-300 flex items-center gap-1.5 mb-1.5">
+              <i class="fa-solid fa-triangle-exclamation text-rose-400"></i>
+              <span>ALERT: ${o._cluster.count} Outlet Menumpuk di Titik Ini!</span>
+            </div>
+            <ul class="max-h-36 overflow-y-auto">
+              ${listItems}
+            </ul>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="text-xs text-slate-200 min-w-[260px]">
+          <div class="flex flex-wrap items-center gap-1.5 mb-1">
+            ${statusBadge}
+            ${newBadge}
+            <span class="text-[10px] font-mono text-slate-400">${escapeHtml(o.outletCode)}</span>
+          </div>
+          <div class="text-sm font-extrabold text-white leading-snug">${escapeHtml(o.outletName)}</div>
+          <div class="text-[11px] font-bold text-emerald-400 mt-0.5">${escapeHtml(o.skhName)} &bull; ${escapeHtml(o.muhName)}</div>
+
+          <div class="mt-2 space-y-1 text-[11px] bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
+            <div><span class="text-slate-400">Created:</span> <strong class="text-white">${escapeHtml(o.createdDate)}</strong> (Week ${o.createdWeek})</div>
+            <div><span class="text-slate-400">Channel:</span> ${escapeHtml(o.channelName)} &bull; Cycle ${escapeHtml(o.cycle)} (${escapeHtml(o.visitDay)})</div>
+            <div><span class="text-slate-400">Alamat:</span> ${escapeHtml(o.gpsAddress)}</div>
+            <div><span class="text-slate-400">Omzet YTD:</span> <strong class="text-emerald-300">${formatCurrency(o.omzetYtd)}</strong> &bull; Barcode: <code class="text-cyan-300">${escapeHtml(o.barcode)}</code></div>
+            <div class="pt-1 flex items-center justify-between gap-2">
+              <code class="font-mono text-[10px] text-slate-300">${o.lat.toFixed(6)}, ${o.lon.toFixed(6)}</code>
+              <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] inline-flex items-center gap-1">
+                <i class="fa-solid fa-diamond-turn-right"></i>Buka Google Maps
+              </a>
+            </div>
+          </div>
+          ${clusterSection}
+        </div>
+      `;
+    }
+
+    function buildClusterPopupHtml(c) {
+      const gmapsUrl = `https://www.google.com/maps?q=${c.lat},${c.lon}`;
+      const items = c.members
+        .slice(0, 12)
+        .map(
+          (m) => `
+          <li class="py-1.5 flex items-start justify-between gap-2 text-[11px]">
+            <div>
+              <div class="font-bold text-white">${escapeHtml(m.outletName)} <span class="text-slate-400 font-mono">(${escapeHtml(m.outletCode)})</span></div>
+              <div class="text-slate-400">${escapeHtml(m.muhName)} &bull; ${escapeHtml(m.createdDate)} (W${m.createdWeek})</div>
+              <div class="text-[10px] text-slate-400">Omzet: ${formatCurrency(m.omzetYtd)} &bull; Barcode: ${escapeHtml(m.barcode)}</div>
+            </div>
+            ${m._isNew ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-extrabold text-[9px] shrink-0">BARU</span>' : ''}
+          </li>`
+        )
+        .join('');
+
+      return `
+        <div class="text-xs text-slate-200 min-w-[270px]">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-extrabold text-rose-400 text-sm"><i class="fa-solid fa-layer-group mr-1"></i>Klaster #${c.id} (${c.count} Outlet)</span>
+            <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px]">
+              Buka Google Maps
+            </a>
+          </div>
+          <div class="text-[11px] text-slate-400 mb-2">
+            <div><strong class="text-slate-200">SKH:</strong> ${escapeHtml(c.skhs.join(', '))}</div>
+            <div><strong class="text-slate-200">Koordinat:</strong> <code class="font-mono text-cyan-300">${c.lat.toFixed(6)}, ${c.lon.toFixed(6)}</code></div>
+          </div>
+          <ul class="max-h-44 overflow-y-auto divide-y divide-slate-800 border-t border-slate-800 pt-1">
+            ${items}
+          </ul>
+        </div>
+      `;
+    }
+
+    function renderAlertSidebar(clusters) {
+      const listEl = document.getElementById('alertSidebarList');
+      document.getElementById('sidebarAlertTotal').textContent = formatNumber(clusters.length);
+
+      if (clusters.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 px-4 text-slate-400">
+            <i class="fa-solid fa-circle-check text-3xl text-emerald-500 mb-2"></i>
+            <p class="text-xs font-bold text-slate-300">Tidak ada titik menumpuk pada filter saat ini.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = clusters
+        .slice(0, 120)
+        .map((c) => {
+          const borderClass = c.isHighRisk
+            ? 'border-rose-800/80 bg-rose-950/30 hover:bg-rose-950/50'
+            : 'border-amber-800/60 bg-slate-900 hover:bg-slate-800/80';
+          const badgeHtml = c.isHighRisk
+            ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold">🚨 KRITIS (${c.newCount} Baru)</span>`
+            : `<span class="px-1.5 py-0.5 rounded bg-amber-600 text-white text-[10px] font-extrabold">⚠️ MENUMPUK LAMA</span>`;
+          const gmapsUrl = `https://www.google.com/maps?q=${c.lat},${c.lon}`;
+
+          return `
+            <div onclick="flyToCluster(${c.id})" class="cursor-pointer rounded-xl border ${borderClass} p-3 transition">
+              <div class="flex items-center justify-between gap-1 mb-1.5">
+                ${badgeHtml}
+                <span class="text-xs font-extrabold text-white bg-slate-800 px-2 py-0.5 rounded-md">${c.count} Outlet</span>
+              </div>
+              <div class="text-xs font-extrabold text-emerald-400 truncate">${escapeHtml(c.skhs.join(', '))}</div>
+              <div class="text-[11px] text-slate-300 truncate">MUH: ${escapeHtml(c.muhs.join(', '))}</div>
+              <div class="text-[11px] text-slate-400 truncate mt-0.5"><i class="fa-solid fa-location-dot text-rose-400 mr-1"></i>${escapeHtml(c.village)}, ${escapeHtml(c.subdistrict)}</div>
+              <div class="mt-2 pt-1.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                <span class="text-[10px] font-mono text-slate-400">${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}</span>
+                <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-[10px] font-bold text-cyan-400 hover:text-cyan-300 underline">
+                  Google Maps &nearr;
+                </a>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function flyToCluster(clusterId) {
+      const cluster = state.clusters.find((c) => c.id === clusterId);
+      if (!cluster || !mapInstance) return;
+
+      switchTab('tabMap');
+      setTimeout(() => {
+        mapInstance.flyTo([cluster.lat, cluster.lon], 19, { duration: 0.85 });
+        const sampleMember = cluster.members[0];
+        if (sampleMember && markerByOutletCode.has(sampleMember.outletCode)) {
+          const marker = markerByOutletCode.get(sampleMember.outletCode);
+          setTimeout(() => {
+            if (markerClusterGroup && typeof markerClusterGroup.zoomToShowLayer === 'function' && markerClusterGroup.hasLayer(marker)) {
+              markerClusterGroup.zoomToShowLayer(marker, () => marker.openPopup());
+            } else {
+              marker.openPopup();
+            }
+          }, 900);
+        }
+      }, 80);
+    }
+
+    function quickFilterHighRisk() {
+      state.filters.alertMode = 'CLUSTER_NEW';
+      document.getElementById('filterAlertMode').value = 'CLUSTER_NEW';
+      applyFiltersAndRender();
+      switchTab('tabMap');
+    }
+
+    /**
+     * =========================================================================
+     * 9. CUSTOM LIGHTWEIGHT CANVAS CHART & SKH / MUH TABLES (TAB 2)
+     * =========================================================================
+     */
+    function renderAnalyticsTab(baseOutlets) {
+      drawLightweightTrendChart(baseOutlets);
+      renderSkhSummaryTable(baseOutlets);
+      renderMuhSummaryTable(baseOutlets);
+    }
+
+    function drawLightweightTrendChart(outlets) {
+      const canvas = document.getElementById('trendCanvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const width = Math.max(rect.width - 16, 280);
+      const height = Math.max(rect.height - 16, 200);
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const groupBy = state.ui.chartGroupBy;
+      const bucketMap = new Map();
+
+      for (const o of outlets) {
+        const key = groupBy === 'WEEK' ? `W${String(o.createdWeek).padStart(2, '0')}` : o.createdDate;
+        if (!key || key === 'W00' || key === '1970-01-01') continue;
+        if (!bucketMap.has(key)) bucketMap.set(key, { safe: 0, stacked: 0 });
+        const b = bucketMap.get(key);
+        if (o._cluster) b.stacked++;
+        else b.safe++;
+      }
+
+      let labels = Array.from(bucketMap.keys()).sort();
+      if (labels.length > 24) {
+        labels = labels.slice(labels.length - 24);
+      }
+
+      if (labels.length === 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Tidak ada data tren untuk periode filter aktif', width / 2, height / 2);
+        return;
+      }
+
+      let maxVal = 1;
+      for (const l of labels) {
+        const b = bucketMap.get(l);
+        if (b.safe + b.stacked > maxVal) maxVal = b.safe + b.stacked;
+      }
+
+      const padLeft = 42;
+      const padRight = 14;
+      const padTop = 18;
+      const padBottom = 34;
+      const chartW = width - padLeft - padRight;
+      const chartH = height - padTop - padBottom;
+
+      // Grid lines & Y-axis labels
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 10px Inter, sans-serif';
+      ctx.textAlign = 'right';
+
+      const gridSteps = 4;
+      for (let s = 0; s <= gridSteps; s++) {
+        const y = padTop + chartH - (s / gridSteps) * chartH;
+        const val = Math.round((s / gridSteps) * maxVal);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + chartW, y);
+        ctx.stroke();
+        ctx.fillText(formatNumber(val), padLeft - 6, y + 3);
+      }
+
+      // Draw stacked bars
+      const slotW = chartW / labels.length;
+      const barW = Math.min(34, Math.max(8, slotW * 0.62));
+
+      labels.forEach((lbl, idx) => {
+        const b = bucketMap.get(lbl);
+        const total = b.safe + b.stacked;
+        const x = padLeft + idx * slotW + (slotW - barW) / 2;
+
+        const safeH = (b.safe / maxVal) * chartH;
+        const stackedH = (b.stacked / maxVal) * chartH;
+
+        // Safe bar (bottom, cyan)
+        if (safeH > 0) {
+          ctx.fillStyle = '#06b6d4';
+          ctx.fillRect(x, padTop + chartH - safeH, barW, safeH);
+        }
+
+        // Stacked alert bar (top, rose)
+        if (stackedH > 0) {
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(x, padTop + chartH - safeH - stackedH, barW, stackedH);
+        }
+
+        // Top total label if wide enough
+        if (slotW >= 24 && total > 0) {
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '700 9px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(total), x + barW / 2, padTop + chartH - safeH - stackedH - 4);
+        }
+
+        // X-axis label
+        const stepSkip = labels.length > 14 ? 2 : 1;
+        if (idx % stepSkip === 0) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 9px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          const shortLbl = groupBy === 'DAY' ? lbl.slice(5) : lbl;
+          ctx.fillText(shortLbl, x + barW / 2, padTop + chartH + 16);
+        }
+      });
+    }
+
+    function renderSkhSummaryTable(outlets) {
+      const skhStats = new Map();
+
+      for (const o of outlets) {
+        if (!skhStats.has(o.skhName)) {
+          skhStats.set(o.skhName, {
+            skhName: o.skhName,
+            total: 0,
+            newCount: 0,
+            clusterIds: new Set(),
+            stackedOutlets: 0,
+            newAndStacked: 0,
+          });
+        }
+        const st = skhStats.get(o.skhName);
+        st.total++;
+        if (o._isNew) st.newCount++;
+        if (o._cluster) {
+          st.clusterIds.add(o._cluster.id);
+          st.stackedOutlets++;
+          if (o._isNew) st.newAndStacked++;
+        }
+      }
+
+      const rows = Array.from(skhStats.values()).sort((a, b) => b.newAndStacked - a.newAndStacked || b.stackedOutlets - a.stackedOutlets || b.total - a.total);
+      const tbody = document.getElementById('skhSummaryBody');
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500 text-xs">Tidak ada data SKH untuk ditampilkan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map((r) => {
+          const anomalyPct = r.total > 0 ? ((r.stackedOutlets / r.total) * 100).toFixed(1) : '0.0';
+          const badgeClass =
+            Number(anomalyPct) >= 10
+              ? 'bg-rose-950 text-rose-300 border border-rose-700'
+              : Number(anomalyPct) > 0
+              ? 'bg-amber-950 text-amber-300 border border-amber-700'
+              : 'bg-emerald-950 text-emerald-300 border border-emerald-700';
+
+          return `
+            <tr onclick="selectSkhFromTable('${escapeHtml(r.skhName)}')" class="cursor-pointer hover:bg-slate-800/70 transition">
+              <td class="py-2.5 px-3.5 font-extrabold text-white">${escapeHtml(r.skhName)}</td>
+              <td class="py-2.5 px-3 text-right font-bold text-slate-200">${formatNumber(r.total)}</td>
+              <td class="py-2.5 px-3 text-right font-bold text-cyan-400">${formatNumber(r.newCount)}</td>
+              <td class="py-2.5 px-3 text-right font-bold text-amber-400">${formatNumber(r.clusterIds.size)}</td>
+              <td class="py-2.5 px-3 text-right font-bold text-rose-400">${formatNumber(r.stackedOutlets)}</td>
+              <td class="py-2.5 px-3 text-right font-extrabold text-rose-300">${formatNumber(r.newAndStacked)}</td>
+              <td class="py-2.5 px-3.5 text-right">
+                <span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${badgeClass}">${anomalyPct}%</span>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function selectSkhFromTable(skhName) {
+      state.filters.skh = skhName;
+      document.getElementById('filterSkh').value = skhName;
+      updateMuhDropdown();
+      applyFiltersAndRender();
+      showToast(`Filter aktif: ${skhName}`, 'info');
+    }
+
+    function renderMuhSummaryTable(outlets) {
+      const muhStats = new Map();
+      const query = state.ui.searchMuhQuery.toLowerCase().trim();
+
+      for (const o of outlets) {
+        const key = `${o.skhName}|${o.muhName}`;
+        if (!muhStats.has(key)) {
+          muhStats.set(key, {
+            muhName: o.muhName,
+            skhName: o.skhName,
+            total: 0,
+            newCount: 0,
+            clusterIds: new Set(),
+            stackedOutlets: 0,
+            newAndStacked: 0,
+          });
+        }
+        const st = muhStats.get(key);
+        st.total++;
+        if (o._isNew) st.newCount++;
+        if (o._cluster) {
+          st.clusterIds.add(o._cluster.id);
+          st.stackedOutlets++;
+          if (o._isNew) st.newAndStacked++;
+        }
+      }
+
+      let rows = Array.from(muhStats.values());
+      if (query) {
+        rows = rows.filter((r) => r.muhName.toLowerCase().includes(query) || r.skhName.toLowerCase().includes(query));
+      }
+
+      rows.sort((a, b) => b.newAndStacked - a.newAndStacked || b.stackedOutlets - a.stackedOutlets || b.newCount - a.newCount);
+
+      const tbody = document.getElementById('muhSummaryBody');
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-500 text-xs">Tidak ada data MUH yang cocok.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map((r) => {
+          let riskBadge = '<span class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold">AMAN</span>';
+          if (r.newAndStacked >= 2 || r.stackedOutlets >= 3) {
+            riskBadge = '<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">🚨 ALERT TINGGI</span>';
+          } else if (r.stackedOutlets > 0) {
+            riskBadge = '<span class="px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-700 text-[10px] font-bold">⚠️ WASPADA</span>';
+          }
+
+          return `
+            <tr onclick="selectMuhFromTable('${escapeHtml(r.skhName)}', '${escapeHtml(r.muhName)}')" class="cursor-pointer hover:bg-slate-800/70 transition">
+              <td class="py-2.5 px-3.5 font-extrabold text-white">${escapeHtml(r.muhName)}</td>
+              <td class="py-2.5 px-3 text-slate-400 text-xs">${escapeHtml(r.skhName)}</td>
+              <td class="py-2.5 px-3 text-right font-semibold text-slate-200">${formatNumber(r.total)}</td>
+              <td class="py-2.5 px-3 text-right font-bold text-cyan-400">${formatNumber(r.newCount)}</td>
+              <td class="py-2.5 px-3 text-right font-bold text-amber-400">${formatNumber(r.clusterIds.size)}</td>
+              <td class="py-2.5 px-3 text-right font-bold text-rose-400">${formatNumber(r.stackedOutlets)}</td>
+              <td class="py-2.5 px-3 text-right font-extrabold text-rose-300">${formatNumber(r.newAndStacked)}</td>
+              <td class="py-2.5 px-3.5 text-center">${riskBadge}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function selectMuhFromTable(skhName, muhName) {
+      state.filters.skh = skhName;
+      document.getElementById('filterSkh').value = skhName;
+      updateMuhDropdown();
+      state.filters.muh = muhName;
+      document.getElementById('filterMuh').value = muhName;
+      applyFiltersAndRender();
+      switchTab('tabMap');
+      showToast(`Menampilkan peta MUH ${muhName}`, 'info');
+    }
+
+    /**
+     * =========================================================================
+     * 10. DETAIL TABLES: KLASTER & PAGINATED OUTLETS (TAB 3)
+     * =========================================================================
+     */
+    function renderDetailTables(outlets, clusters) {
+      document.getElementById('lblClusterMin').textContent = state.filters.minClusterSize;
+      document.getElementById('lblClusterRadius').textContent = state.filters.radiusMeters;
+
+      const clusterBody = document.getElementById('clusterTableBody');
+      if (clusters.length === 0) {
+        clusterBody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-500">Tidak ditemukan titik GPS menumpuk pada filter aktif.</td></tr>`;
+      } else {
+        clusterBody.innerHTML = clusters
+          .slice(0, 200)
+          .map((c, idx) => {
+            const gmapsUrl = `https://www.google.com/maps?q=${c.lat},${c.lon}`;
+            const namesPreview = c.members
+              .slice(0, 4)
+              .map((m) => `<span class="inline-block bg-slate-800 border border-slate-700 px-1.5 py-0.5 rounded text-[11px] text-slate-200 mr-1 mb-1">${escapeHtml(m.outletName)} <span class="text-slate-400">(${m.createdDate})</span></span>`)
+              .join('');
+
+            return `
+              <tr class="hover:bg-slate-800/60 transition">
+                <td class="py-2.5 px-3 font-bold text-slate-400">${idx + 1}</td>
+                <td class="py-2.5 px-3 font-mono text-cyan-300">${c.lat.toFixed(6)}, ${c.lon.toFixed(6)}</td>
+                <td class="py-2.5 px-3">
+                  <div class="font-bold text-slate-200">${escapeHtml(c.village)}</div>
+                  <div class="text-slate-400">${escapeHtml(c.subdistrict)}</div>
+                </td>
+                <td class="py-2.5 px-3 text-center">
+                  <span class="px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-700 font-extrabold">${c.count}</span>
+                </td>
+                <td class="py-2.5 px-3 text-center">
+                  ${c.newCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white font-extrabold">${c.newCount}</span>` : `<span class="text-slate-500">0</span>`}
+                </td>
+                <td class="py-2.5 px-3">
+                  <div class="font-bold text-emerald-400">${escapeHtml(c.skhs.join(', '))}</div>
+                  <div class="text-slate-300">${escapeHtml(c.muhs.join(', '))}</div>
+                </td>
+                <td class="py-2.5 px-3 max-w-md">${namesPreview}</td>
+                <td class="py-2.5 px-3 text-center space-y-1">
+                  <button type="button" onclick="flyToCluster(${c.id})" class="w-full px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">
+                    Zoom Peta
+                  </button>
+                  <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="block w-full px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-semibold">
+                    GMaps &nearr;
+                  </a>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      renderPaginatedOutletTable(outlets);
+    }
+
+    function renderPaginatedOutletTable(outlets) {
+      const q = state.ui.searchOutletQuery.toLowerCase().trim();
+      let list = outlets;
+      if (q) {
+        list = outlets.filter(
+          (o) =>
+            o.outletName.toLowerCase().includes(q) ||
+            o.outletCode.toLowerCase().includes(q) ||
+            o.muhName.toLowerCase().includes(q) ||
+            o.skhName.toLowerCase().includes(q) ||
+            o.barcode.toLowerCase().includes(q)
+        );
+      }
+
+      const total = list.length;
+      const totalPages = Math.max(1, Math.ceil(total / state.ui.pageSize));
+      if (state.ui.currentPage > totalPages) state.ui.currentPage = totalPages;
+
+      const startIdx = (state.ui.currentPage - 1) * state.ui.pageSize;
+      const pageItems = list.slice(startIdx, startIdx + state.ui.pageSize);
+
+      document.getElementById('outletTableInfo').textContent = formatNumber(total);
+      document.getElementById('paginationSummary').textContent = `Halaman ${state.ui.currentPage} dari ${totalPages} (${formatNumber(total)} data)`;
+      document.getElementById('btnPrevPage').disabled = state.ui.currentPage <= 1;
+      document.getElementById('btnNextPage').disabled = state.ui.currentPage >= totalPages;
+
+      const tbody = document.getElementById('outletTableBody');
+      if (pageItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-500">Tidak ada outlet yang cocok.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = pageItems
+        .map((o) => {
+          const statusBadge =
+            o.customerStatus === 'ACTIVE'
+              ? '<span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold text-[10px]">ACTIVE</span>'
+              : '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold text-[10px]">INACTIVE</span>';
+
+          let gpsBadge = '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-semibold text-[10px]">Normal</span>';
+          if (o._cluster && o._cluster.isHighRisk) {
+            gpsBadge = `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white font-extrabold text-[10px]">🚨 Kritis (${o._cluster.count})</span>`;
+          } else if (o._cluster) {
+            gpsBadge = `<span class="px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-700 font-bold text-[10px]">⚠️ Menumpuk (${o._cluster.count})</span>`;
+          } else if (o._isNew) {
+            gpsBadge = '<span class="px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-700 font-bold text-[10px]">🆕 Baru Aman</span>';
+          }
+
+          return `
+            <tr class="hover:bg-slate-800/50">
+              <td class="py-2.5 px-3">
+                <div class="font-bold text-white">${escapeHtml(o.outletName)}</div>
+                <div class="text-[11px] font-mono text-slate-400">${escapeHtml(o.outletCode)} &bull; BC: ${escapeHtml(o.barcode)}</div>
+              </td>
+              <td class="py-2.5 px-3">
+                <div class="font-bold text-emerald-400">${escapeHtml(o.skhName)}</div>
+                <div class="text-slate-300">${escapeHtml(o.muhName)}</div>
+              </td>
+              <td class="py-2.5 px-3">${statusBadge}</td>
+              <td class="py-2.5 px-3">
+                <div class="font-bold text-slate-200">${escapeHtml(o.createdDate)}</div>
+                <div class="text-[11px] text-slate-400">Week ${o.createdWeek}</div>
+              </td>
+              <td class="py-2.5 px-3 text-slate-300">${escapeHtml(o.cycle)} / ${escapeHtml(o.visitDay)}</td>
+              <td class="py-2.5 px-3 font-mono text-[11px] text-cyan-300">${o.lat.toFixed(6)}, ${o.lon.toFixed(6)}</td>
+              <td class="py-2.5 px-3">${gpsBadge}</td>
+              <td class="py-2.5 px-3 text-center">
+                <button type="button" onclick="focusSingleOutletOnMap('${escapeHtml(o.outletCode)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-600 text-slate-200 hover:text-white font-bold transition">
+                  <i class="fa-solid fa-location-crosshairs"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function focusSingleOutletOnMap(outletCode) {
+      const outlet = state.filteredOutlets.find((o) => o.outletCode === outletCode);
+      if (!outlet || outlet.lat === 0 || !mapInstance) return;
+
+      switchTab('tabMap');
+      setTimeout(() => {
+        mapInstance.flyTo([outlet.lat, outlet.lon], 19, { duration: 0.8 });
+        const marker = markerByOutletCode.get(outletCode);
+        if (marker) {
+          setTimeout(() => {
+            if (markerClusterGroup && typeof markerClusterGroup.zoomToShowLayer === 'function' && markerClusterGroup.hasLayer(marker)) {
+              markerClusterGroup.zoomToShowLayer(marker, () => marker.openPopup());
+            } else {
+              marker.openPopup();
+            }
+          }, 850);
+        }
+      }, 80);
+    }
+
+    /**
+     * =========================================================================
+     * 11. EXPORT ALERT CSV & MODAL UPLOAD HANDLERS
+     * =========================================================================
+     */
+    function exportAlertClustersCsv() {
+      if (state.clusters.length === 0) {
+        showToast('Tidak ada klaster titik alert untuk di-export.', 'warning');
+        return;
+      }
+
+      const headers = [
+        'CLUSTER_ID', 'RISK_LEVEL', 'TOTAL_OUTLET_DI_TITIK', 'JUMLAH_OUTLET_BARU',
+        'LATITUDE', 'LONGITUDE', 'GOOGLE_MAPS_URL', 'SKH_TERLIBAT', 'MUH_TERLIBAT',
+        'DESA', 'KECAMATAN', 'DAFTAR_OUTLET'
+      ];
+
+      const escapeCsv = (val) => {
+        const s = String(val ?? '');
+        if (s.includes('|') || s.includes(',') || s.includes('"') || s.includes('\n')) {
+          return `"${s.replace(/"/g, '""')}"`;
+        }
+        return s;
+      };
+
+      const rows = state.clusters.map((c) => [
+        c.id,
+        c.isHighRisk ? 'KRITIS_BARU_MENUMPUK' : 'MENUMPUK_LAMA',
+        c.count,
+        c.newCount,
+        c.lat,
+        c.lon,
+        `https://www.google.com/maps?q=${c.lat},${c.lon}`,
+        c.skhs.join('; '),
+        c.muhs.join('; '),
+        c.village,
+        c.subdistrict,
+        c.members.map((m) => `${m.outletCode} - ${m.outletName} (${m.muhName}, ${m.createdDate})`).join(' | ')
+      ]);
+
+      const csvContent = [headers.join('|'), ...rows.map((r) => r.map(escapeCsv).join('|'))].join('\n');
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `alert_titik_menumpuk_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast(`Berhasil mengunduh ${formatNumber(rows.length)} titik alert ke CSV.`, 'success');
+    }
+
+    async function handleIncomingFile(file) {
+      if (!file) return;
+      const progressBox = document.getElementById('uploadProgressBox');
+      const progressBar = document.getElementById('uploadProgressBar');
+      const progressPct = document.getElementById('uploadProgressPct');
+      const progressDetail = document.getElementById('uploadProgressDetail');
+
+      progressBox.classList.remove('hidden');
+      progressBar.style.width = '0%';
+      progressPct.textContent = '0%';
+      progressDetail.textContent = `Memulai pembacaan ${file.name}...`;
+
+      try {
+        const outlets = await parseCsvFileInChunks(file, (pct, rowCount) => {
+          progressBar.style.width = `${pct}%`;
+          progressPct.textContent = `${pct}%`;
+          progressDetail.textContent = `${formatNumber(rowCount)} baris diproses...`;
+        });
+
+        progressDetail.textContent = 'Menyimpan ke cache browser (IndexedDB)...';
+        await saveDatasetToCache(file.name, outlets);
+
+        loadDataset(outlets, file.name, false);
+        progressBox.classList.add('hidden');
+        closeUploadModal();
+        showToast(`Sukses memuat ${formatNumber(outlets.length)} outlet dari ${file.name}!`, 'success');
+      } catch (err) {
+        progressBox.classList.add('hidden');
+        showToast(`Gagal memproses file: ${err.message}`, 'error');
+      }
+    }
+
+    function openUploadModal() {
+      document.getElementById('uploadModal').classList.remove('hidden');
+    }
+
+    function closeUploadModal() {
+      document.getElementById('uploadModal').classList.add('hidden');
+    }
+
+    function switchTab(tabId) {
+      state.ui.activeTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isTarget = btn.getAttribute('data-tab') === tabId;
+        btn.className = isTarget
+          ? 'tab-btn active-tab px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-extrabold flex items-center gap-2 transition bg-slate-900 text-emerald-400 border-t border-x border-slate-800 -mb-px'
+          : 'tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition text-slate-400 hover:text-white hover:bg-slate-800/50';
+      });
+
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== tabId);
+      });
+
+      if (tabId === 'tabMap' && mapInstance) {
+        setTimeout(() => mapInstance.invalidateSize(), 80);
+      } else if (tabId === 'tabSummary') {
+        setTimeout(() => drawLightweightTrendChart(state.filteredOutlets), 60);
+      }
+    }
+
+    function bindEvents() {
+      // Main Tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      // Upload Modal Open / Close
+      document.getElementById('btnOpenUploadModal').addEventListener('click', openUploadModal);
+      document.getElementById('btnCloseUploadModal').addEventListener('click', closeUploadModal);
+
+      // Upload Modal Sub-Tabs
+      document.querySelectorAll('.up-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-upload-tab');
+          document.querySelectorAll('.up-tab-btn').forEach((b) => {
+            b.className =
+              b.getAttribute('data-upload-tab') === target
+                ? 'up-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-bold bg-slate-900 text-emerald-400 border-t border-x border-slate-700 -mb-px'
+                : 'up-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-semibold text-slate-400 hover:text-white';
+          });
+          document.querySelectorAll('.up-tab-panel').forEach((p) => {
+            p.classList.toggle('hidden', p.id !== target);
+          });
+        });
+      });
+
+      // Method A1: Input without accept attribute
+      document.getElementById('fileInputNoAccept').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) handleIncomingFile(file);
+        e.target.value = '';
+      });
+
+      // Method A2: Input with wildcard accept="*/*"
+      document.getElementById('fileInputWildcard').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) handleIncomingFile(file);
+        e.target.value = '';
+      });
+
+      // Drag & Drop support on DropZone
+      const dropZone = document.getElementById('dropZoneArea');
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-emerald-400', 'bg-emerald-950/35');
+      });
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('border-emerald-400', 'bg-emerald-950/35');
+      });
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-emerald-400', 'bg-emerald-950/35');
+        const file = e.dataTransfer.files[0];
+        if (file) handleIncomingFile(file);
+      });
+
+      // Method B: Modern File System Access API
+      document.getElementById('btnModernFilePicker').addEventListener('click', async () => {
+        if (typeof window.showOpenFilePicker !== 'function') {
+          showToast('Browser Anda belum mendukung showOpenFilePicker(). Gunakan Metode 1 atau Metode 3.', 'warning');
+          return;
+        }
+        try {
+          const [handle] = await window.showOpenFilePicker({ multiple: false });
+          const file = await handle.getFile();
+          await handleIncomingFile(file);
+        } catch (err) {
+          if (err.name !== 'AbortError') {
+            showToast(`Gagal membuka file picker modern: ${err.message}`, 'error');
+          }
+        }
+      });
+
+      // Method C1: Load from URL / Relative CSV Path
+      document.getElementById('btnLoadFromUrl').addEventListener('click', async () => {
+        const url = document.getElementById('csvUrlInput').value.trim();
+        if (!url) {
+          showToast('Masukkan URL atau nama file CSV terlebih dahulu.', 'warning');
+          return;
+        }
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status} (${res.statusText})`);
+          const text = await res.text();
+          const progressBox = document.getElementById('uploadProgressBox');
+          progressBox.classList.remove('hidden');
+
+          const outlets = await parseCsvRawString(text, (pct, rows) => {
+            document.getElementById('uploadProgressBar').style.width = `${pct}%`;
+            document.getElementById('uploadProgressPct').textContent = `${pct}%`;
+            document.getElementById('uploadProgressDetail').textContent = `${formatNumber(rows)} baris diproses...`;
+          });
+
+          const fileName = url.split('/').pop() || 'remote_edi.csv';
+          await saveDatasetToCache(fileName, outlets);
+          loadDataset(outlets, fileName, false);
+          progressBox.classList.add('hidden');
+          closeUploadModal();
+          showToast(`Berhasil memuat ${formatNumber(outlets.length)} outlet dari URL!`, 'success');
+        } catch (err) {
+          document.getElementById('uploadProgressBox').classList.add('hidden');
+          showToast(`Gagal mengambil URL CSV: ${err.message}`, 'error');
+        }
+      });
+
+      // Method C2: Load from Direct Paste
+      document.getElementById('btnLoadFromPaste').addEventListener('click', async () => {
+        const text = document.getElementById('csvPasteArea').value.trim();
+        if (!text) {
+          showToast('Tempel (paste) teks CSV EDI terlebih dahulu.', 'warning');
+          return;
+        }
+        try {
+          const progressBox = document.getElementById('uploadProgressBox');
+          progressBox.classList.remove('hidden');
+
+          const outlets = await parseCsvRawString(text, (pct, rows) => {
+            document.getElementById('uploadProgressBar').style.width = `${pct}%`;
+            document.getElementById('uploadProgressPct').textContent = `${pct}%`;
+            document.getElementById('uploadProgressDetail').textContent = `${formatNumber(rows)} baris diproses...`;
+          });
+
+          await saveDatasetToCache('pasted_edi_data.csv', outlets);
+          loadDataset(outlets, 'pasted_edi_data.csv', false);
+          progressBox.classList.add('hidden');
+          closeUploadModal();
+          showToast(`Berhasil memproses ${formatNumber(outlets.length)} outlet dari teks paste!`, 'success');
+        } catch (err) {
+          document.getElementById('uploadProgressBox').classList.add('hidden');
+          showToast(`Format teks CSV tidak valid: ${err.message}`, 'error');
+        }
+      });
+
+      // Clear IndexedDB Cache
+      document.getElementById('btnClearCache').addEventListener('click', async () => {
+        await clearDatasetCache();
+        loadDataset(SAMPLE_EDI_OUTLETS, 'sample_kebumen_edi.csv', true);
+        showToast('Cache EDI dihapus. Kembali ke mode data sampel.', 'info');
+      });
+
+      // Export Alert CSV
+      document.getElementById('btnExportAlerts').addEventListener('click', exportAlertClustersCsv);
+
+      // Filter Controls
+      document.getElementById('filterSkh').addEventListener('change', (e) => {
+        state.filters.skh = e.target.value;
+        updateMuhDropdown();
+        applyFiltersAndRender();
+      });
+
+      document.getElementById('filterMuh').addEventListener('change', (e) => {
+        state.filters.muh = e.target.value;
+        applyFiltersAndRender();
+      });
+
+      document.getElementById('filterTimeMode').addEventListener('change', (e) => {
+        state.filters.timeMode = e.target.value;
+        syncTimeModeVisibility();
+        applyFiltersAndRender();
+      });
+
+      document.getElementById('filterWeek').addEventListener('change', (e) => {
+        state.filters.week = e.target.value;
+        applyFiltersAndRender();
+      });
+
+      document.getElementById('filterSingleDate').addEventListener('change', (e) => {
+        state.filters.singleDate = e.target.value;
+        applyFiltersAndRender();
+      });
+
+      document.getElementById('filterDateFrom').addEventListener('change', (e) => {
+        state.filters.dateFrom = e.target.value;
+        applyFiltersAndRender();
+      });
+
+      document.getElementById('filterDateTo').addEventListener('change', (e) => {
+        state.filters.dateTo = e.target.value;
+        applyFiltersAndRender();
+      });
+
+      document.getElementById('filterStatus').addEventListener('change', (e) => {
+        state.filters.status = e.target.value;
+        applyFiltersAndRender();
+      });
+
+      document.getElementById('filterAlertMode').addEventListener('change', (e) => {
+        state.filters.alertMode = e.target.value;
+        applyFiltersAndRender();
+      });
+
+      document.getElementById('gpsRadiusSelect').addEventListener('change', (e) => {
+        state.filters.radiusMeters = parseInt(e.target.value, 10);
+        applyFiltersAndRender();
+      });
+
+      document.getElementById('minClusterSize').addEventListener('change', (e) => {
+        state.filters.minClusterSize = parseInt(e.target.value, 10);
+        applyFiltersAndRender();
+      });
+
+      // Quick Time Shortcuts
+      document.getElementById('btnQuickLatestDay').addEventListener('click', () => {
+        const maxD = state.datasetMeta.maxDate;
+        if (!maxD || maxD === '-') return;
+        state.filters.timeMode = 'DAY';
+        state.filters.singleDate = maxD;
+        document.getElementById('filterTimeMode').value = 'DAY';
+        document.getElementById('filterSingleDate').value = maxD;
+        syncTimeModeVisibility();
+        applyFiltersAndRender();
+      });
+
+      document.getElementById('btnQuickLast7Days').addEventListener('click', () => {
+        const maxD = state.datasetMeta.maxDate;
+        if (!maxD || maxD === '-') return;
+        const d = new Date(maxD + 'T00:00:00Z');
+        d.setUTCDate(d.getUTCDate() - 6);
+        const fromD = d.toISOString().slice(0, 10);
+        state.filters.timeMode = 'RANGE';
+        state.filters.dateFrom = fromD;
+        state.filters.dateTo = maxD;
+        document.getElementById('filterTimeMode').value = 'RANGE';
+        document.getElementById('filterDateFrom').value = fromD;
+        document.getElementById('filterDateTo').value = maxD;
+        syncTimeModeVisibility();
+        applyFiltersAndRender();
+      });
+
+      document.getElementById('btnQuickLatestWeek').addEventListener('click', () => {
+        const maxW = String(state.datasetMeta.maxWeek);
+        state.filters.timeMode = 'WEEK';
+        state.filters.week = maxW;
+        document.getElementById('filterTimeMode').value = 'WEEK';
+        document.getElementById('filterWeek').value = maxW;
+        syncTimeModeVisibility();
+        applyFiltersAndRender();
+      });
+
+      document.getElementById('btnResetFilters').addEventListener('click', () => {
+        state.filters.skh = 'ALL';
+        state.filters.muh = 'ALL';
+        state.filters.timeMode = 'ALL';
+        state.filters.week = 'ALL';
+        state.filters.dateFrom = '';
+        state.filters.dateTo = '';
+        state.filters.status = 'ALL';
+        state.filters.alertMode = 'ALL';
+        state.filters.radiusMeters = 5;
+        state.filters.minClusterSize = 2;
+
+        document.getElementById('filterSkh').value = 'ALL';
+        updateMuhDropdown();
+        document.getElementById('filterTimeMode').value = 'ALL';
+        document.getElementById('filterWeek').value = 'ALL';
+        document.getElementById('filterDateFrom').value = '';
+        document.getElementById('filterDateTo').value = '';
+        document.getElementById('filterStatus').value = 'ALL';
+        document.getElementById('filterAlertMode').value = 'ALL';
+        document.getElementById('gpsRadiusSelect').value = '5';
+        document.getElementById('minClusterSize').value = '2';
+
+        syncTimeModeVisibility();
+        applyFiltersAndRender();
+        showToast('Filter dikembalikan ke awal.', 'info');
+      });
+
+      // Map Layer Toggles
+      ['layerHighRisk', 'layerClusterOld', 'layerNewSafe', 'layerNormal', 'layerInactive', 'toggleRadiusCircles'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', () => {
+          renderMapAndSidebar(state.filteredOutlets, state.clusters);
+        });
+      });
+
+      document.getElementById('btnFitMapBounds').addEventListener('click', () => {
+        if (!mapInstance) return;
+        const coords = state.filteredOutlets
+          .filter((o) => o.lat !== 0 && o.lon !== 0)
+          .slice(0, 3000)
+          .map((o) => [o.lat, o.lon]);
+        if (coords.length > 0) {
+          mapInstance.fitBounds(L.latLngBounds(coords), { padding: [35, 35], maxZoom: 15 });
+        }
+      });
+
+      // Chart Toggle Buttons
+      document.getElementById('btnChartByWeek').addEventListener('click', () => {
+        state.ui.chartGroupBy = 'WEEK';
+        document.getElementById('btnChartByWeek').className = 'px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold transition';
+        document.getElementById('btnChartByDay').className = 'px-3 py-1 rounded-lg text-slate-400 hover:text-white text-xs font-bold transition';
+        drawLightweightTrendChart(state.filteredOutlets);
+      });
+
+      document.getElementById('btnChartByDay').addEventListener('click', () => {
+        state.ui.chartGroupBy = 'DAY';
+        document.getElementById('btnChartByDay').className = 'px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold transition';
+        document.getElementById('btnChartByWeek').className = 'px-3 py-1 rounded-lg text-slate-400 hover:text-white text-xs font-bold transition';
+        drawLightweightTrendChart(state.filteredOutlets);
+      });
+
+      // Search & Pagination
+      document.getElementById('searchMuhTable').addEventListener('input', (e) => {
+        state.ui.searchMuhQuery = e.target.value;
+        renderMuhSummaryTable(state.filteredOutlets);
+      });
+
+      document.getElementById('searchOutletInput').addEventListener('input', (e) => {
+        state.ui.searchOutletQuery = e.target.value;
+        state.ui.currentPage = 1;
+        renderPaginatedOutletTable(state.filteredOutlets);
+      });
+
+      document.getElementById('btnPrevPage').addEventListener('click', () => {
+        if (state.ui.currentPage > 1) {
+          state.ui.currentPage--;
+          renderPaginatedOutletTable(state.filteredOutlets);
+        }
+      });
+
+      document.getElementById('btnNextPage').addEventListener('click', () => {
+        state.ui.currentPage++;
+        renderPaginatedOutletTable(state.filteredOutlets);
+      });
+
+      // Resize listener for custom canvas chart
+      window.addEventListener('resize', () => {
+        if (state.ui.activeTab === 'tabSummary') {
+          drawLightweightTrendChart(state.filteredOutlets);
+        }
+      });
+    }
+
+    // Boot Application & Check IndexedDB Cache
+    window.addEventListener('DOMContentLoaded', async () => {
+      bindEvents();
+      const cached = await loadDatasetFromCache();
+      if (cached && Array.isArray(cached.outlets) && cached.outlets.length > 0) {
+        loadDataset(cached.outlets, cached.fileName || 'cached_edi.csv', false);
+        showToast(`Data EDI tersimpan dimuat otomatis (${formatNumber(cached.outlets.length)} outlet).`, 'success');
+      } else {
+        loadDataset(SAMPLE_EDI_OUTLETS, 'sample_kebumen_edi.csv', true);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2482 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cek Outlet & QR Radar (Peta Asli & 16 Digit Barcode)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 32px;
+      line-height: 1.4;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      padding: 12px 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .app-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill.live { background: #059669; color: #fff; }
+    .pill.pin { background: #2563eb; color: #fff; }
+    .pill.unlocked { background: #16a34a; color: #fff; }
+    .pill.locked { background: #d97706; color: #fff; }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0 0 10px 0;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+    .btn-block { width: 100%; }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 13px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .input:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    .preset-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-top: 8px;
+      scrollbar-width: thin;
+    }
+
+    .preset-chip {
+      white-space: nowrap;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .density-banner {
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 1.5px solid;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .density-empty { background: var(--success-bg); border-color: #34d399; color: #065f46; }
+    .density-medium { background: var(--warning-bg); border-color: #fbbf24; color: #92400e; }
+    .density-dense { background: var(--danger-bg); border-color: #f87171; color: #991b1b; }
+
+    .density-head {
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .stat-val.green { color: var(--success); }
+    .stat-val.amber { color: var(--warning); }
+
+    .stat-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .map-wrapper {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #94a3b8;
+      background: #e2e8f0;
+      z-index: 1;
+    }
+
+    #real-map { width: 100%; height: 100%; }
+
+    .map-top-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .map-pill {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      backdrop-filter: blur(4px);
+    }
+
+    .map-layer-switch {
+      pointer-events: auto;
+      display: flex;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.88);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .layer-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .layer-btn.active { background: #2563eb; color: #ffffff; }
+
+    .map-bottom-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 10px;
+      right: 10px;
+      z-index: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+    }
+
+    .map-hint {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .radar-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .checker-pin-icon { display: flex; align-items: center; justify-content: center; }
+
+    .checker-pulse {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.35), 0 3px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .outlet-dot-marker {
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .outlet-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 9px;
+      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .outlet-item:active { background: #eff6ff; }
+    .outlet-name { font-weight: 800; font-size: 14px; color: var(--text); margin-top: 3px; }
+    .outlet-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+    .mh-skh-box {
+      margin-top: 6px;
+      padding: 6px 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 11px;
+      color: #1e293b;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    .lock-note-box {
+      margin-top: 6px;
+      padding: 6px 8px;
+      background: #fffbeb;
+      border: 1px dashed #f59e0b;
+      border-radius: 8px;
+      font-size: 11px;
+      color: #92400e;
+      font-weight: 700;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+
+    .tag-rumah { background: #d1fae5; color: #065f46; }
+    .tag-warung { background: #dbeafe; color: #1e40af; }
+    .tag-other { background: #f1f5f9; color: #334155; }
+    .tag-active { background: #dcfce7; color: #166534; }
+    .tag-inactive { background: #fee2e2; color: #991b1b; }
+
+    .dist-badge { text-align: right; min-width: 78px; flex-shrink: 0; }
+    .dist-num { font-size: 15px; font-weight: 900; color: var(--primary); }
+    .dist-num.in-range { color: var(--success); }
+
+    .progress-wrap {
+      width: 100%;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #10b981);
+      transition: width 0.15s ease;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 12px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-box.bright-scan {
+      background: #ffffff !important;
+      box-shadow: 0 0 0 100vmax rgba(255, 255, 255, 0.99) !important;
+    }
+
+    .qr-stage {
+      background: #ffffff;
+      border: 2px dashed #94a3b8;
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+
+    .qr-outlet-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #0f172a;
+      text-transform: uppercase;
+      margin: 0 0 8px 0;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .qr-barcode-number {
+      font-family: "Courier New", Consolas, monospace;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin-top: 8px;
+      color: #0f172a;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+      line-height: 1.3;
+    }
+
+    .qr-mh-skh-info {
+      font-size: 12px;
+      font-weight: 800;
+      color: #1e293b;
+      margin-top: 5px;
+      padding: 5px 8px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      display: inline-block;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 115px 1fr;
+      gap: 6px 8px;
+      font-size: 12px;
+      background: var(--surface-alt);
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .detail-k { color: var(--text-muted); font-weight: 600; }
+    .detail-v { color: var(--text); font-weight: 700; word-break: break-word; }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3000;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; }
+
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .alert-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .alert-warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast">Siap digunakan</div>
+
+  <header class="app-header">
+    <div class="header-top">
+      <h1 class="app-title">🗺️ Cek Outlet & QR 16-Digit</h1>
+      <div class="header-actions">
+        <button type="button" id="btn-login-user" class="btn btn-sm btn-success" onclick="openLoginModal()">
+          🔑 Login User
+        </button>
+        <button type="button" id="btn-logout-user" class="btn btn-sm btn-danger" style="display:none;" onclick="logoutUser()">
+          🚪 Keluar User
+        </button>
+      </div>
+    </div>
+    <div class="status-pills">
+      <span id="pill-access" class="pill locked">🔒 UMUM (Peta & List Nama)</span>
+      <span id="pill-source" class="pill">⚡ Cek Offline...</span>
+      <span id="pill-db" class="pill">🗄️ DB: 0 Outlet</span>
+      <span id="pill-radius" class="pill">⭕ Radius: 24m</span>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- UPLOAD CSV (BISA DIAKSES LANGSUNG TANPA LOGIN) -->
+    <div class="card">
+      <div class="card-title">
+        <span>📂 Upload CSV Outlet (Offline / Cepat)</span>
+        <span id="upload-mode-badge" style="font-size:11px; color:var(--primary); font-weight:800;">Tersedia untuk Umum & User</span>
+      </div>
+
+      <input type="file" id="csv-file-input" accept=".csv,.txt,.tsv,text/csv,text/plain" style="display:none;" onchange="handleFileSelect(event)" />
+      <div style="display:grid; grid-template-columns:1fr auto; gap:8px;">
+        <button type="button" class="btn btn-primary" onclick="triggerFilePicker()">
+          📁 Pilih & Upload File CSV
+        </button>
+        <button type="button" class="btn btn-sm" onclick="retryOnlineDirectory()">
+          🌐 Cek Directory
+        </button>
+      </div>
+
+      <div id="import-progress-box" style="display:none; margin-top:10px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
+          <span id="import-status-text">Membaca file...</span>
+          <span id="import-percent-text">0%</span>
+        </div>
+        <div class="progress-wrap">
+          <div id="import-progress-bar" class="progress-bar"></div>
+        </div>
+      </div>
+
+      <div id="upload-error-box" class="alert-box alert-error" style="display:none; margin-top:10px; margin-bottom:0;"></div>
+    </div>
+
+    <!-- PETA ASLI & CEK KERAPATAN TITIK -->
+    <div class="card">
+      <div class="mode-switch">
+        <button type="button" id="btn-mode-live" class="btn" onclick="setOperationMode('LIVE')">
+          🛰️ GPS Asli HP (Live)
+        </button>
+        <button type="button" id="btn-mode-pin" class="btn btn-primary" onclick="setOperationMode('PIN')">
+          🧍 Geser Titik Cek
+        </button>
+      </div>
+
+      <div id="gps-alert-area"></div>
+
+      <div class="input-group" style="margin-top:0; margin-bottom:6px;">
+        <input type="text" id="place-search-input" class="input" placeholder="Cari lokasi (misal: Puskesmas Pejagoan) atau Lat, Lng..." onkeydown="if(event.key==='Enter') searchLocationOrCoord()" />
+        <button type="button" class="btn btn-primary" onclick="searchLocationOrCoord()">Cari</button>
+      </div>
+
+      <div class="preset-scroll">
+        <button type="button" class="preset-chip" onclick="jumpToPreset(-7.67465, 109.64785, 'Puskesmas Pejagoan')">🏥 Puskesmas Pejagoan</button>
+        <button type="button" class="preset-chip" onclick="jumpToPreset(-7.67420, 109.65120, 'Pasar Pejagoan')">🏪 Pasar Pejagoan</button>
+        <button type="button" class="preset-chip" onclick="jumpToPreset(-7.66890, 109.66210, 'Alun-Alun / Bumirejo Kebumen')">🌳 Bumirejo Kebumen</button>
+        <button type="button" class="preset-chip" onclick="jumpToPreset(-7.60850, 109.51420, 'Patemon Gombong')">📍 Patemon Gombong</button>
+      </div>
+
+      <div id="density-banner" class="density-banner density-empty" style="margin-top:10px;">
+        <div class="density-head">
+          <span id="density-title">✅ AREA KOSONG / POTENSIAL (0 Outlet)</span>
+          <span id="density-rad-tag">Radius 24m</span>
+        </div>
+        <div id="density-desc" style="font-size:12px;">
+          Belum ada outlet aktif dalam radius 24m di titik ini.
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="stat-rumah-barcode" class="stat-val green">0</div>
+          <div class="stat-lbl">Rumah Aktif QR</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-total-active" class="stat-val">0</div>
+          <div class="stat-lbl">Total Aktif (24m)</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-nearest-dist" class="stat-val amber">-</div>
+          <div class="stat-lbl">Outlet Terdekat</div>
+        </div>
+      </div>
+
+      <div class="map-wrapper">
+        <div id="real-map"></div>
+
+        <div class="map-top-bar">
+          <div class="map-pill" id="map-coord-label">
+            Titik Cek: -7.67465, 109.64785
+          </div>
+          <div class="map-layer-switch">
+            <button type="button" id="btn-layer-street" class="layer-btn active" onclick="switchMapLayer('street')">Peta Jalan</button>
+            <button type="button" id="btn-layer-sat" class="layer-btn" onclick="switchMapLayer('satellite')">Satelit</button>
+          </div>
+        </div>
+
+        <div class="map-bottom-bar">
+          <div class="map-hint" id="map-interaction-hint">
+            🔒 Pin outlet terkunci • Geser pin biru / klik peta untuk pindah titik cek
+          </div>
+          <button type="button" class="btn btn-sm btn-primary" style="pointer-events:auto;" onclick="recenterMapToChecker()">
+            ◎ Fokus
+          </button>
+        </div>
+      </div>
+
+      <div class="radar-legend">
+        <span><i class="dot" style="background:#2563eb;"></i>Posisi Anda / Orang Cek (Bisa Digeser)</span>
+        <span><i class="dot" style="background:#059669;"></i>Rumah Aktif QR (Terkunci)</span>
+        <span><i class="dot" style="background:#d97706;"></i>Warung/UMKM Aktif (Terkunci)</span>
+        <span><i class="dot" style="background:#dc2626;"></i>Inactive / Belum QR (Terkunci)</span>
+      </div>
+    </div>
+
+    <!-- LIST NAMA DI BAWAH PETA (UMUM: HANYA NAMA & JARAK; USER: DETAIL + MH/SKH + QR BARCODE) -->
+    <div class="card">
+      <div class="card-title">
+        <span id="list-card-heading">📋 List Nama Outlet di Sekitar</span>
+        <span id="list-count-badge" style="font-size:12px; color:var(--primary);">0 outlet</span>
+      </div>
+
+      <input type="text" id="search-input" class="input" placeholder="Cari nama outlet..." oninput="renderOutletList()" />
+
+      <div class="filter-row" style="margin-top:10px;">
+        <button type="button" class="chip active" data-filter="RADIUS" onclick="setListFilter('RADIUS', this)">
+          ⭕ Dalam Radius (<span id="chip-rad-num">24</span>m)
+        </button>
+        <button type="button" class="chip" data-filter="ACTIVE_RADIUS" onclick="setListFilter('ACTIVE_RADIUS', this)">
+          ✅ Aktif di Radius
+        </button>
+        <button type="button" class="chip" data-filter="NEAREST_100" onclick="setListFilter('NEAREST_100', this)">
+          🧭 100 Terdekat
+        </button>
+        <button type="button" class="chip" data-filter="ALL_SEARCH" onclick="setListFilter('ALL_SEARCH', this)">
+          🔍 Cari Semua DB
+        </button>
+      </div>
+
+      <div id="outlet-list-container"></div>
+    </div>
+
+    <!-- PANEL KHUSUS USER TERLOGIN (RADIUS, KECAMATAN, RESET DB) -->
+    <div id="user-tools-card" class="card" style="display:none;">
+      <div class="card-title">
+        <span>🛠️ Pengaturan User (Radius & Wilayah)</span>
+        <span class="tag tag-active">USER AKTIF</span>
+      </div>
+
+      <p style="font-size:12px; color:var(--text-muted); margin-top:0;">
+        Batas maksimal scan QR/barcode lapangan adalah 25m. Default disetel ke <b>24 meter</b>.
+      </p>
+
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+        <button type="button" class="btn btn-sm" onclick="setRadius(20)">20m</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="setRadius(24)">24m</button>
+        <button type="button" class="btn btn-sm" onclick="setRadius(25)">25m</button>
+        <button type="button" class="btn btn-sm" onclick="setRadius(50)">50m</button>
+        <button type="button" class="btn btn-sm" onclick="setRadius(100)">100m</button>
+      </div>
+
+      <div class="input-group">
+        <input type="number" id="user-radius-input" class="input" min="5" max="5000" value="24" />
+        <button type="button" class="btn btn-success" onclick="applyCustomRadius()">Simpan Radius</button>
+      </div>
+
+      <div class="input-group">
+        <select id="subdistrict-select" class="input" onchange="jumpToSubdistrict(this.value)">
+          <option value="">-- Pilih Kecamatan --</option>
+        </select>
+        <button type="button" class="btn btn-danger btn-sm" onclick="confirmResetDatabase()">
+          🗑️ Reset DB
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL LOGIN PASSWORD USER -->
+  <div id="login-modal" class="modal-backdrop" onclick="if(event.target===this) closeLoginModal()">
+    <div class="modal-box" style="max-width:380px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0; font-size:16px; font-weight:900;">🔑 Login Mode User Detail</h3>
+        <button type="button" class="btn btn-sm" onclick="closeLoginModal()">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-top:0;">
+        Mode Umum hanya menampilkan peta dan list nama. Masukkan password user untuk membuka detail outlet, MH/SKH, dan QR Barcode 16 angka.
+      </p>
+      <input type="password" id="user-password-input" class="input" placeholder="Masukkan password user..." onkeydown="if(event.key==='Enter') submitUserLogin()" />
+      <div id="login-error-msg" style="color:var(--danger); font-size:12px; font-weight:700; margin-top:6px; display:none;">
+        Password user salah!
+      </div>
+      <div class="input-group" style="margin-top:12px;">
+        <button type="button" class="btn" style="flex:1;" onclick="closeLoginModal()">Batal</button>
+        <button type="button" class="btn btn-success" style="flex:1;" onclick="submitUserLogin()">Masuk Detail</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL OUTLET & QR CODE 16 ANGKA (HANYA UNTUK USER TERLOGIN) -->
+  <div id="outlet-modal" class="modal-backdrop" onclick="if(event.target===this) closeOutletModal()">
+    <div id="modal-box" class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px;">
+        <div>
+          <span id="modal-channel-tag" class="tag tag-rumah">RUMAH</span>
+          <span id="modal-status-tag" class="tag tag-active">ACTIVE</span>
+          <h2 id="modal-outlet-name" style="margin:6px 0 2px; font-size:17px; font-weight:900;">NAMA OUTLET</h2>
+          <div id="modal-outlet-code" style="font-size:12px; font-weight:700; color:var(--primary);">KODE OUTLET</div>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeOutletModal()">✕ Tutup</button>
+      </div>
+
+      <div class="qr-stage">
+        <div id="qr-stage-outlet-name" class="qr-outlet-title">NAMA OUTLET</div>
+        <div id="qr-svg-container" style="display:flex; justify-content:center; align-items:center; min-height:190px;"></div>
+        <div id="modal-barcode-text" class="qr-barcode-number">-</div>
+        <div id="qr-stage-mh-skh" class="qr-mh-skh-info">MH - • SKH -</div>
+        <div id="modal-barcode-note" style="font-size:10px; color:var(--text-muted); margin-top:6px;">
+          Sumber: Kolom BARCODE EDI (16 Angka)
+        </div>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <button type="button" class="btn btn-success btn-block" onclick="downloadQRStickerPNG()">
+          ⬇️ Download Sticker QR Siap Tempel (PNG)
+        </button>
+      </div>
+
+      <div class="input-group" style="margin-bottom:10px;">
+        <input type="text" id="edit-barcode-input" class="input" maxlength="32" inputmode="numeric" placeholder="Masukkan / edit 16 angka barcode..." />
+        <button type="button" class="btn btn-primary btn-sm" onclick="saveCustom16DigitBarcode()">
+          Simpan QR
+        </button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+        <button type="button" class="btn btn-sm" onclick="generateNew16DigitQR()">
+          🔄 Generate 16 Angka Baru
+        </button>
+        <button type="button" class="btn btn-sm" onclick="toggleBrightMode()">
+          ☀️ Layar Terang Scan
+        </button>
+        <button type="button" class="btn btn-sm" onclick="copyTextToClipboard(currentModalOutlet?.barcode || '')">
+          📋 Copy Barcode
+        </button>
+        <button type="button" class="btn btn-sm" onclick="moveCheckerToThisOutlet()">
+          🧍 Cek Di Depan Outlet Ini
+        </button>
+      </div>
+
+      <div class="detail-grid" id="modal-detail-grid"></div>
+
+      <a id="modal-gmaps-link" href="#" target="_blank" rel="noopener" class="btn btn-success btn-block">
+        🗺️ Buka Navigasi ke Outlet di Google Maps
+      </a>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <script>
+    const CONFIG = {
+      USER_PASSWORD: "user123",
+      ONLINE_CSV_FILES: ["edi_outlet.csv", "data_outlet.csv", "outlet.csv"],
+      ONLINE_JSON_FILES: ["edi_data.json", "data_outlet.json"],
+      DEFAULT_RADIUS: 24,
+      DEFAULT_LAT: -7.67465,
+      DEFAULT_LNG: 109.64785
+    };
+
+    const SAMPLE_OUTLETS = [
+      { code: "MU-JAW-0102931", name: "TOKO BERKAH PUSKESMAS", status: "ACTIVE", channel: "RUMAH", barcode: "5100137100674901", lat: -7.67462, lng: 109.64792, addr: "DEPAN PUSKESMAS PEJAGOAN", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "002", rw: "001", muh: "ANDI PRASETYO", muhId: "MH-KBM-01", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-01", day: "SENIN", phone: "081234567801" },
+      { code: "MU-JAW-0102932", name: "WARUNG BU SITI PEJAGOAN", status: "ACTIVE", channel: "WARUNG", barcode: "5100137100674902", lat: -7.67474, lng: 109.64778, addr: "JL RAYA PEJAGOAN BARAT PUSKESMAS", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "002", rw: "001", muh: "ANDI PRASETYO", muhId: "MH-KBM-01", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-01", day: "SENIN", phone: "081234567802" },
+      { code: "MU-JAW-0102933", name: "RUMAH PAK SLAMET RIYADI", status: "ACTIVE", channel: "RUMAH", barcode: "5100137100674903", lat: -7.67456, lng: 109.64780, addr: "GG MELATI UTARA PUSKESMAS", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "003", rw: "001", muh: "ANDI PRASETYO", muhId: "MH-KBM-01", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-01", day: "SENIN", phone: "081234567803" },
+      { code: "MU-JAW-0102934", name: "IBU NURJANAH SNACK", status: "INACTIVE", channel: "RUMAH", barcode: "", lat: -7.67480, lng: 109.64798, addr: "SELATAN PUSKESMAS PEJAGOAN", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "004", rw: "002", muh: "BUDI SANTOSO", muhId: "MH-KBM-02", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-02", day: "SELASA", phone: "081234567804" },
+      { code: "MU-JAW-0102935", name: "TOKO MAKMUR PASAR PEJAGOAN", status: "ACTIVE", channel: "RUMAH", barcode: "5100137100674905", lat: -7.67420, lng: 109.65120, addr: "JL RAYA PASAR PEJAGOAN", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "001", rw: "003", muh: "BUDI SANTOSO", muhId: "MH-KBM-02", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-02", day: "SELASA", phone: "081234567805" },
+      { code: "MU-JAW-0204411", name: "RUMAH BU HENDRA PATEMON", status: "ACTIVE", channel: "RUMAH", barcode: "5100137100674911", lat: -7.60850, lng: 109.51420, addr: "PATEMON GOMBONG", sub: "GOMBONG", vil: "PATEMON", rt: "001", rw: "002", muh: "DEDI KURNIAWAN", muhId: "MH-GMB-01", skh: "AGUS SALIM", skhId: "SKH-GMB-01", route: "R-GMB-01", day: "RABU", phone: "081234567806" },
+      { code: "MU-JAW-0305510", name: "RUMAH IBU SRI BUMIREJO", status: "ACTIVE", channel: "RUMAH", barcode: "5100137100674920", lat: -7.66890, lng: 109.66210, addr: "BUMIREJO KEBUMEN", sub: "KEBUMEN", vil: "BUMIREJO", rt: "005", rw: "004", muh: "EKO PRASETYO", muhId: "MH-KBM-04", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-KBM-03", day: "KAMIS", phone: "081234567808" }
+    ];
+
+    let allOutlets = [];
+    let computedOutlets = [];
+    let operationMode = "PIN";
+    let checkerLat = CONFIG.DEFAULT_LAT;
+    let checkerLng = CONFIG.DEFAULT_LNG;
+    let gpsWatchId = null;
+    let radiusMeters = CONFIG.DEFAULT_RADIUS;
+    let currentListFilter = "RADIUS";
+    let currentModalOutlet = null;
+    let isUserLoggedIn = sessionStorage.getItem("cekcb_user_auth") === "1";
+
+    let map = null;
+    let streetLayer = null;
+    let satLayer = null;
+    let checkerMarker = null;
+    let radiusCircle = null;
+    let outletsLayerGroup = null;
+    let connectionLinesGroup = null;
+
+    const DB_NAME = "CekOutletQRMapDB_v4";
+    const STORE_NAME = "outlets";
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      updateUserAuthUI();
+      initLeafletMap();
+      await bootOfflineFirstThenOnline();
+      populateSubdistrictDropdown();
+      recalculateAll();
+    });
+
+    function triggerFilePicker() {
+      hideUploadError();
+      const input = document.getElementById("csv-file-input");
+      input.value = "";
+      input.click();
+    }
+
+    function showUploadError(msg) {
+      const box = document.getElementById("upload-error-box");
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+
+    function hideUploadError() {
+      const box = document.getElementById("upload-error-box");
+      box.style.display = "none";
+      box.textContent = "";
+    }
+
+    /* ==========================================================================
+       1. PRIORITAS DATA: OFFLINE DULU -> BARU ONLINE DIRECTORY CSV/JSON
+       ========================================================================== */
+    async function bootOfflineFirstThenOnline() {
+      setSourcePill("⚡ Cek Offline...");
+      const savedOutlets = await loadOutletsFromIndexedDB();
+      if (savedOutlets && savedOutlets.length > 0) {
+        allOutlets = savedOutlets;
+        setSourcePill("⚡ Data Offline");
+        showToast(`Memuat ${allOutlets.length.toLocaleString("id-ID")} outlet dari data offline`);
+        return;
+      }
+
+      const loadedOnline = await tryLoadFromOnlineDirectory(false);
+      if (!loadedOnline) {
+        allOutlets = SAMPLE_OUTLETS.map(o => ({ ...o }));
+        setSourcePill("🧪 Sampel (Upload CSV)");
+      }
+    }
+
+    async function retryOnlineDirectory() {
+      hideUploadError();
+      const ok = await tryLoadFromOnlineDirectory(true);
+      if (ok) {
+        populateSubdistrictDropdown();
+        recalculateAll();
+      } else {
+        showToast("File CSV/JSON di directory tidak ditemukan. Gunakan tombol Pilih & Upload File CSV.");
+      }
+    }
+
+    async function tryLoadFromOnlineDirectory(showFeedback) {
+      setSourcePill("🌐 Cek CSV Directory...");
+      for (const file of CONFIG.ONLINE_CSV_FILES) {
+        try {
+          const res = await fetch(file + "?t=" + Date.now(), { cache: "no-store" });
+          if (res.ok) {
+            const text = await res.text();
+            const parsed = await parseCSVTextAsync(text, file, false);
+            if (parsed.length > 0) {
+              allOutlets = parsed;
+              await saveOutletsToIndexedDB(allOutlets);
+              setSourcePill(`🌐 CSV: ${file}`);
+              if (showFeedback) showToast(`Dimuat dari ${file}: ${parsed.length.toLocaleString("id-ID")} outlet`);
+              return true;
+            }
+          }
+        } catch (e) {}
+      }
+
+      setSourcePill("🌐 Cek JSON Directory...");
+      for (const file of CONFIG.ONLINE_JSON_FILES) {
+        try {
+          const res = await fetch(file + "?t=" + Date.now(), { cache: "no-store" });
+          if (res.ok) {
+            const raw = await res.json();
+            const arr = Array.isArray(raw) ? raw : (raw.data || raw.outlets || []);
+            const normalized = normalizeRowsArray(arr);
+            if (normalized.length > 0) {
+              allOutlets = normalized;
+              await saveOutletsToIndexedDB(allOutlets);
+              setSourcePill(`🌐 JSON: ${file}`);
+              if (showFeedback) showToast(`Dimuat dari ${file}: ${normalized.length.toLocaleString("id-ID")} outlet`);
+              return true;
+            }
+          }
+        } catch (e) {}
+      }
+
+      return false;
+    }
+
+    function setSourcePill(text) {
+      const el = document.getElementById("pill-source");
+      if (el) el.textContent = text;
+    }
+
+    /* ==========================================================================
+       2. LOGIN / LOGOUT MODE USER (UMUM VS DETAIL & QR 16 ANGKA)
+       ========================================================================== */
+    function openLoginModal() {
+      document.getElementById("user-password-input").value = "";
+      document.getElementById("login-error-msg").style.display = "none";
+      document.getElementById("login-modal").classList.add("open");
+      setTimeout(() => document.getElementById("user-password-input").focus(), 60);
+    }
+
+    function closeLoginModal() {
+      document.getElementById("login-modal").classList.remove("open");
+    }
+
+    function submitUserLogin() {
+      const pass = (document.getElementById("user-password-input").value || "").trim();
+      if (pass === CONFIG.USER_PASSWORD) {
+        isUserLoggedIn = true;
+        sessionStorage.setItem("cekcb_user_auth", "1");
+        closeLoginModal();
+        updateUserAuthUI();
+        recalculateAll();
+        showToast("Mode User aktif: Detail, MH/SKH & QR Barcode terbuka.");
+      } else {
+        document.getElementById("login-error-msg").style.display = "block";
+      }
+    }
+
+    function logoutUser() {
+      isUserLoggedIn = false;
+      sessionStorage.removeItem("cekcb_user_auth");
+      closeOutletModal();
+      updateUserAuthUI();
+      recalculateAll();
+      showToast("Kembali ke Mode Umum (Peta & List Nama).");
+    }
+
+    function updateUserAuthUI() {
+      const pill = document.getElementById("pill-access");
+      const btnIn = document.getElementById("btn-login-user");
+      const btnOut = document.getElementById("btn-logout-user");
+      const userTools = document.getElementById("user-tools-card");
+      const listHeading = document.getElementById("list-card-heading");
+      const searchInput = document.getElementById("search-input");
+
+      if (isUserLoggedIn) {
+        pill.className = "pill unlocked";
+        pill.textContent = "🔓 USER (Detail & QR 16-Digit)";
+        btnIn.style.display = "none";
+        btnOut.style.display = "inline-flex";
+        userTools.style.display = "block";
+        listHeading.textContent = "📋 Daftar Outlet Lengkap (MH / SKH & QR)";
+        searchInput.placeholder = "Cari nama outlet, kode, 16 digit barcode, MH, atau SKH...";
+      } else {
+        pill.className = "pill locked";
+        pill.textContent = "🔒 UMUM (Peta & List Nama)";
+        btnIn.style.display = "inline-flex";
+        btnOut.style.display = "none";
+        userTools.style.display = "none";
+        listHeading.textContent = "📋 List Nama Outlet di Sekitar";
+        searchInput.placeholder = "Cari nama outlet...";
+      }
+    }
+
+    /* ==========================================================================
+       3. PETA ASLI LEAFLET
+       ========================================================================== */
+    function initLeafletMap() {
+      if (typeof L === "undefined") {
+        document.getElementById("real-map").innerHTML =
+          `<div style="padding:20px;text-align:center;color:#334155;font-size:13px;">Peta tiles eksternal sedang offline, namun perhitungan GPS dan list nama tetap berjalan.</div>`;
+        return;
+      }
+
+      map = L.map("real-map", {
+        center: [checkerLat, checkerLng],
+        zoom: 19,
+        maxZoom: 21,
+        zoomControl: true
+      });
+
+      streetLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxNativeZoom: 19,
+        maxZoom: 21,
+        attribution: "© OpenStreetMap"
+      });
+
+      satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxNativeZoom: 19,
+        maxZoom: 21,
+        attribution: "© Esri Satelit"
+      });
+
+      streetLayer.addTo(map);
+      connectionLinesGroup = L.layerGroup().addTo(map);
+      outletsLayerGroup = L.layerGroup().addTo(map);
+
+      radiusCircle = L.circle([checkerLat, checkerLng], {
+        radius: radiusMeters,
+        color: "#2563eb",
+        weight: 2,
+        dashArray: "6, 5",
+        fillColor: "#3b82f6",
+        fillOpacity: 0.16
+      }).addTo(map);
+
+      const checkerIcon = L.divIcon({
+        className: "checker-pin-icon",
+        html: `<div class="checker-pulse" title="Posisi Orang yang Mengecek (Geser untuk pindah titik)"></div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+      });
+
+      checkerMarker = L.marker([checkerLat, checkerLng], {
+        icon: checkerIcon,
+        draggable: true,
+        zIndexOffset: 1000
+      }).addTo(map);
+
+      checkerMarker.bindTooltip("🧍 Titik Anda / Orang Cek", { permanent: false, direction: "top" });
+
+      checkerMarker.on("drag", (e) => {
+        const pos = e.target.getLatLng();
+        checkerLat = pos.lat;
+        checkerLng = pos.lng;
+        radiusCircle.setLatLng(pos);
+        document.getElementById("map-coord-label").textContent =
+          `Titik Cek: ${checkerLat.toFixed(5)}, ${checkerLng.toFixed(5)}`;
+      });
+
+      checkerMarker.on("dragend", (e) => {
+        const pos = e.target.getLatLng();
+        checkerLat = pos.lat;
+        checkerLng = pos.lng;
+        recalculateAll();
+      });
+
+      map.on("click", (e) => {
+        if (operationMode === "LIVE") {
+          showToast("Sedang mode GPS Asli HP. Pindah ke 'Geser Titik Cek' untuk klik titik manual.");
+          return;
+        }
+        checkerLat = e.latlng.lat;
+        checkerLng = e.latlng.lng;
+        recalculateAll();
+      });
+
+      map.on("moveend", () => {
+        renderOutletsOnMap();
+      });
+    }
+
+    function switchMapLayer(type) {
+      if (!map) return;
+      const btnStreet = document.getElementById("btn-layer-street");
+      const btnSat = document.getElementById("btn-layer-sat");
+
+      if (type === "satellite") {
+        if (map.hasLayer(streetLayer)) map.removeLayer(streetLayer);
+        if (!map.hasLayer(satLayer)) satLayer.addTo(map);
+        btnSat.classList.add("active");
+        btnStreet.classList.remove("active");
+      } else {
+        if (map.hasLayer(satLayer)) map.removeLayer(satLayer);
+        if (!map.hasLayer(streetLayer)) streetLayer.addTo(map);
+        btnStreet.classList.add("active");
+        btnSat.classList.remove("active");
+      }
+    }
+
+    function recenterMapToChecker() {
+      if (map) map.setView([checkerLat, checkerLng], Math.max(map.getZoom(), 19));
+    }
+
+    /* ==========================================================================
+       4. INDEXEDDB PENYIMPANAN DATA OFFLINE
+       ========================================================================== */
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("IndexedDB tidak didukung"));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "code" });
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function loadOutletsFromIndexedDB() {
+      try {
+        const db = await openDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function saveOutletsToIndexedDB(outletsArray) {
+      try {
+        const db = await openDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).clear();
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+
+        const BATCH = 2500;
+        for (let i = 0; i < outletsArray.length; i += BATCH) {
+          const slice = outletsArray.slice(i, i + BATCH);
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, "readwrite");
+            const store = tx.objectStore(STORE_NAME);
+            for (let j = 0; j < slice.length; j++) store.put(slice[j]);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+          });
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function updateSingleOutletInDB(outletObj) {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(outletObj);
+      } catch (e) {}
+    }
+
+    async function confirmResetDatabase() {
+      allOutlets = SAMPLE_OUTLETS.map(o => ({ ...o }));
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).clear();
+      } catch (e) {}
+      setSourcePill("🧪 Sampel (Upload CSV)");
+      populateSubdistrictDropdown();
+      recalculateAll();
+      showToast("Database offline direset ke data sampel.");
+    }
+
+    /* ==========================================================================
+       5. UPLOAD & PARSER CSV (MENDUKUNG | , ; TAB & BOM UTF-8)
+       ========================================================================== */
+    function handleFileSelect(event) {
+      hideUploadError();
+      const file = event.target.files && event.target.files[0];
+      if (!file) {
+        showUploadError("Tidak ada file yang dipilih.");
+        return;
+      }
+
+      const progBox = document.getElementById("import-progress-box");
+      const progBar = document.getElementById("import-progress-bar");
+      const statusTxt = document.getElementById("import-status-text");
+      const pctTxt = document.getElementById("import-percent-text");
+
+      progBox.style.display = "block";
+      progBar.style.width = "5%";
+      statusTxt.textContent = `Membaca ${file.name}...`;
+      pctTxt.textContent = "5%";
+
+      const reader = new FileReader();
+      reader.onerror = () => {
+        progBox.style.display = "none";
+        showUploadError(`Gagal membaca file "${file.name}". Pastikan file tersimpan lokal di perangkat.`);
+      };
+
+      reader.onload = async (e) => {
+        const rawText = String(e.target.result || "").replace(/^﻿/, "");
+        if (!rawText.trim()) {
+          progBox.style.display = "none";
+          showUploadError("File CSV kosong.");
+          return;
+        }
+
+        const parsedList = await parseCSVTextAsync(rawText, file.name, true);
+        if (parsedList.length === 0) {
+          progBox.style.display = "none";
+          showUploadError("Tidak ada baris koordinat valid (kolom lat/latitude & lng/longitude/lon) di file CSV.");
+          return;
+        }
+
+        statusTxt.textContent = `Menyimpan ${parsedList.length.toLocaleString("id-ID")} outlet ke offline DB...`;
+        progBar.style.width = "92%";
+        pctTxt.textContent = "92%";
+
+        allOutlets = parsedList;
+        const savedOk = await saveOutletsToIndexedDB(allOutlets);
+
+        if (allOutlets.length > 0) {
+          const first = allOutlets[0];
+          const distFirst = calcDistanceMeters(checkerLat, checkerLng, first.lat, first.lng);
+          if (distFirst > 50000) {
+            checkerLat = first.lat;
+            checkerLng = first.lng;
+            if (map) map.setView([checkerLat, checkerLng], 17);
+          }
+        }
+
+        setSourcePill(savedOk ? `⚡ Offline (${file.name})` : `📂 Memori (${file.name})`);
+        populateSubdistrictDropdown();
+        recalculateAll();
+
+        progBar.style.width = "100%";
+        pctTxt.textContent = "100%";
+        statusTxt.textContent = `Selesai! ${allOutlets.length.toLocaleString("id-ID")} outlet siap.`;
+        showToast(`Upload berhasil: ${allOutlets.length.toLocaleString("id-ID")} outlet`);
+      };
+
+      reader.readAsText(file);
+    }
+
+    function detectDelimiter(headerLine) {
+      const cleanHeader = headerLine.replace(/^﻿/, "");
+      const pipeCount = (cleanHeader.match(/\|/g) || []).length;
+      const semiCount = (cleanHeader.match(/;/g) || []).length;
+      const commaCount = (cleanHeader.match(/,/g) || []).length;
+      const tabCount = (cleanHeader.match(/	/g) || []).length;
+
+      if (pipeCount >= semiCount && pipeCount >= commaCount && pipeCount >= tabCount && pipeCount > 0) return "|";
+      if (tabCount >= semiCount && tabCount >= commaCount && tabCount > 0) return "\t";
+      if (semiCount > commaCount) return ";";
+      return ",";
+    }
+
+    function parseCSVTextAsync(text, label, updateProgressUI) {
+      return new Promise((resolve) => {
+        const lines = text.split(/\r?\n/);
+        if (lines.length < 2) return resolve([]);
+
+        const delimiter = detectDelimiter(lines[0]);
+        const headers = splitCSVLine(lines[0].replace(/^﻿/, ""), delimiter)
+          .map(h => h.replace(/^["']|["']$/g, "").trim().toUpperCase());
+
+        const findCol = (candidates) => {
+          for (const cand of candidates) {
+            const exact = headers.indexOf(cand);
+            if (exact !== -1) return exact;
+          }
+          for (const cand of candidates) {
+            const partial = headers.findIndex(h => h.includes(cand));
+            if (partial !== -1) return partial;
+          }
+          return -1;
+        };
+
+        const idx = {
+          code: findCol(["OUTLET CODE", "OUTLET_CODE", "CUSTOMER_ID", "CUST_ID", "KODE", "CODE", "ID"]),
+          name: findCol(["OUTLET NAME", "OUTLET_NAME", "CUSTOMER_NAME", "NAMA_OUTLET", "NAMA", "OUTLET", "NAME"]),
+          status: findCol(["CUSTOMER STATUS", "STATUS"]),
+          channel: findCol(["CHANNEL NAME", "CHANNEL", "TIPE", "TYPE"]),
+          barcode: findCol(["BARCODE", "BARKOT", "QR"]),
+          lat: findCol(["LATITUDE", "LAT", "Y"]),
+          lng: findCol(["LONGITUDE", "LON", "LNG", "LONG", "X"]),
+          addr: findCol(["GPS ADDRESS", "ADDRESS", "ALAMAT"]),
+          sub: findCol(["SUBDISTRICT", "KECAMATAN"]),
+          vil: findCol(["URBANVILLAGE", "VILLAGE", "DESA", "KELURAHAN"]),
+          rt: findCol(["RT"]),
+          rw: findCol(["RW"]),
+          muh: findCol(["MUH NAME", "MH NAME", "MH", "SALESMAN", "SALES"]),
+          muhId: findCol(["MUH ID", "MH ID"]),
+          skh: findCol(["SKH NAME", "SKH"]),
+          skhId: findCol(["SKH ID"]),
+          route: findCol(["ROUTE ID", "ROUTE", "RUTE"]),
+          day: findCol(["VISIT DAY", "HARI"]),
+          phone: findCol(["PHONE NUMBER", "PHONE", "TELP", "HP"])
+        };
+
+        const result = [];
+        const seenCodes = new Set();
+        let cursor = 1;
+        const total = lines.length;
+        const CHUNK_SIZE = 3500;
+
+        const progBar = document.getElementById("import-progress-bar");
+        const statusTxt = document.getElementById("import-status-text");
+        const pctTxt = document.getElementById("import-percent-text");
+
+        function processBatch() {
+          const end = Math.min(cursor + CHUNK_SIZE, total);
+          for (let i = cursor; i < end; i++) {
+            const line = lines[i];
+            if (!line || !line.trim()) continue;
+
+            const cols = splitCSVLine(line, delimiter).map(c => c.replace(/^["']|["']$/g, "").trim());
+
+            const rawLat = idx.lat >= 0 ? (cols[idx.lat] || "").replace(",", ".") : "";
+            const rawLng = idx.lng >= 0 ? (cols[idx.lng] || "").replace(",", ".") : "";
+            const lat = parseFloat(rawLat);
+            const lng = parseFloat(rawLng);
+
+            if (!isFinite(lat) || !isFinite(lng) || lat === 0 || lng === 0) continue;
+            if (lat < -90 || lat > 90 || lng < -180 || lng > 180) continue;
+
+            let code = idx.code >= 0 ? (cols[idx.code] || "") : `OUT-${i}`;
+            if (!code) code = `OUT-${i}`;
+            if (seenCodes.has(code)) code = `${code}_${i}`;
+            seenCodes.add(code);
+
+            const rawBarcode = idx.barcode >= 0 ? (cols[idx.barcode] || "") : "";
+
+            result.push({
+              code,
+              name: (idx.name >= 0 ? cols[idx.name] : "TANPA NAMA") || "TANPA NAMA",
+              status: ((idx.status >= 0 ? cols[idx.status] : "ACTIVE") || "ACTIVE").toUpperCase(),
+              channel: ((idx.channel >= 0 ? cols[idx.channel] : "LAINNYA") || "LAINNYA").toUpperCase(),
+              barcode: rawBarcode,
+              lat,
+              lng,
+              addr: (idx.addr >= 0 ? cols[idx.addr] : "") || "",
+              sub: ((idx.sub >= 0 ? cols[idx.sub] : "") || "").toUpperCase(),
+              vil: ((idx.vil >= 0 ? cols[idx.vil] : "") || "").toUpperCase(),
+              rt: (idx.rt >= 0 ? cols[idx.rt] : "") || "",
+              rw: (idx.rw >= 0 ? cols[idx.rw] : "") || "",
+              muh: (idx.muh >= 0 ? cols[idx.muh] : "") || "-",
+              muhId: (idx.muhId >= 0 ? cols[idx.muhId] : "") || "",
+              skh: (idx.skh >= 0 ? cols[idx.skh] : "") || "-",
+              skhId: (idx.skhId >= 0 ? cols[idx.skhId] : "") || "",
+              route: (idx.route >= 0 ? cols[idx.route] : "") || "-",
+              day: (idx.day >= 0 ? cols[idx.day] : "") || "-",
+              phone: (idx.phone >= 0 ? cols[idx.phone] : "") || "-"
+            });
+          }
+
+          cursor = end;
+          if (updateProgressUI && progBar && statusTxt && pctTxt) {
+            const pct = Math.min(88, Math.round((cursor / total) * 88));
+            progBar.style.width = `${pct}%`;
+            pctTxt.textContent = `${pct}%`;
+            statusTxt.textContent = `Memproses ${label}: ${cursor.toLocaleString("id-ID")} / ${total.toLocaleString("id-ID")} baris...`;
+          }
+
+          if (cursor < total) setTimeout(processBatch, 0);
+          else resolve(result);
+        }
+
+        setTimeout(processBatch, 10);
+      });
+    }
+
+    function normalizeRowsArray(rows) {
+      const out = [];
+      const seen = new Set();
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || typeof r !== "object") continue;
+        const lat = parseFloat(String(r.lat ?? r.latitude ?? r.Latitude ?? r.LAT ?? "").replace(",", "."));
+        const lng = parseFloat(String(r.lng ?? r.lon ?? r.long ?? r.longitude ?? r.Longitude ?? r.LNG ?? "").replace(",", "."));
+        if (!isFinite(lat) || !isFinite(lng) || lat === 0 || lng === 0) continue;
+        let code = String(r.code ?? r.outlet_code ?? r.kode ?? r.id ?? `OUT-${i + 1}`).trim() || `OUT-${i + 1}`;
+        if (seen.has(code)) code = `${code}_${i}`;
+        seen.add(code);
+        out.push({
+          code,
+          name: String(r.name ?? r.outlet_name ?? r.nama ?? "TANPA NAMA").trim() || "TANPA NAMA",
+          status: String(r.status ?? r.customer_status ?? "ACTIVE").trim().toUpperCase() || "ACTIVE",
+          channel: String(r.channel ?? r.channel_name ?? "LAINNYA").trim().toUpperCase() || "LAINNYA",
+          barcode: String(r.barcode ?? r.barkot ?? "").trim(),
+          lat,
+          lng,
+          addr: String(r.addr ?? r.address ?? r.alamat ?? "").trim(),
+          sub: String(r.sub ?? r.subdistrict ?? r.kecamatan ?? "").trim().toUpperCase(),
+          vil: String(r.vil ?? r.village ?? r.desa ?? "").trim().toUpperCase(),
+          rt: String(r.rt ?? "").trim(),
+          rw: String(r.rw ?? "").trim(),
+          muh: String(r.muh ?? r.muh_name ?? r.mh ?? "-").trim() || "-",
+          muhId: String(r.muhId ?? r.muh_id ?? "").trim(),
+          skh: String(r.skh ?? r.skh_name ?? "-").trim() || "-",
+          skhId: String(r.skhId ?? r.skh_id ?? "").trim(),
+          route: String(r.route ?? r.route_id ?? r.rute ?? "-").trim() || "-",
+          day: String(r.day ?? r.visit_day ?? r.hari ?? "-").trim() || "-",
+          phone: String(r.phone ?? r.phone_number ?? "-").trim() || "-"
+        });
+      }
+      return out;
+    }
+
+    function splitCSVLine(line, delimiter) {
+      const out = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') inQuotes = !inQuotes;
+        else if (ch === delimiter && !inQuotes) {
+          out.push(cur);
+          cur = "";
+        } else cur += ch;
+      }
+      out.push(cur);
+      return out;
+    }
+
+    /* ==========================================================================
+       6. MODE GPS ASLI VS GESER TITIK PENGECEK & PENCARIAN LOKASI
+       ========================================================================== */
+    function setOperationMode(mode) {
+      operationMode = mode;
+      const btnLive = document.getElementById("btn-mode-live");
+      const btnPin = document.getElementById("btn-mode-pin");
+      const hint = document.getElementById("map-interaction-hint");
+      const alertArea = document.getElementById("gps-alert-area");
+
+      if (mode === "LIVE") {
+        btnLive.classList.add("btn-success");
+        btnPin.classList.remove("btn-primary");
+        if (checkerMarker && checkerMarker.dragging) checkerMarker.dragging.disable();
+        hint.textContent = "🛰️ Pin mengikuti GPS asli HP Anda • Outlet terkunci";
+        startLiveGPS();
+      } else {
+        btnPin.classList.add("btn-primary");
+        btnLive.classList.remove("btn-success");
+        if (checkerMarker && checkerMarker.dragging) checkerMarker.dragging.enable();
+        hint.textContent = "🔒 Pin outlet terkunci • Geser pin biru / klik peta untuk pindah titik cek";
+        stopLiveGPS();
+        alertArea.innerHTML = "";
+        recalculateAll();
+      }
+    }
+
+    function startLiveGPS() {
+      const alertArea = document.getElementById("gps-alert-area");
+      if (!("geolocation" in navigator)) {
+        alertArea.innerHTML = `<div class="alert-box alert-error">Browser tidak mendukung GPS. Gunakan mode Geser Titik Cek.</div>`;
+        return;
+      }
+
+      alertArea.innerHTML = `<div class="alert-box alert-info">Mengambil lokasi GPS asli perangkat Anda...</div>`;
+      if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+
+      gpsWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          checkerLat = pos.coords.latitude;
+          checkerLng = pos.coords.longitude;
+          alertArea.innerHTML = "";
+          recalculateAll();
+          if (map) map.panTo([checkerLat, checkerLng]);
+        },
+        (err) => {
+          let msg = "Gagal membaca GPS.";
+          if (err.code === 1) msg = "Izin Lokasi ditolak browser. Aktifkan izin Lokasi di pengaturan situs.";
+          else if (err.code === 2) msg = "Sinyal GPS tidak terdeteksi.";
+          else if (err.code === 3) msg = "Timeout GPS. Mencoba lagi...";
+          alertArea.innerHTML = `<div class="alert-box alert-error">${msg}</div>`;
+        },
+        { enableHighAccuracy: true, maximumAge: 1500, timeout: 15000 }
+      );
+    }
+
+    function stopLiveGPS() {
+      if (gpsWatchId !== null) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+    }
+
+    function jumpToPreset(lat, lng, label) {
+      if (operationMode === "LIVE") setOperationMode("PIN");
+      checkerLat = lat;
+      checkerLng = lng;
+      recalculateAll();
+      if (map) map.setView([lat, lng], 19);
+      showToast(`Titik pengecek dipindah ke ${label}`);
+    }
+
+    async function searchLocationOrCoord() {
+      const q = (document.getElementById("place-search-input").value || "").trim();
+      if (!q) return;
+
+      const parts = q.split(/[,\s]+/).map(s => parseFloat(s.trim())).filter(n => isFinite(n));
+      if (parts.length >= 2 && Math.abs(parts[0]) <= 90 && Math.abs(parts[1]) <= 180) {
+        jumpToPreset(parts[0], parts[1], `${parts[0].toFixed(5)}, ${parts[1].toFixed(5)}`);
+        return;
+      }
+
+      const qLow = q.toLowerCase();
+      const localMatch = allOutlets.find(o =>
+        o.name.toLowerCase().includes(qLow) ||
+        (isUserLoggedIn && (o.addr.toLowerCase().includes(qLow) || o.vil.toLowerCase().includes(qLow)))
+      );
+      if (localMatch) {
+        jumpToPreset(localMatch.lat, localMatch.lng, localMatch.name);
+        return;
+      }
+
+      showToast(`Mencari "${q}" di peta...`);
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q + " Jawa Tengah Indonesia")}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.length > 0) {
+          jumpToPreset(parseFloat(data[0].lat), parseFloat(data[0].lon), data[0].display_name.split(",")[0]);
+        } else {
+          showToast("Lokasi tidak ditemukan. Tempel koordinat Lat, Lng.");
+        }
+      } catch (err) {
+        showToast("Pencarian online gagal. Tempel koordinat Lat, Lng.");
+      }
+    }
+
+    /* ==========================================================================
+       7. PERHITUNGAN JARAK, PETA & LIST NAMA DI BAWAH
+       ========================================================================== */
+    function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => deg * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function recalculateAll() {
+      document.getElementById("pill-db").textContent = `🗄️ DB: ${allOutlets.length.toLocaleString("id-ID")} Outlet`;
+      document.getElementById("pill-radius").textContent = `⭕ Radius: ${radiusMeters}m`;
+      document.getElementById("chip-rad-num").textContent = radiusMeters;
+      document.getElementById("density-rad-tag").textContent = `Radius ${radiusMeters}m`;
+      document.getElementById("map-coord-label").textContent =
+        `Titik Cek: ${checkerLat.toFixed(5)}, ${checkerLng.toFixed(5)}`;
+
+      if (checkerMarker) checkerMarker.setLatLng([checkerLat, checkerLng]);
+      if (radiusCircle) {
+        radiusCircle.setLatLng([checkerLat, checkerLng]);
+        radiusCircle.setRadius(radiusMeters);
+      }
+
+      const margin = Math.max(0.035, (radiusMeters / 111000) * 3);
+      const nearby = [];
+      for (let i = 0; i < allOutlets.length; i++) {
+        const o = allOutlets[i];
+        if (Math.abs(o.lat - checkerLat) <= margin && Math.abs(o.lng - checkerLng) <= margin) {
+          const dist = calcDistanceMeters(checkerLat, checkerLng, o.lat, o.lng);
+          nearby.push({ ...o, dist });
+        }
+      }
+
+      nearby.sort((a, b) => a.dist - b.dist);
+      computedOutlets = nearby;
+
+      const inRadius = nearby.filter(o => o.dist <= radiusMeters);
+      const activeInRadius = inRadius.filter(o => o.status === "ACTIVE");
+      const rumahAktifQR = activeInRadius.filter(o => o.channel === "RUMAH" && o.barcode !== "");
+
+      document.getElementById("stat-rumah-barcode").textContent = rumahAktifQR.length;
+      document.getElementById("stat-total-active").textContent = activeInRadius.length;
+      document.getElementById("stat-nearest-dist").textContent =
+        nearby.length > 0 ? `${nearby[0].dist.toFixed(1)}m` : "-";
+
+      const banner = document.getElementById("density-banner");
+      const dTitle = document.getElementById("density-title");
+      const dDesc = document.getElementById("density-desc");
+      const cnt = activeInRadius.length;
+
+      banner.className = "density-banner";
+      if (cnt === 0) {
+        banner.classList.add("density-empty");
+        dTitle.textContent = "✅ AREA KOSONG / POTENSIAL (0 Outlet Aktif)";
+        dDesc.textContent = `Tidak ada outlet aktif dalam radius ${radiusMeters}m di titik ini.`;
+      } else if (cnt <= 2) {
+        banner.classList.add("density-medium");
+        dTitle.textContent = `⚠️ RENGGANG (${cnt} Outlet Aktif, ${rumahAktifQR.length} Rumah QR)`;
+        dDesc.textContent = `Terdapat ${cnt} outlet aktif dalam radius ${radiusMeters}m.`;
+      } else {
+        banner.classList.add("density-dense");
+        dTitle.textContent = `🛑 SUDAH RAPAT (${cnt} Outlet Aktif, ${rumahAktifQR.length} Rumah QR)`;
+        dDesc.textContent = `Sudah padat (${cnt} outlet aktif dalam ${radiusMeters}m).`;
+      }
+
+      renderOutletsOnMap();
+      renderOutletList();
+    }
+
+    function renderOutletsOnMap() {
+      if (!map || !outletsLayerGroup || !connectionLinesGroup) return;
+      outletsLayerGroup.clearLayers();
+      connectionLinesGroup.clearLayers();
+
+      const bounds = map.getBounds().pad(0.25);
+      let drawn = 0;
+
+      for (let i = 0; i < computedOutlets.length; i++) {
+        const o = computedOutlets[i];
+        if (!bounds.contains([o.lat, o.lng])) continue;
+        if (drawn >= 250) break;
+        drawn++;
+
+        const isInside = o.dist <= radiusMeters;
+        let bg = "#d97706";
+        if (o.status !== "ACTIVE" || !o.barcode) bg = "#dc2626";
+        else if (o.channel === "RUMAH") bg = "#059669";
+
+        if (isInside) {
+          L.polyline([[checkerLat, checkerLng], [o.lat, o.lng]], {
+            color: "#10b981",
+            weight: 2,
+            dashArray: "4, 4",
+            opacity: 0.85
+          }).addTo(connectionLinesGroup);
+        }
+
+        const size = isInside ? 22 : 16;
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="outlet-dot-marker" style="width:${size}px;height:${size}px;background:${bg};">${o.channel === "RUMAH" ? "R" : "W"}</div>`,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2]
+        });
+
+        const marker = L.marker([o.lat, o.lng], { icon, draggable: false }).addTo(outletsLayerGroup);
+
+        // Umum hanya lihat nama & jarak di tooltip; User lihat MH & kode
+        if (isUserLoggedIn) {
+          marker.bindTooltip(
+            `<b>${escapeHTML(o.name)}</b><br/>${escapeHTML(o.code)} • ${o.dist.toFixed(1)}m<br/>MH: ${escapeHTML(o.muh)}`,
+            { direction: "top" }
+          );
+          marker.on("click", () => openOutletModal(o));
+        } else {
+          marker.bindTooltip(
+            `<b>${escapeHTML(o.name)}</b> • ${o.dist.toFixed(1)}m`,
+            { direction: "top" }
+          );
+          marker.on("click", () => {
+            showToast(`${o.name} (${o.dist.toFixed(1)}m) • Login User untuk detail & QR`);
+          });
+        }
+      }
+    }
+
+    function setListFilter(filterType, btnEl) {
+      currentListFilter = filterType;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderOutletList();
+    }
+
+    function renderOutletList() {
+      const container = document.getElementById("outlet-list-container");
+      const query = (document.getElementById("search-input").value || "").trim().toLowerCase();
+
+      let baseList = [];
+      if (currentListFilter === "ALL_SEARCH") {
+        if (!query) {
+          baseList = computedOutlets.slice(0, 50);
+        } else {
+          for (let i = 0; i < allOutlets.length; i++) {
+            const o = allOutlets[i];
+            const match = isUserLoggedIn
+              ? (
+                  o.name.toLowerCase().includes(query) ||
+                  o.code.toLowerCase().includes(query) ||
+                  o.barcode.toLowerCase().includes(query) ||
+                  o.muh.toLowerCase().includes(query) ||
+                  o.skh.toLowerCase().includes(query) ||
+                  o.vil.toLowerCase().includes(query)
+                )
+              : o.name.toLowerCase().includes(query);
+            if (match) {
+              baseList.push({ ...o, dist: calcDistanceMeters(checkerLat, checkerLng, o.lat, o.lng) });
+              if (baseList.length >= 100) break;
+            }
+          }
+          baseList.sort((a, b) => a.dist - b.dist);
+        }
+      } else {
+        baseList = computedOutlets;
+        if (currentListFilter === "RADIUS") {
+          baseList = baseList.filter(o => o.dist <= radiusMeters);
+        } else if (currentListFilter === "ACTIVE_RADIUS") {
+          baseList = baseList.filter(o => o.dist <= radiusMeters && o.status === "ACTIVE");
+        } else if (currentListFilter === "NEAREST_100") {
+          baseList = baseList.slice(0, 100);
+        }
+
+        if (query) {
+          baseList = baseList.filter(o =>
+            isUserLoggedIn
+              ? (
+                  o.name.toLowerCase().includes(query) ||
+                  o.code.toLowerCase().includes(query) ||
+                  o.barcode.toLowerCase().includes(query) ||
+                  o.muh.toLowerCase().includes(query) ||
+                  o.skh.toLowerCase().includes(query)
+                )
+              : o.name.toLowerCase().includes(query)
+          );
+        }
+      }
+
+      document.getElementById("list-count-badge").textContent = `${baseList.length} outlet`;
+
+      if (baseList.length === 0) {
+        container.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-muted);font-size:13px;">Tidak ada outlet pada filter/jarak ini.</div>`;
+        return;
+      }
+
+      container.innerHTML = baseList.slice(0, 100).map(o => buildOutletListItemHTML(o)).join("");
+    }
+
+    function buildOutletListItemHTML(o) {
+      const isInRange = o.dist <= radiusMeters;
+
+      // MODE UMUM: Hanya lihat list nama & jarak (tanpa barcode, kode detail, MH/SKH, atau buka modal QR)
+      if (!isUserLoggedIn) {
+        return `
+          <div class="outlet-item" onclick="focusOutletOnMapOnly('${escapeHTML(o.code)}')">
+            <div style="min-width:0;flex:1;">
+              <div class="outlet-name">${escapeHTML(o.name)}</div>
+              <div class="lock-note-box">🔒 Detail, MH/SKH & QR Barcode terkunci (Login User)</div>
+            </div>
+            <div class="dist-badge">
+              <div class="dist-num ${isInRange ? "in-range" : ""}">${formatDistance(o.dist)}</div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:700;margin-top:4px;">Lihat Peta</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // MODE USER TERLOGIN: Detail lengkap + MH/SKH + QR Barcode
+      const chClass = o.channel === "RUMAH" ? "tag-rumah" : (o.channel === "WARUNG" ? "tag-warung" : "tag-other");
+      const stClass = o.status === "ACTIVE" ? "tag-active" : "tag-inactive";
+      const barkotInfo = o.barcode
+        ? `<span style="color:var(--success);font-weight:800;">QR: ${escapeHTML(o.barcode)}</span>`
+        : `<span style="color:var(--danger);font-weight:700;">Belum ada 16 angka barcode</span>`;
+
+      return `
+        <div class="outlet-item" onclick="openOutletModalByCode('${escapeHTML(o.code)}')">
+          <div style="min-width:0;flex:1;">
+            <div>
+              <span class="tag ${chClass}">${escapeHTML(o.channel)}</span>
+              <span class="tag ${stClass}">${escapeHTML(o.status)}</span>
+              <span style="font-size:11px;color:var(--text-muted);font-weight:700;">${escapeHTML(o.code)}</span>
+            </div>
+            <div class="outlet-name">${escapeHTML(o.name)}</div>
+            <div class="outlet-meta">${barkotInfo} • ${escapeHTML(o.vil || o.sub || "-")}</div>
+            <div class="mh-skh-box">
+              <span>👤 <b>MH:</b> ${escapeHTML(o.muh || "-")}</span>
+              <span>🧑‍💼 <b>SKH:</b> ${escapeHTML(o.skh || "-")}</span>
+              <span>🗓️ ${escapeHTML(o.route || "-")} (${escapeHTML(o.day || "-")})</span>
+            </div>
+          </div>
+          <div class="dist-badge">
+            <div class="dist-num ${isInRange ? "in-range" : ""}">${formatDistance(o.dist)}</div>
+            <div style="font-size:11px;color:var(--primary);font-weight:800;margin-top:4px;">Buka QR →</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function focusOutletOnMapOnly(code) {
+      const found = computedOutlets.find(o => o.code === code) || allOutlets.find(o => o.code === code);
+      if (!found) return;
+      if (map) {
+        map.setView([found.lat, found.lng], 20);
+        document.querySelector(".map-wrapper")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      showToast(`${found.name} (${formatDistance(found.dist ?? calcDistanceMeters(checkerLat, checkerLng, found.lat, found.lng))})`);
+    }
+
+    function formatDistance(m) {
+      if (!isFinite(m)) return "-";
+      if (m < 1000) return `${m.toFixed(1)} m`;
+      return `${(m / 1000).toFixed(2)} km`;
+    }
+
+    /* ==========================================================================
+       8. MODAL DETAIL & QR CODE 16 ANGKA (TERKUNCI JIKA BELUM LOGIN USER)
+       ========================================================================== */
+    function openOutletModalByCode(code) {
+      if (!isUserLoggedIn) {
+        openLoginModal();
+        return;
+      }
+      const found = computedOutlets.find(o => o.code === code) || allOutlets.find(o => o.code === code);
+      if (found) openOutletModal(found);
+    }
+
+    function formatStickerMhSkh(outlet) {
+      const mhClean = String(outlet.muh || "-").trim();
+      const skhClean = String(outlet.skh || "-").trim();
+      const mhLabel = mhClean && mhClean !== "-" ? `MH ${mhClean}` : "MH -";
+      const skhLabel = skhClean && skhClean !== "-"
+        ? (skhClean.toUpperCase().startsWith("SKH") ? skhClean : `SKH ${skhClean}`)
+        : "SKH -";
+      return `${mhLabel} - ${skhLabel}`;
+    }
+
+    function openOutletModal(outlet) {
+      if (!isUserLoggedIn) {
+        openLoginModal();
+        return;
+      }
+      currentModalOutlet = outlet;
+      const dist = outlet.dist !== undefined ? outlet.dist : calcDistanceMeters(checkerLat, checkerLng, outlet.lat, outlet.lng);
+
+      document.getElementById("modal-outlet-name").textContent = outlet.name;
+      document.getElementById("modal-outlet-code").textContent = `Kode: ${outlet.code} • Jarak: ${formatDistance(dist)}`;
+      document.getElementById("modal-channel-tag").textContent = outlet.channel;
+      document.getElementById("modal-status-tag").textContent = outlet.status;
+      document.getElementById("modal-status-tag").className = `tag ${outlet.status === "ACTIVE" ? "tag-active" : "tag-inactive"}`;
+
+      const barcodeVal = (outlet.barcode || "").trim();
+      const mhSkhLabel = formatStickerMhSkh(outlet);
+
+      document.getElementById("qr-stage-outlet-name").textContent = outlet.name || "TANPA NAMA";
+      document.getElementById("qr-stage-mh-skh").textContent = mhSkhLabel;
+      document.getElementById("edit-barcode-input").value = barcodeVal;
+
+      if (barcodeVal) {
+        const is16Digits = /^\d{16}$/.test(barcodeVal);
+        document.getElementById("modal-barcode-text").textContent = barcodeVal;
+        document.getElementById("modal-barcode-note").textContent = is16Digits
+          ? "QR Code valid 16 angka dari kolom BARCODE"
+          : `⚠️ Isi kolom BARCODE bukan 16 angka (${barcodeVal.length} karakter) — disarankan 16 angka`;
+        renderQRCodeSVG("qr-svg-container", barcodeVal, 200);
+      } else {
+        document.getElementById("modal-barcode-text").textContent = "BELUM ADA 16 ANGKA BARCODE";
+        document.getElementById("modal-barcode-note").textContent =
+          "Klik 'Generate 16 Angka Baru' atau ketik 16 angka di bawah untuk membuat QR";
+        document.getElementById("qr-svg-container").innerHTML =
+          `<div style="padding:24px;color:#94a3b8;font-size:12px;font-weight:700;">QR Code belum tersedia karena kolom BARCODE kosong</div>`;
+      }
+
+      document.getElementById("modal-detail-grid").innerHTML = `
+        <div class="detail-k">MH (Sales)</div><div class="detail-v">${escapeHTML(outlet.muh || "-")} ${outlet.muhId ? `(${escapeHTML(outlet.muhId)})` : ""}</div>
+        <div class="detail-k">SKH</div><div class="detail-v">${escapeHTML(outlet.skh || "-")} ${outlet.skhId ? `(${escapeHTML(outlet.skhId)})` : ""}</div>
+        <div class="detail-k">Rute / Hari</div><div class="detail-v">${escapeHTML(outlet.route || "-")} / ${escapeHTML(outlet.day || "-")}</div>
+        <div class="detail-k">No. Telepon</div><div class="detail-v">${escapeHTML(outlet.phone || "-")}</div>
+        <div class="detail-k">Desa / Kec</div><div class="detail-v">${escapeHTML(outlet.vil || "-")}, ${escapeHTML(outlet.sub || "-")} (RT ${escapeHTML(outlet.rt || "-")}/RW ${escapeHTML(outlet.rw || "-")})</div>
+        <div class="detail-k">Alamat GPS</div><div class="detail-v">${escapeHTML(outlet.addr || "-")}</div>
+        <div class="detail-k">Koordinat Terkunci</div><div class="detail-v">${outlet.lat.toFixed(6)}, ${outlet.lng.toFixed(6)}</div>
+      `;
+
+      document.getElementById("modal-gmaps-link").href = `https://www.google.com/maps/search/?api=1&query=${outlet.lat},${outlet.lng}`;
+      document.getElementById("outlet-modal").classList.add("open");
+    }
+
+    function closeOutletModal() {
+      document.getElementById("outlet-modal").classList.remove("open");
+      document.getElementById("modal-box").classList.remove("bright-scan");
+    }
+
+    async function saveCustom16DigitBarcode() {
+      if (!isUserLoggedIn || !currentModalOutlet) return;
+      const val = (document.getElementById("edit-barcode-input").value || "").trim().replace(/\s+/g, "");
+      if (!val) {
+        showToast("Masukkan 16 angka barcode terlebih dahulu.");
+        return;
+      }
+      currentModalOutlet.barcode = val;
+      const idx = allOutlets.findIndex(o => o.code === currentModalOutlet.code);
+      if (idx !== -1) {
+        allOutlets[idx].barcode = val;
+        await updateSingleOutletInDB(allOutlets[idx]);
+      }
+      openOutletModal(currentModalOutlet);
+      recalculateAll();
+      showToast(`QR Code diperbarui untuk ${val}`);
+    }
+
+    async function generateNew16DigitQR() {
+      if (!isUserLoggedIn || !currentModalOutlet) return;
+      const digitsFromCode = currentModalOutlet.code.replace(/\D/g, "").slice(-6).padStart(6, "0");
+      const rand2 = String(Math.floor(10 + Math.random() * 89));
+      const new16 = `51001371${digitsFromCode}${rand2}`;
+      document.getElementById("edit-barcode-input").value = new16;
+      await saveCustom16DigitBarcode();
+    }
+
+    function toggleBrightMode() {
+      const box = document.getElementById("modal-box");
+      box.classList.toggle("bright-scan");
+      showToast(box.classList.contains("bright-scan") ? "Layar Terang Scan Aktif" : "Tampilan Normal");
+    }
+
+    function moveCheckerToThisOutlet() {
+      if (!currentModalOutlet) return;
+      setOperationMode("PIN");
+      checkerLat = currentModalOutlet.lat;
+      checkerLng = currentModalOutlet.lng;
+      closeOutletModal();
+      recalculateAll();
+      if (map) map.setView([checkerLat, checkerLng], 20);
+      showToast(`Posisi pengecek dipindah ke depan ${currentModalOutlet.name}`);
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const words = String(text || "").split(/\s+/).filter(Boolean);
+      if (words.length === 0) return [""];
+      const lines = [];
+      let current = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const test = current + " " + words[i];
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          lines.push(current);
+          current = words[i];
+        }
+      }
+      lines.push(current);
+      return lines;
+    }
+
+    function downloadQRStickerPNG() {
+      if (!isUserLoggedIn || !currentModalOutlet) return;
+      const barcodeVal = (currentModalOutlet.barcode || "").trim();
+      if (!barcodeVal) {
+        showToast("Barcode masih kosong. Isi 16 angka atau klik Generate dulu.");
+        return;
+      }
+
+      const outletTitle = String(currentModalOutlet.name || "OUTLET").toUpperCase();
+      const mhSkhText = formatStickerMhSkh(currentModalOutlet).toUpperCase();
+      const codeSubText = `${currentModalOutlet.code || ""}${currentModalOutlet.vil ? " • " + currentModalOutlet.vil : ""}`;
+
+      const grid = QRCodeEngine.buildMatrix(barcodeVal);
+      const N = grid.length;
+
+      const width = 640;
+      const padX = 36;
+      const maxTextW = width - padX * 2;
+
+      const measureCanvas = document.createElement("canvas");
+      const mCtx = measureCanvas.getContext("2d");
+
+      mCtx.font = "900 32px Arial, Helvetica, sans-serif";
+      const titleLines = wrapCanvasLines(mCtx, outletTitle, maxTextW);
+
+      mCtx.font = "800 20px Arial, Helvetica, sans-serif";
+      const mhSkhLines = wrapCanvasLines(mCtx, mhSkhText, maxTextW);
+
+      const qrPixelSize = 360;
+      const topPad = 36;
+      const titleBlockH = titleLines.length * 38;
+      const qrTopGap = 18;
+      const barcodeTopGap = 32;
+      const barcodeH = 30;
+      const mhSkhTopGap = 14;
+      const mhSkhBlockH = mhSkhLines.length * 26;
+      const subCodeH = 26;
+      const bottomPad = 32;
+
+      const height = topPad + titleBlockH + qrTopGap + qrPixelSize + barcodeTopGap + barcodeH + mhSkhTopGap + mhSkhBlockH + subCodeH + bottomPad;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(10, 10, width - 20, height - 20);
+
+      // 1. ATAS QR: Nama Outlet
+      ctx.fillStyle = "#0f172a";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.font = "900 32px Arial, Helvetica, sans-serif";
+      let y = topPad;
+      for (const line of titleLines) {
+        ctx.fillText(line, width / 2, y);
+        y += 38;
+      }
+
+      // 2. TENGAH: QR Code Crisp
+      y += qrTopGap;
+      const quiet = 2;
+      const totalModules = N + quiet * 2;
+      const cellSize = Math.floor(qrPixelSize / totalModules);
+      const actualQrSize = cellSize * totalModules;
+      const qrX = Math.floor((width - actualQrSize) / 2);
+      const qrY = y;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(qrX, qrY, actualQrSize, actualQrSize);
+
+      ctx.fillStyle = "#000000";
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (grid[r][c] === 1) {
+            ctx.fillRect(
+              qrX + (c + quiet) * cellSize,
+              qrY + (r + quiet) * cellSize,
+              cellSize,
+              cellSize
+            );
+          }
+        }
+      }
+
+      // 3. BAWAH QR: Nomor Barcode (16 Angka)
+      y = qrY + actualQrSize + 18;
+      ctx.fillStyle = "#0f172a";
+      let barcodeFontSize = 27;
+      ctx.font = `900 ${barcodeFontSize}px "Courier New", Consolas, monospace`;
+      while (ctx.measureText(barcodeVal).width > maxTextW && barcodeFontSize > 14) {
+        barcodeFontSize -= 1;
+        ctx.font = `900 ${barcodeFontSize}px "Courier New", Consolas, monospace`;
+      }
+      ctx.fillText(barcodeVal, width / 2, y);
+      y += barcodeFontSize + 14;
+
+      // 4. BAWAH BARCODE: Nama MH - SKH Mana
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "800 20px Arial, Helvetica, sans-serif";
+      for (const line of mhSkhLines) {
+        ctx.fillText(line, width / 2, y);
+        y += 26;
+      }
+
+      // 5. INFO TAMBAHAN RINGKAS: Kode Outlet & Desa
+      y += 4;
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 15px Arial, Helvetica, sans-serif";
+      ctx.fillText(codeSubText, width / 2, y);
+
+      const safeOutlet = outletTitle.replace(/[^A-Z0-9]+/g, "_").replace(/^_|_$/g, "") || "OUTLET";
+      const safeBarcode = barcodeVal.replace(/[^A-Za-z0-9]+/g, "_");
+      const filename = `QR_${safeOutlet}_${safeBarcode}.png`;
+
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          showToast("Gagal membuat gambar PNG.");
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast(`Sticker QR diunduh: ${filename}`);
+      }, "image/png");
+    }
+
+    /* ==========================================================================
+       9. GENERATOR QR CODE ISO/IEC 18004 MURNI
+       ========================================================================== */
+    const QRCodeEngine = (() => {
+      const EXP = new Uint8Array(256);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      function gfMul(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return EXP[(LOG[a] + LOG[b]) % 255];
+      }
+
+      function rsGenPoly(ecLen) {
+        let poly = [1];
+        for (let i = 0; i < ecLen; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          const factor = EXP[i];
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], factor);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+
+      function rsCompute(dataBytes, ecLen) {
+        const gen = rsGenPoly(ecLen);
+        const res = new Uint8Array(dataBytes.length + ecLen);
+        res.set(dataBytes);
+        for (let i = 0; i < dataBytes.length; i++) {
+          const coef = res[i];
+          if (coef !== 0) {
+            for (let j = 0; j < gen.length; j++) {
+              res[i + j] ^= gfMul(gen[j], coef);
+            }
+          }
+        }
+        return res.slice(dataBytes.length);
+      }
+
+      const VERSIONS = [
+        null,
+        { ver: 1, size: 21, dataBytes: 16, ecBytes: 10, align: [] },
+        { ver: 2, size: 25, dataBytes: 28, ecBytes: 16, align: [6, 18] },
+        { ver: 3, size: 29, dataBytes: 44, ecBytes: 26, align: [6, 22] },
+        { ver: 4, size: 33, dataBytes: 64, ecBytes: 36, align: [6, 26] }
+      ];
+
+      function encodeByteMode(text) {
+        const bytes = new TextEncoder().encode(text);
+        let spec = VERSIONS.find(v => v && v.dataBytes >= bytes.length + 2);
+        if (!spec) spec = VERSIONS[4];
+        const payload = bytes.slice(0, spec.dataBytes - 2);
+
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        };
+
+        pushBits(0b0100, 4);
+        pushBits(payload.length, 8);
+        for (const b of payload) pushBits(b, 8);
+
+        const maxBits = spec.dataBytes * 8;
+        pushBits(0, Math.min(4, maxBits - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataCW = new Uint8Array(spec.dataBytes);
+        for (let i = 0; i < bits.length / 8; i++) {
+          let byte = 0;
+          for (let b = 0; b < 8; b++) byte = (byte << 1) | bits[i * 8 + b];
+          dataCW[i] = byte;
+        }
+        const padBytes = [0xec, 0x11];
+        for (let i = bits.length / 8, p = 0; i < spec.dataBytes; i++, p++) {
+          dataCW[i] = padBytes[p % 2];
+        }
+
+        let finalStream = [];
+        if (spec.ver === 4) {
+          const b1 = dataCW.slice(0, 32);
+          const b2 = dataCW.slice(32, 64);
+          const ec1 = rsCompute(b1, 18);
+          const ec2 = rsCompute(b2, 18);
+          for (let i = 0; i < 32; i++) { finalStream.push(b1[i], b2[i]); }
+          for (let i = 0; i < 18; i++) { finalStream.push(ec1[i], ec2[i]); }
+        } else {
+          const ec = rsCompute(dataCW, spec.ecBytes);
+          finalStream = [...dataCW, ...ec];
+        }
+
+        return { spec, codewords: finalStream };
+      }
+
+      function buildMatrix(text) {
+        const { spec, codewords } = encodeByteMode(text);
+        const N = spec.size;
+        const grid = Array.from({ length: N }, () => new Int8Array(N).fill(-1));
+        const func = Array.from({ length: N }, () => new Uint8Array(N).fill(0));
+
+        const setFunc = (r, c, val) => {
+          if (r >= 0 && r < N && c >= 0 && c < N) {
+            grid[r][c] = val ? 1 : 0;
+            func[r][c] = 1;
+          }
+        };
+
+        const placeFinder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const onBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+              const inCenter = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+              setFunc(r0 + dr, c0 + dc, inBox && (onBorder || inCenter) ? 1 : 0);
+            }
+          }
+        };
+        placeFinder(0, 0);
+        placeFinder(0, N - 7);
+        placeFinder(N - 7, 0);
+
+        if (spec.align.length === 2) {
+          const center = spec.align[1];
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              const val = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+              setFunc(center + dr, center + dc, val ? 1 : 0);
+            }
+          }
+        }
+
+        for (let i = 8; i < N - 8; i++) {
+          setFunc(6, i, i % 2 === 0 ? 1 : 0);
+          setFunc(i, 6, i % 2 === 0 ? 1 : 0);
+        }
+
+        for (let i = 0; i < 9; i++) {
+          if (i !== 6) { setFunc(8, i, 0); setFunc(i, 8, 0); }
+        }
+        for (let i = 0; i < 8; i++) {
+          setFunc(8, N - 1 - i, 0);
+          setFunc(N - 1 - i, 8, 0);
+        }
+        setFunc(N - 8, 8, 1);
+
+        const allBits = [];
+        for (const cw of codewords) {
+          for (let b = 7; b >= 0; b--) allBits.push((cw >>> b) & 1);
+        }
+
+        let bitIdx = 0;
+        let up = true;
+        for (let col = N - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (let step = 0; step < N; step++) {
+            const row = up ? N - 1 - step : step;
+            for (let dx = 0; dx < 2; dx++) {
+              const c = col - dx;
+              if (!func[row][c]) {
+                const rawBit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+                const masked = rawBit ^ ((row + c) % 2 === 0 ? 1 : 0);
+                grid[row][c] = masked;
+              }
+            }
+          }
+          up = !up;
+        }
+
+        const fmtBits = [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0];
+        const coordsA = [
+          [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+          [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+        ];
+        const coordsB = [
+          [N - 1, 8], [N - 2, 8], [N - 3, 8], [N - 4, 8], [N - 5, 8], [N - 6, 8], [N - 7, 8],
+          [8, N - 8], [8, N - 7], [8, N - 6], [8, N - 5], [8, N - 4], [8, N - 3], [8, N - 2], [8, N - 1]
+        ];
+        for (let i = 0; i < 15; i++) {
+          grid[coordsA[i][0]][coordsA[i][1]] = fmtBits[i];
+          grid[coordsB[i][0]][coordsB[i][1]] = fmtBits[i];
+        }
+
+        return grid;
+      }
+
+      return { buildMatrix };
+    })();
+
+    function renderQRCodeSVG(containerId, text, pixelSize = 200) {
+      const container = document.getElementById(containerId);
+      const grid = QRCodeEngine.buildMatrix(String(text));
+      const N = grid.length;
+      const quiet = 3;
+      const total = N + quiet * 2;
+
+      let rects = "";
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (grid[r][c] === 1) {
+            rects += `<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1" fill="#000000"/>`;
+          }
+        }
+      }
+
+      container.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${pixelSize}" height="${pixelSize}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+          <rect width="${total}" height="${total}" fill="#ffffff"/>
+          ${rects}
+        </svg>
+      `;
+    }
+
+    /* ==========================================================================
+       10. UTILITAS
+       ========================================================================== */
+    function setRadius(val) {
+      const num = Math.max(5, Math.min(5000, parseInt(val, 10) || 24));
+      radiusMeters = num;
+      const inp = document.getElementById("user-radius-input");
+      if (inp) inp.value = num;
+      recalculateAll();
+      showToast(`Radius scan diubah ke ${num} meter`);
+    }
+
+    function applyCustomRadius() {
+      const inp = document.getElementById("user-radius-input");
+      if (inp) setRadius(inp.value);
+    }
+
+    function populateSubdistrictDropdown() {
+      const select = document.getElementById("subdistrict-select");
+      if (!select) return;
+      const subs = new Set();
+      for (const o of allOutlets) if (o.sub) subs.add(o.sub);
+      const sorted = Array.from(subs).sort();
+      select.innerHTML = `<option value="">-- Pilih Kecamatan (${sorted.length}) --</option>` +
+        sorted.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join("");
+    }
+
+    function jumpToSubdistrict(subName) {
+      if (!subName) return;
+      const found = allOutlets.find(o => o.sub === subName);
+      if (found) jumpToPreset(found.lat, found.lng, `Kecamatan ${subName}`);
+    }
+
+    function copyTextToClipboard(text) {
+      if (!text) return showToast("Belum ada angka barcode untuk disalin.");
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(`16 Angka disalin: ${text}`);
+      } catch (e) {
+        showToast("Gagal menyalin.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+  </script>
+</body>
+</html>
