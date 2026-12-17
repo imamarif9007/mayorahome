@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drama Sayur Bayam — HTML to Video Studio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --accent: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .wrap { width: 100%; max-width: 480px; }
+    h1 { font-size: 18px; text-align: center; margin-bottom: 4px; }
+    .sub { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 14px; }
+
+    /* Preview Canvas 9:16 */
+    .stage-box {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: 62vh;
+      background: #000;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    canvas {
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      display: block;
+    }
+
+    /* Tombol Kontrol */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-play { background: #334155; color: #fff; }
+    .btn-rec { background: var(--accent); color: #052e16; }
+    .btn-rec:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .status {
+      text-align: center;
+      font-size: 12.5px;
+      color: #fbbf24;
+      margin-bottom: 14px;
+      min-height: 18px;
+    }
+
+    /* Uploader 4 Gambar Adegan */
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .panel-card h2 {
+      font-size: 13px;
+      margin-bottom: 10px;
+      color: #cbd5e1;
+    }
+    .slot {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .slot:last-child { border-bottom: none; }
+    .slot label { font-weight: 700; color: #86efac; }
+    .slot span { color: var(--muted); font-size: 11.5px; }
+    input[type="file"] {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🎬 Drama Sayur Bayam (Versi Abi Duluan)</h1>
+    <p class="sub">Animasi Canvas 9:16 Tanpa Suara • Siap Export ke Video</p>
+
+    <div class="stage-box">
+      <canvas id="storyCanvas" width="720" height="1280"></canvas>
+    </div>
+
+    <div class="status" id="statusMsg">Siap diputar (16 detik • 4 Adegan)</div>
+
+    <div class="controls">
+      <button type="button" class="btn-play" id="btnPlay">▶️ Putar Ulang</button>
+      <button type="button" class="btn-rec" id="btnRec">⏺️ Rekam & Unduh Video</button>
+    </div>
+
+    <div class="panel-card">
+      <h2>🖼️ Masukkan 4 Gambar Adegan (Opsional — Otomatis Pakai Ilustrasi Bawaan Jika Kosong)</h2>
+
+      <div class="slot">
+        <label>Adegan 1 (0–4 dtk) — Mama Menyajikan Bayam</label>
+        <span>Dialog Mama: "Ayo habisin bayamnya biar kuat!"</span>
+        <input type="file" accept="image/*" data-scene="0" />
+      </div>
+
+      <div class="slot">
+        <label>Adegan 2 (4–8 dtk) — Rania Cemberut</label>
+        <span>Dialog Rania: "Tapi bayamnya hijau banget, Ma..."</span>
+        <input type="file" accept="image/*" data-scene="1" />
+      </div>
+
+      <div class="slot">
+        <label>Adegan 3 (8–12 dtk) — Abi Makan Duluan & Jadi Kuat</label>
+        <span>Dialog Mama: "Lihat Abi, habis satu mangkuk langsung kuat!"</span>
+        <input type="file" accept="image/*" data-scene="2" />
+      </div>
+
+      <div class="slot">
+        <label>Adegan 4 (12–16 dtk) — Rania Ikut Makan Semangat</label>
+        <span>Dialog Rania: "Wah iya, Rania juga mau kuat!"</span>
+        <input type="file" accept="image/*" data-scene="3" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('storyCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+
+    const TITLE = "DRAMA SAYUR BAYAM";
+
+    // Data 4 Adegan (Abi makan duluan, baru Rania)
+    const scenes = [
+      {
+        speaker: "Mama",
+        text: "Ayo habisin bayamnya\nbiar kuat!",
+        tailX: 0.48,
+        bgTop: "#fef3c7",
+        bgBot: "#fde68a",
+        badge: "Adegan 1: Mama membawa semangkuk sayur bayam jagung",
+        img: null,
+        zoomFrom: 1.0,
+        zoomTo: 1.08
+      },
+      {
+        speaker: "Rania",
+        text: "Tapi bayamnya\nhijau banget, Ma...",
+        tailX: 0.65,
+        bgTop: "#e0f2fe",
+        bgBot: "#bae6fd",
+        badge: "Adegan 2: Rania melipat tangan & cemberut melihat bayam",
+        img: null,
+        zoomFrom: 1.06,
+        zoomTo: 1.0
+      },
+      {
+        speaker: "Mama",
+        text: "Lihat Abi, habis satu\nmangkuk langsung kuat!",
+        tailX: 0.32,
+        bgTop: "#dcfce7",
+        bgBot: "#bbf7d0",
+        badge: "Adegan 3: Abi melahap bayam sampai habis & pamer otot 💪",
+        img: null,
+        zoomFrom: 1.0,
+        zoomTo: 1.1
+      },
+      {
+        speaker: "Rania",
+        text: "Wah iya, Rania\njuga mau kuat!",
+        tailX: 0.62,
+        bgTop: "#fef9c3",
+        bgBot: "#fde047",
+        badge: "Adegan 4: Rania ikut menyuap bayam dengan gembira",
+        img: null,
+        zoomFrom: 1.08,
+        zoomTo: 1.0
+      }
+    ];
+
+    const SCENE_DURATION = 4.0; // 4 detik per adegan (total 16 detik)
+    const TOTAL_DURATION = scenes.length * SCENE_DURATION;
+
+    // Upload gambar adegan dari HP
+    document.querySelectorAll('input[type="file"]').forEach(input => {
+      input.addEventListener('change', e => {
+        const idx = Number(e.target.dataset.scene);
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const image = new Image();
+          image.onload = () => { scenes[idx].img = image; };
+          image.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // Ilustrasi fallback otomatis jika user belum upload gambar
+    function drawFallbackIllustration(scene, tLocal) {
+      const grad = ctx.createLinearGradient(0, 170, 0, H - 120);
+      grad.addColorStop(0, scene.bgTop);
+      grad.addColorStop(1, scene.bgBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 170, W, H - 170);
+
+      // Meja makan kayu
+      ctx.fillStyle = "#92400e";
+      ctx.fillRect(0, H - 330, W, 330);
+      ctx.fillStyle = "#b45309";
+      ctx.fillRect(0, H - 345, W, 24);
+
+      // Mangkuk sayur bayam & uap hangat bergerak
+      const bowlX = W / 2;
+      const bowlY = H - 350;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(bowlX, bowlY, 95, 0, Math.PI, false);
+      ctx.fill();
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // Isi bayam hijau + jagung kuning
+      ctx.fillStyle = "#15803d";
+      ctx.beginPath();
+      ctx.ellipse(bowlX, bowlY, 88, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#facc15";
+      [-35, 0, 38].forEach((ox, i) => {
+        ctx.beginPath();
+        ctx.arc(bowlX + ox, bowlY + (i % 2 === 0 ? -3 : 4), 10, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Animasi uap hangat naik
+      ctx.strokeStyle = "rgba(255,255,255,0.75)";
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      [-30, 0, 30].forEach((ox, idx) => {
+        const wave = Math.sin(tLocal * 4 + idx) * 10;
+        const rise = (tLocal * 28 + idx * 18) % 65;
+        ctx.beginPath();
+        ctx.moveTo(bowlX + ox, bowlY - 35 - rise);
+        ctx.quadraticCurveTo(bowlX + ox + wave, bowlY - 65 - rise, bowlX + ox, bowlY - 95 - rise);
+        ctx.stroke();
+      });
+
+      // Keterangan posisi karakter
+      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+      drawRoundedRect(50, H - 230, W - 100, 120, 18);
+      ctx.fill();
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 24px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(scene.badge, W / 2, H - 162);
+      ctx.font = "19px sans-serif";
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText("(Unggah gambar adegan di bawah untuk visual 3D penuh)", W / 2, H - 128);
+    }
+
+    function renderFrame(elapsed) {
+      const clamped = Math.min(elapsed, TOTAL_DURATION - 0.001);
+      const sceneIdx = Math.floor(clamped / SCENE_DURATION);
+      const tLocal = clamped - sceneIdx * SCENE_DURATION;
+      const progress = tLocal / SCENE_DURATION;
+      const scene = scenes[sceneIdx];
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Gambar atau Ilustrasi Latar dengan efek gerak kamera (Ken Burns Zoom + Pan)
+      const scale = scene.zoomFrom + (scene.zoomTo - scene.zoomFrom) * progress;
+      const panX = Math.sin(progress * Math.PI) * 12 * (sceneIdx % 2 === 0 ? 1 : -1);
+
+      ctx.save();
+      ctx.translate(W / 2 + panX, (H + 160) / 2);
+      ctx.scale(scale, scale);
+      ctx.translate(-W / 2, -(H + 160) / 2);
+
+      if (scene.img) {
+        const areaY = 165;
+        const areaH = H - areaY;
+        const imgRatio = scene.img.width / scene.img.height;
+        const areaRatio = W / areaH;
+        let dw, dh, dx, dy;
+        if (imgRatio > areaRatio) {
+          dh = areaH;
+          dw = areaH * imgRatio;
+          dx = (W - dw) / 2;
+          dy = areaY;
+        } else {
+          dw = W;
+          dh = W / imgRatio;
+          dx = 0;
+          dy = areaY + (areaH - dh) / 2;
+        }
+        ctx.drawImage(scene.img, dx, dy, dw, dh);
+      } else {
+        drawFallbackIllustration(scene, tLocal);
+      }
+      ctx.restore();
+
+      // 2. Banner Judul Atas (Konsisten seperti komik)
+      ctx.fillStyle = "#faf3e0";
+      ctx.fillRect(0, 0, W, 165);
+      ctx.fillStyle = "#4d7c0f";
+      ctx.font = "900 48px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(TITLE, W / 2, 102);
+
+      // Garis pembatas tegas
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(0, 160, W, 8);
+
+      // 3. Balon Dialog Animasi (Muncul membesar halus di 0.35 detik awal)
+      const pop = Math.min(1, tLocal / 0.35);
+      const easePop = 1 - Math.pow(1 - pop, 3);
+
+      ctx.save();
+      const bx = 56;
+      const by = 200;
+      const bw = W - 112;
+      const bh = 165;
+
+      ctx.translate(W / 2, by + bh / 2);
+      ctx.scale(0.85 + 0.15 * easePop, 0.85 + 0.15 * easePop);
+      ctx.globalAlpha = easePop;
+      ctx.translate(-W / 2, -(by + bh / 2));
+
+      // Bayangan balon
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
+      drawRoundedRect(bx + 6, by + 8, bw, bh, 42);
+      ctx.fill();
+
+      // Badan balon putih
+      ctx.fillStyle = "#ffffff";
+      drawRoundedRect(bx, by, bw, bh, 42);
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#1e293b";
+      ctx.stroke();
+
+      // Ekor balon dialog menunjuk karakter yang bicara
+      const tipX = W * scene.tailX;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(tipX - 24, by + bh - 2);
+      ctx.lineTo(tipX, by + bh + 38);
+      ctx.lineTo(tipX + 24, by + bh - 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(tipX - 24, by + bh);
+      ctx.lineTo(tipX, by + bh + 38);
+      ctx.lineTo(tipX + 24, by + bh);
+      ctx.stroke();
+
+      // Teks dialog muncul bertahap
+      const fullText = scene.text;
+      const charCount = Math.floor(Math.min(1, tLocal / 1.4) * fullText.length);
+      const visibleText = fullText.slice(0, charCount);
+      const lines = visibleText.split("\n");
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "800 34px sans-serif";
+      ctx.textAlign = "center";
+      lines.forEach((line, i) => {
+        ctx.fillText(line, W / 2, by + 68 + i * 46);
+      });
+      ctx.restore();
+
+      // 4. Progress bar tipis di bagian paling bawah video
+      ctx.fillStyle = "rgba(0,0,0,0.4)";
+      ctx.fillRect(0, H - 10, W, 10);
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(0, H - 10, (clamped / TOTAL_DURATION) * W, 10);
+    }
+
+    // Loop Animasi
+    let startTime = performance.now();
+    let isRecording = false;
+
+    function loop(now) {
+      const elapsed = (now - startTime) / 1000;
+      if (!isRecording) {
+        renderFrame(elapsed % TOTAL_DURATION);
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    document.getElementById('btnPlay').addEventListener('click', () => {
+      if (isRecording) return;
+      startTime = performance.now();
+    });
+
+    // Rekam & Unduh Video Otomatis (Tanpa Suara)
+    const btnRec = document.getElementById('btnRec');
+    const statusMsg = document.getElementById('statusMsg');
+
+    btnRec.addEventListener('click', () => {
+      if (isRecording) return;
+      if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+        statusMsg.textContent = "Browser ini belum mendukung rekam canvas langsung. Gunakan Chrome terbaru.";
+        return;
+      }
+
+      isRecording = true;
+      btnRec.disabled = true;
+      btnRec.textContent = "⏳ Merekam (16 dtk)...";
+
+      const stream = canvas.captureStream(30);
+      const mimeType = MediaRecorder.isTypeSupported('video/mp4')
+        ? 'video/mp4'
+        : 'video/webm;codecs=vp9';
+      const recorder = new MediaRecorder(stream, { mimeType });
+      const chunks = [];
+
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+        a.href = url;
+        a.download = `drama_sayur_bayam_abi_duluan.${ext}`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        isRecording = false;
+        btnRec.disabled = false;
+        btnRec.textContent = "⏺️ Rekam & Unduh Video";
+        statusMsg.textContent = "✅ Video selesai diunduh ke penyimpanan HP!";
+      };
+
+      recorder.start();
+      const recStart = performance.now();
+
+      function recordTick(now) {
+        const elapsed = (now - recStart) / 1000;
+        renderFrame(elapsed);
+        statusMsg.textContent = `🔴 Merekam adegan... ${Math.min(16, elapsed).toFixed(1)} / 16.0 detik`;
+        if (elapsed < TOTAL_DURATION) {
+          requestAnimationFrame(recordTick);
+        } else {
+          recorder.stop();
+        }
+      }
+      requestAnimationFrame(recordTick);
+    });
+  </script>
+</body>
+</html>
