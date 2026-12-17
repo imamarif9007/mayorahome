@@ -13,36 +13,59 @@ jobs:
 
     steps:
       - name: Checkout MayoraHome
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
         with:
-          lfs: false
+          ref: main
+          lfs: true
+          fetch-depth: 0
+
+      - name: Install Git LFS
+        run: |
+          git lfs install
 
       - name: Checkout csframe
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
         with:
           repository: imamarif9007/csframe
           ref: main
-          path: csframe-source
-          lfs: false
+          path: source
+          lfs: true
+          fetch-depth: 0
 
-      - name: Copy HyperFrames
+      - name: Fetch all source LFS objects
+        working-directory: source
+        run: |
+          git lfs fetch --all
+          git lfs checkout
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Copy HyperFrames files
         run: |
           mkdir -p frame
           rsync -a --delete \
             --exclude='.git' \
-            csframe-source/ frame/
+            source/ frame/
 
-      - name: Disable LFS filter inside frame
+      - name: Stage changes
         run: |
-          mkdir -p .git/info
-          echo 'frame/** -filter' >> .git/info/attributes
+          git add frame/
 
       - name: Commit changes
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add frame/
-          if ! git diff --cached --quiet; then
-            git commit -m "Import HyperFrames into frame"
-            git push
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Import HyperFrames from csframe"
           fi
+
+      - name: Push LFS objects
+        run: |
+          git lfs push --all origin main
+
+      - name: Push changes to MayoraHome
+        run: |
+          git push origin HEAD:main
