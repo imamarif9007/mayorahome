@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Drama Sayur Bayam — HTML to Video Studio</title>
+  <title>Animasi Karakter Abi — Pure HTML5 Canvas</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #1e293b;
       --accent: #22c55e;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -22,25 +22,25 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      min-height: 100vh;
     }
-    .wrap { width: 100%; max-width: 480px; }
+    .wrap { width: 100%; max-width: 460px; }
     h1 { font-size: 18px; text-align: center; margin-bottom: 4px; }
-    .sub { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 14px; }
+    .sub { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 12px; }
 
-    /* Preview Canvas 9:16 */
     .stage-box {
       width: 100%;
       aspect-ratio: 9 / 16;
       max-height: 62vh;
-      background: #000;
+      background: #090d16;
       border: 2px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
       display: flex;
       justify-content: center;
       align-items: center;
-      margin-bottom: 14px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      margin-bottom: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.65);
     }
     canvas {
       height: 100%;
@@ -49,411 +49,738 @@
       display: block;
     }
 
-    /* Tombol Kontrol */
-    .controls {
+    .modes {
       display: grid;
-      grid-template-columns: 1fr 1.4fr;
-      gap: 10px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
     }
-    button {
-      border: none;
+    .mode-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
-      font-size: 13.5px;
+      padding: 10px 4px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      text-align: center;
     }
-    .btn-play { background: #334155; color: #fff; }
-    .btn-rec { background: var(--accent); color: #052e16; }
-    .btn-rec:disabled { opacity: 0.6; cursor: not-allowed; }
+    .mode-btn.active {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border-color: #22c55e;
+    }
 
+    .rec-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .rec-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .status {
       text-align: center;
-      font-size: 12.5px;
-      color: #fbbf24;
-      margin-bottom: 14px;
-      min-height: 18px;
-    }
-
-    /* Uploader 4 Gambar Adegan */
-    .panel-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .panel-card h2 {
-      font-size: 13px;
-      margin-bottom: 10px;
-      color: #cbd5e1;
-    }
-    .slot {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
       font-size: 12px;
-    }
-    .slot:last-child { border-bottom: none; }
-    .slot label { font-weight: 700; color: #86efac; }
-    .slot span { color: var(--muted); font-size: 11.5px; }
-    input[type="file"] {
-      font-size: 11.5px;
-      color: #cbd5e1;
-      margin-top: 2px;
+      color: #fbbf24;
+      min-height: 18px;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>🎬 Drama Sayur Bayam (Versi Abi Duluan)</h1>
-    <p class="sub">Animasi Canvas 9:16 Tanpa Suara • Siap Export ke Video</p>
+    <h1>👦 Karakter Abi — Pure HTML5 Render</h1>
+    <p class="sub">100% Kode Canvas Tanpa File Gambar • Langsung Gerak & Siap Video</p>
 
     <div class="stage-box">
-      <canvas id="storyCanvas" width="720" height="1280"></canvas>
+      <canvas id="abiCanvas" width="720" height="1280"></canvas>
     </div>
 
-    <div class="status" id="statusMsg">Siap diputar (16 detik • 4 Adegan)</div>
-
-    <div class="controls">
-      <button type="button" class="btn-play" id="btnPlay">▶️ Putar Ulang</button>
-      <button type="button" class="btn-rec" id="btnRec">⏺️ Rekam & Unduh Video</button>
+    <div class="modes">
+      <button type="button" class="mode-btn active" data-mode="walk">🚶 Jalan</button>
+      <button type="button" class="mode-btn" data-mode="run">🏃 Lari</button>
+      <button type="button" class="mode-btn" data-mode="spin">🔄 Putar</button>
+      <button type="button" class="mode-btn" data-mode="pose">💪 Gaya</button>
     </div>
 
-    <div class="panel-card">
-      <h2>🖼️ Masukkan 4 Gambar Adegan (Opsional — Otomatis Pakai Ilustrasi Bawaan Jika Kosong)</h2>
-
-      <div class="slot">
-        <label>Adegan 1 (0–4 dtk) — Mama Menyajikan Bayam</label>
-        <span>Dialog Mama: "Ayo habisin bayamnya biar kuat!"</span>
-        <input type="file" accept="image/*" data-scene="0" />
-      </div>
-
-      <div class="slot">
-        <label>Adegan 2 (4–8 dtk) — Rania Cemberut</label>
-        <span>Dialog Rania: "Tapi bayamnya hijau banget, Ma..."</span>
-        <input type="file" accept="image/*" data-scene="1" />
-      </div>
-
-      <div class="slot">
-        <label>Adegan 3 (8–12 dtk) — Abi Makan Duluan & Jadi Kuat</label>
-        <span>Dialog Mama: "Lihat Abi, habis satu mangkuk langsung kuat!"</span>
-        <input type="file" accept="image/*" data-scene="2" />
-      </div>
-
-      <div class="slot">
-        <label>Adegan 4 (12–16 dtk) — Rania Ikut Makan Semangat</label>
-        <span>Dialog Rania: "Wah iya, Rania juga mau kuat!"</span>
-        <input type="file" accept="image/*" data-scene="3" />
-      </div>
-    </div>
+    <button type="button" class="rec-btn" id="btnRec">⏺️ Rekam Semua Gerakan Jadi Video (12 Detik)</button>
+    <div class="status" id="statusMsg">Ketuk tombol di atas untuk ganti gerakan atau rekam video</div>
   </div>
 
   <script>
-    const canvas = document.getElementById('storyCanvas');
+    const canvas = document.getElementById('abiCanvas');
     const ctx = canvas.getContext('2d');
     const W = canvas.width;
     const H = canvas.height;
+    const statusMsg = document.getElementById('statusMsg');
 
-    const TITLE = "DRAMA SAYUR BAYAM";
+    let currentMode = 'walk'; // 'walk' | 'run' | 'spin' | 'pose'
+    let isRecording = false;
+    const dustParticles = [];
 
-    // Data 4 Adegan (Abi makan duluan, baru Rania)
-    const scenes = [
-      {
-        speaker: "Mama",
-        text: "Ayo habisin bayamnya\nbiar kuat!",
-        tailX: 0.48,
-        bgTop: "#fef3c7",
-        bgBot: "#fde68a",
-        badge: "Adegan 1: Mama membawa semangkuk sayur bayam jagung",
-        img: null,
-        zoomFrom: 1.0,
-        zoomTo: 1.08
-      },
-      {
-        speaker: "Rania",
-        text: "Tapi bayamnya\nhijau banget, Ma...",
-        tailX: 0.65,
-        bgTop: "#e0f2fe",
-        bgBot: "#bae6fd",
-        badge: "Adegan 2: Rania melipat tangan & cemberut melihat bayam",
-        img: null,
-        zoomFrom: 1.06,
-        zoomTo: 1.0
-      },
-      {
-        speaker: "Mama",
-        text: "Lihat Abi, habis satu\nmangkuk langsung kuat!",
-        tailX: 0.32,
-        bgTop: "#dcfce7",
-        bgBot: "#bbf7d0",
-        badge: "Adegan 3: Abi melahap bayam sampai habis & pamer otot 💪",
-        img: null,
-        zoomFrom: 1.0,
-        zoomTo: 1.1
-      },
-      {
-        speaker: "Rania",
-        text: "Wah iya, Rania\njuga mau kuat!",
-        tailX: 0.62,
-        bgTop: "#fef9c3",
-        bgBot: "#fde047",
-        badge: "Adegan 4: Rania ikut menyuap bayam dengan gembira",
-        img: null,
-        zoomFrom: 1.08,
-        zoomTo: 1.0
-      }
-    ];
-
-    const SCENE_DURATION = 4.0; // 4 detik per adegan (total 16 detik)
-    const TOTAL_DURATION = scenes.length * SCENE_DURATION;
-
-    // Upload gambar adegan dari HP
-    document.querySelectorAll('input[type="file"]').forEach(input => {
-      input.addEventListener('change', e => {
-        const idx = Number(e.target.dataset.scene);
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          const image = new Image();
-          image.onload = () => { scenes[idx].img = image; };
-          image.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (isRecording) return;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
       });
     });
 
-    function drawRoundedRect(x, y, w, h, r) {
+    // Helper menggambar bagian tubuh dengan efek shading 3D lembut
+    function fillShadedCapsule(x1, y1, x2, y2, r, cLight, cDark) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+
+      ctx.save();
+      ctx.translate(x1, y1);
+      ctx.rotate(ang);
+
+      const grad = ctx.createLinearGradient(0, -r, 0, r);
+      grad.addColorStop(0, cLight);
+      grad.addColorStop(1, cDark);
+
+      ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
+      ctx.arc(0, 0, r, Math.PI * 0.5, Math.PI * 1.5);
+      ctx.arc(len, 0, r, -Math.PI * 0.5, Math.PI * 0.5);
       ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     }
 
-    // Ilustrasi fallback otomatis jika user belum upload gambar
-    function drawFallbackIllustration(scene, tLocal) {
-      const grad = ctx.createLinearGradient(0, 170, 0, H - 120);
-      grad.addColorStop(0, scene.bgTop);
-      grad.addColorStop(1, scene.bgBot);
+    // Gambar Sandal Crocs Krem khas Abi
+    function drawCrocs(x, y, ang, facingSide) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(ang);
+
+      // Sol bawah
+      ctx.fillStyle = "#b8b2a6";
+      ctx.beginPath();
+      if (facingSide) {
+        ctx.roundRect(-24, 4, 62, 16, 8);
+      } else {
+        ctx.roundRect(-26, 4, 52, 18, 9);
+      }
+      ctx.fill();
+
+      // Badan Crocs krem
+      const grad = ctx.createLinearGradient(0, -18, 0, 12);
+      grad.addColorStop(0, "#ede7dc");
+      grad.addColorStop(1, "#cfc7b8");
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 170, W, H - 170);
-
-      // Meja makan kayu
-      ctx.fillStyle = "#92400e";
-      ctx.fillRect(0, H - 330, W, 330);
-      ctx.fillStyle = "#b45309";
-      ctx.fillRect(0, H - 345, W, 24);
-
-      // Mangkuk sayur bayam & uap hangat bergerak
-      const bowlX = W / 2;
-      const bowlY = H - 350;
-      ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.arc(bowlX, bowlY, 95, 0, Math.PI, false);
-      ctx.fill();
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 4;
-      ctx.stroke();
-
-      // Isi bayam hijau + jagung kuning
-      ctx.fillStyle = "#15803d";
-      ctx.beginPath();
-      ctx.ellipse(bowlX, bowlY, 88, 22, 0, 0, Math.PI * 2);
+      if (facingSide) {
+        ctx.moveTo(-22, 8);
+        ctx.quadraticCurveTo(-22, -16, 12, -16);
+        ctx.quadraticCurveTo(38, -16, 38, 8);
+        ctx.closePath();
+      } else {
+        ctx.roundRect(-25, -14, 50, 22, [14, 14, 6, 6]);
+      }
       ctx.fill();
 
-      ctx.fillStyle = "#facc15";
-      [-35, 0, 38].forEach((ox, i) => {
+      // Lubang ventilasi khas Crocs
+      ctx.fillStyle = "#6e685f";
+      const holes = facingSide ? [-4, 10, 22] : [-11, 0, 11];
+      holes.forEach(hx => {
         ctx.beginPath();
-        ctx.arc(bowlX + ox, bowlY + (i % 2 === 0 ? -3 : 4), 10, 0, Math.PI * 2);
+        ctx.arc(hx, -3, 3.2, 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // Animasi uap hangat naik
-      ctx.strokeStyle = "rgba(255,255,255,0.75)";
+      // Tali belakang sandal
+      ctx.strokeStyle = "#bfb7a8";
       ctx.lineWidth = 5;
       ctx.lineCap = "round";
-      [-30, 0, 30].forEach((ox, idx) => {
-        const wave = Math.sin(tLocal * 4 + idx) * 10;
-        const rise = (tLocal * 28 + idx * 18) % 65;
-        ctx.beginPath();
-        ctx.moveTo(bowlX + ox, bowlY - 35 - rise);
-        ctx.quadraticCurveTo(bowlX + ox + wave, bowlY - 65 - rise, bowlX + ox, bowlY - 95 - rise);
-        ctx.stroke();
-      });
-
-      // Keterangan posisi karakter
-      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
-      drawRoundedRect(50, H - 230, W - 100, 120, 18);
-      ctx.fill();
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "bold 24px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(scene.badge, W / 2, H - 162);
-      ctx.font = "19px sans-serif";
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillText("(Unggah gambar adegan di bawah untuk visual 3D penuh)", W / 2, H - 128);
-    }
-
-    function renderFrame(elapsed) {
-      const clamped = Math.min(elapsed, TOTAL_DURATION - 0.001);
-      const sceneIdx = Math.floor(clamped / SCENE_DURATION);
-      const tLocal = clamped - sceneIdx * SCENE_DURATION;
-      const progress = tLocal / SCENE_DURATION;
-      const scene = scenes[sceneIdx];
-
-      ctx.clearRect(0, 0, W, H);
-
-      // 1. Gambar atau Ilustrasi Latar dengan efek gerak kamera (Ken Burns Zoom + Pan)
-      const scale = scene.zoomFrom + (scene.zoomTo - scene.zoomFrom) * progress;
-      const panX = Math.sin(progress * Math.PI) * 12 * (sceneIdx % 2 === 0 ? 1 : -1);
-
-      ctx.save();
-      ctx.translate(W / 2 + panX, (H + 160) / 2);
-      ctx.scale(scale, scale);
-      ctx.translate(-W / 2, -(H + 160) / 2);
-
-      if (scene.img) {
-        const areaY = 165;
-        const areaH = H - areaY;
-        const imgRatio = scene.img.width / scene.img.height;
-        const areaRatio = W / areaH;
-        let dw, dh, dx, dy;
-        if (imgRatio > areaRatio) {
-          dh = areaH;
-          dw = areaH * imgRatio;
-          dx = (W - dw) / 2;
-          dy = areaY;
-        } else {
-          dw = W;
-          dh = W / imgRatio;
-          dx = 0;
-          dy = areaY + (areaH - dh) / 2;
-        }
-        ctx.drawImage(scene.img, dx, dy, dw, dh);
+      ctx.beginPath();
+      if (facingSide) {
+        ctx.moveTo(-18, -6);
+        ctx.lineTo(-25, 6);
       } else {
-        drawFallbackIllustration(scene, tLocal);
+        ctx.moveTo(-24, -4);
+        ctx.lineTo(24, -4);
       }
+      ctx.stroke();
+
       ctx.restore();
+    }
 
-      // 2. Banner Judul Atas (Konsisten seperti komik)
-      ctx.fillStyle = "#faf3e0";
-      ctx.fillRect(0, 0, W, 165);
-      ctx.fillStyle = "#4d7c0f";
-      ctx.font = "900 48px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(TITLE, W / 2, 102);
-
-      // Garis pembatas tegas
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(0, 160, W, 8);
-
-      // 3. Balon Dialog Animasi (Muncul membesar halus di 0.35 detik awal)
-      const pop = Math.min(1, tLocal / 0.35);
-      const easePop = 1 - Math.pow(1 - pop, 3);
-
+    // Gambar Lengan (Lengan baju abu-abu + tangan kulit)
+    function drawArm(sx, sy, angle, isBackArm) {
       ctx.save();
-      const bx = 56;
-      const by = 200;
-      const bw = W - 112;
-      const bh = 165;
+      ctx.translate(sx, sy);
+      ctx.rotate(angle);
 
-      ctx.translate(W / 2, by + bh / 2);
-      ctx.scale(0.85 + 0.15 * easePop, 0.85 + 0.15 * easePop);
-      ctx.globalAlpha = easePop;
-      ctx.translate(-W / 2, -(by + bh / 2));
+      const skinLight = isBackArm ? "#e0a987" : "#f7c7a8";
+      const skinDark = isBackArm ? "#bd8362" : "#dba07c";
+      const shirtLight = isBackArm ? "#464240" : "#5e5956";
+      const shirtDark = isBackArm ? "#2e2b2a" : "#3f3b39";
 
-      // Bayangan balon
-      ctx.fillStyle = "rgba(0,0,0,0.22)";
-      drawRoundedRect(bx + 6, by + 8, bw, bh, 42);
+      // Lengan bawah + telapak tangan bulat
+      fillShadedCapsule(0, 48, 0, 106, 15, skinLight, skinDark);
+      ctx.fillStyle = skinLight;
+      ctx.beginPath();
+      ctx.arc(0, 112, 17, 0, Math.PI * 2);
       ctx.fill();
 
-      // Badan balon putih
-      ctx.fillStyle = "#ffffff";
-      drawRoundedRect(bx, by, bw, bh, 42);
-      ctx.fill();
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = "#1e293b";
+      // Lengan baju kaos abu-abu + jahitan emas di ujung
+      fillShadedCapsule(0, 0, 0, 52, 20, shirtLight, shirtDark);
+      ctx.strokeStyle = "#c89d54";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-18, 47);
+      ctx.lineTo(18, 47);
       ctx.stroke();
 
-      // Ekor balon dialog menunjuk karakter yang bicara
-      const tipX = W * scene.tailX;
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.moveTo(tipX - 24, by + bh - 2);
-      ctx.lineTo(tipX, by + bh + 38);
-      ctx.lineTo(tipX + 24, by + bh - 2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(tipX - 24, by + bh);
-      ctx.lineTo(tipX, by + bh + 38);
-      ctx.lineTo(tipX + 24, by + bh);
-      ctx.stroke();
-
-      // Teks dialog muncul bertahap
-      const fullText = scene.text;
-      const charCount = Math.floor(Math.min(1, tLocal / 1.4) * fullText.length);
-      const visibleText = fullText.slice(0, charCount);
-      const lines = visibleText.split("\n");
-
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "800 34px sans-serif";
-      ctx.textAlign = "center";
-      lines.forEach((line, i) => {
-        ctx.fillText(line, W / 2, by + 68 + i * 46);
-      });
       ctx.restore();
-
-      // 4. Progress bar tipis di bagian paling bawah video
-      ctx.fillStyle = "rgba(0,0,0,0.4)";
-      ctx.fillRect(0, H - 10, W, 10);
-      ctx.fillStyle = "#22c55e";
-      ctx.fillRect(0, H - 10, (clamped / TOTAL_DURATION) * W, 10);
     }
 
-    // Loop Animasi
-    let startTime = performance.now();
-    let isRecording = false;
+    // Gambar Kaki (Celana kargo hitam + kaki + sandal Crocs)
+    function drawLeg(hx, hy, hipAngle, kneeAngle, facingSide, isBackLeg) {
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.rotate(hipAngle);
 
-    function loop(now) {
-      const elapsed = (now - startTime) / 1000;
-      if (!isRecording) {
-        renderFrame(elapsed % TOTAL_DURATION);
+      const pantLight = isBackLeg ? "#1b1d21" : "#292c33";
+      const pantDark = isBackLeg ? "#101114" : "#17191d";
+
+      // Paha celana kargo
+      fillShadedCapsule(0, 0, 0, 68, 25, pantLight, pantDark);
+
+      // Saku kargo di samping paha
+      ctx.fillStyle = isBackLeg ? "#15171a" : "#22252b";
+      ctx.strokeStyle = "#111317";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-14, 20, 28, 32, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Sendi lutut ke bawah
+      ctx.translate(0, 68);
+      ctx.rotate(kneeAngle);
+
+      // Betis celana kargo + manset karet bawah
+      fillShadedCapsule(0, 0, 0, 64, 22, pantLight, pantDark);
+      ctx.fillStyle = "#14161a";
+      ctx.beginPath();
+      ctx.roundRect(-20, 54, 40, 14, 6);
+      ctx.fill();
+
+      // Pergelangan kaki kulit
+      ctx.fillStyle = isBackLeg ? "#d49b79" : "#efb998";
+      ctx.fillRect(-11, 66, 22, 14);
+
+      // Sandal Crocs krem
+      drawCrocs(facingSide ? 6 : 0, 84, -hipAngle * 0.35 - kneeAngle * 0.4, facingSide);
+
+      ctx.restore();
+    }
+
+    // Gambar Kepala Abi (Wajah 3D lembut, mata bulat ekspresif, rambut berponi)
+    function drawHead(hx, hy, headTilt, viewDir, blinkProgress, isHappyPose) {
+      // viewDir: 0 = Depan, 1 = Samping Kanan, 2 = Belakang, -1 = Samping Kiri
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.rotate(headTilt);
+
+      const isSide = Math.abs(viewDir) === 1;
+      const isBack = viewDir === 2;
+      const dirSign = viewDir === -1 ? -1 : 1;
+      ctx.scale(dirSign, 1);
+
+      // Telinga
+      ctx.fillStyle = "#e8af8c";
+      if (!isSide) {
+        ctx.beginPath();
+        ctx.ellipse(-98, 6, 17, 24, -0.15, 0, Math.PI * 2);
+        ctx.ellipse(98, 6, 17, 24, 0.15, 0, Math.PI * 2);
+        ctx.fill();
       }
-      requestAnimationFrame(loop);
-    }
-    requestAnimationFrame(loop);
 
-    document.getElementById('btnPlay').addEventListener('click', () => {
-      if (isRecording) return;
-      startTime = performance.now();
-    });
+      // Bentuk Kepala Chibi Bulat
+      const faceGrad = ctx.createRadialGradient(-20, -25, 15, 0, 0, 108);
+      faceGrad.addColorStop(0, "#ffe0c8");
+      faceGrad.addColorStop(0.75, "#f5be9b");
+      faceGrad.addColorStop(1, "#dc9c76");
+      ctx.fillStyle = faceGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, isSide ? 94 : 98, 94, 0, 0, Math.PI * 2);
+      ctx.fill();
 
-    // Rekam & Unduh Video Otomatis (Tanpa Suara)
-    const btnRec = document.getElementById('btnRec');
-    const statusMsg = document.getElementById('statusMsg');
+      // Jika menghadap belakang, gambar rambut penuh menutupi kepala
+      if (isBack) {
+        const hairGrad = ctx.createRadialGradient(0, -35, 20, 0, 0, 110);
+        hairGrad.addColorStop(0, "#3b2c25");
+        hairGrad.addColorStop(1, "#1c1411");
+        ctx.fillStyle = hairGrad;
+        ctx.beginPath();
+        ctx.arc(0, -6, 103, 0, Math.PI * 2);
+        ctx.fill();
 
-    btnRec.addEventListener('click', () => {
-      if (isRecording) return;
-      if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
-        statusMsg.textContent = "Browser ini belum mendukung rekam canvas langsung. Gunakan Chrome terbaru.";
+        // Telinga sedikit terlihat di samping
+        ctx.fillStyle = "#e0a582";
+        ctx.beginPath();
+        ctx.ellipse(-98, 12, 14, 21, 0, 0, Math.PI * 2);
+        ctx.ellipse(98, 12, 14, 21, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
         return;
       }
 
+      // Pipi merona halus
+      ctx.fillStyle = "rgba(244, 114, 114, 0.24)";
+      if (isSide) {
+        ctx.beginPath();
+        ctx.ellipse(46, 26, 18, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.ellipse(-52, 26, 18, 11, 0, 0, Math.PI * 2);
+        ctx.ellipse(52, 26, 18, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Mata Bulat Besar Khas Pixar/Chibi
+      const eyePositions = isSide ? [{ x: 56, y: 4, rx: 16, ry: 21 }] : [
+        { x: -38, y: 4, rx: 21, ry: 23 },
+        { x: 38, y: 4, rx: 21, ry: 23 }
+      ];
+
+      eyePositions.forEach(ep => {
+        if (blinkProgress > 0.7) {
+          // Mata berkedip
+          ctx.strokeStyle = "#2b1d16";
+          ctx.lineWidth = 4.5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(ep.x, ep.y + 4, ep.rx * 0.8, 0.1 * Math.PI, 0.9 * Math.PI);
+          ctx.stroke();
+        } else {
+          // Putih mata
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.ellipse(ep.x, ep.y, ep.rx, ep.ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Iris cokelat hangat
+          ctx.fillStyle = "#4a2c18";
+          ctx.beginPath();
+          ctx.ellipse(ep.x + (isSide ? 4 : 0), ep.y + 1, ep.rx * 0.68, ep.ry * 0.72, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Pupil hitam
+          ctx.fillStyle = "#140c07";
+          ctx.beginPath();
+          ctx.arc(ep.x + (isSide ? 5 : 0), ep.y + 1, ep.rx * 0.38, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Kilau cahaya mata (catchlight)
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(ep.x - 4 + (isSide ? 4 : 0), ep.y - 6, 5.2, 0, Math.PI * 2);
+          ctx.arc(ep.x + 5 + (isSide ? 4 : 0), ep.y + 4, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Alis cokelat gelap
+        ctx.strokeStyle = "#2a1c15";
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        const browLift = isHappyPose ? -5 : 0;
+        ctx.arc(ep.x, ep.y - 24 + browLift, ep.rx * 0.85, 1.15 * Math.PI, 1.85 * Math.PI);
+        ctx.stroke();
+      });
+
+      // Hidung mungil
+      ctx.fillStyle = "#e09f79";
+      ctx.beginPath();
+      if (isSide) {
+        ctx.arc(92, 16, 8, 0, Math.PI * 2);
+      } else {
+        ctx.ellipse(0, 22, 8, 5.5, 0, 0, Math.PI * 2);
+      }
+      ctx.fill();
+
+      // Mulut tersenyum / tertawa ceria
+      ctx.strokeStyle = "#8c4a38";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      if (isHappyPose) {
+        ctx.fillStyle = "#d9534f";
+        const mx = isSide ? 68 : 0;
+        ctx.arc(mx, 40, isSide ? 14 : 20, 0, Math.PI);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        const mx = isSide ? 70 : 0;
+        ctx.arc(mx, 36, isSide ? 14 : 22, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      }
+
+      // Rambut Cokelat Tua Berponi Rapi
+      const hairGrad = ctx.createLinearGradient(0, -105, 0, 10);
+      hairGrad.addColorStop(0, "#3b2c25");
+      hairGrad.addColorStop(1, "#1e1612");
+      ctx.fillStyle = hairGrad;
+
+      ctx.beginPath();
+      if (isSide) {
+        // Rambut tampak samping + telinga
+        ctx.arc(-6, -12, 100, 0.65 * Math.PI, 1.92 * Math.PI);
+        ctx.lineTo(84, -22);
+        ctx.quadraticCurveTo(55, -35, 32, -16);
+        ctx.lineTo(14, 18);
+        ctx.quadraticCurveTo(-18, 25, -45, 52);
+        ctx.closePath();
+        ctx.fill();
+
+        // Telinga samping di atas rambut
+        ctx.fillStyle = "#f2b996";
+        ctx.beginPath();
+        ctx.ellipse(-8, 12, 15, 22, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Mahkota rambut + poni depan bergerigi lembut
+        ctx.arc(0, -14, 103, Math.PI, Math.PI * 2);
+        ctx.lineTo(101, 4);
+        ctx.lineTo(84, -26);
+        ctx.lineTo(66, -12);
+        ctx.lineTo(46, -30);
+        ctx.lineTo(24, -10);
+        ctx.lineTo(0, -28);
+        ctx.lineTo(-24, -10);
+        ctx.lineTo(-46, -30);
+        ctx.lineTo(-66, -12);
+        ctx.lineTo(-84, -26);
+        ctx.lineTo(-101, 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Kilau rambut halus
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(0, -25, 76, 1.2 * Math.PI, 1.75 * Math.PI);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Gambar Badan Kaos Abu-Abu Gelap "Simple"
+    function drawTorso(tx, ty, leanAngle, viewDir) {
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.rotate(leanAngle);
+
+      const isSide = Math.abs(viewDir) === 1;
+      const isBack = viewDir === 2;
+      const dirSign = viewDir === -1 ? -1 : 1;
+      ctx.scale(dirSign, 1);
+
+      // Leher
+      ctx.fillStyle = "#e6ad8a";
+      ctx.fillRect(-16, -18, 32, 26);
+
+      // Badan kaos abu-abu gelap (#4e4a48)
+      const shirtGrad = ctx.createLinearGradient(-55, 0, 55, 130);
+      shirtGrad.addColorStop(0, "#5c5754");
+      shirtGrad.addColorStop(1, "#3b3836");
+      ctx.fillStyle = shirtGrad;
+
+      ctx.beginPath();
+      const wTop = isSide ? 36 : 54;
+      const wBot = isSide ? 42 : 62;
+      ctx.moveTo(-wTop, 0);
+      ctx.lineTo(wTop, 0);
+      ctx.lineTo(wBot, 136);
+      ctx.lineTo(-wBot, 136);
+      ctx.closePath();
+      ctx.fill();
+
+      // Kerah kaos
+      if (!isBack) {
+        ctx.strokeStyle = "#363331";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        if (isSide) {
+          ctx.arc(22, 2, 16, 0.5 * Math.PI, 1.1 * Math.PI);
+        } else {
+          ctx.arc(0, 2, 24, 0.1 * Math.PI, 0.9 * Math.PI);
+        }
+        ctx.stroke();
+      }
+
+      // Garis jahitan emas di keliman bawah kaos
+      ctx.strokeStyle = "#c89d54";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      ctx.moveTo(-wBot + 3, 128);
+      ctx.lineTo(wBot - 3, 128);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Tulisan kuning emas "Simple" di dada (hanya tampilan depan)
+      if (!isSide && !isBack) {
+        ctx.fillStyle = "#e5b54f";
+        ctx.font = "italic 900 31px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Simple", 0, 66);
+
+        ctx.fillStyle = "#d4cbb8";
+        ctx.font = "bold 9px sans-serif";
+        ctx.fillText("STANDARDS", 0, 82);
+      }
+
+      ctx.restore();
+    }
+
+    // Render Lengkap Karakter Abi dengan Artikulasi Gerakan
+    function drawAbiCharacter(cx, groundY, mode, t) {
+      let bobY = 0;
+      let bodyLean = 0;
+      let headNod = 0;
+      let viewDir = 0; // 0=depan, 1=samping kanan, 2=belakang, -1=samping kiri
+      let leftHip = 0, leftKnee = 0;
+      let rightHip = 0, rightKnee = 0;
+      let leftArm = 0.22, rightArm = -0.22;
+      let isHappyPose = false;
+
+      if (mode === 'walk') {
+        viewDir = 1; // Menghadap kanan berjalan luwes
+        const stride = Math.sin(t * 6.5);
+        const strideCos = Math.cos(t * 6.5);
+        bobY = -Math.abs(stride) * 14;
+        bodyLean = 0.05;
+        headNod = strideCos * 0.04;
+
+        leftHip = stride * 0.48;
+        leftKnee = Math.max(0, -strideCos) * 0.55;
+        rightHip = -stride * 0.48;
+        rightKnee = Math.max(0, strideCos) * 0.55;
+
+        leftArm = -stride * 0.45;
+        rightArm = stride * 0.45;
+      } else if (mode === 'run') {
+        viewDir = 1; // Lari cepat ke kanan
+        const stride = Math.sin(t * 13.5);
+        const strideCos = Math.cos(t * 13.5);
+        bobY = -Math.abs(stride) * 28;
+        bodyLean = 0.18;
+        headNod = -0.06 + strideCos * 0.05;
+
+        leftHip = stride * 0.85;
+        leftKnee = Math.max(0.15, -strideCos * 0.95);
+        rightHip = -stride * 0.85;
+        rightKnee = Math.max(0.15, strideCos * 0.95);
+
+        leftArm = -stride * 0.95;
+        rightArm = stride * 0.95;
+        isHappyPose = true;
+
+        // Munculkan partikel debu langkah di bawah sandal
+        if (Math.random() < 0.45) {
+          dustParticles.push({
+            x: cx - 35 + (Math.random() - 0.5) * 30,
+            y: groundY - 8,
+            vx: -70 - Math.random() * 60,
+            vy: -15 - Math.random() * 25,
+            r: 8 + Math.random() * 10,
+            alpha: 0.65
+          });
+        }
+      } else if (mode === 'spin') {
+        // Putar 360 derajat (Depan -> Samping Kanan -> Belakang -> Samping Kiri)
+        const cycle = Math.floor((t * 1.1) % 4);
+        viewDir = [0, 1, 2, -1][cycle];
+        bobY = Math.sin(t * 6) * 7;
+        leftArm = 0.25 + Math.sin(t * 4) * 0.08;
+        rightArm = -0.25 - Math.sin(t * 4) * 0.08;
+      } else if (mode === 'pose') {
+        // Gaya jagoan melompat & kepalan tangan semangat
+        viewDir = 0;
+        const jump = Math.max(0, Math.sin(t * 5.2));
+        bobY = -jump * 42;
+        headNod = Math.sin(t * 5.2) * 0.06;
+        isHappyPose = true;
+
+        // Tangan kanan mengangkat kepalan jagoan, tangan kiri di pinggang
+        rightArm = -2.45 + Math.sin(t * 10) * 0.12;
+        leftArm = 0.55;
+        leftHip = -0.14;
+        rightHip = 0.14;
+        leftKnee = jump * 0.25;
+        rightKnee = jump * 0.25;
+
+        // Cincin aura hijau di belakang Abi
+        const pulse = (Math.sin(t * 5.2) + 1) * 0.5;
+        ctx.strokeStyle = `rgba(74, 222, 128, ${0.55 - pulse * 0.4})`;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(cx, groundY - 220 + bobY, 130 + pulse * 65, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      const isSide = Math.abs(viewDir) === 1;
+      const hipY = groundY - 166 + bobY;
+      const shoulderY = hipY - 122;
+      const headY = shoulderY - 94;
+
+      // Bayangan lantai dinamis
+      const shadowScale = Math.max(0.65, 1 + bobY / 160);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(cx, groundY + 4, 88 * shadowScale, 20 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Urutan layer menggambar (Belakang ke Depan agar realistis)
+      if (isSide) {
+        const dirSign = viewDir === -1 ? -1 : 1;
+        ctx.save();
+        ctx.translate(cx, 0);
+        ctx.scale(dirSign, 1);
+
+        // 1. Lengan & Kaki sisi belakang
+        drawArm(0, shoulderY + 14, leftArm, true);
+        drawLeg(0, hipY, leftHip, leftKnee, true, true);
+
+        // 2. Badan & Kepala
+        drawTorso(0, shoulderY, bodyLean, 1);
+        drawHead(bodyLean * 65, headY, headNod, 1, Math.sin(t * 1.7), isHappyPose);
+
+        // 3. Kaki & Lengan sisi depan
+        drawLeg(0, hipY, rightHip, rightKnee, true, false);
+        drawArm(0, shoulderY + 14, rightArm, false);
+
+        ctx.restore();
+      } else {
+        // Tampilan Depan / Belakang
+        drawLeg(cx - 28, hipY, leftHip, leftKnee, false, false);
+        drawLeg(cx + 28, hipY, rightHip, rightKnee, false, false);
+        drawTorso(cx, shoulderY, bodyLean, viewDir);
+        drawArm(cx - 56, shoulderY + 14, leftArm, false);
+        drawArm(cx + 56, shoulderY + 14, rightArm, false);
+        drawHead(cx, headY, headNod, viewDir, Math.sin(t * 1.7), isHappyPose);
+      }
+    }
+
+    function renderFrame(t, dt, modeOverride = null) {
+      const mode = modeOverride || currentMode;
+
+      // Latar Belakang Panggung Studio Hangat
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, "#0f172a");
+      bgGrad.addColorStop(0.68, "#1e293b");
+      bgGrad.addColorStop(1, "#090d16");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Garis jalan bergerak saat mode Walk atau Run
+      const groundY = H - 230;
+      ctx.fillStyle = "#162032";
+      ctx.fillRect(0, groundY - 20, W, H - groundY + 20);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY - 20);
+      ctx.lineTo(W, groundY - 20);
+      ctx.stroke();
+
+      if (mode === 'walk' || mode === 'run') {
+        const roadSpeed = mode === 'run' ? 420 : 150;
+        const offset = (t * roadSpeed) % 120;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+        for (let rx = -120; rx < W + 120; rx += 120) {
+          ctx.beginPath();
+          ctx.roundRect(rx - offset, groundY + 45, 65, 10, 5);
+          ctx.fill();
+        }
+      }
+
+      // Header Judul Atas
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "900 36px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("KARAKTER ABI — 2D RIG", W / 2, 82);
+
+      const badges = {
+        walk: "🚶 BERJALAN SANTAI",
+        run: "🏃 BERLARI SEMANGAT",
+        spin: "🔄 PUTAR 360° (3 SISI)",
+        pose: "💪 GAYA JAGOAN KUAT"
+      };
+
+      ctx.fillStyle = "rgba(34, 197, 94, 0.18)";
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 180, 106, 360, 44, 22);
+      ctx.fill();
+      ctx.fillStyle = "#4ade80";
+      ctx.font = "bold 21px sans-serif";
+      ctx.fillText(badges[mode], W / 2, 135);
+
+      // Update & Gambar Debu Langkah Lari
+      for (let i = dustParticles.length - 1; i >= 0; i--) {
+        const p = dustParticles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.alpha -= dt * 1.1;
+        if (p.alpha <= 0) {
+          dustParticles.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = `rgba(226, 232, 240, ${p.alpha})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Render Karakter Abi di Tengah Panggung
+      drawAbiCharacter(W / 2, groundY, mode, t);
+
+      // Footer Keterangan
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "18px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("100% Pure HTML5 Canvas • @cekersemut", W / 2, H - 65);
+    }
+
+    let startTime = performance.now();
+    let lastTime = startTime;
+
+    function animate(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      if (!isRecording) {
+        renderFrame((now - startTime) / 1000, dt);
+      }
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    // Rekam Semua Gerakan Otomatis (12 Detik: 3 dtk Jalan, 3 dtk Lari, 3 dtk Putar, 3 dtk Gaya)
+    const btnRec = document.getElementById('btnRec');
+    btnRec.addEventListener('click', () => {
+      if (isRecording) return;
       isRecording = true;
       btnRec.disabled = true;
-      btnRec.textContent = "⏳ Merekam (16 dtk)...";
 
+      const TOTAL_REC = 12.0;
       const stream = canvas.captureStream(30);
-      const mimeType = MediaRecorder.isTypeSupported('video/mp4')
-        ? 'video/mp4'
-        : 'video/webm;codecs=vp9';
+      const mimeType = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
       const recorder = new MediaRecorder(stream, { mimeType });
       const chunks = [];
 
@@ -462,32 +789,41 @@
         const blob = new Blob(chunks, { type: mimeType });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
         a.href = url;
-        a.download = `drama_sayur_bayam_abi_duluan.${ext}`;
+        a.download = `abi_animasi_html.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`;
         a.click();
         URL.revokeObjectURL(url);
 
         isRecording = false;
         btnRec.disabled = false;
-        btnRec.textContent = "⏺️ Rekam & Unduh Video";
-        statusMsg.textContent = "✅ Video selesai diunduh ke penyimpanan HP!";
+        btnRec.textContent = "⏺️ Rekam Semua Gerakan Jadi Video (12 Detik)";
+        statusMsg.textContent = "✅ Video animasi Abi berhasil diunduh ke HP!";
       };
 
       recorder.start();
       const recStart = performance.now();
+      let prevTick = recStart;
 
-      function recordTick(now) {
+      function tickRecord(now) {
         const elapsed = (now - recStart) / 1000;
-        renderFrame(elapsed);
-        statusMsg.textContent = `🔴 Merekam adegan... ${Math.min(16, elapsed).toFixed(1)} / 16.0 detik`;
-        if (elapsed < TOTAL_DURATION) {
-          requestAnimationFrame(recordTick);
+        const dt = Math.min((now - prevTick) / 1000, 0.05);
+        prevTick = now;
+
+        let recMode = 'walk';
+        if (elapsed >= 3 && elapsed < 6) recMode = 'run';
+        else if (elapsed >= 6 && elapsed < 9) recMode = 'spin';
+        else if (elapsed >= 9) recMode = 'pose';
+
+        renderFrame(elapsed, dt, recMode);
+        btnRec.textContent = `🔴 Merekam... ${Math.min(12, elapsed).toFixed(1)} / 12.0 dtk`;
+
+        if (elapsed < TOTAL_REC) {
+          requestAnimationFrame(tickRecord);
         } else {
           recorder.stop();
         }
       }
-      requestAnimationFrame(recordTick);
+      requestAnimationFrame(tickRecord);
     });
   </script>
 </body>
