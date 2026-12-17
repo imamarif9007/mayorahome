@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mayora Home — Kebumen & Banjarnegara</title>
+  <title>Mayora Home — Portal Operasional</title>
   <style>
     :root {
-      --bg-dark: #0b0f19;
-      --card-bg: #131a2a;
-      --card-border: #1f293d;
-      --accent-red: #e62129;
-      --accent-gold: #f59e0b;
-      --text-main: #f3f4f6;
-      --text-muted: #9ca3af;
+      --bg-base: #0d080a;
+      --grid-line: rgba(220, 38, 38, 0.08);
+      --card-bg: rgba(22, 16, 20, 0.9);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --accent-red: #dc2626;
+      --accent-orange: #f97316;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
     }
 
     * {
@@ -21,423 +22,588 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-dark);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 50% 22%, rgba(220, 38, 38, 0.18) 0%, transparent 55%),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 34px 34px, 34px 34px;
       color: var(--text-main);
-      line-height: 1.6;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
+      align-items: center;
+      padding: 16px 16px 36px;
     }
 
-    /* Jalur Animasi Semut */
-    .ant-track {
-      position: relative;
+    .container {
       width: 100%;
-      height: 28px;
-      background: #070a12;
-      border-bottom: 1px solid #1a2234;
-      overflow: hidden;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Status Bar Atas */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(24, 24, 28, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 50px;
+      padding: 9px 16px;
+      font-size: 12.5px;
+      margin-bottom: 28px;
+    }
+
+    .status-left {
       display: flex;
       align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #e2e8f0;
     }
 
-    .ant-march {
-      position: absolute;
-      white-space: nowrap;
-      font-size: 13px;
-      letter-spacing: 6px;
-      animation: marchAnts 18s linear infinite;
-      user-select: none;
+    .green-dot {
+      width: 9px;
+      height: 9px;
+      background: #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #22c55e;
     }
 
-    @keyframes marchAnts {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(100vw); }
+    .domain-right {
+      color: var(--text-muted);
+      font-family: monospace;
+      font-size: 12px;
     }
 
-    /* Header & Logo */
-    header {
-      text-align: center;
-      padding: 28px 16px 18px;
-      background: radial-gradient(circle at top, #1b243b 0%, var(--bg-dark) 75%);
-    }
-
-    .logo-wrap {
-      display: inline-flex;
+    /* Logo Bulat & Cincin Semut Berputar */
+    .logo-stage {
+      position: relative;
+      width: 244px;
+      height: 244px;
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      background: #161e31;
-      border: 1px solid #283552;
-      padding: 10px 22px;
-      border-radius: 50px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-      margin-bottom: 14px;
+      margin-bottom: 24px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .logo-badge {
-      background: var(--accent-red);
-      color: #fff;
-      font-weight: 800;
-      font-size: 15px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      letter-spacing: 0.5px;
+    .ant-ring {
+      position: absolute;
+      inset: 0;
+      animation: spinRing 22s linear infinite;
     }
 
-    .logo-text {
-      font-weight: 700;
-      font-size: 16px;
-      letter-spacing: 0.5px;
-      color: #fff;
+    .logo-stage.turbo .ant-ring {
+      animation-duration: 5s;
     }
 
-    .logo-ant {
-      font-size: 18px;
-      display: inline-block;
-      animation: wiggle 1.5s ease-in-out infinite;
+    @keyframes spinRing {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
-    @keyframes wiggle {
-      0%, 100% { transform: rotate(-8deg); }
-      50% { transform: rotate(10deg); }
+    .ant-item {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 22px;
+      height: 22px;
+      margin: -11px 0 0 -11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .status-pill {
+    .logo-circle {
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff 65%, #e2e8f0 100%);
+      box-shadow: 0 0 40px rgba(220, 38, 38, 0.3), inset 0 -4px 10px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 2;
+      transition: transform 0.15s ease;
+    }
+
+    .logo-stage:active .logo-circle {
+      transform: scale(0.95);
+    }
+
+    /* Pill Under Construction */
+    .uc-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: var(--accent-gold);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 14px;
-      border-radius: 20px;
-      margin-bottom: 12px;
-    }
-
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      background: var(--accent-gold);
-      border-radius: 50%;
-      animation: pulse 1.4s infinite;
-    }
-
-    @keyframes pulse {
-      0% { transform: scale(0.9); opacity: 1; }
-      70% { transform: scale(1.6); opacity: 0; }
-      100% { transform: scale(0.9); opacity: 0; }
+      background: rgba(127, 29, 29, 0.35);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      padding: 6px 16px;
+      border-radius: 50px;
+      margin-bottom: 16px;
+      text-align: center;
     }
 
     h1 {
-      font-size: 22px;
+      font-size: 27px;
       font-weight: 800;
-      margin-bottom: 6px;
+      text-align: center;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      letter-spacing: -0.3px;
     }
 
-    .subtitle {
-      font-size: 13.5px;
-      color: var(--text-muted);
-      max-width: 520px;
-      margin: 0 auto;
-    }
-
-    /* Container Utama */
-    main {
-      width: 100%;
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 12px 16px 40px;
-      flex: 1;
-    }
-
-    .section-title {
+    .lead-desc {
+      text-align: center;
       font-size: 14px;
+      line-height: 1.65;
+      color: #cbd5e1;
+      margin-bottom: 24px;
+      padding: 0 6px;
+    }
+
+    /* Kotak Progress Bar */
+    .progress-card {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .progress-label {
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .progress-pct {
+      color: #f87171;
+      font-weight: 800;
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .bar-fill {
+      width: 78%;
+      height: 100%;
+      background: linear-gradient(90deg, #b91c1c, #ef4444, #f97316);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .turbo-btn {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+      font-size: 11.5px;
       font-weight: 700;
-      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    /* Section Header */
+    .sec-title {
+      width: 100%;
+      font-size: 13px;
+      font-weight: 800;
       letter-spacing: 0.8px;
-      color: var(--accent-gold);
-      margin: 22px 0 12px;
+      text-transform: uppercase;
+      color: #fca5a5;
+      margin: 8px 0 12px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    /* Grid Tools */
-    .tools-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-
-    .tool-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 16px;
-      text-decoration: none;
-      color: inherit;
+    /* Menu Akses Cepat */
+    .tools-list {
+      width: 100%;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      gap: 10px;
+      margin-bottom: 24px;
     }
 
-    .tool-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent-red);
-    }
-
-    .tool-header {
+    .tool-item {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .tool-icon {
-      font-size: 22px;
-    }
-
-    .badge-ready {
-      font-size: 10.5px;
-      font-weight: 700;
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 2px 8px;
-      border-radius: 10px;
-    }
-
-    .tool-name {
-      font-size: 15.5px;
-      font-weight: 700;
-      color: #fff;
-      margin-bottom: 4px;
-    }
-
-    .tool-desc {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-    }
-
-    .tool-cta {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #60a5fa;
-    }
-
-    /* Card Loker */
-    .loker-card {
+      justify-content: space-between;
+      gap: 12px;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 14px;
-      padding: 18px;
+      padding: 14px 16px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.2s, transform 0.15s;
     }
 
-    .loker-badge {
+    .tool-item:hover {
+      border-color: rgba(239, 68, 68, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .tool-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tool-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(220, 38, 38, 0.15);
+      border: 1px solid rgba(220, 38, 38, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .tool-info h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .tool-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .badge-green {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      padding: 5px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    .badge-neutral {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 5px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    /* Card Info Loker */
+    .loker-box {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 24px;
+    }
+
+    .loker-tag {
       display: inline-block;
       background: var(--accent-red);
       color: #fff;
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 10.5px;
+      font-weight: 800;
       padding: 3px 10px;
       border-radius: 6px;
       margin-bottom: 10px;
+      letter-spacing: 0.5px;
     }
 
-    .loker-title {
+    .loker-box h2 {
       font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 6px;
+      font-weight: 800;
+      margin-bottom: 4px;
     }
 
-    .loker-area {
-      font-size: 13px;
+    .loker-loc {
+      font-size: 12.5px;
       color: #fbbf24;
-      margin-bottom: 12px;
       font-weight: 600;
+      margin-bottom: 12px;
     }
 
-    .loker-list {
+    .loker-ul {
       list-style: none;
       font-size: 13px;
-      color: #d1d5db;
+      color: #cbd5e1;
       margin-bottom: 16px;
     }
 
-    .loker-list li {
-      padding: 4px 0;
-      padding-left: 18px;
+    .loker-ul li {
       position: relative;
+      padding-left: 16px;
+      margin-bottom: 6px;
+      line-height: 1.45;
     }
 
-    .loker-list li::before {
+    .loker-ul li::before {
       content: "•";
-      color: var(--accent-red);
+      color: #ef4444;
       font-weight: bold;
       position: absolute;
       left: 0;
     }
 
-    .loker-actions {
-      display: flex;
-      flex-wrap: wrap;
+    .loker-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    .btn-primary {
+    @media (max-width: 420px) {
+      .loker-btns {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-wa {
       background: #16a34a;
       color: #fff;
       text-decoration: none;
       font-size: 13px;
       font-weight: 700;
-      padding: 10px 16px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      text-align: center;
     }
 
-    .btn-secondary {
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid #334155;
+    .btn-app {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
       text-decoration: none;
       font-size: 13px;
       font-weight: 600;
-      padding: 10px 16px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      text-align: center;
     }
 
-    /* Footer */
     footer {
       text-align: center;
-      padding: 18px 16px;
       font-size: 12px;
       color: var(--text-muted);
-      border-top: 1px solid #1a2234;
-      background: #080b12;
     }
 
-    footer span {
-      color: #e5e7eb;
-      font-weight: 600;
+    footer strong {
+      color: #e2e8f0;
     }
   </style>
 </head>
 <body>
+  <div class="container">
 
-  <!-- Jalur Semut Berjalan -->
-  <div class="ant-track" aria-hidden="true">
-    <div class="ant-march">🐜 &nbsp;&nbsp; 🐜 &nbsp;&nbsp; 🐜 &nbsp;&nbsp; 🐜 &nbsp;&nbsp; 🐜</div>
-  </div>
-
-  <!-- Header -->
-  <header>
-    <div class="logo-wrap">
-      <span class="logo-badge">MAYORA</span>
-      <span class="logo-text">UNITED HOME</span>
-      <span class="logo-ant" title="Cekersemut">🐜</span>
+    <!-- Top Status Bar -->
+    <div class="top-bar">
+      <div class="status-left">
+        <span class="green-dot"></span>
+        <span>GitHub Pages Active</span>
+      </div>
+      <div class="domain-right">mayorahome.web.id</div>
     </div>
 
-    <div>
-      <span class="status-pill">
-        <span class="pulse-dot"></span>
-        SISTEM DASHBOARD DALAM PENGEMBANGAN (UNDER CONSTRUCTION)
-      </span>
-    </div>
-
-    <h1>Portal Operasional & Informasi</h1>
-    <p class="subtitle">
-      Halaman utama monitoring sedang dalam tahap pembaruan sistem otorisasi. Silakan gunakan tools lapangan yang sudah aktif atau cek informasi rekrutmen di bawah ini.
-    </p>
-  </header>
-
-  <!-- Konten Utama -->
-  <main>
-
-    <!-- Bagian 1: Tools Siap Pakai -->
-    <div class="section-title">🛠️ Tools Lapangan Siap Pakai</div>
-    <div class="tools-grid">
-
-      <a href="tools/auto_ttd_pdf_v2.html" class="tool-card">
-        <div>
-          <div class="tool-header">
-            <span class="tool-icon">✍️</span>
-            <span class="badge-ready">SIAP PAKAI</span>
-          </div>
-          <div class="tool-name">Auto-TTD PDF</div>
-          <p class="tool-desc">Tanda tangan & paraf otomatis dokumen laporan stok/administrasi langsung dari HP.</p>
-        </div>
-        <div class="tool-cta">Buka Aplikasi →</div>
-      </a>
-
-      <a href="tools/cek_outlet.html" class="tool-card">
-        <div>
-          <div class="tool-header">
-            <span class="tool-icon">📍</span>
-            <span class="badge-ready">SIAP PAKAI</span>
-          </div>
-          <div class="tool-name">Cek Radius & QR Outlet</div>
-          <p class="tool-desc">Validasi titik koordinat GPS kunjungan outlet dan pemindaian barcode/QR toko.</p>
-        </div>
-        <div class="tool-cta">Buka Aplikasi →</div>
-      </a>
-
-      <a href="tools/olradar.html" class="tool-card">
-        <div>
-          <div class="tool-header">
-            <span class="tool-icon">🗺️</span>
-            <span class="badge-ready">SIAP PAKAI</span>
-          </div>
-          <div class="tool-name">Olradar / Peta Rute</div>
-          <p class="tool-desc">Pemetaan klaster rute kunjungan harian (KML) dan sebaran outlet area.</p>
-        </div>
-        <div class="tool-cta">Buka Aplikasi →</div>
-      </a>
-
-    </div>
-
-    <!-- Bagian 2: Info Loker -->
-    <div class="section-title">📢 Informasi Lowongan Kerja</div>
-    <div class="loker-card">
-      <span class="loker-badge">OPEN RECRUITMENT 2026</span>
-      <div class="loker-title">Salesman / Motoris Door-to-Door (MH)</div>
-      <div class="loker-area">Area Penempatan: Kebumen (Gombong, Kebumen Kota, Pejagoan, Kutowinangun, Prembun) & Banjarnegara (Purwonegoro)</div>
-
-      <ul class="loker-list">
-        <li>Pria / Wanita usia produktif, jujur, ulet, dan siap bekerja di lapangan.</li>
-        <li>Memiliki kendaraan bermotor pribadi dan SIM C aktif.</li>
-        <li>Memiliki HP Android untuk operasional aplikasi penjualan (MUH App).</li>
-        <li>Fasilitas: Uang harian, insentif target penjualan, dan jenjang karier koordinator.</li>
-      </ul>
-
-      <div class="loker-actions">
-        <a href="https://wa.me/6285156021413?text=Halo%20Pak%20Imam,%20saya%20ingin%20bertanya%20info%20loker%20Sales%20Mayora%20United%20Home." target="_blank" class="btn-primary">
-          💬 Hubungi Supervisor (WhatsApp)
-        </a>
-        <a href="https://play.google.com/store/search?q=mayora+united+home&c=apps" target="_blank" class="btn-secondary">
-          📲 Cek Aplikasi MUH
-        </a>
+    <!-- Logo Bulat + Semut Mengelilingi -->
+    <div class="logo-stage" id="logoStage" title="Ketuk untuk Mode Turbo">
+      <div class="ant-ring" id="antRing"></div>
+      <div class="logo-circle">
+        <!-- SVG Logo Rumah Mayora Home -->
+        <svg viewBox="0 0 220 175" width="144" height="114" aria-label="Logo Mayora Home">
+          <path d="M35 82 L110 26 L185 82 L173 95 L164 88 L164 126 L142 126 L142 74 L110 50 L78 74 L78 126 L56 126 L56 88 L47 95 Z" fill="#0f294a"/>
+          <path d="M144 34 L162 34 L162 56 L144 43 Z" fill="#dc2626"/>
+          <rect x="97" y="75" width="11" height="11" rx="1.5" fill="#dc2626"/>
+          <rect x="112" y="75" width="11" height="11" rx="1.5" fill="#dc2626"/>
+          <rect x="97" y="90" width="11" height="11" rx="1.5" fill="#dc2626"/>
+          <rect x="112" y="90" width="11" height="11" rx="1.5" fill="#dc2626"/>
+          <path d="M44 131 Q110 116 176 131 Q110 123 44 131 Z" fill="#0f294a"/>
+          <text x="110" y="153" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="25" letter-spacing="1.5" fill="#dc2626">MAYORA</text>
+          <line x1="58" y1="165" x2="83" y2="165" stroke="#0f294a" stroke-width="2"/>
+          <text x="110" y="169" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="12" letter-spacing="3" fill="#0f294a">HOME</text>
+          <line x1="137" y1="165" x2="162" y2="165" stroke="#0f294a" stroke-width="2"/>
+        </svg>
       </div>
     </div>
 
-  </main>
+    <!-- Badge Under Construction -->
+    <div class="uc-pill">🚧 UNDER CONSTRUCTION • MIGRASI SERVER</div>
 
-  <!-- Footer -->
-  <footer>
-    &copy; 2026 <span>Mayora United Home</span> — Kebumen & Banjarnegara &bull; Built by <span>@cekersemut</span> 🐜
-  </footer>
+    <!-- Judul Utama -->
+    <h1>Portal Operasional Mayora Home</h1>
+    <p class="lead-desc">
+      Pasukan semut kami sedang merapikan jalur data, sinkronisasi stok POD, dan sistem monitoring lapangan agar lebih cepat dan ringan diakses dari mana saja.
+    </p>
 
+    <!-- Progress Card -->
+    <div class="progress-card">
+      <div class="progress-header">
+        <span class="progress-label" id="statusText">🐜 Menyusun arsitektur GitHub Pages...</span>
+        <span class="progress-pct" id="pctText">78%</span>
+      </div>
+      <div class="bar-bg">
+        <div class="bar-fill" id="barFill"></div>
+      </div>
+      <div class="progress-footer">
+        <span>Ketuk logo untuk mempercepat</span>
+        <button type="button" class="turbo-btn" id="turboBtn">⚡ Mode Turbo</button>
+      </div>
+    </div>
+
+    <!-- Bagian 1: Akses Cepat ke tools.html & Info Loker -->
+    <div class="sec-title">🚀 Akses Cepat Layanan Aktif</div>
+    <div class="tools-list">
+
+      <a href="tools.html" class="tool-item">
+        <div class="tool-left">
+          <div class="tool-ico">🛠️</div>
+          <div class="tool-info">
+            <h3>Buka Menu Tools Lapangan</h3>
+            <p>tools.html • Auto-TTD PDF, Cek Radius Outlet, Olradar</p>
+          </div>
+        </div>
+        <span class="badge-green">BUKA TOOLS →</span>
+      </a>
+
+      <a href="#info-loker" class="tool-item">
+        <div class="tool-left">
+          <div class="tool-ico">📢</div>
+          <div class="tool-info">
+            <h3>Info Lowongan Kerja (Loker)</h3>
+            <p>Rekrutmen Salesman / Motoris (MH) Kebumen & Banjarnegara</p>
+          </div>
+        </div>
+        <span class="badge-neutral">LIHAT INFO ↓</span>
+      </a>
+
+    </div>
+
+    <!-- Bagian 2: Detail Info Loker -->
+    <div class="sec-title" id="info-loker">📢 Info Lowongan Kerja (Loker)</div>
+    <div class="loker-box">
+      <span class="loker-tag">OPEN RECRUITMENT 2026</span>
+      <h2>Salesman / Motoris Door-to-Door (MH)</h2>
+      <div class="loker-loc">📍 Area Kebumen (Gombong, Kota, Pejagoan, Kutowinangun, Prembun) & Banjarnegara (Purwonegoro)</div>
+      <ul class="loker-ul">
+        <li>Pria / Wanita jujur, ulet, dan siap bekerja aktif di lapangan.</li>
+        <li>Memiliki kendaraan bermotor pribadi dan SIM C aktif.</li>
+        <li>Memiliki HP Android untuk operasional aplikasi penjualan (MUH App).</li>
+        <li>Fasilitas: Uang harian, insentif penjualan, dan jenjang karier koordinator.</li>
+      </ul>
+      <div class="loker-btns">
+        <a href="https://wa.me/6285156021413?text=Halo%20Pak%20Imam,%20saya%20ingin%20bertanya%20info%20loker%20Sales%20Mayora%20Home." target="_blank" class="btn-wa">💬 Tanya Loker via WA</a>
+        <a href="https://play.google.com/store/search?q=mayora+united+home&c=apps" target="_blank" class="btn-app">📲 Aplikasi MUH</a>
+      </div>
+    </div>
+
+    <footer>
+      &copy; 2026 <strong>Mayora Home</strong> — Built by <strong>@cekersemut</strong> 🐜
+    </footer>
+
+  </div>
+
+  <script>
+    // Generate 20 semut merah bercahaya mengelilingi lingkaran logo
+    const antRing = document.getElementById('antRing');
+    const totalAnts = 20;
+    const radius = 106;
+
+    const antSvg = `
+      <svg viewBox="0 0 24 24" width="18" height="18" style="filter: drop-shadow(0 0 4px #ff5722);">
+        <ellipse cx="12" cy="17" rx="3.4" ry="4.4" fill="#ef4444"/>
+        <circle cx="12" cy="11.5" r="2.3" fill="#f97316"/>
+        <circle cx="12" cy="7.5" r="2.1" fill="#ef4444"/>
+        <path d="M10.5 6 L8.5 3.5 M13.5 6 L15.5 3.5" stroke="#fb923c" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M9.8 10.5 L6.5 9 M14.2 10.5 L17.5 9 M9.5 12.2 L6 12.5 M14.5 12.2 L18 12.5 M9.8 14 L6.5 16 M14.2 14 L17.5 16" stroke="#ef4444" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    for (let i = 0; i < totalAnts; i++) {
+      const deg = (360 / totalAnts) * i;
+      const el = document.createElement('div');
+      el.className = 'ant-item';
+      el.style.transform = `rotate(${deg}deg) translateY(-${radius}px) rotate(90deg)`;
+      el.innerHTML = antSvg;
+      antRing.appendChild(el);
+    }
+
+    // Interaksi Ketuk Logo / Mode Turbo
+    const logoStage = document.getElementById('logoStage');
+    const turboBtn = document.getElementById('turboBtn');
+    const statusText = document.getElementById('statusText');
+    const pctText = document.getElementById('pctText');
+    const barFill = document.getElementById('barFill');
+
+    let isTurbo = false;
+    function toggleTurbo() {
+      isTurbo = !isTurbo;
+      logoStage.classList.toggle('turbo', isTurbo);
+      if (isTurbo) {
+        turboBtn.textContent = '🔥 Turbo Aktif';
+        statusText.textContent = '🐜 Pasukan semut mode cepat...';
+        pctText.textContent = '92%';
+        barFill.style.width = '92%';
+      } else {
+        turboBtn.textContent = '⚡ Mode Turbo';
+        statusText.textContent = '🐜 Menyusun arsitektur GitHub Pages...';
+        pctText.textContent = '78%';
+        barFill.style.width = '78%';
+      }
+    }
+
+    logoStage.addEventListener('click', toggleTurbo);
+    turboBtn.addEventListener('click', toggleTurbo);
+  </script>
 </body>
 </html>
