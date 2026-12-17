@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Studio Story Mayora Home — Logo & Semut Merah Organik</title>
+  <title>Studio Story Mayora Home — QR WA Asli</title>
+  <!-- Library QRCode Standar ISO agar 100% terbaca kamera HP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #0b0709;
@@ -12,7 +14,6 @@
       --red: #e11d48;
       --green: #22c55e;
       --blue: #3b82f6;
-      --amber: #f59e0b;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -31,7 +32,6 @@
     h1 { font-size: 17px; text-align: center; margin-bottom: 3px; color: #fda4af; }
     .sub { font-size: 11.5px; color: var(--muted); text-align: center; margin-bottom: 12px; }
 
-    /* Panel Editor Naskah */
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
@@ -71,7 +71,6 @@
       font-family: inherit;
     }
     textarea { resize: vertical; line-height: 1.4; }
-
     .field-red input {
       border-color: #e11d48;
       background: rgba(225, 29, 72, 0.1);
@@ -91,33 +90,26 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-update {
-      background: var(--blue);
-      color: #ffffff;
-    }
-    .btn-render {
-      background: var(--green);
-      color: #052e16;
-    }
+    .btn-update { background: var(--blue); color: #ffffff; }
+    .btn-render { background: var(--green); color: #052e16; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Kotak Review Naskah */
     .review-box {
-      background: rgba(245, 158, 11, 0.08);
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.35);
       border-radius: 12px;
       padding: 10px 12px;
       margin-bottom: 10px;
       font-size: 11.5px;
       line-height: 1.45;
-      color: #fde68a;
+      color: #bbf7d0;
     }
     .review-box strong { color: #ffffff; }
     .review-title {
       font-weight: 800;
       font-size: 11.5px;
       text-transform: uppercase;
-      color: #fbbf24;
+      color: #4ade80;
       margin-bottom: 4px;
       display: flex;
       justify-content: space-between;
@@ -126,12 +118,11 @@
     .status {
       text-align: center;
       font-size: 12px;
-      color: #4ade80;
+      color: #fbbf24;
       margin-bottom: 8px;
       min-height: 18px;
     }
 
-    /* Layar Pratinjau Story 9:16 */
     .stage-box {
       width: 100%;
       aspect-ratio: 9 / 16;
@@ -157,7 +148,7 @@
 <body>
   <div class="wrap">
     <h1>🐜 Studio Story — Mayora Home</h1>
-    <p class="sub">Logo Asli Mayora Home • Semut Merah Organik • Edit & Review • Render Video</p>
+    <p class="sub">Logo Asli • Semut Merah Organik • QR Code WA Asli Bisa Di-Scan</p>
 
     <div class="panel">
       <h2>✏️ Edit Semua Kata & Pita Merah</h2>
@@ -196,13 +187,18 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
 
       <div class="row-2">
         <div class="field">
-          <label>Nomor WhatsApp</label>
+          <label>Nomor WhatsApp (Otomatis jadi Link QR)</label>
           <input type="text" id="inWa" value="0851 5602 1413" />
         </div>
         <div class="field">
           <label>Email Kontak</label>
           <input type="text" id="inEmail" value="imamarif9007@gmail.com" />
         </div>
+      </div>
+
+      <div class="field">
+        <label>Pesan Pembuka Otomatis Saat QR Di-Scan</label>
+        <input type="text" id="inWaMsg" value="Halo Pak Imam, saya berminat melamar posisi Sales Mayora Home." />
       </div>
 
       <div class="field">
@@ -219,13 +215,13 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
     <!-- Kotak Review Otomatis Sebelum Render -->
     <div class="review-box" id="reviewBox">
       <div class="review-title">
-        <span>📋 REVIEW NASKAH AKTIF</span>
-        <span>✅ SIAP RENDER</span>
+        <span>📋 REVIEW NASKAH & LINK QR</span>
+        <span>✅ QR ASLI AKTIF</span>
       </div>
       <div id="reviewContent"></div>
     </div>
 
-    <div class="status" id="statusMsg">Animasi aktif berjalan di bawah</div>
+    <div class="status" id="statusMsg">Coba arahkan kamera HP ke QR Code di bawah untuk tes langsung!</div>
 
     <div class="stage-box">
       <canvas id="storyCanvas" width="720" height="1280"></canvas>
@@ -240,7 +236,7 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
     const statusMsg = document.getElementById('statusMsg');
 
     let customLogoImg = null;
-    let qrMatrix = [];
+    let realQrObj = null;
     let ants = [];
     let pheromones = [];
     let animStartTime = performance.now();
@@ -254,7 +250,9 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       syarat: "Pria/Wanita • Min. SMA/SMK • Usia Max. 28 Tahun\nMemiliki Sepeda Motor & SIM C • Jujur & Komunikatif",
       tagline: "Mayora Home - Ketuk Pintu Dekat dan Bersahabat",
       wa: "0851 5602 1413",
-      email: "imamarif9007@gmail.com"
+      email: "imamarif9007@gmail.com",
+      waMsg: "Halo Pak Imam, saya berminat melamar posisi Sales Mayora Home.",
+      waUrl: "https://wa.me/6285156021413"
     };
 
     document.getElementById('inLogoFile').addEventListener('change', e => {
@@ -272,33 +270,27 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       reader.readAsDataURL(file);
     });
 
-    function buildQRMatrix(seed) {
-      const size = 21;
-      qrMatrix = Array.from({ length: size }, () => Array(size).fill(0));
-      function finder(r0, c0) {
-        for (let r = 0; r < 7; r++) {
-          for (let c = 0; c < 7; c++) {
-            const border = r === 0 || r === 6 || c === 0 || c === 6;
-            const core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            qrMatrix[r0 + r][c0 + c] = (border || core) ? 1 : 0;
-          }
-        }
+    // Ubah nomor 0851... menjadi format internasional 62851... untuk link wa.me
+    function formatWaLink(rawPhone, message) {
+      let digits = rawPhone.replace(/\D/g, '');
+      if (digits.startsWith('0')) {
+        digits = '62' + digits.slice(1);
+      } else if (!digits.startsWith('62')) {
+        digits = '62' + digits;
       }
-      finder(0, 0);
-      finder(0, size - 7);
-      finder(size - 7, 0);
+      const base = `https://wa.me/${digits}`;
+      return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+    }
 
-      let hash = 2166136261;
-      for (let i = 0; i < seed.length; i++) {
-        hash ^= seed.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          if ((r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8)) continue;
-          hash = (hash * 1664525 + 1013904223) >>> 0;
-          qrMatrix[r][c] = (hash & 1) ? 1 : 0;
-        }
+    // Bangun QR Code Standar ISO asli menggunakan library qrcode-generator
+    function buildRealQR(urlText) {
+      if (typeof qrcode !== 'undefined') {
+        const qr = qrcode(0, 'M'); // Level koreksi error M (15%)
+        qr.addData(urlText);
+        qr.make();
+        realQrObj = qr;
+      } else {
+        realQrObj = null;
       }
     }
 
@@ -311,23 +303,23 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       data.tagline = document.getElementById('inTagline').value.trim();
       data.wa = document.getElementById('inWa').value.trim();
       data.email = document.getElementById('inEmail').value.trim();
+      data.waMsg = document.getElementById('inWaMsg').value.trim();
+      data.waUrl = formatWaLink(data.wa || "085156021413", data.waMsg);
 
-      buildQRMatrix(data.wa || "085156021413");
+      buildRealQR(data.waUrl);
 
       const reviewContent = document.getElementById('reviewContent');
       reviewContent.innerHTML = `
-        • <strong>Posisi & Pita Merah:</strong> ${data.posisi} — <em>${data.redRibbon}</em><br>
-        • <strong>Area & Syarat:</strong> ${data.area} | ${data.syarat.replace(/\n/g, ' • ')}<br>
-        • <strong>Kontak:</strong> WA ${data.wa} | email: ${data.email}<br>
-        • <strong>Tagline:</strong> "${data.tagline}"
+        • <strong>Posisi & Pita:</strong> ${data.posisi} — <em>${data.redRibbon}</em><br>
+        • <strong>Syarat:</strong> ${data.area} | ${data.syarat.replace(/\n/g, ' • ')}<br>
+        • <strong>Target Link QR Asli:</strong> <span style="word-break:break-all;color:#ffffff;">${data.waUrl}</span>
       `;
 
       initRedOrganikAnts();
       animStartTime = performance.now();
-      statusMsg.textContent = "✅ Naskah diperbarui! Cek preview di bawah lalu klik RENDER VIDEO.";
+      statusMsg.textContent = "✅ QR Code WA asli siap di-scan! Cek preview di bawah lalu klik RENDER VIDEO.";
     }
 
-    // 26 Semut Merah Organik mengelilingi lingkaran putih logo persis seperti under construction
     function initRedOrganikAnts() {
       ants = [];
       pheromones = [];
@@ -347,7 +339,6 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       }
     }
 
-    // Gambar Semut Merah Organik Natural (Tripod Gait + Pendaran Merah + Anatomi Ruas)
     function drawRedOrganicAnt(x, y, angle, headYaw, stepPhase, scale) {
       const gait = Math.sin(stepPhase);
       const gaitOpp = Math.cos(stepPhase);
@@ -357,11 +348,9 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       ctx.rotate(angle);
       ctx.scale(scale, scale);
 
-      // Pendaran merah hangat di sekitar semut seperti screenshot under construction
       ctx.shadowColor = 'rgba(255, 65, 30, 0.9)';
       ctx.shadowBlur = 10;
 
-      // 6 Kaki Tripod Gait berartikulasi
       ctx.strokeStyle = '#ef4444';
       ctx.lineWidth = 1.9;
       ctx.lineCap = 'round';
@@ -388,7 +377,6 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
         ctx.stroke();
       });
 
-      // Abdomen merah-oranye menyala
       ctx.save();
       ctx.translate(-5.2, 0);
       ctx.rotate(gaitOpp * 0.08);
@@ -409,20 +397,17 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       ctx.fill();
       ctx.restore();
 
-      // Pinggang (Petiole)
       ctx.fillStyle = '#b91c1c';
       ctx.beginPath();
       ctx.arc(-4.1, 0, 1.3, 0, Math.PI * 2);
       ctx.arc(-2.7, 0, 1.1, 0, Math.PI * 2);
       ctx.fill();
 
-      // Dada (Thorax)
       ctx.fillStyle = '#f97316';
       ctx.beginPath();
       ctx.ellipse(0.7, 0, 4.2, 2.3, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Kepala menoleh mengikuti belokan + Antena
       ctx.save();
       ctx.translate(6.5, 0);
       ctx.rotate(headYaw);
@@ -447,17 +432,14 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       ctx.restore();
     }
 
-    // Logo Asli Mayora Home Persis Screenshot Under Construction
     function drawMayoraHomeOfficialLogo(cx, cy, scale) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(scale, scale);
 
-      // Pendaran cahaya merah lembut di luar lingkaran putih
       ctx.shadowColor = 'rgba(220, 38, 38, 0.55)';
       ctx.shadowBlur = 36;
 
-      // Lingkaran Putih Bersih Utama (R = 148)
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(0, 0, 148, 0, Math.PI * 2);
@@ -479,25 +461,21 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       const navy = '#0f2342';
       const brandRed = '#c81e1e';
 
-      // 1. Cerobong Asap Merah di sisi kanan atap
       ctx.fillStyle = brandRed;
       ctx.beginPath();
       ctx.roundRect(38, -86, 17, 30, 2);
       ctx.fill();
 
-      // 2. Siluet Atap & Dinding Rumah Biru Dongker (#0f2342)
       ctx.strokeStyle = navy;
       ctx.lineWidth = 14;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.beginPath();
-      // Atap segitiga lebar
       ctx.moveTo(-78, -36);
       ctx.lineTo(0, -88);
       ctx.lineTo(78, -36);
       ctx.stroke();
 
-      // Dinding kiri & kanan rumah masuk sedikit ke dalam atap
       ctx.lineWidth = 13;
       ctx.beginPath();
       ctx.moveTo(-54, -48);
@@ -506,17 +484,14 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       ctx.lineTo(54, -8);
       ctx.stroke();
 
-      // 3. 4 Kotak Jendela Merah di Tengah Rumah
       ctx.fillStyle = brandRed;
       const winSize = 11.5;
       const gap = 4.5;
-      // Kiri atas, kanan atas, kiri bawah, kanan bawah
       ctx.fillRect(-winSize - gap / 2, -46, winSize, winSize);
       ctx.fillRect(gap / 2, -46, winSize, winSize);
       ctx.fillRect(-winSize - gap / 2, -46 + winSize + gap, winSize, winSize);
       ctx.fillRect(gap / 2, -46 + winSize + gap, winSize, winSize);
 
-      // 4. Lengkungan Dasar Rumah (Swoosh Biru Dongker)
       ctx.fillStyle = navy;
       ctx.beginPath();
       ctx.moveTo(-84, 3);
@@ -525,13 +500,11 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       ctx.closePath();
       ctx.fill();
 
-      // 5. Tulisan "MAYORA" Merah Serif Tegas
       ctx.fillStyle = brandRed;
       ctx.font = '900 36px Georgia, "Times New Roman", serif';
       ctx.textAlign = 'center';
       ctx.fillText('MAYORA', 0, 42);
 
-      // 6. Tulisan "H O M E" dengan Garis Kiri & Kanan
       ctx.fillStyle = navy;
       ctx.font = '700 18px sans-serif';
       ctx.fillText('H O M E', 0, 68);
@@ -548,7 +521,7 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       ctx.restore();
     }
 
-    // Kotak Scan Barcode / QR + Kontak WA & Email
+    // Kotak Scan QR Code Asli + Kontak WA & Email
     function drawScanBox(x, y, w, h) {
       ctx.save();
       ctx.fillStyle = '#ffffff';
@@ -560,35 +533,41 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      const qrSize = 144;
-      const qrX = x + 20;
-      const qrY = y + (h - qrSize) / 2;
-      const cell = qrSize / 21;
+      // Render QR Code Asli (Dengan Quiet Zone / Margin Putih 8px agar 100% terbaca kamera)
+      const qrBoxSize = 152;
+      const qrX = x + 16;
+      const qrY = y + (h - qrBoxSize) / 2;
 
-      ctx.fillStyle = '#090d16';
-      for (let r = 0; r < 21; r++) {
-        for (let c = 0; c < 21; c++) {
-          if (qrMatrix[r] && qrMatrix[r][c]) {
-            ctx.fillRect(qrX + c * cell, qrY + r * cell, Math.ceil(cell), Math.ceil(cell));
+      if (realQrObj) {
+        const count = realQrObj.getModuleCount();
+        const pad = 8; // Quiet zone wajib agar scanner HP cepat mengunci QR
+        const innerSize = qrBoxSize - pad * 2;
+        const cell = innerSize / count;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(qrX, qrY, qrBoxSize, qrBoxSize);
+
+        ctx.fillStyle = '#000000';
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (realQrObj.isDark(r, c)) {
+              ctx.fillRect(
+                Math.floor(qrX + pad + c * cell),
+                Math.floor(qrY + pad + r * cell),
+                Math.ceil(cell),
+                Math.ceil(cell)
+              );
+            }
           }
         }
       }
 
-      ctx.fillStyle = '#22c55e';
-      ctx.beginPath();
-      ctx.roundRect(qrX + qrSize / 2 - 15, qrY + qrSize / 2 - 15, 30, 30, 7);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 12px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('WA', qrX + qrSize / 2, qrY + qrSize / 2 + 4);
-
-      const tx = qrX + qrSize + 20;
+      const tx = qrX + qrBoxSize + 18;
       ctx.textAlign = 'left';
 
       ctx.fillStyle = '#be123c';
       ctx.font = '900 18px sans-serif';
-      ctx.fillText('HUBUNGI / SCAN BARCODE WA', tx, y + 36);
+      ctx.fillText('HUBUNGI / SCAN QR KE WA', tx, y + 36);
 
       ctx.fillStyle = '#15803d';
       ctx.font = '900 28px sans-serif';
@@ -598,6 +577,7 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       ctx.font = '700 15px sans-serif';
       ctx.fillText(`email: ${data.email}`, tx, y + 94);
 
+      // Barcode dekoratif
       ctx.fillStyle = '#0f172a';
       for (let b = 0; b < 45; b++) {
         const bw = (b % 3 === 0) ? 4 : 2;
@@ -640,7 +620,6 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
     }
 
     function renderStory(elapsed, dt) {
-      // 1. Latar Belakang Gelap Bernuansa Merah-Hitam + Grid Halus persis mayorahome.web.id
       const bg = ctx.createRadialGradient(W / 2, H * 0.42, 60, W / 2, H * 0.5, H * 0.85);
       bg.addColorStop(0, '#221016');
       bg.addColorStop(0.55, '#110a0d');
@@ -648,7 +627,6 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      // Pola grid tipis persis screenshot under construction
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
       ctx.lineWidth = 1;
       const gridStep = 48;
@@ -665,7 +643,6 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
         ctx.stroke();
       }
 
-      // 2. Transisi Posisi Logo & Semut (Tengah -> Naik ke Atas)
       let moveProgress = 0;
       if (elapsed > 3.2) {
         moveProgress = easeInOutCubic(Math.min(1, (elapsed - 3.2) / 1.8));
@@ -675,7 +652,6 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
       const logoScale = 1.0 - moveProgress * 0.22;
       const orbitScale = 1.0 - moveProgress * 0.21;
 
-      // 3. Jejak Feromon Semut Merah Memudar
       for (let i = pheromones.length - 1; i >= 0; i--) {
         const p = pheromones[i];
         p.alpha -= dt * 0.65;
@@ -689,10 +665,8 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
         ctx.fill();
       }
 
-      // 4. Logo Asli Mayora Home
       drawMayoraHomeOfficialLogo(W / 2, centerY, logoScale);
 
-      // 5. Update & Gambar Semut Merah Organik Mengelilingi Logo
       ants.forEach(ant => {
         ant.theta += ant.angularSpeed * dt;
         ant.wobblePhase += ant.wobbleFreq * dt;
@@ -717,7 +691,6 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
         }
       });
 
-      // Teks pengantar saat logo masih di tengah
       if (moveProgress < 0.85) {
         ctx.save();
         ctx.globalAlpha = 1 - moveProgress;
@@ -728,7 +701,6 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
         ctx.restore();
       }
 
-      // 6. Konten Loker di Bagian Bawah (Statis Rapi Setelah Logo Naik)
       let cardAlpha = 0;
       if (elapsed > 4.2) {
         cardAlpha = Math.min(1, (elapsed - 4.2) / 0.85);
@@ -753,18 +725,15 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
         ctx.lineWidth = 2.5;
         ctx.stroke();
 
-        // Judul Atas
         ctx.fillStyle = '#fda4af';
         ctx.font = '800 22px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(data.judul.toUpperCase(), W / 2, cardY + 42);
 
-        // Posisi Utama (SALES)
         ctx.fillStyle = '#ffffff';
         ctx.font = '900 68px Arial Black, sans-serif';
         ctx.fillText(data.posisi.toUpperCase(), W / 2, cardY + 114);
 
-        // PITA MERAH (Yang bisa diubah bebas)
         const ribGrad = ctx.createLinearGradient(cardX + 36, cardY + 132, cardX + cardW - 36, cardY + 180);
         ribGrad.addColorStop(0, '#b91c1c');
         ribGrad.addColorStop(0.5, '#e11d48');
@@ -778,17 +747,14 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
         ctx.font = '900 25px sans-serif';
         ctx.fillText(data.redRibbon, W / 2, cardY + 164);
 
-        // Area Penempatan
         ctx.fillStyle = '#fbbf24';
         ctx.font = '800 22px sans-serif';
         ctx.fillText(`📍 ${data.area}`, W / 2, cardY + 216);
 
-        // Persyaratan Statis Rapi
         ctx.fillStyle = '#f1f5f9';
         ctx.font = '600 20px sans-serif';
         drawMultilineCentered(data.syarat, W / 2, cardY + 256, cardW - 64, 30);
 
-        // Tagline Resmi
         ctx.fillStyle = 'rgba(225, 29, 72, 0.24)';
         ctx.beginPath();
         ctx.roundRect(cardX + 22, cardY + 376, cardW - 44, 54, 14);
@@ -798,7 +764,6 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
         ctx.font = 'italic 800 21px Georgia, serif';
         ctx.fillText(`"${data.tagline}"`, W / 2, cardY + 410);
 
-        // Kotak Scan Barcode / QR ke WA
         drawScanBox(cardX, cardY + cardH + 20, cardW, 174);
 
         ctx.restore();
@@ -832,7 +797,6 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
     }
     requestAnimationFrame(loop);
 
-    // Render Video Story (12 Detik @ 30 FPS)
     const btnRender = document.getElementById('btnRender');
     btnRender.addEventListener('click', () => {
       if (isRecording) return;
@@ -854,7 +818,7 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `story_mayora_home.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`;
+        a.download = `story_mayora_home_qr.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`;
         a.click();
         URL.revokeObjectURL(url);
 
@@ -862,7 +826,7 @@ Memiliki Sepeda Motor & SIM C • Jujur & Komunikatif</textarea>
         btnRender.disabled = false;
         document.getElementById('btnUpdate').disabled = false;
         btnRender.textContent = "🎬 RENDER VIDEO (12 Dtk)";
-        statusMsg.textContent = "✅ Video Story berhasil diunduh ke HP!";
+        statusMsg.textContent = "✅ Video Story dengan QR WA asli berhasil diunduh!";
         animStartTime = performance.now();
       };
 
