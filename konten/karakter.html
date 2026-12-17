@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Animasi Karakter 3D — Mama, Rania & Abi</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #1e293b;
+      --accent: #22c55e;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .wrap { width: 100%; max-width: 480px; }
+    h1 { font-size: 18px; text-align: center; margin-bottom: 4px; }
+    .sub { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 14px; }
+
+    /* Panggung Canvas 9:16 */
+    .stage-box {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: 58vh;
+      background: #090d16;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.6);
+    }
+    canvas {
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      display: block;
+    }
+
+    /* Pilihan Mode Adegan */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .mode-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .mode-btn.active {
+      background: rgba(59, 130, 246, 0.18);
+      color: #60a5fa;
+      border-color: #3b82f6;
+    }
+
+    /* Tombol Rekam Video */
+    .rec-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .rec-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .status {
+      text-align: center;
+      font-size: 12.5px;
+      color: #fbbf24;
+      margin-bottom: 14px;
+      min-height: 18px;
+    }
+
+    /* Uploader 3 Lembar Karakter */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 24px;
+    }
+    .card h2 {
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+    .upload-row {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .upload-row:last-child { border-bottom: none; }
+    .upload-row label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: #86efac;
+      margin-bottom: 4px;
+    }
+    input[type="file"] {
+      width: 100%;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      background: rgba(0,0,0,0.25);
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px dashed #334155;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🎬 Studio Animasi 3 Karakter</h1>
+    <p class="sub">Berputar 360° • Lari di Tempat • Gaya Karakter • Export Video</p>
+
+    <div class="stage-box">
+      <canvas id="charCanvas" width="720" height="1280"></canvas>
+    </div>
+
+    <div class="mode-grid">
+      <button type="button" class="mode-btn active" data-mode="spin">🔄 Berputar</button>
+      <button type="button" class="mode-btn" data-mode="run">🏃 Lari di Tempat</button>
+      <button type="button" class="mode-btn" data-mode="pose">✨ Gaya Karakter</button>
+    </div>
+
+    <button type="button" class="rec-btn" id="btnRec">⏺️ Rekam Semua Adegan Jadi Video (12 Detik)</button>
+    <div class="status" id="statusMsg">Unggah 3 gambar character sheet di bawah untuk memulai</div>
+
+    <div class="card">
+      <h2>📁 Masukkan 3 Lembar Karakter (3 Sisi)</h2>
+
+      <div class="upload-row">
+        <label>1. Karakter Mama <span>(Hijab Olive)</span></label>
+        <input type="file" accept="image/*" data-char="0" />
+      </div>
+
+      <div class="upload-row">
+        <label>2. Karakter Rania <span>(Kaos Garis Biru)</span></label>
+        <input type="file" accept="image/*" data-char="1" />
+      </div>
+
+      <div class="upload-row">
+        <label>3. Karakter Abi <span>(Kaos Hitam/Abu)</span></label>
+        <input type="file" accept="image/*" data-char="2" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('charCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    const statusMsg = document.getElementById('statusMsg');
+
+    // Data 3 Karakter (Mama, Rania, Abi)
+    const characters = [
+      {
+        name: "MAMA",
+        role: "Penyemangat Keluarga",
+        accent: "#eab308",
+        views: null, // { front, side, back }
+        poseTitle: "Pose Hangat & Menyapa"
+      },
+      {
+        name: "RANIA",
+        role: "Kakak Ceria",
+        accent: "#38bdf8",
+        views: null,
+        poseTitle: "Pose Lompat Ceria"
+      },
+      {
+        name: "ABI",
+        role: "Adik Pemberani",
+        accent: "#4ade80",
+        views: null,
+        poseTitle: "Pose Jagoan Kuat"
+      }
+    ];
+
+    let currentMode = 'spin'; // 'spin' | 'run' | 'pose'
+    let isRecording = false;
+
+    // Tombol ganti mode
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (isRecording) return;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+      });
+    });
+
+    // Potong lembar turnaround (kiri=depan, tengah=samping, kanan=belakang) & hapus latar abu-abu polos
+    function sliceAndCleanSheet(img) {
+      const sw = Math.floor(img.width / 3);
+      const sh = Math.floor(img.height * 0.91); // Buang tulisan label bawah jika ada
+      const names = ['front', 'side', 'back'];
+      const result = {};
+
+      names.forEach((key, idx) => {
+        const off = document.createElement('canvas');
+        off.width = sw;
+        off.height = sh;
+        const octx = off.getContext('2d');
+        octx.drawImage(img, idx * sw, 0, sw, sh, 0, 0, sw, sh);
+
+        // Chroma-key lembut untuk menghapus latar abu-abu studio (#d0d0d0 - #ebebeb)
+        const imgData = octx.getImageData(0, 0, sw, sh);
+        const d = imgData.data;
+        // Ambil sampel warna latar dari pojok kiri atas
+        const bgR = d[0], bgG = d[1], bgB = d[2];
+
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+          const maxDiff = Math.max(Math.abs(r - g), Math.abs(g - b), Math.abs(r - b));
+          // Piksel abu-abu netral yang dekat dengan warna latar dibuat transparan
+          if (diff < 52 && maxDiff < 16) {
+            d[i + 3] = 0;
+          } else if (diff < 72 && maxDiff < 20) {
+            d[i + 3] = Math.floor(((diff - 52) / 20) * 255);
+          }
+        }
+        octx.putImageData(imgData, 0, 0);
+        result[key] = off;
+      });
+      return result;
+    }
+
+    // Handler Upload 3 Gambar
+    document.querySelectorAll('input[type="file"]').forEach(input => {
+      input.addEventListener('change', e => {
+        const idx = Number(e.target.dataset.char);
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            characters[idx].views = sliceAndCleanSheet(img);
+            const loadedCount = characters.filter(c => c.views !== null).length;
+            statusMsg.textContent = `✅ ${characters[idx].name} dimuat (${loadedCount}/3 karakter siap)`;
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    function drawBackground(modeLabel) {
+      // Langit studio gradien modern
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, "#0f172a");
+      grad.addColorStop(0.65, "#1e293b");
+      grad.addColorStop(1, "#090d16");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Lantai panggung oval
+      ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+      ctx.beginPath();
+      ctx.ellipse(W / 2, H - 220, 310, 75, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Header Judul & Mode
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "900 34px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("KELUARGA MAMA, RANIA & ABI", W / 2, 74);
+
+      ctx.fillStyle = "rgba(59, 130, 246, 0.22)";
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 170, 96, 340, 40, 20);
+      ctx.fill();
+      ctx.fillStyle = "#93c5fd";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText(modeLabel, W / 2, 123);
+    }
+
+    function drawSingleCharacter(char, cx, baseY, maxH, mode, t) {
+      // Bayangan lantai dinamis
+      let shadowScale = 1;
+      let offsetY = 0;
+      let tilt = 0;
+      let flipX = 1;
+      let scaleX = 1;
+      let viewKey = 'front';
+
+      if (mode === 'spin') {
+        // Siklus berputar 360 derajat (0..4 detik per putaran penuh)
+        const phase = (t * 0.85) % 4;
+        if (phase < 1) {
+          viewKey = 'front';
+          scaleX = Math.cos((phase - 0.5) * 0.5);
+        } else if (phase < 2) {
+          viewKey = 'side';
+          flipX = 1;
+          scaleX = 0.88 + Math.sin((phase - 1) * Math.PI) * 0.14;
+        } else if (phase < 3) {
+          viewKey = 'back';
+          scaleX = Math.cos((phase - 2.5) * 0.5);
+        } else {
+          viewKey = 'side';
+          flipX = -1; // Menghadap kiri
+          scaleX = 0.88 + Math.sin((phase - 3) * Math.PI) * 0.14;
+        }
+        offsetY = Math.sin(t * 5) * 6;
+      } else if (mode === 'run') {
+        // Berlari di tempat menggunakan tampilan samping
+        viewKey = 'side';
+        const stride = Math.abs(Math.sin(t * 10));
+        offsetY = -stride * 28;
+        tilt = 0.08 + Math.sin(t * 20) * 0.03; // Condong lari ke depan
+        shadowScale = 1 - stride * 0.28;
+
+        // Efek garis kecepatan & debu langkah
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 3;
+        for (let k = 0; k < 3; k++) {
+          const lx = cx - 95 - ((t * 180 + k * 45) % 90);
+          const ly = baseY - 90 - k * 55;
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(lx - 35, ly);
+          ctx.stroke();
+        }
+      } else if (mode === 'pose') {
+        // Gaya khas masing-masing karakter
+        viewKey = 'front';
+        if (char.name === "MAMA") {
+          // Goyangan anggun + aura hangat
+          tilt = Math.sin(t * 3) * 0.05;
+          offsetY = Math.sin(t * 3) * 5;
+        } else if (char.name === "RANIA") {
+          // Lompat ceria
+          const jump = Math.max(0, Math.sin(t * 6.5));
+          offsetY = -jump * 38;
+          tilt = Math.cos(t * 6.5) * 0.06;
+          shadowScale = 1 - jump * 0.32;
+        } else if (char.name === "ABI") {
+          // Pose jagoan dengan denyut energi
+          const pulse = (Math.sin(t * 5) + 1) * 0.5;
+          offsetY = -pulse * 10;
+          ctx.strokeStyle = `rgba(74, 222, 128, ${0.45 - pulse * 0.35})`;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(cx, baseY - maxH * 0.45, 75 + pulse * 45, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Gambar bayangan di lantai
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(cx, baseY, 64 * shadowScale, 16 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(cx, baseY + offsetY);
+      ctx.rotate(tilt);
+      ctx.scale(flipX * scaleX, 1);
+
+      if (char.views && char.views[viewKey]) {
+        const sprite = char.views[viewKey];
+        const ratio = sprite.width / sprite.height;
+        const dh = maxH;
+        const dw = dh * ratio;
+        ctx.drawImage(sprite, -dw / 2, -dh, dw, dh);
+      } else {
+        // Placeholder rapi sebelum gambar diunggah
+        ctx.fillStyle = "rgba(30, 41, 59, 0.9)";
+        ctx.strokeStyle = char.accent;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-62, -maxH + 30, 124, maxH - 30, 20);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = char.accent;
+        ctx.font = "bold 20px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(char.name, 0, -maxH / 2);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "14px sans-serif";
+        ctx.fillText("Upload Foto", 0, -maxH / 2 + 24);
+      }
+      ctx.restore();
+
+      // Label Nama di bawah karakter
+      ctx.fillStyle = char.accent;
+      ctx.font = "800 20px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(char.name, cx, baseY + 42);
+    }
+
+    function renderScene(t, modeOverride = null) {
+      const mode = modeOverride || currentMode;
+      const labels = {
+        spin: "🔄 ADEGAN 1: BERPUTAR 360°",
+        run: "🏃 ADEGAN 2: BERLARI DI TEMPAT",
+        pose: "✨ ADEGAN 3: GAYA TIAP KARAKTER"
+      };
+
+      drawBackground(labels[mode]);
+
+      // Posisi panggung 3 karakter sejajar (Mama lebih tinggi di tengah/kiri, Rania & Abi di samping)
+      const positions = [
+        { char: characters[0], x: W * 0.22, y: H - 225, h: 430 }, // Mama
+        { char: characters[1], x: W * 0.52, y: H - 215, h: 355 }, // Rania
+        { char: characters[2], x: W * 0.80, y: H - 210, h: 325 }  // Abi
+      ];
+
+      positions.forEach(p => {
+        drawSingleCharacter(p.char, p.x, p.y, p.h, mode, t);
+      });
+
+      // Keterangan bawah
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "18px sans-serif";
+      ctx.textAlign = "center";
+      if (mode === 'pose') {
+        ctx.fillText("Mama Menyapa • Rania Melompat Ceria • Abi Pose Jagoan", W / 2, H - 90);
+      } else if (mode === 'run') {
+        ctx.fillText("Semuanya Berlari Semangat Menuju Petualangan!", W / 2, H - 90);
+      } else {
+        ctx.fillText("Tampilan 3 Sisi Otomatis (Depan • Samping • Belakang)", W / 2, H - 90);
+      }
+    }
+
+    let startTime = performance.now();
+    function animate(now) {
+      if (!isRecording) {
+        const t = (now - startTime) / 1000;
+        renderScene(t);
+      }
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    // Rekam Video Otomatis (12 Detik = 4 dtk Berputar + 4 dtk Lari + 4 dtk Gaya)
+    const btnRec = document.getElementById('btnRec');
+    btnRec.addEventListener('click', () => {
+      if (isRecording) return;
+      isRecording = true;
+      btnRec.disabled = true;
+
+      const TOTAL_REC = 12.0;
+      const stream = canvas.captureStream(30);
+      const mimeType = MediaRecorder.isTypeSupported('video/mp4')
+        ? 'video/mp4'
+        : 'video/webm';
+      const recorder = new MediaRecorder(stream, { mimeType });
+      const chunks = [];
+
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `animasi_mama_rania_abi.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        isRecording = false;
+        btnRec.disabled = false;
+        btnRec.textContent = "⏺️ Rekam Semua Adegan Jadi Video (12 Detik)";
+        statusMsg.textContent = "✅ Video animasi selesai diunduh!";
+      };
+
+      recorder.start();
+      const recStart = performance.now();
+
+      function tickRecord(now) {
+        const elapsed = (now - recStart) / 1000;
+        let recMode = 'spin';
+        if (elapsed >= 4 && elapsed < 8) recMode = 'run';
+        else if (elapsed >= 8) recMode = 'pose';
+
+        renderScene(elapsed, recMode);
+        btnRec.textContent = `🔴 Merekam... ${Math.min(12, elapsed).toFixed(1)} / 12.0 dtk`;
+
+        if (elapsed < TOTAL_REC) {
+          requestAnimationFrame(tickRecord);
+        } else {
+          recorder.stop();
+        }
+      }
+      requestAnimationFrame(tickRecord);
+    });
+  </script>
+</body>
+</html>
