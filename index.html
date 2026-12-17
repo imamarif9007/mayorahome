@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mayora Home — Sistem Sedang Dibangun (2026 @cekersemut)</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --card-bg: rgba(15, 23, 42, 0.78);
+      --navy-logo: #0f2342;
+      --red-primary: #e61919;
+      --red-glow: rgba(230, 25, 25, 0.42);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 50% 22%, rgba(230, 25, 25, 0.14) 0%, transparent 50%),
+        radial-gradient(circle at 85% 85%, rgba(15, 35, 66, 0.5) 0%, transparent 55%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 16px;
+      overflow-x: hidden;
+    }
+
+    /* Top Status Pill */
+    .top-bar {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .pulse {
+      width: 9px;
+      height: 9px;
+      background-color: #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: pulseGreen 1.8s infinite;
+    }
+
+    @keyframes pulseGreen {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    /* Main Hero Card */
+    .hero-container {
+      width: 100%;
+      max-width: 580px;
+      margin: auto 0;
+      text-align: center;
+      padding: 24px 16px;
+    }
+
+    /* Animated Logo Wrapper */
+    .logo-stage {
+      position: relative;
+      width: 266px;
+      height: 266px;
+      margin: 0 auto 22px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .logo-stage:hover {
+      transform: scale(1.03);
+    }
+
+    .logo-stage:active {
+      transform: scale(0.97);
+    }
+
+    /* White inner circle backdrop (No red border ring — ants form the ring!) */
+    .logo-halo {
+      position: absolute;
+      inset: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 74%, #f1f5f9 100%);
+      box-shadow: 
+        0 0 42px var(--red-glow),
+        0 10px 28px rgba(0, 0, 0, 0.55),
+        inset 0 0 12px rgba(15, 35, 66, 0.12);
+      z-index: 1;
+    }
+
+    .logo-svg {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      overflow: visible;
+    }
+
+    /* Realistic Tripod Gait Leg Animations */
+    .leg-set-a {
+      transform-origin: 0px 0px;
+      animation: tripodA 0.24s ease-in-out infinite alternate;
+    }
+    .leg-set-b {
+      transform-origin: 0px 0px;
+      animation: tripodB 0.24s ease-in-out infinite alternate;
+    }
+    .ant-body-bob {
+      animation: bodyBob 0.24s ease-in-out infinite alternate;
+    }
+    .ant-antennae {
+      animation: feelerTwitch 0.45s ease-in-out infinite alternate;
+    }
+
+    .logo-stage.turbo .leg-set-a,
+    .logo-stage.turbo .leg-set-b,
+    .logo-stage.turbo .ant-body-bob {
+      animation-duration: 0.09s;
+    }
+
+    @keyframes tripodA {
+      0%   { transform: rotate(-16deg) translateY(-0.5px); }
+      100% { transform: rotate(16deg) translateY(0.5px); }
+    }
+
+    @keyframes tripodB {
+      0%   { transform: rotate(16deg) translateY(0.5px); }
+      100% { transform: rotate(-16deg) translateY(-0.5px); }
+    }
+
+    @keyframes bodyBob {
+      0%   { transform: translateX(-0.6px) rotate(-1.8deg); }
+      100% { transform: translateX(0.6px) rotate(1.8deg); }
+    }
+
+    @keyframes feelerTwitch {
+      0%   { transform: rotate(-6deg); }
+      100% { transform: rotate(6deg); }
+    }
+
+    .badge-uc {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(230, 25, 25, 0.15);
+      border: 1px solid rgba(230, 25, 25, 0.45);
+      color: #fca5a5;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(1.65rem, 5vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #ffffff 30%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 460px;
+      margin: 0 auto 24px;
+    }
+
+    /* Progress Bar Box */
+    .progress-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px 18px;
+      backdrop-filter: blur(12px);
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+
+    .progress-label {
+      color: #cbd5e1;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-pct {
+      color: #f87171;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 78%;
+      background: linear-gradient(90deg, #991b1b, #e61919, #f87171);
+      border-radius: 999px;
+      transition: width 0.5s ease;
+      position: relative;
+    }
+
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      animation: shimmer 1.6s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .hint-tap {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-boost {
+      background: rgba(230, 25, 25, 0.18);
+      border: 1px solid rgba(230, 25, 25, 0.4);
+      color: #fecaca;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-boost:hover {
+      background: var(--red-primary);
+      color: #fff;
+    }
+
+    /* Footer with Mayora Home Job Overview */
+    footer {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 18px 20px;
+      backdrop-filter: blur(10px);
+      text-align: center;
+    }
+
+    .job-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #f87171;
+      margin-bottom: 6px;
+    }
+
+    .job-desc {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.55;
+      max-width: 620px;
+      margin: 0 auto 14px;
+    }
+
+    .pillar-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #94a3b8;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .creator-badge {
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.3px;
+    }
+
+    .creator-badge span {
+      color: var(--red-primary);
+    }
+
+    @media (max-width: 480px) {
+      .footer-bottom {
+        justify-content: center;
+        text-align: center;
+      }
+      .logo-stage {
+        width: 240px;
+        height: 240px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="status-dot">
+      <span class="pulse"></span>
+      <span>GitHub Pages Active</span>
+    </div>
+    <div>mayorahome.web.id</div>
+  </header>
+
+  <!-- Center Hero -->
+  <main class="hero-container">
+    
+    <!-- Interactive Logo Stage -->
+    <div class="logo-stage" id="logoStage" title="Klik untuk mempercepat antrian semut!">
+      <div class="logo-halo"></div>
+      
+      <svg class="logo-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Realistic Articulated Red Ant (Facing UP / -Y so tangent rotation aligns forward) -->
+          <g id="living-ant">
+            <!-- Ground shadow for depth -->
+            <ellipse cx="1.5" cy="1.5" rx="4.2" ry="7.5" fill="rgba(0,0,0,0.22)"/>
+
+            <!-- Tripod Leg Set A (Front-Left, Mid-Right, Back-Left) -->
+            <g class="leg-set-a" stroke="#7f1d1d" stroke-width="1.25" stroke-linecap="round" fill="none">
+              <polyline points="-1.5,-3.2 -5.5,-5.5 -7.5,-8.5"/>
+              <polyline points="1.5,0 6.2,0.5 8.5,2.5"/>
+              <polyline points="-1.5,2.8 -5.8,5.8 -7.8,9.2"/>
+            </g>
+
+            <!-- Tripod Leg Set B (Front-Right, Mid-Left, Back-Right) -->
+            <g class="leg-set-b" stroke="#7f1d1d" stroke-width="1.25" stroke-linecap="round" fill="none">
+              <polyline points="1.5,-3.2 5.5,-5.5 7.5,-8.5"/>
+              <polyline points="-1.5,0 -6.2,0.5 -8.5,2.5"/>
+              <polyline points="1.5,2.8 5.8,5.8 7.8,9.2"/>
+            </g>
+
+            <!-- Articulated Body -->
+            <g class="ant-body-bob">
+              <!-- Gaster / Abdomen (Belakang besar dengan kilau) -->
+              <ellipse cx="0" cy="6.4" rx="3.4" ry="4.7" fill="#dc2626"/>
+              <ellipse cx="-1" cy="5.5" rx="1.1" ry="2.2" fill="#f87171" opacity="0.55"/>
+              
+              <!-- Petiole (Pinggang semut) -->
+              <circle cx="0" cy="2.1" r="1.1" fill="#991b1b"/>
+
+              <!-- Thorax (Dada tengah) -->
+              <ellipse cx="0" cy="-0.6" rx="2.1" ry="2.8" fill="#b91c1c"/>
+
+              <!-- Head (Kepala) -->
+              <ellipse cx="0" cy="-4.6" rx="2.5" ry="2.3" fill="#dc2626"/>
+
+              <!-- Antennae (Antena bergerak) -->
+              <g class="ant-antennae" stroke="#991b1b" stroke-width="1.1" stroke-linecap="round" fill="none">
+                <polyline points="-1.1,-6.4 -3.2,-9.2 -2.2,-11.5"/>
+                <polyline points="1.1,-6.4 3.2,-9.2 2.2,-11.5"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- Optional tiny cargo box carried by worker ants -->
+          <g id="ant-with-cargo">
+            <use href="#living-ant"/>
+            <!-- Mini red/gold cargo package on back -->
+            <rect x="-2.4" y="3.5" width="4.8" height="4.2" rx="1" fill="#f59e0b" stroke="#b45309" stroke-width="0.7"/>
+          </g>
+        </defs>
+
+        <!-- Layer where JS spawns & animates the marching ant colony ring (NO red line!) -->
+        <g id="antColonyLayer"></g>
+
+        <!-- MAYORA HOME CENTER LOGO -->
+        <g transform="translate(150, 150) scale(0.84) translate(-150, -150)">
+          <!-- Chimney (Cerobong Merah) -->
+          <path d="M188 73 H207 V80 H204 V103 L188 91 Z" fill="#e61919"/>
+
+          <!-- Roof (Atap Biru Navy) -->
+          <path d="M72 121 L150 67 L228 121 C233 125 231 133 224 133 H211 V174 C172 164 128 164 89 174 V133 H76 C69 133 67 125 72 121 Z" fill="#0f2342"/>
+
+          <!-- Inner White House Cutout -->
+          <path d="M104 124 L150 92 L196 124 V167 C166 161 134 161 104 167 Z" fill="#ffffff"/>
+
+          <!-- Red 4-Pane Window (Jendela Merah) -->
+          <rect x="137" y="114" width="11" height="11" rx="1.5" fill="#e61919"/>
+          <rect x="152" y="114" width="11" height="11" rx="1.5" fill="#e61919"/>
+          <rect x="137" y="129" width="11" height="11" rx="1.5" fill="#e61919"/>
+          <rect x="152" y="129" width="11" height="11" rx="1.5" fill="#e61919"/>
+
+          <!-- Curved Ground Line Under House -->
+          <path d="M74 183 Q150 163 226 183 Q150 173 74 183 Z" fill="#0f2342"/>
+
+          <!-- MAYORA Text -->
+          <text x="150" y="213" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="33" letter-spacing="1.5" fill="#d91c1c">MAYORA</text>
+
+          <!-- HOME Text with Flanking Lines -->
+          <line x1="88" y1="227" x2="118" y2="227" stroke="#0f2342" stroke-width="2" stroke-linecap="round"/>
+          <text x="150" y="232" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="16" letter-spacing="4" fill="#0f2342">HOME</text>
+          <line x1="182" y1="227" x2="212" y2="227" stroke="#0f2342" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="badge-uc">🚧 Under Construction • Migrasi Server</div>
+    <h1>Portal Operasional Mayora Home</h1>
+    <p class="subtitle">
+      Pasukan semut kami sedang merapikan jalur data, sinkronisasi stok POD, dan sistem monitoring lapangan agar lebih cepat dan ringan diakses dari mana saja.
+    </p>
+
+    <!-- Interactive Build Progress -->
+    <div class="progress-card">
+      <div class="progress-header">
+        <span class="progress-label" id="taskStatus">🐜 Menyusun arsitektur GitHub Pages...</span>
+        <span class="progress-pct" id="pctText">78%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="hint-tap">
+        <span id="antLog">Ketuk logo untuk mempercepat antrian semut</span>
+        <button class="btn-boost" id="boostBtn">⚡ Mode Turbo Semut</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer: Gambaran Pekerjaan Mayora Home & @cekersemut -->
+  <footer>
+    <div class="job-title">Tentang Operasional Mayora Home</div>
+    <p class="job-desc">
+      Garda terdepan distribusi langsung (<em>door-to-door direct selling</em>) yang menjangkau warung, outlet, dan rumah tangga dengan ketepatan rute, ketersediaan stok harian, serta kedisiplinan eksekusi lapangan.
+    </p>
+    <div class="pillar-tags">
+      <span class="tag">📍 Pemetaan Rute & Area</span>
+      <span class="tag">📦 Manajemen Stok & Loading POD</span>
+      <span class="tag">📊 Monitoring Omset & Produktivitas</span>
+      <span class="tag">🤝 Eksekusi Tim Lapangan</span>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="creator-badge">2026 <span>•</span> @cekersemut</div>
+      <div>Built for Speed &amp; Field Precision</div>
+    </div>
+  </footer>
+
+  <script>
+    // --- 1. LIVING ANT COLONY MARCHING IN A TIGHT QUEUE (NO RED LINE) ---
+    const colonyLayer = document.getElementById('antColonyLayer');
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const TOTAL_ANTS = 24; // Dense queue forming the circle perimeter
+    const BASE_RADIUS = 134;
+    const ants = [];
+
+    for (let i = 0; i < TOTAL_ANTS; i++) {
+      const g = document.createElementNS(SVG_NS, 'g');
+      const use = document.createElementNS(SVG_NS, 'use');
+      // Every 4th ant carries a tiny cargo package like real worker ants
+      const spriteId = (i % 4 === 0) ? '#ant-with-cargo' : '#living-ant';
+      use.setAttribute('href', spriteId);
+      g.appendChild(use);
+      colonyLayer.appendChild(g);
+
+      ants.push({
+        el: g,
+        // Slightly varied spacing & organic wobble so it looks like a real living queue
+        angle: (i / TOTAL_ANTS) * Math.PI * 2,
+        wobblePhase: i * 1.15,
+        wobbleFreq: 2.2 + (i % 3) * 0.4,
+        radialOffset: (i % 2 === 0 ? 1.4 : -1.4),
+        scale: 0.92 + (i % 3) * 0.06
+      });
+    }
+
+    let speedMultiplier = 1;
+    let lastTime = performance.now();
+
+    function animateColony(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
+
+      // Angular velocity (radians per second)
+      const angularSpeed = 0.48 * speedMultiplier;
+
+      for (let i = 0; i < ants.length; i++) {
+        const ant = ants[i];
+        ant.angle = (ant.angle + angularSpeed * dt) % (Math.PI * 2);
+        ant.wobblePhase += ant.wobbleFreq * dt * speedMultiplier;
+
+        // Subtle organic lateral weave in the queue
+        const weave = Math.sin(ant.wobblePhase) * 2.1 + ant.radialOffset;
+        const r = BASE_RADIUS + weave;
+
+        const x = 150 + r * Math.cos(ant.angle);
+        const y = 150 + r * Math.sin(ant.angle);
+
+        // Tangent angle + slight head-turn sway
+        const headingSway = Math.cos(ant.wobblePhase) * 6;
+        const deg = (ant.angle * 180 / Math.PI) + 180 + headingSway;
+
+        ant.el.setAttribute(
+          'transform',
+          `translate(${x.toFixed(2)}, ${y.toFixed(2)}) rotate(${deg.toFixed(2)}) scale(${ant.scale})`
+        );
+      }
+
+      requestAnimationFrame(animateColony);
+    }
+
+    requestAnimationFrame(animateColony);
+
+    // --- 2. INTERACTIVE TURBO BOOST & PROGRESS ---
+    const logoStage = document.getElementById('logoStage');
+    const boostBtn = document.getElementById('boostBtn');
+    const progressFill = document.getElementById('progressFill');
+    const pctText = document.getElementById('pctText');
+    const taskStatus = document.getElementById('taskStatus');
+    const antLog = document.getElementById('antLog');
+
+    const tasks = [
+      "🐜 Menyusun arsitektur GitHub Pages...",
+      "📦 Mengangkut data stok & katalog produk...",
+      "🗺️ Menghubungkan titik koordinat & rute...",
+      "⚡ Mengoptimalkan kecepatan akses mobile...",
+      "✅ Uji coba server & kesiapan sistem..."
+    ];
+
+    let progress = 78;
+    let taskIndex = 0;
+    let turboTimer = null;
+
+    function triggerAntBoost() {
+      logoStage.classList.add('turbo');
+      speedMultiplier = 3.6;
+      clearTimeout(turboTimer);
+
+      progress = progress >= 99 ? 82 : progress + 3;
+      taskIndex = (taskIndex + 1) % tasks.length;
+
+      progressFill.style.width = progress + '%';
+      pctText.textContent = progress + '%';
+      taskStatus.textContent = tasks[taskIndex];
+      antLog.textContent = "🔥 Antrian semut berlari 3.6x lebih cepat!";
+
+      turboTimer = setTimeout(() => {
+        logoStage.classList.remove('turbo');
+        speedMultiplier = 1;
+        antLog.textContent = "Ketuk logo untuk mempercepat antrian semut";
+      }, 2600);
+    }
+
+    logoStage.addEventListener('click', triggerAntBoost);
+    boostBtn.addEventListener('click', triggerAntBoost);
+  </script>
+</body>
+</html>
