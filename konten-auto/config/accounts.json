@@ -1,0 +1,54 @@
+{
+  "timezone": "Asia/Jakarta",
+  "telegram_default_chat_id": "",
+  "accounts": [
+    {
+      "id": "akun_a_quote",
+      "handle": "@MrSayuti",
+      "platform": "instagram_tiktok",
+      "format": "quote",
+      "niche": "refleksi_kerja_malam",
+      "carousel_mode": "umum",
+      "default_layout": "quote",
+      "auto_enabled": true,
+      "interval_hours": 12,
+      "active_hours": [
+        6,
+        20
+      ],
+      "mode": "mood_time",
+      "telegram_chat_id": "",
+      "telegram_thread_id": null,
+      "watermark": {
+        "enabled": true,
+        "text": "@MrSayuti",
+        "position": "bottom-right",
+        "opacity": 0.45
+      }
+    },
+    {
+      "id": "akun_b_carousel",
+      "handle": "@cekersemut",
+      "platform": "instagram_tiktok",
+      "format": "carousel",
+      "niche": "catatan_lapangan_cerita",
+      "carousel_mode": "hybrid",
+      "default_layout": "split",
+      "auto_enabled": true,
+      "interval_hours": 24,
+      "active_hours": [
+        8,
+        19
+      ],
+      "mode": "sequential",
+      "telegram_chat_id": "",
+      "telegram_thread_id": null,
+      "watermark": {
+        "enabled": true,
+        "text": "@cekersemut",
+        "position": "bottom-left",
+        "opacity": 0.4
+      }
+    }
+  ]
+}

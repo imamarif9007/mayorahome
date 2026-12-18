@@ -1,0 +1,85 @@
+name: Konten Otomatis ke Telegram
+
+on:
+  schedule:
+    # 07.00, 13.00, 19.00 WIB
+    - cron: "0 0,6,12 * * *"
+  workflow_dispatch:
+    inputs:
+      run_type:
+        description: "auto atau manual"
+        type: choice
+        options: [manual, auto]
+        default: manual
+        required: true
+      target_account:
+        description: "Pilih akun"
+        type: choice
+        options: [ALL, akun_a_quote, akun_b_carousel]
+        default: ALL
+        required: true
+      override_mood:
+        description: "fokus | evaluasi | teduh (kosong = otomatis)"
+        type: choice
+        options: ["", fokus, evaluasi, teduh]
+        default: ""
+        required: false
+      override_layout:
+        description: "Layout carousel (kosong = default)"
+        type: choice
+        options: ["", editorial, split, strip]
+        default: ""
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: konten-telegram-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        working-directory: konten-auto
+        run: npm install --no-audit --no-fund
+
+      - name: Install Chromium
+        working-directory: konten-auto
+        run: npx playwright install --with-deps chromium
+
+      - name: Generate and send content
+        working-directory: konten-auto
+        env:
+          RUN_TYPE: ${{ inputs.run_type || 'auto' }}
+          TARGET_ACCOUNT: ${{ inputs.target_account || 'ALL' }}
+          OVERRIDE_MOOD: ${{ inputs.override_mood || '' }}
+          OVERRIDE_LAYOUT: ${{ inputs.override_layout || '' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: npm run run
+
+      - name: Commit updated content queue and history
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add konten-auto/data/content_bank.json \
+                  konten-auto/data/media_history.json \
+                  konten-auto/data/runs_log.json
+          git diff --cached --quiet || (
+            git commit -m "chore(konten-auto): update content queue" &&
+            git push
+          )

@@ -1,0 +1,4 @@
+konten-auto/node_modules/
+konten-auto/.out/
+.env
+*.log

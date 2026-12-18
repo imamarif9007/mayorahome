@@ -1,0 +1,49 @@
+[
+  {
+    "id": "q-001",
+    "account_id": "akun_a_quote",
+    "format": "quote",
+    "niche": "refleksi_kerja_malam",
+    "mood": "teduh",
+    "series_id": "malam-teduh",
+    "episode": 1,
+    "layout": "quote",
+    "photo_query": "rainy asphalt road evening lights",
+    "quote_text": "Capek itu wajar. Yang bikin habis tenaga bukan jalannya, tapi pikiran yang terus menuntut hasil sebelum waktunya.",
+    "caption": "Ada hari-hari ketika langkah terasa berat, padahal rute yang ditempuh sebenarnya masih sama. Tarik napas sebentar, bereskan yang ada di depan mata.",
+    "hashtags": "#catatanmalam #kutipanhidup #refleksidiri #mindsetkerja #pejuangproses",
+    "status": "READY",
+    "posted_at": null
+  },
+  {
+    "id": "c-001",
+    "account_id": "akun_b_carousel",
+    "format": "carousel",
+    "niche": "catatan_lapangan_cerita",
+    "mood": "evaluasi",
+    "series_id": "evaluasi-sore",
+    "episode": 1,
+    "layout": "split",
+    "caption": "Nggak semua hari ditutup dengan grafik hijau. Kadang yang paling menyelamatkan tim justru keberanian merapikan satu langkah untuk besok.",
+    "hashtags": "#ceritakarousel #catatanlapangan #dinamikakerja #belajarproses",
+    "slides": [
+      {
+        "tag": "SORE",
+        "photo_query": "desk lamp notebook evening",
+        "text": "Jam 17.00. Rekap belum sesuai rencana."
+      },
+      {
+        "tag": "EVALUASI",
+        "photo_query": "coffee cup wooden table morning",
+        "text": "Pisahkan data yang macet dengan rasa kecewa pribadi."
+      },
+      {
+        "tag": "FOKUS",
+        "photo_query": "city street dusk lights",
+        "text": "Pilih satu titik lemah saja untuk diperbaiki besok pagi."
+      }
+    ],
+    "status": "READY",
+    "posted_at": null
+  }
+]

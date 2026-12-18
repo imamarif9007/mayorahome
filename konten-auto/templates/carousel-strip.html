@@ -1,0 +1,9 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1350px;background:#efeae0;color:#1f1d1a;padding:72px;display:flex;flex-direction:column;gap:44px;position:relative}
+.panel{flex:1;border:3px solid #2b2824;position:relative;overflow:hidden;background:#d8d1c5}
+.panel img{width:100%;height:100%;object-fit:cover;filter:{{FILTER_CSS}}}
+.badge{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#faf7f2;border:2px solid #2b2824;padding:8px 26px;font-family:system-ui,sans-serif;font-size:28px;font-weight:600}
+.wm{position:absolute;font-family:system-ui,sans-serif;font-size:22px;color:rgba(31,29,26,{{WM_OPACITY}});{{WM_POS}}}
+</style></head><body><div class="panel"><img src="{{BG_1}}" alt=""><div class="badge">{{TAG_1}}</div></div><div class="panel"><img src="{{BG_2}}" alt=""><div class="badge">{{TAG_2}}</div></div><div class="wm">{{WM_TEXT}}</div></body></html>
