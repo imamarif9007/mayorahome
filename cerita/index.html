@@ -53,9 +53,9 @@
 <body>
 <div class="wrap">
   <div class="card">
-    <span class="badge">GitHub Pages + Actions Auto-Render</span>
+    <span class="badge">mayorahome.web.id/cerita</span>
     <h1 style="margin-top:6px;">Studio Video Misteri Otomatis</h1>
-    <p class="sub">Tulis cerita di web &rarr; update otomatis ke <code>naskah.txt</code> &rarr; GitHub merender video &rarr; langsung tonton &amp; unduh di bawah.</p>
+    <p class="sub">Tulis cerita di web &rarr; update otomatis ke <code>cerita/naskah.txt</code> &rarr; GitHub merender video &rarr; langsung tonton &amp; unduh di bawah.</p>
   </div>
 
   <!-- 1. Koneksi GitHub -->
@@ -64,11 +64,11 @@
     <div class="row">
       <div>
         <label>Username GitHub</label>
-        <input id="ghOwner" placeholder="contoh: imamarif9007" />
+        <input id="ghOwner" placeholder="imamarif9007" />
       </div>
       <div>
         <label>Nama Repositori</label>
-        <input id="ghRepo" placeholder="contoh: misteri-video-bot" />
+        <input id="ghRepo" placeholder="mayorahome" />
       </div>
     </div>
     <label>GitHub Personal Access Token (Fine-grained: Contents Read &amp; Write)</label>
@@ -131,7 +131,7 @@
       </div>
     </div>
 
-    <label>Naskah Cerita Misteri (Otomatis disimpan ke naskah.txt)</label>
+    <label>Naskah Cerita Misteri (Otomatis disimpan ke cerita/naskah.txt)</label>
     <textarea id="storyText" placeholder="Tempel atau tulis cerita misteri di sini..."></textarea>
 
     <button onclick="publishAndRender()">Update naskah.txt &amp; Mulai Render Video</button>
@@ -151,20 +151,20 @@
 </div>
 
 <script>
+  const BASE_DIR = 'cerita';
   const $ = (id) => document.getElementById(id);
 
   function autoDetectRepo() {
     const host = window.location.hostname;
-    const pathParts = window.location.pathname.split('/').filter(Boolean);
     if (host.endsWith('.github.io')) {
       if (!$('ghOwner').value) $('ghOwner').value = host.replace('.github.io', '');
-      if (!$('ghRepo').value && pathParts.length > 0) $('ghRepo').value = pathParts[0];
+      if (!$('ghRepo').value) $('ghRepo').value = 'mayorahome';
     }
   }
 
   function loadSaved() {
-    $('ghOwner').value = localStorage.getItem('ghOwner') || '';
-    $('ghRepo').value = localStorage.getItem('ghRepo') || '';
+    $('ghOwner').value = localStorage.getItem('ghOwner') || 'imamarif9007';
+    $('ghRepo').value = localStorage.getItem('ghRepo') || 'mayorahome';
     $('ghToken').value = localStorage.getItem('ghToken') || '';
     autoDetectRepo();
   }
@@ -188,8 +188,7 @@
   }
 
   function b64ToUtf8(b64) {
-    return decodeURIComponent(escape(atob(b64.replace(/
-/g, ''))));
+    return decodeURIComponent(escape(atob(b64.replace(/\s+/g, ''))));
   }
 
   async function ghRequest(path, method = 'GET', body = null) {
@@ -197,7 +196,8 @@
     const repo = $('ghRepo').value.trim();
     const token = $('ghToken').value.trim();
     if (!owner || !repo || !token) throw new Error('Isi Username, Nama Repo, dan Token GitHub terlebih dahulu.');
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+    const repoPath = path.startsWith(BASE_DIR + '/') ? path : `${BASE_DIR}/${path}`;
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${repoPath}`, {
       method,
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -215,7 +215,7 @@
 
   async function loadCurrentFiles() {
     try {
-      $('statusBox').textContent = 'Mengambil naskah.txt dan config.json dari GitHub...';
+      $('statusBox').textContent = 'Mengambil cerita/naskah.txt dan cerita/config.json dari GitHub...';
       const naskahData = await ghRequest('naskah.txt');
       $('storyText').value = b64ToUtf8(naskahData.content);
       const cfgData = await ghRequest('config.json');
@@ -252,7 +252,7 @@
       return;
     }
     try {
-      $('statusBox').textContent = '1/2 Menyimpan konfigurasi BG & BGM ke config.json...';
+      $('statusBox').textContent = '1/2 Menyimpan konfigurasi BG & BGM ke cerita/config.json...';
       const cfg = {
         voice: $('voiceSelect').value,
         rate: $('rateSelect').value,
@@ -262,16 +262,14 @@
         bgm_volume: 0.22,
         title: $('titleInput').value.trim() || 'Cerita Misteri'
       };
-      await upsertFile('config.json', JSON.stringify(cfg, null, 2), 'Update config.json via web panel');
+      await upsertFile('config.json', JSON.stringify(cfg, null, 2), 'Update cerita/config.json via web panel');
 
-      $('statusBox').textContent = '2/2 Mengupdate naskah.txt & memicu render GitHub Actions...';
-      await upsertFile('naskah.txt', teks, 'Update naskah.txt via web panel');
+      $('statusBox').textContent = '2/2 Mengupdate cerita/naskah.txt & memicu render GitHub Actions...';
+      await upsertFile('naskah.txt', teks, 'Update cerita/naskah.txt via web panel');
 
       $('statusBox').textContent =
-        'Berhasil! naskah.txt sudah diperbarui.
-' +
-        'GitHub Actions sedang merender video (~1-2 menit).
-' +
+        'Berhasil! cerita/naskah.txt sudah diperbarui.\n' +
+        'GitHub Actions sedang merender video (~1-2 menit).\n' +
         'Setelah selesai, tekan tombol "Segarkan Video Terbaru" di bawah.';
     } catch (e) {
       $('statusBox').textContent = 'Gagal: ' + e.message;
@@ -288,6 +286,7 @@
   }
 
   loadSaved();
+  updatePreview();
   fetch('naskah.txt').then(r => r.ok ? r.text() : '').then(t => {
     if (t && !$('storyText').value) $('storyText').value = t;
   });
