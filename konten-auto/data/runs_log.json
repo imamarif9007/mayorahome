@@ -6,5 +6,13 @@
     "item_id": "q-001",
     "status": "OK",
     "destination": "telegram"
+  },
+  {
+    "at": "2026-12-18T09:57:19.665Z",
+    "run_type": "manual",
+    "account_id": "akun_b_carousel",
+    "item_id": "c-001",
+    "status": "OK",
+    "destination": "telegram"
   }
 ]
