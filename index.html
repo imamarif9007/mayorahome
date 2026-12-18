@@ -3,588 +3,723 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Studio Cerita Misteri — 3 Tahap</title>
+  <title>Mayora Home — Portal Operasional</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --card: #131822;
-      --border: #232c3d;
-      --text: #e6edf7;
-      --muted: #8b98b0;
-      --accent: #e11d48;
-      --ok: #10b981;
-      --info: #3b82f6;
-      --warn: #f59e0b;
+      --bg-base: #0d080a;
+      --grid-line: rgba(220, 38, 38, 0.08);
+      --card-bg: rgba(22, 16, 20, 0.9);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --accent-red: #dc2626;
+      --accent-orange: #f97316;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
-    .wrap { max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-    h1 { font-size: 1.2rem; margin: 0 0 4px; }
-    h2 { font-size: 1rem; margin: 0 0 10px; color: #f8fafc; }
-    p.sub { margin: 0; font-size: 0.84rem; color: var(--muted); }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 5px; }
-    input, select, textarea {
-      width: 100%; background: #0d1118; color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
-      font-size: 0.9rem;
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-    textarea { min-height: 175px; line-height: 1.5; resize: vertical; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    @media (max-width: 560px) { .row, .row-3 { grid-template-columns: 1fr; } }
-    .stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .step-btn {
-      padding: 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: #0d1118; color: var(--muted); font-weight: 600; font-size: 0.85rem; cursor: pointer;
+
+    html {
+      scroll-behavior: smooth;
     }
-    .step-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    button, .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      width: 100%; padding: 11px; border: none; border-radius: 10px;
-      font-weight: 600; font-size: 0.9rem; cursor: pointer; text-decoration: none;
-      margin-top: 9px; color: #fff; background: var(--accent);
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 50% 22%, rgba(220, 38, 38, 0.18) 0%, transparent 55%),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 34px 34px, 34px 34px;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 16px 36px;
     }
-    button.sec, .btn.sec { background: #1e293b; border: 1px solid var(--border); }
-    button.info { background: var(--info); }
-    button.ok, .btn.ok { background: var(--ok); color: #052e16; }
-    .choices { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; max-height: 220px; overflow-y: auto; padding-right: 4px; }
-    .chip {
-      padding: 7px 11px; border-radius: 999px; border: 1px solid var(--border);
-      background: #0d1118; color: var(--text); font-size: 0.78rem; cursor: pointer; text-align: left;
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
-    .chip.selected { border-color: var(--ok); background: #064e3b; color: #d1fae5; }
-    .chip.used { border-color: #475569; background: #111827; color: #94a3b8; opacity: 0.85; }
-    .status {
-      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
-      background: #0d1118; border: 1px solid var(--border);
-      font-size: 0.83rem; color: #cbd5e1; white-space: pre-line;
+
+    /* Status Bar Atas */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(24, 24, 28, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 50px;
+      padding: 9px 16px;
+      font-size: 12.5px;
+      margin-bottom: 24px;
     }
-    .scenes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; margin-top: 10px; }
-    .scene-card { background: #0d1118; border: 1px solid var(--border); border-radius: 10px; padding: 6px; font-size: 0.74rem; color: var(--muted); }
-    .scene-card img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 7px; margin-bottom: 5px; display: block; }
-    .preview-box { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
-    .preview-box img { width: 52px; height: 92px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
-    video { width: 100%; max-height: 460px; border-radius: 12px; background: #000; border: 1px solid var(--border); }
-    .badge { display: inline-block; font-size: 0.75rem; padding: 3px 9px; border-radius: 999px; background: #1f2937; color: #93c5fd; }
-    .meta-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-size: 0.8rem; color: var(--muted); }
-    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.83rem; color: var(--muted); }
-    .check-row input { width: auto; margin: 0; }
-    [hidden] { display: none !important; }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .green-dot {
+      width: 9px;
+      height: 9px;
+      background: #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    .domain-right {
+      color: var(--text-muted);
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    /* Panggung Logo & Canvas Semut Hidup */
+    .logo-stage {
+      position: relative;
+      width: 270px;
+      height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #antCanvas {
+      position: absolute;
+      inset: 0;
+      width: 270px;
+      height: 270px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .logo-circle {
+      width: 174px;
+      height: 174px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff 65%, #e2e8f0 100%);
+      box-shadow: 0 0 42px rgba(220, 38, 38, 0.32), inset 0 -4px 10px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 2;
+      transition: transform 0.15s ease;
+    }
+
+    .logo-stage:active .logo-circle {
+      transform: scale(0.95);
+    }
+
+    /* Pill Under Construction */
+    .uc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(127, 29, 29, 0.35);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      padding: 6px 16px;
+      border-radius: 50px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 27px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      letter-spacing: -0.3px;
+    }
+
+    .lead-desc {
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #cbd5e1;
+      margin-bottom: 24px;
+      padding: 0 6px;
+    }
+
+    /* Kotak Progress Bar */
+    .progress-card {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .progress-label {
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .progress-pct {
+      color: #f87171;
+      font-weight: 800;
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .bar-fill {
+      width: 78%;
+      height: 100%;
+      background: linear-gradient(90deg, #b91c1c, #ef4444, #f97316);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .turbo-btn {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    /* Section Header */
+    .sec-title {
+      width: 100%;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #fca5a5;
+      margin: 8px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Menu Akses Cepat */
+    .tools-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .tool-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .tool-item:hover {
+      border-color: rgba(239, 68, 68, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .tool-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tool-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(220, 38, 38, 0.15);
+      border: 1px solid rgba(220, 38, 38, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .tool-info h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .tool-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .badge-green {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      padding: 5px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    .badge-neutral {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 5px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    /* Card Info Loker */
+    .loker-box {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 24px;
+    }
+
+    .loker-tag {
+      display: inline-block;
+      background: var(--accent-red);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .loker-box h2 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .loker-loc {
+      font-size: 12.5px;
+      color: #fbbf24;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .loker-ul {
+      list-style: none;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+    }
+
+    .loker-ul li {
+      position: relative;
+      padding-left: 16px;
+      margin-bottom: 6px;
+      line-height: 1.45;
+    }
+
+    .loker-ul li::before {
+      content: "•";
+      color: #ef4444;
+      font-weight: bold;
+      position: absolute;
+      left: 0;
+    }
+
+    .loker-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 420px) {
+      .loker-btns {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-wa {
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .btn-app {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 11px 14px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    footer strong {
+      color: #e2e8f0;
+    }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="card">
-    <span class="badge">mayorahome.web.id/cerita • 3 Tahap + Bank JSON</span>
-    <h1 style="margin-top:6px;">Studio Cerita Misteri</h1>
-    <p class="sub">1. Skenario (Bank JSON / Gemini) &rarr; 2. Images &amp; Suara &rarr; 3. Render Video (1 cerita = 1 konten).</p>
+  <div class="container">
 
-    <div class="stepper" style="margin-top:12px;">
-      <button type="button" class="step-btn active" data-step="1" onclick="goStep(1)">1. Skenario</button>
-      <button type="button" class="step-btn" data-step="2" onclick="goStep(2)">2. Images &amp; Suara</button>
-      <button type="button" class="step-btn" data-step="3" onclick="goStep(3)">3. Render Video</button>
+    <!-- Top Status Bar -->
+    <div class="top-bar">
+      <div class="status-left">
+        <span class="green-dot"></span>
+        <span>GitHub Pages Active</span>
+      </div>
+      <div class="domain-right">mayorahome.web.id</div>
     </div>
+
+    <!-- Logo Bulat + Canvas Semut Berjalan Organik -->
+    <div class="logo-stage" id="logoStage" title="Ketuk untuk Mode Turbo">
+      <canvas id="antCanvas" width="540" height="540"></canvas>
+      <div class="logo-circle">
+        <svg viewBox="0 0 220 175" width="142" height="112" aria-label="Logo Mayora Home">
+          <path d="M35 82 L110 26 L185 82 L173 95 L164 88 L164 126 L142 126 L142 74 L110 50 L78 74 L78 126 L56 126 L56 88 L47 95 Z" fill="#0f294a"/>
+          <path d="M144 34 L162 34 L162 56 L144 43 Z" fill="#dc2626"/>
+          <rect x="97" y="75" width="11" height="11" rx="1.5" fill="#dc2626"/>
+          <rect x="112" y="75" width="11" height="11" rx="1.5" fill="#dc2626"/>
+          <rect x="97" y="90" width="11" height="11" rx="1.5" fill="#dc2626"/>
+          <rect x="112" y="90" width="11" height="11" rx="1.5" fill="#dc2626"/>
+          <path d="M44 131 Q110 116 176 131 Q110 123 44 131 Z" fill="#0f294a"/>
+          <text x="110" y="153" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="25" letter-spacing="1.5" fill="#dc2626">MAYORA</text>
+          <line x1="58" y1="165" x2="83" y2="165" stroke="#0f294a" stroke-width="2"/>
+          <text x="110" y="169" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="12" letter-spacing="3" fill="#0f294a">HOME</text>
+          <line x1="137" y1="165" x2="162" y2="165" stroke="#0f294a" stroke-width="2"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Badge Under Construction -->
+    <div class="uc-pill">🚧 UNDER CONSTRUCTION • MIGRASI SERVER</div>
+
+    <!-- Judul Utama -->
+    <h1>Portal Operasional Mayora Home</h1>
+    <p class="lead-desc">
+      Pasukan semut kami sedang merapikan jalur data, sinkronisasi stok POD, dan sistem monitoring lapangan agar lebih cepat dan ringan diakses dari mana saja.
+    </p>
+
+    <!-- Progress Card -->
+    <div class="progress-card">
+      <div class="progress-header">
+        <span class="progress-label" id="statusText">🐜 Menyusun arsitektur GitHub Pages...</span>
+        <span class="progress-pct" id="pctText">78%</span>
+      </div>
+      <div class="bar-bg">
+        <div class="bar-fill" id="barFill"></div>
+      </div>
+      <div class="progress-footer">
+        <span>Ketuk logo untuk mempercepat</span>
+        <button type="button" class="turbo-btn" id="turboBtn">⚡ Mode Turbo</button>
+      </div>
+    </div>
+
+    <!-- Bagian 1: Akses Cepat ke tools.html & Info Loker -->
+    <div class="sec-title">🚀 Akses Cepat Layanan Aktif</div>
+    <div class="tools-list">
+
+      <a href="tools.html" class="tool-item">
+        <div class="tool-left">
+          <div class="tool-ico">🛠️</div>
+          <div class="tool-info">
+            <h3>Buka Menu Tools Lapangan</h3>
+            <p>tools.html • Auto-TTD PDF, Cek Radius Outlet, Olradar</p>
+          </div>
+        </div>
+        <span class="badge-green">BUKA TOOLS →</span>
+      </a>
+
+      <a href="#info-loker" class="tool-item">
+        <div class="tool-left">
+          <div class="tool-ico">📢</div>
+          <div class="tool-info">
+            <h3>Info Lowongan Kerja (Loker)</h3>
+            <p>Rekrutmen Salesman / Motoris (MH) Kebumen & Banjarnegara</p>
+          </div>
+        </div>
+        <span class="badge-neutral">LIHAT INFO ↓</span>
+      </a>
+
+    </div>
+
+    <!-- Bagian 2: Detail Info Loker -->
+    <div class="sec-title" id="info-loker">📢 Info Lowongan Kerja (Loker)</div>
+    <div class="loker-box">
+      <span class="loker-tag">OPEN RECRUITMENT 2026</span>
+      <h2>Salesman / Motoris Door-to-Door (MH)</h2>
+      <div class="loker-loc">📍 Area Kebumen (Gombong, Kota, Pejagoan, Kutowinangun, Prembun) & Banjarnegara (Purwonegoro)</div>
+      <ul class="loker-ul">
+        <li>Pria / Wanita jujur, ulet, dan siap bekerja aktif di lapangan.</li>
+        <li>Memiliki kendaraan bermotor pribadi dan SIM C aktif.</li>
+        <li>Memiliki HP Android untuk operasional aplikasi penjualan (MUH App).</li>
+        <li>Fasilitas: Uang harian, insentif penjualan, dan jenjang karier koordinator.</li>
+      </ul>
+      <div class="loker-btns">
+        <a href="https://wa.me/6285156021413?text=Halo%20Pak%20Imam,%20saya%20ingin%20bertanya%20info%20loker%20Sales%20Mayora%20Home." target="_blank" class="btn-wa">💬 Tanya Loker via WA</a>
+        <a href="https://play.google.com/store/search?q=mayora+united+home&c=apps" target="_blank" class="btn-app">📲 Aplikasi MUH</a>
+      </div>
+    </div>
+
+    <footer>
+      &copy; 2026 <strong>Mayora Home</strong> — Built by <strong>@cekersemut</strong> 🐜
+    </footer>
+
   </div>
 
-  <!-- KONEKSI -->
-  <details class="card">
-    <summary style="cursor:pointer;font-weight:600;font-size:0.95rem;">Koneksi GitHub &amp; Gemini API Key (Disimpan Lokal di HP)</summary>
-    <div class="row">
-      <div>
-        <label>Username GitHub</label>
-        <input id="ghOwner" placeholder="imamarif9007" />
-      </div>
-      <div>
-        <label>Nama Repositori</label>
-        <input id="ghRepo" placeholder="mayorahome" />
-      </div>
-    </div>
-    <label>GitHub PAT (Contents Read &amp; Write + Actions Read &amp; Write)</label>
-    <input id="ghToken" type="password" placeholder="github_pat_..." />
-    <label>Gemini API Key (Opsional — ditempel di sini, tidak masuk kode)</label>
-    <input id="geminiKey" type="password" placeholder="AIza..." />
-    <div class="row">
-      <div>
-        <label>Workflow Generate Images</label>
-        <input id="wfImages" value="generate-images.yml" />
-      </div>
-      <div>
-        <label>Workflow Render Video</label>
-        <input id="wfVideo" value="render-video.yml" />
-      </div>
-    </div>
-    <button type="button" class="sec" onclick="saveConfig()">Simpan Kunci Lokal</button>
-  </details>
+  <script>
+    const canvas = document.getElementById('antCanvas');
+    const ctx = canvas.getContext('2d');
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
 
-  <!-- TAHAP 1: SKENARIO -->
-  <section id="step-1" class="card">
-    <h2>Tahap 1 — Tentukan Cerita &amp; Alur Skenario</h2>
+    let isTurbo = false;
+    const ants = [];
+    const pheromones = [];
+    const totalAnts = 22;
 
-    <div class="row-3">
-      <div>
-        <label>Sumber Ide</label>
-        <select id="ideMode" onchange="toggleIdeMode()">
-          <option value="bank">Bank Cerita JSON</option>
-          <option value="gemini">Gemini AI (Tempel Key)</option>
-        </select>
-      </div>
-      <div>
-        <label>Filter Durasi Bank</label>
-        <select id="durasiFilter" onchange="renderBankChoices()">
-          <option value="all">Semua Durasi</option>
-          <option value="60 detik">60 detik (7 adegan)</option>
-          <option value="3 menit">3 menit (16 adegan)</option>
-        </select>
-      </div>
-      <div>
-        <label>Kata Kunci / Topik</label>
-        <input id="topicInput" placeholder="misal: peron, cermin, tambang..." />
-      </div>
-    </div>
-
-    <div class="row">
-      <button type="button" class="info" onclick="handleRecommend()">Rekomendasi / Cari</button>
-      <button type="button" class="sec" onclick="pickRandomUnused()">Acak Stok Baru (Belum Dipakai)</button>
-    </div>
-
-    <label class="check-row">
-      <input type="checkbox" id="hideUsedToggle" onchange="renderBankChoices()" />
-      Sembunyikan cerita yang sudah pernah dipakai (1 cerita = 1 konten)
-    </label>
-
-    <div id="bankStats" class="meta-bar"></div>
-    <div id="titleChoices" class="choices"></div>
-
-    <div class="row">
-      <div>
-        <label>ID Cerita Terpilih</label>
-        <input id="storyIdInput" readonly placeholder="manual / mst-001" />
-      </div>
-      <div>
-        <label>Catatan Episode (untuk bank_cerita.json)</label>
-        <input id="episodeNoteInput" placeholder="misal: EP-01 / Shorts" />
-      </div>
-    </div>
-
-    <label>Judul Terpilih</label>
-    <input id="titleInput" placeholder="Pilih cerita dari bank atau buat dengan Gemini..." />
-
-    <label>Naskah Skenario (1 baris = 1 adegan)</label>
-    <textarea id="storyText" placeholder="Klik Acak Stok Baru atau pilih judul di atas..."></textarea>
-
-    <label class="check-row">
-      <input type="checkbox" id="markUsedToggle" checked />
-      Tandai cerita ini sebagai "used" di <code>cerita/bank_cerita.json</code> saat lanjut
-    </label>
-
-    <button type="button" onclick="saveScenarioAndNext()">Cocok &rarr; Simpan Naskah &amp; Lanjut ke Images</button>
-  </section>
-
-  <!-- TAHAP 2: IMAGES & SUARA -->
-  <section id="step-2" class="card" hidden>
-    <h2>Tahap 2 — Create Images &amp; Cek Suara</h2>
-    <p class="sub">Gambar di-generate ke GitHub lewat workflow terpisah dulu, baru cek galeri &amp; suara sebelum ke video.</p>
-
-    <div class="row">
-      <div>
-        <label>Suara Narator</label>
-        <select id="voiceSelect">
-          <option value="id-ID-ArdiNeural">Ardi (Pria Berat)</option>
-          <option value="id-ID-GadisNeural">Gadis (Wanita)</option>
-        </select>
-      </div>
-      <div>
-        <label>Kecepatan Bicara</label>
-        <select id="rateSelect">
-          <option value="-10%">-10% (Misteri Standar)</option>
-          <option value="-15%">-15% (Lambat Mencekam)</option>
-          <option value="+0%">0% (Normal)</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="row">
-      <div>
-        <label>Fallback Background</label>
-        <select id="bgSelect" onchange="updatePreview()">
-          <option value="01_stasiun_malam.jpg">01 - Stasiun Malam</option>
-          <option value="02_hujan_deras.jpg">02 - Hujan Deras</option>
-          <option value="03_hutan_kabut.jpg">03 - Hutan Kabut</option>
-          <option value="04_lorong_gelap.jpg">04 - Lorong Gelap</option>
-          <option value="05_jam_tengah_malam.jpg">05 - Jam Malam</option>
-        </select>
-      </div>
-      <div>
-        <label>BGM Suasana</label>
-        <select id="bgmSelect" onchange="updatePreview()">
-          <option value="01_hujan_malam.wav">01 - Hujan Malam</option>
-          <option value="02_detak_jam_tegang.wav">02 - Detak Jam</option>
-          <option value="03_drone_stasiun.wav">03 - Drone Stasiun</option>
-          <option value="04_kabut_angin.wav">04 - Kabut Angin</option>
-          <option value="05_ketegangan_akhir.wav">05 - Ketegangan</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="preview-box">
-      <img id="bgPreview" src="assets/bg/01_stasiun_malam.jpg" alt="BG" />
-      <audio id="bgmPlayer" controls style="flex:1;height:34px;" src="assets/bgm/01_hujan_malam.wav"></audio>
-    </div>
-
-    <div class="row">
-      <button type="button" class="info" onclick="triggerWorkflow('images')">1. Generate Images (Workflow Terpisah)</button>
-      <button type="button" class="sec" onclick="loadScenesManifest()">2. Muat Galeri Gambar</button>
-    </div>
-
-    <div id="scenesGrid" class="scenes-grid"></div>
-
-    <button type="button" onclick="saveAudioConfigAndNext()">Gambar &amp; Suara Cocok &rarr; Lanjut Render Video</button>
-  </section>
-
-  <!-- TAHAP 3: RENDER VIDEO -->
-  <section id="step-3" class="card" hidden>
-    <h2>Tahap 3 — Render Video (Patokan Terkunci)</h2>
-    <span class="badge">Patokan: 9:16 • Zoom Halus • Subtitle Bawah • BGM 0.22</span>
-
-    <label>Varian Gerak Video (Sesuai Patokan)</label>
-    <select id="videoPreset">
-      <option value="zoom_subtle">Zoom In Pelan (Default)</option>
-      <option value="pan_slow">Pan &amp; Zoom Dramatis</option>
-    </select>
-
-    <div class="row">
-      <button type="button" onclick="triggerWorkflow('video')">Mulai Render Video (Workflow Terpisah)</button>
-      <button type="button" class="sec" onclick="refreshVideo()">Segarkan Video</button>
-    </div>
-
-    <div style="margin-top:10px;">
-      <video id="videoPlayer" controls playsinline preload="metadata" src="output/latest.mp4"></video>
-      <a id="downloadBtn" class="btn ok" href="output/latest.mp4" download="video-misteri.mp4">Unduh Video (.MP4)</a>
-    </div>
-  </section>
-
-  <div id="statusBox" class="status">Status: Memuat bank_cerita.json...</div>
-</div>
-
-<script>
-  const BASE_DIR = 'cerita';
-  const $ = (id) => document.getElementById(id);
-
-  let BANK_DATA = [];
-  let bankSha = undefined;
-  let selectedStoryId = null;
-
-  function goStep(n) {
-    [1, 2, 3].forEach((i) => {
-      $(`step-${i}`).hidden = i !== n;
-      document.querySelector(`.step-btn[data-step="${i}"]`).classList.toggle('active', i === n);
-    });
-  }
-
-  function toggleIdeMode() {
-    const isBank = $('ideMode').value === 'bank';
-    $('durasiFilter').disabled = !isBank;
-    $('hideUsedToggle').disabled = !isBank;
-  }
-
-  function loadLocal() {
-    $('ghOwner').value = localStorage.getItem('ghOwner') || 'imamarif9007';
-    $('ghRepo').value = localStorage.getItem('ghRepo') || 'mayorahome';
-    $('ghToken').value = localStorage.getItem('ghToken') || '';
-    $('geminiKey').value = localStorage.getItem('geminiKey') || '';
-    $('wfImages').value = localStorage.getItem('wfImages') || 'generate-images.yml';
-    $('wfVideo').value = localStorage.getItem('wfVideo') || 'render-video.yml';
-    toggleIdeMode();
-  }
-
-  function saveConfig() {
-    localStorage.setItem('ghOwner', $('ghOwner').value.trim());
-    localStorage.setItem('ghRepo', $('ghRepo').value.trim());
-    localStorage.setItem('ghToken', $('ghToken').value.trim());
-    localStorage.setItem('geminiKey', $('geminiKey').value.trim());
-    localStorage.setItem('wfImages', $('wfImages').value.trim() || 'generate-images.yml');
-    localStorage.setItem('wfVideo', $('wfVideo').value.trim() || 'render-video.yml');
-    $('statusBox').textContent = 'Kunci & nama workflow tersimpan di browser HP.';
-  }
-
-  function utf8ToB64(str) { return btoa(unescape(encodeURIComponent(str))); }
-  function b64ToUtf8(b64) { return decodeURIComponent(escape(atob(b64.replace(/\s+/g, '')))); }
-
-  async function ghContentsGet(path) {
-    const owner = $('ghOwner').value.trim();
-    const repo = $('ghRepo').value.trim();
-    const token = $('ghToken').value.trim();
-    if (!owner || !repo || !token) return null;
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${BASE_DIR}/${path}`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
-    });
-    if (!res.ok) return null;
-    return res.json();
-  }
-
-  async function ghContentsPut(path, contentStr, message, knownSha = undefined) {
-    const owner = $('ghOwner').value.trim();
-    const repo = $('ghRepo').value.trim();
-    const token = $('ghToken').value.trim();
-    if (!owner || !repo || !token) throw new Error('Isi Username, Repo, dan GitHub PAT dulu.');
-    const url = `https://api.github.com/repos/${owner}/${repo}/contents/${BASE_DIR}/${path}`;
-    let sha = knownSha;
-    if (!sha) {
-      const head = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-      if (head.ok) sha = (await head.json()).sha;
-    }
-    const res = await fetch(url, {
-      method: 'PUT',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message, content: utf8ToB64(contentStr), sha })
-    });
-    if (!res.ok) throw new Error(`Gagal simpan ${path} (HTTP ${res.status})`);
-    const json = await res.json();
-    return json?.content?.sha;
-  }
-
-  async function loadBankJson() {
-    try {
-      const res = await fetch(`bank_cerita.json?t=${Date.now()}`);
-      if (!res.ok) {
-        $('statusBox').textContent = 'bank_cerita.json belum ditemukan di folder cerita/.';
-        return;
-      }
-      BANK_DATA = await res.json();
-      const ghMeta = await ghContentsGet('bank_cerita.json');
-      if (ghMeta?.sha) bankSha = ghMeta.sha;
-      renderBankChoices();
-      $('statusBox').textContent = `Bank cerita dimuat (${BANK_DATA.length} cerita).`;
-    } catch (e) {
-      $('statusBox').textContent = 'Gagal memuat bank_cerita.json: ' + e.message;
-    }
-  }
-
-  function updateBankStats() {
-    const total = BANK_DATA.length;
-    const used = BANK_DATA.filter(it => it.status === 'used' || Boolean(it.used_at)).length;
-    const ready = total - used;
-    $('bankStats').innerHTML = `
-      <span class="badge">Total: ${total}</span>
-      <span class="badge" style="color:#6ee7b7;">Siap (1x): ${ready}</span>
-      <span class="badge" style="color:#fcd34d;">Sudah Dipakai: ${used}</span>
-    `;
-  }
-
-  function applyStoryToEditor(item) {
-    selectedStoryId = item.id;
-    $('storyIdInput').value = item.id;
-    $('titleInput').value = item.title;
-    $('storyText').value = (item.lines || []).join('\n');
-    if (item.voice) $('voiceSelect').value = item.voice;
-    if (item.rate) $('rateSelect').value = item.rate;
-    if (item.bg) $('bgSelect').value = item.bg;
-    if (item.bgm) $('bgmSelect').value = item.bgm;
-    updatePreview();
-  }
-
-  function renderBankChoices() {
-    updateBankStats();
-    const box = $('titleChoices');
-    box.innerHTML = '';
-    const durasi = $('durasiFilter').value;
-    const kw = $('topicInput').value.trim().toLowerCase();
-    const hideUsed = $('hideUsedToggle').checked;
-
-    const list = BANK_DATA.filter((it) => {
-      const isUsed = it.status === 'used' || Boolean(it.used_at);
-      if (hideUsed && isUsed) return false;
-      if (durasi !== 'all' && it.durasi_target !== durasi) return false;
-      if (kw) {
-        const hay = `${it.id} ${it.title} ${it.lokasi} ${it.twist}`.toLowerCase();
-        if (!hay.includes(kw)) return false;
-      }
-      return true;
-    });
-
-    if (!list.length) {
-      box.innerHTML = '<div class="sub">Tidak ada cerita yang cocok dengan filter.</div>';
-      return;
+    // Buat pasukan semut dengan fase langkah, kecepatan & gelombang jalur yang bervariasi
+    for (let i = 0; i < totalAnts; i++) {
+      ants.push({
+        angle: ((Math.PI * 2) / totalAnts) * i + (Math.random() - 0.5) * 0.12,
+        baseRadius: 206 + (Math.random() - 0.5) * 12,
+        wobbleFreq: 3 + Math.floor(Math.random() * 4),
+        wobblePhase: Math.random() * Math.PI * 2,
+        wobbleAmp: 4.5 + Math.random() * 4.5,
+        stepPhase: Math.random() * Math.PI * 2,
+        speedFactor: 0.92 + Math.random() * 0.18,
+        scale: 0.92 + Math.random() * 0.16
+      });
     }
 
-    list.forEach((item) => {
-      const isUsed = item.status === 'used' || Boolean(item.used_at);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'chip'
-        + (selectedStoryId === item.id ? ' selected' : '')
-        + (isUsed ? ' used' : '');
-      btn.textContent = isUsed
-        ? `✓ [${item.id}] ${item.title} (${item.used_at || 'used'})`
-        : `[${item.id}] ${item.title} • ${item.durasi_target}`;
-      btn.onclick = () => {
-        applyStoryToEditor(item);
-        renderBankChoices();
-        $('statusBox').textContent = isUsed
-          ? `Peringatan: ${item.id} sudah pernah dipakai (${item.used_at || 'used'}).`
-          : `Dipilih: [${item.id}] ${item.title} (${item.durasi_target}, ${item.jumlah_adegan} adegan).`;
+    function drawOrganicAnt(ant, prevX, prevY, x, y) {
+      const heading = Math.atan2(y - prevY, x - prevX);
+      const gait = Math.sin(ant.stepPhase);
+      const gaitOpp = Math.cos(ant.stepPhase);
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(heading);
+      ctx.scale(ant.scale, ant.scale);
+
+      ctx.shadowColor = 'rgba(255, 87, 34, 0.85)';
+      ctx.shadowBlur = 9;
+
+      // 6 Kaki berayun bergantian (tripod gait alami)
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2.1;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const legs = [
+        { bx: 3,  dir: 1,  swing: gait * 4.5,    reach: 13 }, // Depan kanan
+        { bx: 3,  dir: -1, swing: -gait * 4.5,   reach: 13 }, // Depan kiri
+        { bx: 0,  dir: 1,  swing: -gait * 4.0,   reach: 14 }, // Tengah kanan
+        { bx: 0,  dir: -1, swing: gait * 4.0,    reach: 14 }, // Tengah kiri
+        { bx: -3, dir: 1,  swing: gait * 4.8,    reach: 15 }, // Belakang kanan
+        { bx: -3, dir: -1, swing: -gait * 4.8,   reach: 15 }  // Belakang kiri
+      ];
+
+      legs.forEach(leg => {
+        const kneeX = leg.bx + leg.swing * 0.5;
+        const kneeY = leg.dir * (leg.reach * 0.65);
+        const footX = leg.bx + leg.swing - (leg.bx < 0 ? 4 : -2);
+        const footY = leg.dir * leg.reach;
+        ctx.beginPath();
+        ctx.moveTo(leg.bx, 0);
+        ctx.lineTo(kneeX, kneeY);
+        ctx.lineTo(footX, footY);
+        ctx.stroke();
+      });
+
+      // Antena bergerak halus
+      ctx.strokeStyle = '#ff7043';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(8, -1.5);
+      ctx.quadraticCurveTo(13, -5 + gaitOpp * 1.4, 16, -6.5 + gait * 1.6);
+      ctx.moveTo(8, 1.5);
+      ctx.quadraticCurveTo(13, 5 - gaitOpp * 1.4, 16, 6.5 - gait * 1.6);
+      ctx.stroke();
+
+      // Perut (Gaster) bergoyang tipis saat melangkah
+      const abdomenWag = gaitOpp * 0.08;
+      ctx.save();
+      ctx.translate(-5.5, 0);
+      ctx.rotate(abdomenWag);
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.ellipse(-4.5, 0, 6.2, 4.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 138, 101, 0.55)';
+      ctx.beginPath();
+      ctx.ellipse(-3.8, -1.1, 3.2, 1.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Pinggang (Petiole)
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.arc(-4.2, 0, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Dada (Thorax) ramping
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.ellipse(0.5, 0, 4.2, 2.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Kepala (Head)
+      ctx.fillStyle = '#ff5722';
+      ctx.beginPath();
+      ctx.ellipse(6.8, 0, 3.3, 2.9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function getAntPos(ant, angleOffset = 0) {
+      const a = ant.angle + angleOffset;
+      const r = ant.baseRadius + Math.sin(a * ant.wobbleFreq + ant.wobblePhase) * ant.wobbleAmp;
+      return {
+        x: cx + Math.cos(a) * r,
+        y: cy + Math.sin(a) * r
       };
-      box.appendChild(btn);
-    });
-  }
-
-  function pickRandomUnused() {
-    const durasi = $('durasiFilter').value;
-    const pool = BANK_DATA.filter(
-      it => it.status !== 'used' && !it.used_at && (durasi === 'all' || it.durasi_target === durasi)
-    );
-    if (!pool.length) {
-      $('statusBox').textContent = 'Semua cerita pada filter ini sudah terpakai.';
-      return;
-    }
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
-    applyStoryToEditor(chosen);
-    renderBankChoices();
-    $('statusBox').textContent = `Acak stok baru: [${chosen.id}] ${chosen.title} (${chosen.durasi_target}).`;
-  }
-
-  async function handleRecommend() {
-    if ($('ideMode').value === 'bank') {
-      renderBankChoices();
-      $('statusBox').textContent = 'Daftar bank cerita diperbarui sesuai filter/kata kunci.';
-      return;
     }
 
-    const apiKey = $('geminiKey').value.trim();
-    if (!apiKey) {
-      $('statusBox').textContent = 'Tempel Gemini API Key dulu di bagian Koneksi.';
-      return;
-    }
-    const kw = $('topicInput').value.trim() || 'horor misteri lokal';
-    const durasi = $('durasiFilter').value === '3 menit' ? '3 menit (16 baris adegan)' : '60 detik (7 baris adegan)';
-    $('statusBox').textContent = 'Meminta cerita baru ke Gemini...';
+    let lastTime = performance.now();
+    function animate(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
 
-    const prompt = `Buat 1 cerita horor misteri Indonesia unik tentang "${kw}" dengan durasi ${durasi}. Nama tokoh & tempat harus unik. Balas JSON murni: {"title":"...","lines":["..."]}`;
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-    });
-    const data = await res.json();
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    const match = raw.match(/\{[\s\S]*\}/);
-    if (!match) {
-      $('statusBox').textContent = 'Respons Gemini tidak sesuai format JSON.';
-      return;
-    }
-    const parsed = JSON.parse(match[0]);
-    selectedStoryId = 'gemini-' + Date.now().toString().slice(-5);
-    $('storyIdInput').value = selectedStoryId;
-    $('titleInput').value = parsed.title || 'Cerita Gemini';
-    $('storyText').value = Array.isArray(parsed.lines) ? parsed.lines.join('\n') : '';
-    $('statusBox').textContent = 'Skenario baru dari Gemini siap dicek.';
-  }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  async function saveScenarioAndNext() {
-    const text = $('storyText').value.trim();
-    if (!text) return ($('statusBox').textContent = 'Skenario masih kosong.');
-    try {
-      await ghContentsPut('naskah.txt', text, 'Update naskah.txt (Tahap 1)');
-
-      if ($('markUsedToggle').checked && selectedStoryId && BANK_DATA.length) {
-        const idx = BANK_DATA.findIndex(x => x.id === selectedStoryId);
-        if (idx !== -1) {
-          BANK_DATA[idx].status = 'used';
-          BANK_DATA[idx].used_at = new Date().toISOString().slice(0, 10);
-          BANK_DATA[idx].episode_note = $('episodeNoteInput').value.trim();
-          bankSha = await ghContentsPut(
-            'bank_cerita.json',
-            JSON.stringify(BANK_DATA, null, 2),
-            `Tandai ${selectedStoryId} sebagai used`,
-            bankSha
-          );
-          renderBankChoices();
+      // Gambar & pudarkan jejak feromon
+      for (let i = pheromones.length - 1; i >= 0; i--) {
+        const p = pheromones[i];
+        p.alpha -= dt * 0.45;
+        if (p.alpha <= 0) {
+          pheromones.splice(i, 1);
+          continue;
         }
+        ctx.fillStyle = `rgba(239, 68, 68, ${p.alpha * 0.35})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      $('statusBox').textContent = 'Naskah tersimpan. Lanjut ke Tahap 2 (Images & Suara).';
-      goStep(2);
-    } catch (e) {
-      $('statusBox').textContent = e.message;
+      const baseAngularSpeed = isTurbo ? 1.15 : 0.34;
+      const legSpeed = isTurbo ? 26 : 11;
+
+      ants.forEach(ant => {
+        const prev = getAntPos(ant, -0.015);
+        ant.angle += baseAngularSpeed * ant.speedFactor * dt;
+        ant.stepPhase += legSpeed * ant.speedFactor * dt;
+        const curr = getAntPos(ant, 0);
+
+        if (Math.random() < 0.25) {
+          pheromones.push({ x: curr.x, y: curr.y, alpha: 1 });
+        }
+
+        drawOrganicAnt(ant, prev.x, prev.y, curr.x, curr.y);
+      });
+
+      requestAnimationFrame(animate);
     }
-  }
 
-  async function saveAudioConfigAndNext() {
-    try {
-      const cfg = {
-        id: $('storyIdInput').value.trim() || 'manual',
-        title: $('titleInput').value.trim() || 'Cerita Misteri',
-        episode_note: $('episodeNoteInput').value.trim(),
-        voice: $('voiceSelect').value,
-        rate: $('rateSelect').value,
-        pitch: '-4Hz',
-        bg: $('bgSelect').value,
-        bgm: $('bgmSelect').value,
-        bgm_volume: 0.22,
-        video_preset: $('videoPreset').value
-      };
-      await ghContentsPut('config.json', JSON.stringify(cfg, null, 2), 'Update config.json (Tahap 2)');
-      $('statusBox').textContent = 'Konfigurasi suara & BGM tersimpan. Lanjut ke Tahap 3 (Render Video).';
-      goStep(3);
-    } catch (e) {
-      $('statusBox').textContent = e.message;
+    requestAnimationFrame(animate);
+
+    // Interaksi Ketuk Logo / Mode Turbo
+    const logoStage = document.getElementById('logoStage');
+    const turboBtn = document.getElementById('turboBtn');
+    const statusText = document.getElementById('statusText');
+    const pctText = document.getElementById('pctText');
+    const barFill = document.getElementById('barFill');
+
+    function toggleTurbo() {
+      isTurbo = !isTurbo;
+      if (isTurbo) {
+        turboBtn.textContent = '🔥 Turbo Aktif';
+        statusText.textContent = '🐜 Pasukan semut mode cepat...';
+        pctText.textContent = '92%';
+        barFill.style.width = '92%';
+      } else {
+        turboBtn.textContent = '⚡ Mode Turbo';
+        statusText.textContent = '🐜 Menyusun arsitektur GitHub Pages...';
+        pctText.textContent = '78%';
+        barFill.style.width = '78%';
+      }
     }
-  }
 
-  async function triggerWorkflow(kind) {
-    const owner = $('ghOwner').value.trim();
-    const repo = $('ghRepo').value.trim();
-    const token = $('ghToken').value.trim();
-    const wf = kind === 'images' ? $('wfImages').value.trim() : $('wfVideo').value.trim();
-    if (!owner || !repo || !token) {
-      $('statusBox').textContent = 'Isi Username, Repo, dan GitHub PAT dulu.';
-      return;
-    }
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/workflows/${wf}/dispatches`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ref: 'main' })
-    });
-    $('statusBox').textContent = res.ok
-      ? `Workflow ${wf} berhasil dipicu! Tunggu di tab Actions lalu muat hasil.`
-      : `Gagal memicu ${wf} (HTTP ${res.status}). Cek nama file workflow & izin PAT Actions.`;
-  }
-
-  async function loadScenesManifest() {
-    const grid = $('scenesGrid');
-    try {
-      const res = await fetch(`output/scenes/manifest.json?t=${Date.now()}`);
-      if (!res.ok) return (grid.innerHTML = '<div class="sub">Belum ada manifest gambar.</div>');
-      const items = await res.json();
-      grid.innerHTML = items.map(it => `
-        <div class="scene-card">
-          <img src="output/scenes/${it.file}?t=${Date.now()}" alt="Scene ${it.index}" />
-          <div>#${it.index}</div>
-        </div>
-      `).join('');
-    } catch (_) {
-      grid.innerHTML = '<div class="sub">Gagal memuat galeri.</div>';
-    }
-  }
-
-  function updatePreview() {
-    $('bgPreview').src = 'assets/bg/' + $('bgSelect').value;
-    $('bgmPlayer').src = 'assets/bgm/' + $('bgmSelect').value;
-  }
-
-  function refreshVideo() {
-    const url = `output/latest.mp4?t=${Date.now()}`;
-    $('videoPlayer').src = url;
-    $('videoPlayer').load();
-    $('downloadBtn').href = url;
-    $('statusBox').textContent = 'Player video diperbarui (' + new Date().toLocaleTimeString() + ').';
-  }
-
-  loadLocal();
-  updatePreview();
-  loadBankJson();
-  loadScenesManifest();
-</script>
+    logoStage.addEventListener('click', toggleTurbo);
+    turboBtn.addEventListener('click', toggleTurbo);
+  </script>
 </body>
 </html>
