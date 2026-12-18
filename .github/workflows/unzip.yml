@@ -13,34 +13,32 @@ jobs:
 
     steps:
       - name: Checkout repository
-  uses: actions/checkout@v4
-  with:
-    token: ${{ secrets.GH_PAT }}
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_PAT }}
 
       - name: Extract ZIP
+        shell: bash
         run: |
           ZIP_FILE="konten-auto-github-siap-upload.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
-            echo "File ZIP tidak ditemukan: $ZIP_FILE"
+            echo "File ZIP tidak ditemukan!"
             exit 1
           fi
 
           mkdir -p extracted
-
           unzip -o "$ZIP_FILE" -d extracted
 
-          echo "Isi ZIP berhasil diekstrak:"
-          find extracted -maxdepth 4 -type f
-
-      - name: Copy project to repository root
+      - name: Copy project files
+        shell: bash
         run: |
           cp -a extracted/. .
-
           rm -rf extracted
           rm -f konten-auto-github-siap-upload.zip
 
       - name: Commit extracted files
+        shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
