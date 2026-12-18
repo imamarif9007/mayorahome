@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Studio Video Misteri Otomatis</title>
+  <title>Studio Cerita Misteri — 3 Tahap</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -13,57 +13,77 @@
       --muted: #8b98b0;
       --accent: #e11d48;
       --ok: #10b981;
+      --info: #3b82f6;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
-    .wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
     h1 { font-size: 1.2rem; margin: 0 0 4px; }
     h2 { font-size: 1rem; margin: 0 0 10px; color: #f8fafc; }
-    p.sub { margin: 0; font-size: 0.85rem; color: var(--muted); }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 5px; }
+    p.sub { margin: 0; font-size: 0.84rem; color: var(--muted); }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 5px; }
     input, select, textarea {
       width: 100%; background: #0d1118; color: var(--text);
       border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
-    textarea { min-height: 165px; line-height: 1.5; resize: vertical; }
+    textarea { min-height: 150px; line-height: 1.5; resize: vertical; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+    @media (max-width: 540px) { .row { grid-template-columns: 1fr; } }
+    .stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .step-btn {
+      padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0d1118; color: var(--muted); font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    }
+    .step-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     button, .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      width: 100%; padding: 12px; border: none; border-radius: 10px;
-      font-weight: 600; font-size: 0.92rem; cursor: pointer; text-decoration: none;
-      margin-top: 10px; color: #fff; background: var(--accent);
+      width: 100%; padding: 11px; border: none; border-radius: 10px;
+      font-weight: 600; font-size: 0.9rem; cursor: pointer; text-decoration: none;
+      margin-top: 9px; color: #fff; background: var(--accent);
     }
     button.sec, .btn.sec { background: #1e293b; border: 1px solid var(--border); }
+    button.info { background: var(--info); }
     button.ok, .btn.ok { background: var(--ok); color: #052e16; }
+    .choices { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .chip {
+      padding: 7px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: #0d1118; color: var(--text); font-size: 0.8rem; cursor: pointer;
+    }
+    .chip.selected { border-color: var(--ok); background: #064e3b; color: #d1fae5; }
     .status {
       margin-top: 10px; padding: 10px 12px; border-radius: 10px;
       background: #0d1118; border: 1px solid var(--border);
-      font-size: 0.84rem; color: #cbd5e1; white-space: pre-line;
+      font-size: 0.83rem; color: #cbd5e1; white-space: pre-line;
     }
-    .preview-box { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
-    .preview-box img { width: 54px; height: 96px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
-    .scenes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
+    .scenes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; margin-top: 10px; }
     .scene-card { background: #0d1118; border: 1px solid var(--border); border-radius: 10px; padding: 6px; font-size: 0.74rem; color: var(--muted); }
     .scene-card img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 7px; margin-bottom: 5px; display: block; }
+    .preview-box { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+    .preview-box img { width: 52px; height: 92px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
     video { width: 100%; max-height: 460px; border-radius: 12px; background: #000; border: 1px solid var(--border); }
-    .badge { display: inline-block; font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; background: #1f2937; color: #93c5fd; }
-    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.84rem; color: var(--muted); }
-    .check-row input { width: auto; margin: 0; }
+    .badge { display: inline-block; font-size: 0.75rem; padding: 3px 9px; border-radius: 999px; background: #1f2937; color: #93c5fd; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
 <div class="wrap">
   <div class="card">
-    <span class="badge">mayorahome.web.id/cerita</span>
-    <h1 style="margin-top:6px;">Studio Video Misteri Otomatis</h1>
-    <p class="sub">Cerita &rarr; <code>cerita/naskah.txt</code> &rarr; gambar per adegan masuk GitHub (<code>output/scenes/</code>) &rarr; render video <code>latest.mp4</code>.</p>
+    <span class="badge">mayorahome.web.id/cerita • 3 Tahap Terpisah</span>
+    <h1 style="margin-top:6px;">Studio Cerita Misteri</h1>
+    <p class="sub">1. Skenario &rarr; 2. Images &amp; Suara (workflow terpisah) &rarr; 3. Render Video (workflow terpisah).</p>
+
+    <div class="stepper" style="margin-top:12px;">
+      <button type="button" class="step-btn active" data-step="1" onclick="goStep(1)">1. Skenario</button>
+      <button type="button" class="step-btn" data-step="2" onclick="goStep(2)">2. Images &amp; Suara</button>
+      <button type="button" class="step-btn" data-step="3" onclick="goStep(3)">3. Render Video</button>
+    </div>
   </div>
 
-  <div class="card">
-    <h2>1. Koneksi Repositori GitHub</h2>
+  <!-- KONEKSI (Bisa dilipat agar fokus ke tahap aktif) -->
+  <details class="card">
+    <summary style="cursor:pointer;font-weight:600;font-size:0.95rem;">Koneksi GitHub &amp; Gemini API Key (Disimpan Lokal di HP)</summary>
     <div class="row">
       <div>
         <label>Username GitHub</label>
@@ -74,290 +94,363 @@
         <input id="ghRepo" placeholder="mayorahome" />
       </div>
     </div>
-    <label>GitHub Personal Access Token (Fine-grained: Contents Read &amp; Write)</label>
+    <label>GitHub PAT (Contents Read &amp; Write + Actions Read &amp; Write)</label>
     <input id="ghToken" type="password" placeholder="github_pat_..." />
-    <button class="sec" onclick="saveCreds()">Simpan Koneksi &amp; Muat Data Terbaru</button>
-  </div>
-
-  <div class="card">
-    <h2>2. Tulis Cerita &amp; Pilih Suasana</h2>
-    <label>Judul Episode (Catatan)</label>
-    <input id="titleInput" value="Loket Terakhir di Jalur Selatan" />
-
-    <div class="card" style="margin-top:10px;background:#0f141e;">
-      <h2 style="margin-bottom:6px;">Rekomendasi &amp; Peracik Naskah Cepat</h2>
-      <div class="row">
-        <div>
-          <label>Kriteria Lokasi</label>
-          <select id="critLoc">
-            <option value="stasiun">Stasiun &amp; Rel Tua</option>
-            <option value="rumah">Rumah &amp; Gang Hujan</option>
-            <option value="hutan">Hutan / Kebun Malam</option>
-            <option value="lorong">Lorong &amp; Cermin</option>
-          </select>
-        </div>
-        <div>
-          <label>Kriteria Twist</label>
-          <select id="critTwist">
-            <option value="barang">Barang Masa Lalu</option>
-            <option value="peniru">Sosok Peniru</option>
-            <option value="waktu">Waktu Terhenti</option>
-          </select>
-        </div>
+    <label>Gemini API Key (Opsional — ditempel di sini, tidak masuk kode)</label>
+    <input id="geminiKey" type="password" placeholder="AIza..." />
+    <div class="row">
+      <div>
+        <label>Workflow Generate Images</label>
+        <input id="wfImages" value="generate-images.yml" />
       </div>
-      <div class="row">
-        <button type="button" class="sec" onclick="generateByCriteria()">Buat Naskah Sesuai Kriteria</button>
-        <button type="button" class="sec" onclick="cyclePreset()">Pilih Rekomendasi Acak</button>
+      <div>
+        <label>Workflow Render Video</label>
+        <input id="wfVideo" value="render-video.yml" />
       </div>
-      <label class="check-row">
-        <input type="checkbox" id="autoVoiceToggle" checked />
-        Ikut ganti suara narator &amp; kecepatan otomatis saat cerita diganti
-      </label>
-      <div id="presetChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
     </div>
+    <button type="button" class="sec" onclick="saveConfig()">Simpan Kunci Lokal</button>
+  </details>
+
+  <!-- TAHAP 1: SKENARIO -->
+  <section id="step-1" class="card">
+    <h2>Tahap 1 — Tentukan Cerita &amp; Alur Skenario</h2>
 
     <div class="row">
       <div>
-        <label>Fallback Background Visual (5 Pilihan)</label>
-        <select id="bgSelect" onchange="updatePreview()">
-          <option value="01_stasiun_malam.jpg">01 - Stasiun Malam &amp; Rel</option>
-          <option value="02_hujan_deras.jpg">02 - Jalanan Hujan Deras</option>
-          <option value="03_hutan_kabut.jpg">03 - Hutan Bambu Berkabut</option>
-          <option value="04_lorong_gelap.jpg">04 - Lorong Gelap Merah</option>
-          <option value="05_jam_tengah_malam.jpg">05 - Jam Tengah Malam</option>
+        <label>Sumber Ide / Judul</label>
+        <select id="ideMode" onchange="toggleIdeMode()">
+          <option value="bank">Bank Judul (Bisa Diedit, Tanpa API)</option>
+          <option value="gemini">Gemini AI (Tempel API Key di Atas)</option>
         </select>
       </div>
       <div>
-        <label>Suara Latar / BGM (5 Pilihan)</label>
-        <select id="bgmSelect" onchange="updatePreview()">
-          <option value="01_hujan_malam.wav">01 - Hujan Malam &amp; Drone</option>
-          <option value="02_detak_jam_tegang.wav">02 - Detak Jam Mencekam</option>
-          <option value="03_drone_stasiun.wav">03 - Gemuruh Stasiun Sepi</option>
-          <option value="04_kabut_angin.wav">04 - Angin Kabut &amp; Hujan</option>
-          <option value="05_ketegangan_akhir.wav">05 - Ketegangan Klimaks</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="preview-box">
-      <img id="bgPreview" src="assets/bg/01_stasiun_malam.jpg" alt="Preview BG" />
-      <div style="flex:1;">
-        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px;">Test Audio BGM:</div>
-        <audio id="bgmPlayer" controls style="width:100%;height:34px;" src="assets/bgm/01_hujan_malam.wav"></audio>
+        <label>Kata Kunci Cerita (Opsional)</label>
+        <input id="topicInput" placeholder="misal: bus malam, kos lama, cermin..." />
       </div>
     </div>
 
     <div class="row">
+      <button type="button" class="info" onclick="getTitleRecommendations()">Rekomendasi Judul</button>
+      <button type="button" class="sec" onclick="instantBankPick()">Rekomendasi Langsung (Tanpa Ketik)</button>
+    </div>
+
+    <div id="titleChoices" class="choices"></div>
+
+    <div id="bankEditorBox" style="margin-top:10px;">
+      <label>Kelola Bank Judul Sendiri (1 baris = 1 judul, tersimpan di HP)</label>
+      <textarea id="bankTitlesArea" style="min-height:85px;"></textarea>
+      <button type="button" class="sec" onclick="saveBankTitles()">Simpan Bank Judul</button>
+    </div>
+
+    <label>Judul Terpilih</label>
+    <input id="titleInput" placeholder="Pilih salah satu judul di atas..." />
+
+    <label>Naskah Skenario (1 baris = 1 adegan)</label>
+    <textarea id="storyText" placeholder="Klik Rekomendasi Judul atau tulis skenario..."></textarea>
+
+    <button type="button" onclick="saveScenarioAndNext()">Cocok &rarr; Simpan Naskah &amp; Lanjut ke Images</button>
+  </section>
+
+  <!-- TAHAP 2: IMAGES & SUARA -->
+  <section id="step-2" class="card" hidden>
+    <h2>Tahap 2 — Create Images &amp; Cek Suara</h2>
+    <p class="sub">Gambar di-generate ke GitHub lewat workflow terpisah dulu, baru cek galeri &amp; suara sebelum ke video.</p>
+
+    <div class="row">
       <div>
-        <label>Suara Narator (edge-tts)</label>
+        <label>Suara Narator</label>
         <select id="voiceSelect">
-          <option value="id-ID-ArdiNeural">Pria Berat - Ardi (Rekomendasi)</option>
-          <option value="id-ID-GadisNeural">Wanita - Gadis</option>
+          <option value="id-ID-ArdiNeural">Ardi (Pria Berat)</option>
+          <option value="id-ID-GadisNeural">Gadis (Wanita)</option>
         </select>
       </div>
       <div>
         <label>Kecepatan Bicara</label>
         <select id="rateSelect">
-          <option value="-10%">Sedikit Lambat (-10%)</option>
-          <option value="-15%">Lambat Mencekam (-15%)</option>
-          <option value="+0%">Normal (0%)</option>
+          <option value="-10%">-10% (Misteri Standar)</option>
+          <option value="-15%">-15% (Lambat Mencekam)</option>
+          <option value="+0%">0% (Normal)</option>
         </select>
       </div>
     </div>
 
-    <label>Naskah Cerita Misteri (1 baris = 1 gambar adegan)</label>
-    <textarea id="storyText" placeholder="Tempel atau tulis cerita misteri di sini..."></textarea>
-
-    <button onclick="publishAndRender()">Update naskah.txt &amp; Mulai Render Video</button>
-    <div id="statusBox" class="status">Status: Siap. Isi koneksi GitHub di atas lalu klik Simpan.</div>
-  </div>
-
-  <div class="card">
-    <h2>3. Gambar Adegan di GitHub (Tahap 1)</h2>
-    <p class="sub">Cek hasil gambar yang sudah masuk ke <code>output/scenes/</code> sebelum atau sesudah video jadi.</p>
-    <button type="button" class="sec" onclick="loadScenesManifest()">Muat Galeri Gambar Adegan</button>
-    <div id="scenesGrid" class="scenes-grid"></div>
-  </div>
-
-  <div class="card">
-    <h2>4. Hasil Video Siap Unduh (Tahap 2)</h2>
-    <p class="sub" style="margin-bottom:10px;">Setelah status GitHub Actions selesai (~2-3 menit), klik Segarkan Video di bawah.</p>
-    <video id="videoPlayer" controls playsinline preload="metadata" src="output/latest.mp4"></video>
     <div class="row">
-      <button class="sec" onclick="refreshVideo()">Segarkan Video Terbaru</button>
+      <div>
+        <label>Fallback Background</label>
+        <select id="bgSelect" onchange="updatePreview()">
+          <option value="01_stasiun_malam.jpg">01 - Stasiun Malam</option>
+          <option value="02_hujan_deras.jpg">02 - Hujan Deras</option>
+          <option value="03_hutan_kabut.jpg">03 - Hutan Kabut</option>
+          <option value="04_lorong_gelap.jpg">04 - Lorong Gelap</option>
+          <option value="05_jam_tengah_malam.jpg">05 - Jam Malam</option>
+        </select>
+      </div>
+      <div>
+        <label>BGM Suasana</label>
+        <select id="bgmSelect" onchange="updatePreview()">
+          <option value="01_hujan_malam.wav">01 - Hujan Malam</option>
+          <option value="02_detak_jam_tegang.wav">02 - Detak Jam</option>
+          <option value="03_drone_stasiun.wav">03 - Drone Stasiun</option>
+          <option value="04_kabut_angin.wav">04 - Kabut Angin</option>
+          <option value="05_ketegangan_akhir.wav">05 - Ketegangan</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="preview-box">
+      <img id="bgPreview" src="assets/bg/01_stasiun_malam.jpg" alt="BG" />
+      <audio id="bgmPlayer" controls style="flex:1;height:34px;" src="assets/bgm/01_hujan_malam.wav"></audio>
+    </div>
+
+    <div class="row">
+      <button type="button" class="info" onclick="triggerWorkflow('images')">1. Generate Images (Workflow Terpisah)</button>
+      <button type="button" class="sec" onclick="loadScenesManifest()">2. Muat Galeri Gambar</button>
+    </div>
+
+    <div id="scenesGrid" class="scenes-grid"></div>
+
+    <button type="button" onclick="saveAudioConfigAndNext()">Gambar &amp; Suara Cocok &rarr; Lanjut Render Video</button>
+  </section>
+
+  <!-- TAHAP 3: RENDER VIDEO -->
+  <section id="step-3" class="card" hidden>
+    <h2>Tahap 3 — Render Video (Patokan Terkunci)</h2>
+    <span class="badge">Patokan: 9:16 • Zoom Halus • Subtitle Bawah • BGM 0.22</span>
+
+    <label>Varian Gerak Video (Sesuai Patokan)</label>
+    <select id="videoPreset">
+      <option value="zoom_subtle">Zoom In Pelan (Default)</option>
+      <option value="pan_slow">Pan &amp; Zoom Dramatis</option>
+    </select>
+
+    <div class="row">
+      <button type="button" onclick="triggerWorkflow('video')">Mulai Render Video (Workflow Terpisah)</button>
+      <button type="button" class="sec" onclick="refreshVideo()">Segarkan Video</button>
+    </div>
+
+    <div style="margin-top:10px;">
+      <video id="videoPlayer" controls playsinline preload="metadata" src="output/latest.mp4"></video>
       <a id="downloadBtn" class="btn ok" href="output/latest.mp4" download="video-misteri.mp4">Unduh Video (.MP4)</a>
     </div>
-  </div>
+  </section>
+
+  <div id="statusBox" class="status">Status: Siap di Tahap 1.</div>
 </div>
 
 <script>
   const BASE_DIR = 'cerita';
   const $ = (id) => document.getElementById(id);
 
-  const STORY_PRESETS = [
-    {
-      title: 'Loket Terakhir di Jalur Selatan',
-      bg: '01_stasiun_malam.jpg',
-      bgm: '03_drone_stasiun.wav',
-      voice: 'id-ID-ArdiNeural',
-      rate: '-10%',
-      text: [
-        'Jam dinding di ruang tunggu stasiun kecil itu berhenti di pukul 01.10 WIB, padahal detiknya masih berbunyi.',
-        'Seorang penjaga loket tua mengetuk kaca kecilnya sambil menyodorkan karcis kertas berwarna kuning pucat.',
-        'Tidak ada penumpang di peron, hanya kabut tebal yang merayap dari arah rel kosong.',
-        'Ia berbisik bahwa kereta itu hanya mengangkut barang yang tertinggal di rumah.',
-        'Saat menoleh ke tas punggung di pundaknya, resletingnya terbuka dan di dalamnya ada kunci kamar milik ayahnya yang sudah wafat lima tahun lalu.'
-      ].join('\n')
-    },
-    {
-      title: 'Panggilan dari Rumah Nomor 14',
-      bg: '02_hujan_deras.jpg',
-      bgm: '01_hujan_malam.wav',
-      voice: 'id-ID-GadisNeural',
-      rate: '-10%',
-      text: [
-        'Hujan deras mengguyur gang sempit saat ponsel di saku bergetar dengan nama Ibu.',
-        'Suara di seberang terdengar terputus, meminta pintu depan tidak dibuka siapa pun setelah azan Isya.',
-        'Padahal lima menit lalu, Ibu baru saja mengirim foto sedang duduk di ruang tamu sambil minum teh hangat.',
-        'Langkah kaki berat terdengar berhenti tepat di depan pagar besi yang berkarat.',
-        'Pesan terakhir masuk ke layar: jangan menoleh ke jendela, karena yang mengetuk memakai wajahku.'
-      ].join('\n')
-    },
-    {
-      title: 'Bisikan di Kebun Bambu',
-      bg: '03_hutan_kabut.jpg',
-      bgm: '04_kabut_angin.wav',
-      voice: 'id-ID-ArdiNeural',
-      rate: '-15%',
-      text: [
-        'Jalan pintas melewati rumpun bambu selalu dipilih warga karena memangkas waktu setengah jam.',
-        'Malam itu angin tidak menggoyangkan daunnya, melainkan menggesekkan batang-batangnya seperti suara orang menahan tawa.',
-        'Senter di tangan mulai meredup tepat saat sebuah bayangan berdiri di tikungan sempit.',
-        'Bayangan itu memanggil nama kecilnya dengan logat yang persis sama seperti tetangga sebelah.',
-        'Begitu sampai di ujung jalan dan menyalakan lampu motor, ia sadar rumah tetangga itu sudah kosong sejak bulan lalu.'
-      ].join('\n')
-    },
-    {
-      title: 'Catatan di Balik Cermin Lorong',
-      bg: '04_lorong_gelap.jpg',
-      bgm: '02_detak_jam_tegang.wav',
-      voice: 'id-ID-GadisNeural',
-      rate: '-15%',
-      text: [
-        'Lampu darurat di lorong lantai tiga menyala merah redup setelah semua orang pulang.',
-        'Di ujung koridor, cermin panjang yang biasanya berdebu tampak bersih seperti baru dilap.',
-        'Tulisan tipis berembun muncul di permukaan kaca: jangan matikan sentermu.',
-        'Ia melangkah mundur perlahan, sementara pantulannya di cermin tetap berdiri tegak menatap ke depan.',
-        'Ketika pintu lift akhirnya terbuka, tombol lantai satu sudah menyala—padahal tidak ada siapa pun di dalam.'
-      ].join('\n')
-    }
+  const DEFAULT_BANK = [
+    'Loket Terakhir di Jalur Selatan',
+    'Panggilan dari Rumah Nomor 14',
+    'Bisikan di Kebun Bambu',
+    'Catatan di Balik Cermin Lorong',
+    'Kursi Kosong di Baris Belakang',
+    'Lampu Teras yang Tidak Pernah Mati'
   ];
 
-  let presetIdx = 0;
-
-  function applyAudioSettings(voice, rate) {
-    if (!$('autoVoiceToggle')?.checked) return;
-    if (voice) $('voiceSelect').value = voice;
-    if (rate) $('rateSelect').value = rate;
+  function goStep(n) {
+    [1, 2, 3].forEach((i) => {
+      $(`step-${i}`).hidden = i !== n;
+      document.querySelector(`.step-btn[data-step="${i}"]`).classList.toggle('active', i === n);
+    });
   }
 
-  function applyPreset(item) {
-    $('titleInput').value = item.title;
-    $('bgSelect').value = item.bg;
-    $('bgmSelect').value = item.bgm;
-    applyAudioSettings(item.voice, item.rate);
-    $('storyText').value = item.text;
-    updatePreview();
-    $('statusBox').textContent =
-      `Preset "${item.title}" masuk ke editor ` +
-      `(${$('autoVoiceToggle').checked ? 'BG, BGM & suara otomatis' : 'BG & BGM saja, suara dikunci'}).`;
+  function toggleIdeMode() {
+    $('bankEditorBox').hidden = $('ideMode').value !== 'bank';
   }
 
-  function renderPresetChips() {
-    const box = $('presetChips');
-    if (!box) return;
+  function loadLocal() {
+    $('ghOwner').value = localStorage.getItem('ghOwner') || 'imamarif9007';
+    $('ghRepo').value = localStorage.getItem('ghRepo') || 'mayorahome';
+    $('ghToken').value = localStorage.getItem('ghToken') || '';
+    $('geminiKey').value = localStorage.getItem('geminiKey') || '';
+    $('wfImages').value = localStorage.getItem('wfImages') || 'generate-images.yml';
+    $('wfVideo').value = localStorage.getItem('wfVideo') || 'render-video.yml';
+
+    const savedBank = JSON.parse(localStorage.getItem('bankTitles') || 'null') || DEFAULT_BANK;
+    $('bankTitlesArea').value = savedBank.join('\n');
+    toggleIdeMode();
+  }
+
+  function saveConfig() {
+    localStorage.setItem('ghOwner', $('ghOwner').value.trim());
+    localStorage.setItem('ghRepo', $('ghRepo').value.trim());
+    localStorage.setItem('ghToken', $('ghToken').value.trim());
+    localStorage.setItem('geminiKey', $('geminiKey').value.trim());
+    localStorage.setItem('wfImages', $('wfImages').value.trim() || 'generate-images.yml');
+    localStorage.setItem('wfVideo', $('wfVideo').value.trim() || 'render-video.yml');
+    $('statusBox').textContent = 'Kunci & nama workflow tersimpan di browser HP.';
+  }
+
+  function saveBankTitles() {
+    const list = $('bankTitlesArea').value.split('\n').map(s => s.trim()).filter(Boolean);
+    localStorage.setItem('bankTitles', JSON.stringify(list.length ? list : DEFAULT_BANK));
+    renderTitleChips(list.length ? list : DEFAULT_BANK);
+    $('statusBox').textContent = 'Bank judul diperbarui.';
+  }
+
+  function renderTitleChips(titles) {
+    const box = $('titleChoices');
     box.innerHTML = '';
-    STORY_PRESETS.forEach((p, i) => {
+    titles.forEach((title) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'sec';
-      btn.style.cssText = 'width:auto;margin-top:0;padding:7px 10px;font-size:0.78rem;';
-      btn.textContent = `${i + 1}. ${p.title}`;
-      btn.onclick = () => { presetIdx = i; applyPreset(p); };
+      btn.className = 'chip';
+      btn.textContent = title;
+      btn.onclick = () => {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+        btn.classList.add('selected');
+        $('titleInput').value = title;
+        buildDraftFromTitle(title);
+      };
       box.appendChild(btn);
     });
   }
 
-  function cyclePreset() {
-    presetIdx = (presetIdx + 1) % STORY_PRESETS.length;
-    applyPreset(STORY_PRESETS[presetIdx]);
+  function buildDraftFromTitle(title) {
+    const kw = $('topicInput').value.trim() || title;
+    $('storyText').value = [
+      `Malam itu ${kw} terasa berbeda dari biasanya; "${title}" mulai menghantui pikiran.`,
+      'Langkah kaki pelan terdengar di ujung jalan yang sunyi tanpa bayangan jelas.',
+      'Sebuah pesan atau tanda kecil muncul tepat saat jam menunjukkan tengah malam.',
+      'Saat menoleh ke belakang, kebenaran di balik peristiwa itu baru benar-benar terbuka.'
+    ].join('\n');
   }
 
-  function generateByCriteria() {
-    const loc = $('critLoc').value;
-    const twist = $('critTwist').value;
-    const locMap = {
-      stasiun: {
-        bg: '01_stasiun_malam.jpg', bgm: '03_drone_stasiun.wav',
-        voice: 'id-ID-ArdiNeural', rate: '-10%',
-        a: 'Lampu peron berkedip pelan di tengah kabut malam.',
-        b: 'Papan jadwal menampilkan kereta yang sudah lama dihapus.'
-      },
-      rumah: {
-        bg: '02_hujan_deras.jpg', bgm: '01_hujan_malam.wav',
-        voice: 'id-ID-GadisNeural', rate: '-10%',
-        a: 'Air hujan menetes deras di teras rumah yang lampunya mati.',
-        b: 'Ketukan tiga kali terdengar dari balik pintu kayu.'
-      },
-      hutan: {
-        bg: '03_hutan_kabut.jpg', bgm: '04_kabut_angin.wav',
-        voice: 'id-ID-ArdiNeural', rate: '-15%',
-        a: 'Kabut tebal menutupi jalan setapak di balik pepohonan.',
-        b: 'Suara langkah kaki mengikuti tepat dua meter di belakang.'
-      },
-      lorong: {
-        bg: '04_lorong_gelap.jpg', bgm: '02_detak_jam_tegang.wav',
-        voice: 'id-ID-GadisNeural', rate: '-15%',
-        a: 'Lorong panjang terasa lebih jauh dari biasanya saat malam.',
-        b: 'Bayangan di dinding tidak ikut berhenti saat langkah dihentikan.'
-      }
-    };
-    const twistMap = {
-      barang: 'Di saku jaketnya ada struk parkir dari tanggal yang sama tahun lalu.',
-      peniru: 'Suara yang memanggil dari balik gelap terdengar persis seperti suaranya sendiri.',
-      waktu:  'Jam tangan digitalnya meloncat mundur sepuluh menit setiap kali ia menoleh.'
-    };
-    const chosen = locMap[loc];
-    $('bgSelect').value = chosen.bg;
-    $('bgmSelect').value = chosen.bgm;
-    applyAudioSettings(chosen.voice, chosen.rate);
-    $('titleInput').value = `Misteri ${loc.toUpperCase()} - ${twist.toUpperCase()}`;
-    $('storyText').value = [chosen.a, chosen.b, twistMap[twist]].join('\n');
-    updatePreview();
-    $('statusBox').textContent = 'Naskah, BG, BGM, dan suara sesuai kriteria sudah disiapkan.';
+  async function getTitleRecommendations() {
+    const kw = $('topicInput').value.trim() || 'misteri malam';
+    if ($('ideMode').value === 'bank') {
+      const bank = JSON.parse(localStorage.getItem('bankTitles') || 'null') || DEFAULT_BANK;
+      const filtered = bank.filter(t => t.toLowerCase().includes(kw.toLowerCase()));
+      const picks = (filtered.length ? filtered : bank).map(t => filtered.length ? t : `${t} (${kw})`);
+      renderTitleChips(picks.slice(0, 5));
+      $('statusBox').textContent = 'Rekomendasi dari Bank Judul siap dipilih.';
+      return;
+    }
+
+    const apiKey = $('geminiKey').value.trim();
+    if (!apiKey) {
+      $('statusBox').textContent = 'Tempel Gemini API Key dulu di bagian Koneksi, atau ganti ke Mode Bank Judul.';
+      return;
+    }
+
+    $('statusBox').textContent = 'Meminta rekomendasi judul & skenario ke Gemini...';
+    const prompt = `Buat 4 judul cerita misteri pendek berbahasa Indonesia berdasarkan topik "${kw}" dan 1 skenario 4 baris (1 baris = 1 adegan) untuk judul pertama. Balas JSON murni: {"titles":["..."],"draft":["...","...","...","..."]}`;
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    });
+    const data = await res.json();
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const match = raw.match(/\{[\s\S]*\}/);
+    if (!match) {
+      $('statusBox').textContent = 'Respons Gemini tidak sesuai format JSON.';
+      return;
+    }
+    const parsed = JSON.parse(match[0]);
+    renderTitleChips(parsed.titles || []);
+    if (parsed.titles?.[0]) $('titleInput').value = parsed.titles[0];
+    if (Array.isArray(parsed.draft)) $('storyText').value = parsed.draft.join('\n');
+    $('statusBox').textContent = 'Judul & skenario dari Gemini siap dicek.';
   }
 
-  function autoDetectRepo() {
-    const host = window.location.hostname;
-    if (host.endsWith('.github.io')) {
-      if (!$('ghOwner').value) $('ghOwner').value = host.replace('.github.io', '');
-      if (!$('ghRepo').value) $('ghRepo').value = 'mayorahome';
+  function instantBankPick() {
+    const bank = JSON.parse(localStorage.getItem('bankTitles') || 'null') || DEFAULT_BANK;
+    renderTitleChips(bank);
+    const chosen = bank[Math.floor(Math.random() * bank.length)];
+    $('titleInput').value = chosen;
+    buildDraftFromTitle(chosen);
+    $('statusBox').textContent = `Rekomendasi langsung: "${chosen}".`;
+  }
+
+  function utf8ToB64(str) { return btoa(unescape(encodeURIComponent(str))); }
+
+  async function ghContentsPut(path, contentStr, message) {
+    const owner = $('ghOwner').value.trim();
+    const repo = $('ghRepo').value.trim();
+    const token = $('ghToken').value.trim();
+    if (!owner || !repo || !token) throw new Error('Isi Username, Repo, dan GitHub PAT dulu.');
+    const url = `https://api.github.com/repos/${owner}/${repo}/contents/${BASE_DIR}/${path}`;
+    let sha;
+    const head = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+    if (head.ok) sha = (await head.json()).sha;
+    const res = await fetch(url, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, content: utf8ToB64(contentStr), sha })
+    });
+    if (!res.ok) throw new Error(`Gagal simpan ${path} (HTTP ${res.status})`);
+  }
+
+  async function saveScenarioAndNext() {
+    const text = $('storyText').value.trim();
+    if (!text) return ($('statusBox').textContent = 'Skenario masih kosong.');
+    try {
+      await ghContentsPut('naskah.txt', text, 'Update naskah.txt (Tahap 1)');
+      $('statusBox').textContent = 'Naskah tersimpan. Lanjut ke Tahap 2 (Images & Suara).';
+      goStep(2);
+    } catch (e) {
+      $('statusBox').textContent = e.message;
     }
   }
 
-  function loadSaved() {
-    $('ghOwner').value = localStorage.getItem('ghOwner') || 'imamarif9007';
-    $('ghRepo').value = localStorage.getItem('ghRepo') || 'mayorahome';
-    $('ghToken').value = localStorage.getItem('ghToken') || '';
-    autoDetectRepo();
+  async function saveAudioConfigAndNext() {
+    try {
+      const cfg = {
+        title: $('titleInput').value.trim() || 'Cerita Misteri',
+        voice: $('voiceSelect').value,
+        rate: $('rateSelect').value,
+        pitch: '-4Hz',
+        bg: $('bgSelect').value,
+        bgm: $('bgmSelect').value,
+        bgm_volume: 0.22,
+        video_preset: $('videoPreset').value
+      };
+      await ghContentsPut('config.json', JSON.stringify(cfg, null, 2), 'Update config.json (Tahap 2)');
+      $('statusBox').textContent = 'Konfigurasi suara & BGM tersimpan. Lanjut ke Tahap 3 (Render Video).';
+      goStep(3);
+    } catch (e) {
+      $('statusBox').textContent = e.message;
+    }
   }
 
-  function saveCreds() {
-    localStorage.setItem('ghOwner', $('ghOwner').value.trim());
-    localStorage.setItem('ghRepo', $('ghRepo').value.trim());
-    localStorage.setItem('ghToken', $('ghToken').value.trim());
-    loadCurrentFiles();
-    loadScenesManifest();
+  async function triggerWorkflow(kind) {
+    const owner = $('ghOwner').value.trim();
+    const repo = $('ghRepo').value.trim();
+    const token = $('ghToken').value.trim();
+    const wf = kind === 'images' ? $('wfImages').value.trim() : $('wfVideo').value.trim();
+    if (!owner || !repo || !token) {
+      $('statusBox').textContent = 'Isi Username, Repo, dan GitHub PAT dulu.';
+      return;
+    }
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/workflows/${wf}/dispatches`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref: 'main' })
+    });
+    $('statusBox').textContent = res.ok
+      ? `Workflow ${wf} berhasil dipicu! Tunggu di tab Actions lalu muat hasil.`
+      : `Gagal memicu ${wf} (HTTP ${res.status}). Cek nama file workflow & izin PAT Actions.`;
+  }
+
+  async function loadScenesManifest() {
+    const grid = $('scenesGrid');
+    try {
+      const res = await fetch(`output/scenes/manifest.json?t=${Date.now()}`);
+      if (!res.ok) return (grid.innerHTML = '<div class="sub">Belum ada manifest gambar.</div>');
+      const items = await res.json();
+      grid.innerHTML = items.map(it => `
+        <div class="scene-card">
+          <img src="output/scenes/${it.file}?t=${Date.now()}" alt="Scene ${it.index}" />
+          <div>#${it.index}</div>
+        </div>
+      `).join('');
+    } catch (_) {
+      grid.innerHTML = '<div class="sub">Gagal memuat galeri.</div>';
+    }
   }
 
   function updatePreview() {
@@ -365,136 +458,18 @@
     $('bgmPlayer').src = 'assets/bgm/' + $('bgmSelect').value;
   }
 
-  function utf8ToB64(str) {
-    return btoa(unescape(encodeURIComponent(str)));
-  }
-
-  function b64ToUtf8(b64) {
-    return decodeURIComponent(escape(atob(b64.replace(/\s+/g, ''))));
-  }
-
-  async function ghRequest(path, method = 'GET', body = null) {
-    const owner = $('ghOwner').value.trim();
-    const repo = $('ghRepo').value.trim();
-    const token = $('ghToken').value.trim();
-    if (!owner || !repo || !token) throw new Error('Isi Username, Nama Repo, dan Token GitHub terlebih dahulu.');
-    const repoPath = path.startsWith(BASE_DIR + '/') ? path : `${BASE_DIR}/${path}`;
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${repoPath}`, {
-      method,
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Accept': 'application/vnd.github+json',
-        'Content-Type': 'application/json'
-      },
-      body: body ? JSON.stringify(body) : null
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || `HTTP ${res.status}`);
-    }
-    return res.json();
-  }
-
-  async function loadCurrentFiles() {
-    try {
-      $('statusBox').textContent = 'Mengambil cerita/naskah.txt dan cerita/config.json dari GitHub...';
-      const naskahData = await ghRequest('naskah.txt');
-      $('storyText').value = b64ToUtf8(naskahData.content);
-      const cfgData = await ghRequest('config.json');
-      const cfg = JSON.parse(b64ToUtf8(cfgData.content));
-      if (cfg.title) $('titleInput').value = cfg.title;
-      if (cfg.bg) $('bgSelect').value = cfg.bg;
-      if (cfg.bgm) $('bgmSelect').value = cfg.bgm;
-      if (cfg.voice) $('voiceSelect').value = cfg.voice;
-      if (cfg.rate) $('rateSelect').value = cfg.rate;
-      updatePreview();
-      $('statusBox').textContent = 'Terhubung! Naskah terbaru berhasil dimuat.';
-    } catch (e) {
-      $('statusBox').textContent = 'Info: ' + e.message;
-    }
-  }
-
-  async function loadScenesManifest() {
-    const grid = $('scenesGrid');
-    try {
-      const res = await fetch(`output/scenes/manifest.json?t=${Date.now()}`);
-      if (!res.ok) {
-        grid.innerHTML = '<div class="sub">Manifest gambar belum tersedia.</div>';
-        return;
-      }
-      const items = await res.json();
-      const bust = `?t=${Date.now()}`;
-      grid.innerHTML = items.map((it) => `
-        <div class="scene-card">
-          <img src="output/scenes/${it.file}${bust}" alt="Scene ${it.index}" />
-          <div>#${it.index} (${it.source})</div>
-        </div>
-      `).join('');
-    } catch (_) {
-      grid.innerHTML = '<div class="sub">Gagal memuat galeri adegan.</div>';
-    }
-  }
-
-  async function upsertFile(path, contentStr, message) {
-    let sha = undefined;
-    try {
-      const existing = await ghRequest(path);
-      sha = existing.sha;
-    } catch (_) {}
-    return ghRequest(path, 'PUT', {
-      message,
-      content: utf8ToB64(contentStr),
-      sha
-    });
-  }
-
-  async function publishAndRender() {
-    const teks = $('storyText').value.trim();
-    if (!teks) {
-      $('statusBox').textContent = 'Naskah cerita tidak boleh kosong.';
-      return;
-    }
-    try {
-      $('statusBox').textContent = '1/2 Menyimpan konfigurasi ke cerita/config.json...';
-      const cfg = {
-        voice: $('voiceSelect').value,
-        rate: $('rateSelect').value,
-        pitch: '-4Hz',
-        bg: $('bgSelect').value,
-        bgm: $('bgmSelect').value,
-        bgm_volume: 0.22,
-        title: $('titleInput').value.trim() || 'Cerita Misteri'
-      };
-      await upsertFile('config.json', JSON.stringify(cfg, null, 2), 'Update cerita/config.json via web panel');
-
-      $('statusBox').textContent = '2/2 Mengupdate cerita/naskah.txt & memicu pipeline 2 tahap...';
-      await upsertFile('naskah.txt', teks, 'Update cerita/naskah.txt via web panel');
-
-      $('statusBox').textContent =
-        'Berhasil! Tahap 1 (generate gambar ke GitHub) & Tahap 2 (render video) sedang berjalan.\n' +
-        'Setelah selesai, klik "Muat Galeri Gambar Adegan" lalu "Segarkan Video Terbaru".';
-    } catch (e) {
-      $('statusBox').textContent = 'Gagal: ' + e.message;
-    }
-  }
-
   function refreshVideo() {
-    const bust = '?t=' + Date.now();
-    const url = 'output/latest.mp4' + bust;
+    const url = `output/latest.mp4?t=${Date.now()}`;
     $('videoPlayer').src = url;
     $('videoPlayer').load();
     $('downloadBtn').href = url;
-    loadScenesManifest();
-    $('statusBox').textContent = 'Player & galeri diperbarui (' + new Date().toLocaleTimeString() + ').';
+    $('statusBox').textContent = 'Player video diperbarui (' + new Date().toLocaleTimeString() + ').';
   }
 
-  loadSaved();
-  renderPresetChips();
+  loadLocal();
+  renderTitleChips(JSON.parse(localStorage.getItem('bankTitles') || 'null') || DEFAULT_BANK);
   updatePreview();
   loadScenesManifest();
-  fetch('naskah.txt').then(r => r.ok ? r.text() : '').then(t => {
-    if (t && !$('storyText').value) $('storyText').value = t;
-  });
 </script>
 </body>
 </html>
