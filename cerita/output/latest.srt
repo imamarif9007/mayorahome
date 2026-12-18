@@ -1,24 +1,14 @@
 1
-00:00:00,100 --> 00:00:06,341
-Lampu neon di peron Stasiun Pagi berkedip pelan, menyorot genangan air hujan sisa semalam.
+00:00:00,000 --> 00:00:04,762
+Kabut tebal menutupi jalan setapak
+di balik pepohonan.
 
 2
-00:00:06,291 --> 00:00:13,930
-Raka melirik jam tangannya: pukul 00.12 WIB. Jadwal kereta terakhir sudah lewat hampir dua jam.
+00:00:04,862 --> 00:00:09,528
+Suara langkah kaki mengikuti tepat
+dua meter di belakang.
 
 3
-00:00:13,930 --> 00:00:22,958
-Namun papan pengumuman digital di atas kepalanya menyala tiba-tiba: KA 00.15, Tujuan Karanganyar, Jalur 3.
-
-4
-00:00:22,958 --> 00:00:28,858
-Di dalam gerbong ketiga yang kosong, seorang pria berjas hujan kuning menatapnya datar.
-
-5
-00:00:28,858 --> 00:00:33,858
-Kereta ini memang cuma berhenti kalau ada yang lupa turun, ujarnya pelan.
-
-6
-00:00:33,858 --> 00:00:42,611
-Di kaca jendela yang gelap, bayangan Raka tidak lagi mengenakan jaket hujan—melainkan seragam sekolah yang sudah lama ia simpan di lemari.
-
+00:00:09,628 --> 00:00:14,678
+Di saku jaketnya ada struk parkir
+dari tanggal yang sama tahun lalu.
