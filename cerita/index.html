@@ -12,7 +12,6 @@
       --text: #e6edf7;
       --muted: #8b98b0;
       --accent: #e11d48;
-      --accent2: #2563eb;
       --ok: #10b981;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -46,8 +45,13 @@
     }
     .preview-box { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
     .preview-box img { width: 54px; height: 96px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    .scenes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
+    .scene-card { background: #0d1118; border: 1px solid var(--border); border-radius: 10px; padding: 6px; font-size: 0.74rem; color: var(--muted); }
+    .scene-card img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 7px; margin-bottom: 5px; display: block; }
     video { width: 100%; max-height: 460px; border-radius: 12px; background: #000; border: 1px solid var(--border); }
     .badge { display: inline-block; font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; background: #1f2937; color: #93c5fd; }
+    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.84rem; color: var(--muted); }
+    .check-row input { width: auto; margin: 0; }
   </style>
 </head>
 <body>
@@ -55,10 +59,9 @@
   <div class="card">
     <span class="badge">mayorahome.web.id/cerita</span>
     <h1 style="margin-top:6px;">Studio Video Misteri Otomatis</h1>
-    <p class="sub">Tulis cerita di web &rarr; update otomatis ke <code>cerita/naskah.txt</code> &rarr; GitHub merender video &rarr; langsung tonton &amp; unduh di bawah.</p>
+    <p class="sub">Cerita &rarr; <code>cerita/naskah.txt</code> &rarr; gambar per adegan masuk GitHub (<code>output/scenes/</code>) &rarr; render video <code>latest.mp4</code>.</p>
   </div>
 
-  <!-- 1. Koneksi GitHub -->
   <div class="card">
     <h2>1. Koneksi Repositori GitHub</h2>
     <div class="row">
@@ -76,15 +79,46 @@
     <button class="sec" onclick="saveCreds()">Simpan Koneksi &amp; Muat Data Terbaru</button>
   </div>
 
-  <!-- 2. Editor Cerita & Pilih BG/BGM -->
   <div class="card">
     <h2>2. Tulis Cerita &amp; Pilih Suasana</h2>
     <label>Judul Episode (Catatan)</label>
-    <input id="titleInput" value="Kereta Terakhir ke Stasiun Pagi" />
+    <input id="titleInput" value="Loket Terakhir di Jalur Selatan" />
+
+    <div class="card" style="margin-top:10px;background:#0f141e;">
+      <h2 style="margin-bottom:6px;">Rekomendasi &amp; Peracik Naskah Cepat</h2>
+      <div class="row">
+        <div>
+          <label>Kriteria Lokasi</label>
+          <select id="critLoc">
+            <option value="stasiun">Stasiun &amp; Rel Tua</option>
+            <option value="rumah">Rumah &amp; Gang Hujan</option>
+            <option value="hutan">Hutan / Kebun Malam</option>
+            <option value="lorong">Lorong &amp; Cermin</option>
+          </select>
+        </div>
+        <div>
+          <label>Kriteria Twist</label>
+          <select id="critTwist">
+            <option value="barang">Barang Masa Lalu</option>
+            <option value="peniru">Sosok Peniru</option>
+            <option value="waktu">Waktu Terhenti</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" class="sec" onclick="generateByCriteria()">Buat Naskah Sesuai Kriteria</button>
+        <button type="button" class="sec" onclick="cyclePreset()">Pilih Rekomendasi Acak</button>
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="autoVoiceToggle" checked />
+        Ikut ganti suara narator &amp; kecepatan otomatis saat cerita diganti
+      </label>
+      <div id="presetChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
+    </div>
 
     <div class="row">
       <div>
-        <label>Pilih Background Visual (5 Pilihan)</label>
+        <label>Fallback Background Visual (5 Pilihan)</label>
         <select id="bgSelect" onchange="updatePreview()">
           <option value="01_stasiun_malam.jpg">01 - Stasiun Malam &amp; Rel</option>
           <option value="02_hujan_deras.jpg">02 - Jalanan Hujan Deras</option>
@@ -94,7 +128,7 @@
         </select>
       </div>
       <div>
-        <label>Pilih Suara Latar / BGM (5 Pilihan)</label>
+        <label>Suara Latar / BGM (5 Pilihan)</label>
         <select id="bgmSelect" onchange="updatePreview()">
           <option value="01_hujan_malam.wav">01 - Hujan Malam &amp; Drone</option>
           <option value="02_detak_jam_tegang.wav">02 - Detak Jam Mencekam</option>
@@ -131,17 +165,23 @@
       </div>
     </div>
 
-    <label>Naskah Cerita Misteri (Otomatis disimpan ke cerita/naskah.txt)</label>
+    <label>Naskah Cerita Misteri (1 baris = 1 gambar adegan)</label>
     <textarea id="storyText" placeholder="Tempel atau tulis cerita misteri di sini..."></textarea>
 
     <button onclick="publishAndRender()">Update naskah.txt &amp; Mulai Render Video</button>
     <div id="statusBox" class="status">Status: Siap. Isi koneksi GitHub di atas lalu klik Simpan.</div>
   </div>
 
-  <!-- 3. Hasil Video & Unduh -->
   <div class="card">
-    <h2>3. Hasil Video Siap Unduh</h2>
-    <p class="sub" style="margin-bottom:10px;">Setelah status GitHub Actions selesai (sekitar 1-2 menit), klik Segarkan Video di bawah.</p>
+    <h2>3. Gambar Adegan di GitHub (Tahap 1)</h2>
+    <p class="sub">Cek hasil gambar yang sudah masuk ke <code>output/scenes/</code> sebelum atau sesudah video jadi.</p>
+    <button type="button" class="sec" onclick="loadScenesManifest()">Muat Galeri Gambar Adegan</button>
+    <div id="scenesGrid" class="scenes-grid"></div>
+  </div>
+
+  <div class="card">
+    <h2>4. Hasil Video Siap Unduh (Tahap 2)</h2>
+    <p class="sub" style="margin-bottom:10px;">Setelah status GitHub Actions selesai (~2-3 menit), klik Segarkan Video di bawah.</p>
     <video id="videoPlayer" controls playsinline preload="metadata" src="output/latest.mp4"></video>
     <div class="row">
       <button class="sec" onclick="refreshVideo()">Segarkan Video Terbaru</button>
@@ -153,6 +193,149 @@
 <script>
   const BASE_DIR = 'cerita';
   const $ = (id) => document.getElementById(id);
+
+  const STORY_PRESETS = [
+    {
+      title: 'Loket Terakhir di Jalur Selatan',
+      bg: '01_stasiun_malam.jpg',
+      bgm: '03_drone_stasiun.wav',
+      voice: 'id-ID-ArdiNeural',
+      rate: '-10%',
+      text: [
+        'Jam dinding di ruang tunggu stasiun kecil itu berhenti di pukul 01.10 WIB, padahal detiknya masih berbunyi.',
+        'Seorang penjaga loket tua mengetuk kaca kecilnya sambil menyodorkan karcis kertas berwarna kuning pucat.',
+        'Tidak ada penumpang di peron, hanya kabut tebal yang merayap dari arah rel kosong.',
+        'Ia berbisik bahwa kereta itu hanya mengangkut barang yang tertinggal di rumah.',
+        'Saat menoleh ke tas punggung di pundaknya, resletingnya terbuka dan di dalamnya ada kunci kamar milik ayahnya yang sudah wafat lima tahun lalu.'
+      ].join('\n')
+    },
+    {
+      title: 'Panggilan dari Rumah Nomor 14',
+      bg: '02_hujan_deras.jpg',
+      bgm: '01_hujan_malam.wav',
+      voice: 'id-ID-GadisNeural',
+      rate: '-10%',
+      text: [
+        'Hujan deras mengguyur gang sempit saat ponsel di saku bergetar dengan nama Ibu.',
+        'Suara di seberang terdengar terputus, meminta pintu depan tidak dibuka siapa pun setelah azan Isya.',
+        'Padahal lima menit lalu, Ibu baru saja mengirim foto sedang duduk di ruang tamu sambil minum teh hangat.',
+        'Langkah kaki berat terdengar berhenti tepat di depan pagar besi yang berkarat.',
+        'Pesan terakhir masuk ke layar: jangan menoleh ke jendela, karena yang mengetuk memakai wajahku.'
+      ].join('\n')
+    },
+    {
+      title: 'Bisikan di Kebun Bambu',
+      bg: '03_hutan_kabut.jpg',
+      bgm: '04_kabut_angin.wav',
+      voice: 'id-ID-ArdiNeural',
+      rate: '-15%',
+      text: [
+        'Jalan pintas melewati rumpun bambu selalu dipilih warga karena memangkas waktu setengah jam.',
+        'Malam itu angin tidak menggoyangkan daunnya, melainkan menggesekkan batang-batangnya seperti suara orang menahan tawa.',
+        'Senter di tangan mulai meredup tepat saat sebuah bayangan berdiri di tikungan sempit.',
+        'Bayangan itu memanggil nama kecilnya dengan logat yang persis sama seperti tetangga sebelah.',
+        'Begitu sampai di ujung jalan dan menyalakan lampu motor, ia sadar rumah tetangga itu sudah kosong sejak bulan lalu.'
+      ].join('\n')
+    },
+    {
+      title: 'Catatan di Balik Cermin Lorong',
+      bg: '04_lorong_gelap.jpg',
+      bgm: '02_detak_jam_tegang.wav',
+      voice: 'id-ID-GadisNeural',
+      rate: '-15%',
+      text: [
+        'Lampu darurat di lorong lantai tiga menyala merah redup setelah semua orang pulang.',
+        'Di ujung koridor, cermin panjang yang biasanya berdebu tampak bersih seperti baru dilap.',
+        'Tulisan tipis berembun muncul di permukaan kaca: jangan matikan sentermu.',
+        'Ia melangkah mundur perlahan, sementara pantulannya di cermin tetap berdiri tegak menatap ke depan.',
+        'Ketika pintu lift akhirnya terbuka, tombol lantai satu sudah menyala—padahal tidak ada siapa pun di dalam.'
+      ].join('\n')
+    }
+  ];
+
+  let presetIdx = 0;
+
+  function applyAudioSettings(voice, rate) {
+    if (!$('autoVoiceToggle')?.checked) return;
+    if (voice) $('voiceSelect').value = voice;
+    if (rate) $('rateSelect').value = rate;
+  }
+
+  function applyPreset(item) {
+    $('titleInput').value = item.title;
+    $('bgSelect').value = item.bg;
+    $('bgmSelect').value = item.bgm;
+    applyAudioSettings(item.voice, item.rate);
+    $('storyText').value = item.text;
+    updatePreview();
+    $('statusBox').textContent =
+      `Preset "${item.title}" masuk ke editor ` +
+      `(${$('autoVoiceToggle').checked ? 'BG, BGM & suara otomatis' : 'BG & BGM saja, suara dikunci'}).`;
+  }
+
+  function renderPresetChips() {
+    const box = $('presetChips');
+    if (!box) return;
+    box.innerHTML = '';
+    STORY_PRESETS.forEach((p, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sec';
+      btn.style.cssText = 'width:auto;margin-top:0;padding:7px 10px;font-size:0.78rem;';
+      btn.textContent = `${i + 1}. ${p.title}`;
+      btn.onclick = () => { presetIdx = i; applyPreset(p); };
+      box.appendChild(btn);
+    });
+  }
+
+  function cyclePreset() {
+    presetIdx = (presetIdx + 1) % STORY_PRESETS.length;
+    applyPreset(STORY_PRESETS[presetIdx]);
+  }
+
+  function generateByCriteria() {
+    const loc = $('critLoc').value;
+    const twist = $('critTwist').value;
+    const locMap = {
+      stasiun: {
+        bg: '01_stasiun_malam.jpg', bgm: '03_drone_stasiun.wav',
+        voice: 'id-ID-ArdiNeural', rate: '-10%',
+        a: 'Lampu peron berkedip pelan di tengah kabut malam.',
+        b: 'Papan jadwal menampilkan kereta yang sudah lama dihapus.'
+      },
+      rumah: {
+        bg: '02_hujan_deras.jpg', bgm: '01_hujan_malam.wav',
+        voice: 'id-ID-GadisNeural', rate: '-10%',
+        a: 'Air hujan menetes deras di teras rumah yang lampunya mati.',
+        b: 'Ketukan tiga kali terdengar dari balik pintu kayu.'
+      },
+      hutan: {
+        bg: '03_hutan_kabut.jpg', bgm: '04_kabut_angin.wav',
+        voice: 'id-ID-ArdiNeural', rate: '-15%',
+        a: 'Kabut tebal menutupi jalan setapak di balik pepohonan.',
+        b: 'Suara langkah kaki mengikuti tepat dua meter di belakang.'
+      },
+      lorong: {
+        bg: '04_lorong_gelap.jpg', bgm: '02_detak_jam_tegang.wav',
+        voice: 'id-ID-GadisNeural', rate: '-15%',
+        a: 'Lorong panjang terasa lebih jauh dari biasanya saat malam.',
+        b: 'Bayangan di dinding tidak ikut berhenti saat langkah dihentikan.'
+      }
+    };
+    const twistMap = {
+      barang: 'Di saku jaketnya ada struk parkir dari tanggal yang sama tahun lalu.',
+      peniru: 'Suara yang memanggil dari balik gelap terdengar persis seperti suaranya sendiri.',
+      waktu:  'Jam tangan digitalnya meloncat mundur sepuluh menit setiap kali ia menoleh.'
+    };
+    const chosen = locMap[loc];
+    $('bgSelect').value = chosen.bg;
+    $('bgmSelect').value = chosen.bgm;
+    applyAudioSettings(chosen.voice, chosen.rate);
+    $('titleInput').value = `Misteri ${loc.toUpperCase()} - ${twist.toUpperCase()}`;
+    $('storyText').value = [chosen.a, chosen.b, twistMap[twist]].join('\n');
+    updatePreview();
+    $('statusBox').textContent = 'Naskah, BG, BGM, dan suara sesuai kriteria sudah disiapkan.';
+  }
 
   function autoDetectRepo() {
     const host = window.location.hostname;
@@ -174,13 +357,12 @@
     localStorage.setItem('ghRepo', $('ghRepo').value.trim());
     localStorage.setItem('ghToken', $('ghToken').value.trim());
     loadCurrentFiles();
+    loadScenesManifest();
   }
 
   function updatePreview() {
-    const bg = $('bgSelect').value;
-    const bgm = $('bgmSelect').value;
-    $('bgPreview').src = 'assets/bg/' + bg;
-    $('bgmPlayer').src = 'assets/bgm/' + bgm;
+    $('bgPreview').src = 'assets/bg/' + $('bgSelect').value;
+    $('bgmPlayer').src = 'assets/bgm/' + $('bgmSelect').value;
   }
 
   function utf8ToB64(str) {
@@ -232,6 +414,27 @@
     }
   }
 
+  async function loadScenesManifest() {
+    const grid = $('scenesGrid');
+    try {
+      const res = await fetch(`output/scenes/manifest.json?t=${Date.now()}`);
+      if (!res.ok) {
+        grid.innerHTML = '<div class="sub">Manifest gambar belum tersedia.</div>';
+        return;
+      }
+      const items = await res.json();
+      const bust = `?t=${Date.now()}`;
+      grid.innerHTML = items.map((it) => `
+        <div class="scene-card">
+          <img src="output/scenes/${it.file}${bust}" alt="Scene ${it.index}" />
+          <div>#${it.index} (${it.source})</div>
+        </div>
+      `).join('');
+    } catch (_) {
+      grid.innerHTML = '<div class="sub">Gagal memuat galeri adegan.</div>';
+    }
+  }
+
   async function upsertFile(path, contentStr, message) {
     let sha = undefined;
     try {
@@ -252,7 +455,7 @@
       return;
     }
     try {
-      $('statusBox').textContent = '1/2 Menyimpan konfigurasi BG & BGM ke cerita/config.json...';
+      $('statusBox').textContent = '1/2 Menyimpan konfigurasi ke cerita/config.json...';
       const cfg = {
         voice: $('voiceSelect').value,
         rate: $('rateSelect').value,
@@ -264,13 +467,12 @@
       };
       await upsertFile('config.json', JSON.stringify(cfg, null, 2), 'Update cerita/config.json via web panel');
 
-      $('statusBox').textContent = '2/2 Mengupdate cerita/naskah.txt & memicu render GitHub Actions...';
+      $('statusBox').textContent = '2/2 Mengupdate cerita/naskah.txt & memicu pipeline 2 tahap...';
       await upsertFile('naskah.txt', teks, 'Update cerita/naskah.txt via web panel');
 
       $('statusBox').textContent =
-        'Berhasil! cerita/naskah.txt sudah diperbarui.\n' +
-        'GitHub Actions sedang merender video (~1-2 menit).\n' +
-        'Setelah selesai, tekan tombol "Segarkan Video Terbaru" di bawah.';
+        'Berhasil! Tahap 1 (generate gambar ke GitHub) & Tahap 2 (render video) sedang berjalan.\n' +
+        'Setelah selesai, klik "Muat Galeri Gambar Adegan" lalu "Segarkan Video Terbaru".';
     } catch (e) {
       $('statusBox').textContent = 'Gagal: ' + e.message;
     }
@@ -282,11 +484,14 @@
     $('videoPlayer').src = url;
     $('videoPlayer').load();
     $('downloadBtn').href = url;
-    $('statusBox').textContent = 'Player video diperbarui (' + new Date().toLocaleTimeString() + ').';
+    loadScenesManifest();
+    $('statusBox').textContent = 'Player & galeri diperbarui (' + new Date().toLocaleTimeString() + ').';
   }
 
   loadSaved();
+  renderPresetChips();
   updatePreview();
+  loadScenesManifest();
   fetch('naskah.txt').then(r => r.ok ? r.text() : '').then(t => {
     if (t && !$('storyText').value) $('storyText').value = t;
   });
