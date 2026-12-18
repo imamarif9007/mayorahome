@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "at": "2026-12-18T09:54:38.777Z",
+    "run_type": "manual",
+    "account_id": "akun_a_quote",
+    "item_id": "q-001",
+    "status": "OK",
+    "destination": "telegram"
+  }
+]
