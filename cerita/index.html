@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Video Misteri Otomatis</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #131822;
+      --border: #232c3d;
+      --text: #e6edf7;
+      --muted: #8b98b0;
+      --accent: #e11d48;
+      --accent2: #2563eb;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    h1 { font-size: 1.2rem; margin: 0 0 4px; }
+    h2 { font-size: 1rem; margin: 0 0 10px; color: #f8fafc; }
+    p.sub { margin: 0; font-size: 0.85rem; color: var(--muted); }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 5px; }
+    input, select, textarea {
+      width: 100%; background: #0d1118; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+    textarea { min-height: 165px; line-height: 1.5; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+    button, .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      font-weight: 600; font-size: 0.92rem; cursor: pointer; text-decoration: none;
+      margin-top: 10px; color: #fff; background: var(--accent);
+    }
+    button.sec, .btn.sec { background: #1e293b; border: 1px solid var(--border); }
+    button.ok, .btn.ok { background: var(--ok); color: #052e16; }
+    .status {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: #0d1118; border: 1px solid var(--border);
+      font-size: 0.84rem; color: #cbd5e1; white-space: pre-line;
+    }
+    .preview-box { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+    .preview-box img { width: 54px; height: 96px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    video { width: 100%; max-height: 460px; border-radius: 12px; background: #000; border: 1px solid var(--border); }
+    .badge { display: inline-block; font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; background: #1f2937; color: #93c5fd; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <span class="badge">GitHub Pages + Actions Auto-Render</span>
+    <h1 style="margin-top:6px;">Studio Video Misteri Otomatis</h1>
+    <p class="sub">Tulis cerita di web &rarr; update otomatis ke <code>naskah.txt</code> &rarr; GitHub merender video &rarr; langsung tonton &amp; unduh di bawah.</p>
+  </div>
+
+  <!-- 1. Koneksi GitHub -->
+  <div class="card">
+    <h2>1. Koneksi Repositori GitHub</h2>
+    <div class="row">
+      <div>
+        <label>Username GitHub</label>
+        <input id="ghOwner" placeholder="contoh: imamarif9007" />
+      </div>
+      <div>
+        <label>Nama Repositori</label>
+        <input id="ghRepo" placeholder="contoh: misteri-video-bot" />
+      </div>
+    </div>
+    <label>GitHub Personal Access Token (Fine-grained: Contents Read &amp; Write)</label>
+    <input id="ghToken" type="password" placeholder="github_pat_..." />
+    <button class="sec" onclick="saveCreds()">Simpan Koneksi &amp; Muat Data Terbaru</button>
+  </div>
+
+  <!-- 2. Editor Cerita & Pilih BG/BGM -->
+  <div class="card">
+    <h2>2. Tulis Cerita &amp; Pilih Suasana</h2>
+    <label>Judul Episode (Catatan)</label>
+    <input id="titleInput" value="Kereta Terakhir ke Stasiun Pagi" />
+
+    <div class="row">
+      <div>
+        <label>Pilih Background Visual (5 Pilihan)</label>
+        <select id="bgSelect" onchange="updatePreview()">
+          <option value="01_stasiun_malam.jpg">01 - Stasiun Malam &amp; Rel</option>
+          <option value="02_hujan_deras.jpg">02 - Jalanan Hujan Deras</option>
+          <option value="03_hutan_kabut.jpg">03 - Hutan Bambu Berkabut</option>
+          <option value="04_lorong_gelap.jpg">04 - Lorong Gelap Merah</option>
+          <option value="05_jam_tengah_malam.jpg">05 - Jam Tengah Malam</option>
+        </select>
+      </div>
+      <div>
+        <label>Pilih Suara Latar / BGM (5 Pilihan)</label>
+        <select id="bgmSelect" onchange="updatePreview()">
+          <option value="01_hujan_malam.wav">01 - Hujan Malam &amp; Drone</option>
+          <option value="02_detak_jam_tegang.wav">02 - Detak Jam Mencekam</option>
+          <option value="03_drone_stasiun.wav">03 - Gemuruh Stasiun Sepi</option>
+          <option value="04_kabut_angin.wav">04 - Angin Kabut &amp; Hujan</option>
+          <option value="05_ketegangan_akhir.wav">05 - Ketegangan Klimaks</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="preview-box">
+      <img id="bgPreview" src="assets/bg/01_stasiun_malam.jpg" alt="Preview BG" />
+      <div style="flex:1;">
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px;">Test Audio BGM:</div>
+        <audio id="bgmPlayer" controls style="width:100%;height:34px;" src="assets/bgm/01_hujan_malam.wav"></audio>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Suara Narator (edge-tts)</label>
+        <select id="voiceSelect">
+          <option value="id-ID-ArdiNeural">Pria Berat - Ardi (Rekomendasi)</option>
+          <option value="id-ID-GadisNeural">Wanita - Gadis</option>
+        </select>
+      </div>
+      <div>
+        <label>Kecepatan Bicara</label>
+        <select id="rateSelect">
+          <option value="-10%">Sedikit Lambat (-10%)</option>
+          <option value="-15%">Lambat Mencekam (-15%)</option>
+          <option value="+0%">Normal (0%)</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Naskah Cerita Misteri (Otomatis disimpan ke naskah.txt)</label>
+    <textarea id="storyText" placeholder="Tempel atau tulis cerita misteri di sini..."></textarea>
+
+    <button onclick="publishAndRender()">Update naskah.txt &amp; Mulai Render Video</button>
+    <div id="statusBox" class="status">Status: Siap. Isi koneksi GitHub di atas lalu klik Simpan.</div>
+  </div>
+
+  <!-- 3. Hasil Video & Unduh -->
+  <div class="card">
+    <h2>3. Hasil Video Siap Unduh</h2>
+    <p class="sub" style="margin-bottom:10px;">Setelah status GitHub Actions selesai (sekitar 1-2 menit), klik Segarkan Video di bawah.</p>
+    <video id="videoPlayer" controls playsinline preload="metadata" src="output/latest.mp4"></video>
+    <div class="row">
+      <button class="sec" onclick="refreshVideo()">Segarkan Video Terbaru</button>
+      <a id="downloadBtn" class="btn ok" href="output/latest.mp4" download="video-misteri.mp4">Unduh Video (.MP4)</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function autoDetectRepo() {
+    const host = window.location.hostname;
+    const pathParts = window.location.pathname.split('/').filter(Boolean);
+    if (host.endsWith('.github.io')) {
+      if (!$('ghOwner').value) $('ghOwner').value = host.replace('.github.io', '');
+      if (!$('ghRepo').value && pathParts.length > 0) $('ghRepo').value = pathParts[0];
+    }
+  }
+
+  function loadSaved() {
+    $('ghOwner').value = localStorage.getItem('ghOwner') || '';
+    $('ghRepo').value = localStorage.getItem('ghRepo') || '';
+    $('ghToken').value = localStorage.getItem('ghToken') || '';
+    autoDetectRepo();
+  }
+
+  function saveCreds() {
+    localStorage.setItem('ghOwner', $('ghOwner').value.trim());
+    localStorage.setItem('ghRepo', $('ghRepo').value.trim());
+    localStorage.setItem('ghToken', $('ghToken').value.trim());
+    loadCurrentFiles();
+  }
+
+  function updatePreview() {
+    const bg = $('bgSelect').value;
+    const bgm = $('bgmSelect').value;
+    $('bgPreview').src = 'assets/bg/' + bg;
+    $('bgmPlayer').src = 'assets/bgm/' + bgm;
+  }
+
+  function utf8ToB64(str) {
+    return btoa(unescape(encodeURIComponent(str)));
+  }
+
+  function b64ToUtf8(b64) {
+    return decodeURIComponent(escape(atob(b64.replace(/
+/g, ''))));
+  }
+
+  async function ghRequest(path, method = 'GET', body = null) {
+    const owner = $('ghOwner').value.trim();
+    const repo = $('ghRepo').value.trim();
+    const token = $('ghToken').value.trim();
+    if (!owner || !repo || !token) throw new Error('Isi Username, Nama Repo, dan Token GitHub terlebih dahulu.');
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+      method,
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: body ? JSON.stringify(body) : null
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `HTTP ${res.status}`);
+    }
+    return res.json();
+  }
+
+  async function loadCurrentFiles() {
+    try {
+      $('statusBox').textContent = 'Mengambil naskah.txt dan config.json dari GitHub...';
+      const naskahData = await ghRequest('naskah.txt');
+      $('storyText').value = b64ToUtf8(naskahData.content);
+      const cfgData = await ghRequest('config.json');
+      const cfg = JSON.parse(b64ToUtf8(cfgData.content));
+      if (cfg.title) $('titleInput').value = cfg.title;
+      if (cfg.bg) $('bgSelect').value = cfg.bg;
+      if (cfg.bgm) $('bgmSelect').value = cfg.bgm;
+      if (cfg.voice) $('voiceSelect').value = cfg.voice;
+      if (cfg.rate) $('rateSelect').value = cfg.rate;
+      updatePreview();
+      $('statusBox').textContent = 'Terhubung! Naskah terbaru berhasil dimuat.';
+    } catch (e) {
+      $('statusBox').textContent = 'Info: ' + e.message;
+    }
+  }
+
+  async function upsertFile(path, contentStr, message) {
+    let sha = undefined;
+    try {
+      const existing = await ghRequest(path);
+      sha = existing.sha;
+    } catch (_) {}
+    return ghRequest(path, 'PUT', {
+      message,
+      content: utf8ToB64(contentStr),
+      sha
+    });
+  }
+
+  async function publishAndRender() {
+    const teks = $('storyText').value.trim();
+    if (!teks) {
+      $('statusBox').textContent = 'Naskah cerita tidak boleh kosong.';
+      return;
+    }
+    try {
+      $('statusBox').textContent = '1/2 Menyimpan konfigurasi BG & BGM ke config.json...';
+      const cfg = {
+        voice: $('voiceSelect').value,
+        rate: $('rateSelect').value,
+        pitch: '-4Hz',
+        bg: $('bgSelect').value,
+        bgm: $('bgmSelect').value,
+        bgm_volume: 0.22,
+        title: $('titleInput').value.trim() || 'Cerita Misteri'
+      };
+      await upsertFile('config.json', JSON.stringify(cfg, null, 2), 'Update config.json via web panel');
+
+      $('statusBox').textContent = '2/2 Mengupdate naskah.txt & memicu render GitHub Actions...';
+      await upsertFile('naskah.txt', teks, 'Update naskah.txt via web panel');
+
+      $('statusBox').textContent =
+        'Berhasil! naskah.txt sudah diperbarui.
+' +
+        'GitHub Actions sedang merender video (~1-2 menit).
+' +
+        'Setelah selesai, tekan tombol "Segarkan Video Terbaru" di bawah.';
+    } catch (e) {
+      $('statusBox').textContent = 'Gagal: ' + e.message;
+    }
+  }
+
+  function refreshVideo() {
+    const bust = '?t=' + Date.now();
+    const url = 'output/latest.mp4' + bust;
+    $('videoPlayer').src = url;
+    $('videoPlayer').load();
+    $('downloadBtn').href = url;
+    $('statusBox').textContent = 'Player video diperbarui (' + new Date().toLocaleTimeString() + ').';
+  }
+
+  loadSaved();
+  fetch('naskah.txt').then(r => r.ok ? r.text() : '').then(t => {
+    if (t && !$('storyText').value) $('storyText').value = t;
+  });
+</script>
+</body>
+</html>

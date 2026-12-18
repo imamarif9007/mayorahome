@@ -1,0 +1,9 @@
+{
+  "voice": "id-ID-ArdiNeural",
+  "rate": "-10%",
+  "pitch": "-4Hz",
+  "bg": "01_stasiun_malam.jpg",
+  "bgm": "01_hujan_malam.wav",
+  "bgm_volume": 0.22,
+  "title": "Kereta Terakhir ke Stasiun Pagi"
+}
