@@ -1,8 +1,6 @@
 import json
 import re
 import subprocess
-import urllib.parse
-import urllib.request
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -10,7 +8,8 @@ CONFIG_PATH = BASE_DIR / "config.json"
 NASKAH_PATH = BASE_DIR / "naskah.txt"
 ASSETS_DIR = BASE_DIR / "assets"
 OUTPUT_DIR = BASE_DIR / "output"
-SCENES_DIR = BASE_DIR / "scenes_tmp"
+SCENES_DIR = OUTPUT_DIR / "scenes"
+WORK_DIR = BASE_DIR / "work_tmp"
 
 FINAL_MP4 = OUTPUT_DIR / "latest.mp4"
 FINAL_SRT = OUTPUT_DIR / "latest.srt"
@@ -59,67 +58,25 @@ def wrap_subtitle(text: str, max_chars: int = 34) -> str:
     return "\n".join(lines[:3])
 
 
-def scene_prompt_from_text(scene_text: str, idx: int) -> str:
-    t = scene_text.lower()
-    mood = "dark Indonesian horror mystery atmosphere, cinematic lighting, moody shadows, photorealistic, vertical 9:16, no text"
-    if any(k in t for k in ["stasiun", "peron", "rel", "kereta", "gerbong", "jendela"]):
-        subject = "empty misty night train station platform, wet tracks, dim flickering neon light, eerie silence"
-    elif any(k in t for k in ["hujan", "jas hujan", "genangan", "jalan"]):
-        subject = "dark rainy night street, mysterious figure in yellow raincoat standing under dim streetlight"
-    elif any(k in t for k in ["hutan", "bambu", "kabut", "pohon"]):
-        subject = "dense foggy bamboo forest at midnight, eerie blue moonlight, mysterious silhouette"
-    elif any(k in t for k in ["lorong", "pintu", "kamar", "lemari", "rumah", "sekolah"]):
-        subject = "dark creepy school hallway and old wooden wardrobe at night, dim red emergency glow"
-    elif any(k in t for k in ["jam", "pukul", "tengah malam", "00."]):
-        subject = "close up vintage wristwatch and glowing digital departure board at 00:15 midnight in dark station"
-    else:
-        subject = f"mysterious dark night scene, eerie fog, suspenseful horror cinema frame {idx}"
-    return f"{subject}, {mood}"
-
-
-def fetch_scene_image(scene_text: str, idx: int, fallback_bg: Path) -> Path:
-    out_img = SCENES_DIR / f"scene_{idx:02d}.jpg"
-    prompt = scene_prompt_from_text(scene_text, idx)
-    encoded = urllib.parse.quote(prompt)
-    url = f"https://image.pollinations.ai/prompt/{encoded}?width=720&height=1280&seed={100 + idx}&nologo=true"
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=25) as resp:
-            data = resp.read()
-            if len(data) > 5000:
-                out_img.write_bytes(data)
-                return out_img
-    except Exception:
-        pass
-    # Fallback ke daftar assets/bg bergantian jika download gagal
-    all_bgs = sorted((ASSETS_DIR / "bg").glob("*.jpg"))
-    if all_bgs:
-        return all_bgs[(idx - 1) % len(all_bgs)]
-    return fallback_bg
-
-
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    SCENES_DIR.mkdir(parents=True, exist_ok=True)
+    WORK_DIR.mkdir(parents=True, exist_ok=True)
 
     cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8")) if CONFIG_PATH.exists() else {}
     voice = cfg.get("voice", "id-ID-ArdiNeural")
     rate = normalize_edge_arg(cfg.get("rate", "-10%"), "-10%")
     pitch = normalize_edge_arg(cfg.get("pitch", "-4Hz"), "-4Hz")
-    bg_name = cfg.get("bg", "01_stasiun_malam.jpg")
     bgm_name = cfg.get("bgm", "01_hujan_malam.wav")
     bgm_volume = float(cfg.get("bgm_volume", 0.22))
 
     raw_text = NASKAH_PATH.read_text(encoding="utf-8").strip() if NASKAH_PATH.exists() else ""
-    if not raw_text:
-        raw_text = "Malam itu hujan turun tanpa suara di stasiun yang sudah lama ditinggalkan."
-
-    # Pecah per baris/paragraf menjadi adegan terpisah
     scenes = [line.strip() for line in raw_text.splitlines() if line.strip()]
     if len(scenes) == 1:
         scenes = [s.strip() for s in re.split(r"(?<=[.!?])\s+", scenes[0]) if s.strip()]
+    if not scenes:
+        scenes = ["Malam itu hujan turun tanpa suara di stasiun yang sepi."]
 
-    fallback_bg = ASSETS_DIR / "bg" / bg_name
+    fallback_bg = ASSETS_DIR / "bg" / cfg.get("bg", "01_stasiun_malam.jpg")
     bgm_path = ASSETS_DIR / "bgm" / bgm_name
 
     clip_paths = []
@@ -127,10 +84,9 @@ def main() -> None:
     cursor = 0.0
 
     for idx, scene_text in enumerate(scenes, start=1):
-        mp3_path = SCENES_DIR / f"voice_{idx:02d}.mp3"
-        clip_path = SCENES_DIR / f"clip_{idx:02d}.mp4"
+        mp3_path = WORK_DIR / f"voice_{idx:02d}.mp3"
+        clip_path = WORK_DIR / f"clip_{idx:02d}.mp4"
 
-        # 1. Generate audio per adegan agar durasi klip presisi
         subprocess.run(
             [
                 "edge-tts",
@@ -144,15 +100,15 @@ def main() -> None:
         )
 
         dur = get_audio_duration(mp3_path) + 0.35
-        img_path = fetch_scene_image(scene_text, idx, fallback_bg)
+        scene_img = SCENES_DIR / f"scene_{idx:02d}.jpg"
+        img_path = scene_img if scene_img.exists() else fallback_bg
 
-        # 2. Render klip adegan dengan efek slow zoom-in (Ken Burns)
         frames = int(dur * 25)
         vf = (
-            f"scale=1200:2134:force_original_aspect_ratio=increase,"
-            f"crop=1200:2134,"
+            "scale=1200:2134:force_original_aspect_ratio=increase,"
+            "crop=1200:2134,"
             f"zoompan=z='min(zoom+0.0008,1.12)':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=25,"
-            f"setsar=1"
+            "setsar=1"
         )
         subprocess.run(
             [
@@ -169,7 +125,6 @@ def main() -> None:
         )
         clip_paths.append(clip_path)
 
-        # 3. Catat subtitle adegan
         srt_entries.append(
             f"{idx}\n"
             f"{fmt_srt_time(cursor)} --> {fmt_srt_time(cursor + dur - 0.1)}\n"
@@ -179,19 +134,14 @@ def main() -> None:
 
     FINAL_SRT.write_text("\n".join(srt_entries), encoding="utf-8")
 
-    # Gabungkan semua adegan menjadi satu video
-    concat_file = SCENES_DIR / "concat.txt"
-    concat_file.write_text(
-        "\n".join(f"file '{p.resolve()}'" for p in clip_paths),
-        encoding="utf-8",
-    )
-    merged_mp4 = SCENES_DIR / "merged.mp4"
+    concat_file = WORK_DIR / "concat.txt"
+    concat_file.write_text("\n".join(f"file '{p.resolve()}'" for p in clip_paths), encoding="utf-8")
+    merged_mp4 = WORK_DIR / "merged.mp4"
     subprocess.run(
         ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_file), "-c", "copy", str(merged_mp4)],
         check=True,
     )
 
-    # Tambahkan BGM + Subtitle bawah yang rapi & konsisten
     escaped_srt = str(FINAL_SRT).replace("\\", "/").replace(":", "\\:")
     sub_style = (
         "FontName=DejaVu Sans,FontSize=14,Bold=1,"
