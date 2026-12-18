@@ -1,0 +1,20 @@
+[
+  {
+    "index": 1,
+    "file": "scene_01.jpg",
+    "source": "pollinations",
+    "text": "Kabut tebal menutupi jalan setapak di balik pepohonan."
+  },
+  {
+    "index": 2,
+    "file": "scene_02.jpg",
+    "source": "fallback:02_hujan_deras.jpg",
+    "text": "Suara langkah kaki mengikuti tepat dua meter di belakang."
+  },
+  {
+    "index": 3,
+    "file": "scene_03.jpg",
+    "source": "fallback:03_hutan_kabut.jpg",
+    "text": "Di saku jaketnya ada struk parkir dari tanggal yang sama tahun lalu."
+  }
+]
