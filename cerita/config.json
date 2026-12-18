@@ -1,9 +1,10 @@
 {
+  "title": "Bisikan di Kebun Bambu (misteri malam)",
   "voice": "id-ID-ArdiNeural",
-  "rate": "-15%",
+  "rate": "-10%",
   "pitch": "-4Hz",
-  "bg": "03_hutan_kabut.jpg",
-  "bgm": "04_kabut_angin.wav",
+  "bg": "01_stasiun_malam.jpg",
+  "bgm": "01_hujan_malam.wav",
   "bgm_volume": 0.22,
-  "title": "Misteri HUTAN - BARANG"
+  "video_preset": "zoom_subtle"
 }
