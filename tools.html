@@ -162,6 +162,7 @@
     .icon-blue { background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); }
     .icon-emerald { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); }
     .icon-rose { background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.35); }
+    .icon-amber { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); }
 
     .tool-info {
       flex: 1;
@@ -193,6 +194,7 @@
     .tag-lapangan { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
     .tag-admin { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
     .tag-audit { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+    .tag-live { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
 
     .tool-desc {
       font-size: 12px;
@@ -218,7 +220,7 @@
   <div class="wrap">
     <div class="top-bar">
       <a href="index.html" class="back-btn">← Beranda</a>
-      <span class="status-chip">● 3 Tools Aktif</span>
+      <span class="status-chip">● 4 Tools Aktif</span>
     </div>
 
     <div class="profile-head">
@@ -231,7 +233,7 @@
       type="text"
       id="toolSearch"
       class="search-box"
-      placeholder="Cari tools (contoh: TTD, Radar, GPS, Barcode)..."
+      placeholder="Cari tools (contoh: Monitoring, TTD, Radar, GPS, Barcode)..."
       oninput="filterTools()"
     />
 
@@ -261,7 +263,19 @@
         <div class="arrow">›</div>
       </a>
 
-      <div class="section-label" style="margin-bottom:0;">Administrasi & Dokumen</div>
+      <div class="section-label" style="margin-bottom:0;">Monitoring & Administrasi</div>
+
+      <a href="/Monitoring" class="tool-card" data-keywords="monitoring github actions portal status uptime log">
+        <div class="tool-icon icon-amber">📡</div>
+        <div class="tool-info">
+          <div class="tool-title-row">
+            <span class="tool-title">Monitoring</span>
+            <span class="pill-tag tag-live">Live</span>
+          </div>
+          <div class="tool-desc">Pantau status GitHub Actions, workflow pipeline, dan kesehatan endpoint portal.</div>
+        </div>
+        <div class="arrow">›</div>
+      </a>
 
       <a href="tools/auto-ttd.html" class="tool-card" data-keywords="auto ttd pdf tanda tangan laporan imam arif">
         <div class="tool-icon icon-blue">✍️</div>
