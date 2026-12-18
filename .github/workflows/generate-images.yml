@@ -1,0 +1,32 @@
+name: Generate Scene Images
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Generate Images
+        working-directory: cerita
+        run: python generate_images.py
+      - name: Push Scenes ke GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add cerita/output/scenes
+          if ! git diff --staged --quiet; then
+            git commit -m "Generate scene images [skip ci]"
+            git fetch origin main
+            git reset --soft origin/main
+            git add cerita/output/scenes
+            git commit -m "Generate scene images [skip ci]"
+            git push origin HEAD:main
+          fi
