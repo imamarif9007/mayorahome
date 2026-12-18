@@ -14,10 +14,11 @@
       --accent: #e11d48;
       --ok: #10b981;
       --info: #3b82f6;
+      --warn: #f59e0b;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
-    .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .wrap { max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
     h1 { font-size: 1.2rem; margin: 0 0 4px; }
     h2 { font-size: 1rem; margin: 0 0 10px; color: #f8fafc; }
@@ -28,9 +29,10 @@
       border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
       font-size: 0.9rem;
     }
-    textarea { min-height: 150px; line-height: 1.5; resize: vertical; }
+    textarea { min-height: 175px; line-height: 1.5; resize: vertical; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 540px) { .row { grid-template-columns: 1fr; } }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 560px) { .row, .row-3 { grid-template-columns: 1fr; } }
     .stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .step-btn {
       padding: 10px; border-radius: 10px; border: 1px solid var(--border);
@@ -46,12 +48,13 @@
     button.sec, .btn.sec { background: #1e293b; border: 1px solid var(--border); }
     button.info { background: var(--info); }
     button.ok, .btn.ok { background: var(--ok); color: #052e16; }
-    .choices { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .choices { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; max-height: 220px; overflow-y: auto; padding-right: 4px; }
     .chip {
       padding: 7px 11px; border-radius: 999px; border: 1px solid var(--border);
-      background: #0d1118; color: var(--text); font-size: 0.8rem; cursor: pointer;
+      background: #0d1118; color: var(--text); font-size: 0.78rem; cursor: pointer; text-align: left;
     }
     .chip.selected { border-color: var(--ok); background: #064e3b; color: #d1fae5; }
+    .chip.used { border-color: #475569; background: #111827; color: #94a3b8; opacity: 0.85; }
     .status {
       margin-top: 10px; padding: 10px 12px; border-radius: 10px;
       background: #0d1118; border: 1px solid var(--border);
@@ -64,15 +67,18 @@
     .preview-box img { width: 52px; height: 92px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
     video { width: 100%; max-height: 460px; border-radius: 12px; background: #000; border: 1px solid var(--border); }
     .badge { display: inline-block; font-size: 0.75rem; padding: 3px 9px; border-radius: 999px; background: #1f2937; color: #93c5fd; }
+    .meta-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-size: 0.8rem; color: var(--muted); }
+    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.83rem; color: var(--muted); }
+    .check-row input { width: auto; margin: 0; }
     [hidden] { display: none !important; }
   </style>
 </head>
 <body>
 <div class="wrap">
   <div class="card">
-    <span class="badge">mayorahome.web.id/cerita • 3 Tahap Terpisah</span>
+    <span class="badge">mayorahome.web.id/cerita • 3 Tahap + Bank JSON</span>
     <h1 style="margin-top:6px;">Studio Cerita Misteri</h1>
-    <p class="sub">1. Skenario &rarr; 2. Images &amp; Suara (workflow terpisah) &rarr; 3. Render Video (workflow terpisah).</p>
+    <p class="sub">1. Skenario (Bank JSON / Gemini) &rarr; 2. Images &amp; Suara &rarr; 3. Render Video (1 cerita = 1 konten).</p>
 
     <div class="stepper" style="margin-top:12px;">
       <button type="button" class="step-btn active" data-step="1" onclick="goStep(1)">1. Skenario</button>
@@ -81,7 +87,7 @@
     </div>
   </div>
 
-  <!-- KONEKSI (Bisa dilipat agar fokus ke tahap aktif) -->
+  <!-- KONEKSI -->
   <details class="card">
     <summary style="cursor:pointer;font-weight:600;font-size:0.95rem;">Koneksi GitHub &amp; Gemini API Key (Disimpan Lokal di HP)</summary>
     <div class="row">
@@ -115,38 +121,62 @@
   <section id="step-1" class="card">
     <h2>Tahap 1 — Tentukan Cerita &amp; Alur Skenario</h2>
 
-    <div class="row">
+    <div class="row-3">
       <div>
-        <label>Sumber Ide / Judul</label>
+        <label>Sumber Ide</label>
         <select id="ideMode" onchange="toggleIdeMode()">
-          <option value="bank">Bank Judul (Bisa Diedit, Tanpa API)</option>
-          <option value="gemini">Gemini AI (Tempel API Key di Atas)</option>
+          <option value="bank">Bank Cerita JSON</option>
+          <option value="gemini">Gemini AI (Tempel Key)</option>
         </select>
       </div>
       <div>
-        <label>Kata Kunci Cerita (Opsional)</label>
-        <input id="topicInput" placeholder="misal: bus malam, kos lama, cermin..." />
+        <label>Filter Durasi Bank</label>
+        <select id="durasiFilter" onchange="renderBankChoices()">
+          <option value="all">Semua Durasi</option>
+          <option value="60 detik">60 detik (7 adegan)</option>
+          <option value="3 menit">3 menit (16 adegan)</option>
+        </select>
+      </div>
+      <div>
+        <label>Kata Kunci / Topik</label>
+        <input id="topicInput" placeholder="misal: peron, cermin, tambang..." />
       </div>
     </div>
 
     <div class="row">
-      <button type="button" class="info" onclick="getTitleRecommendations()">Rekomendasi Judul</button>
-      <button type="button" class="sec" onclick="instantBankPick()">Rekomendasi Langsung (Tanpa Ketik)</button>
+      <button type="button" class="info" onclick="handleRecommend()">Rekomendasi / Cari</button>
+      <button type="button" class="sec" onclick="pickRandomUnused()">Acak Stok Baru (Belum Dipakai)</button>
     </div>
 
+    <label class="check-row">
+      <input type="checkbox" id="hideUsedToggle" onchange="renderBankChoices()" />
+      Sembunyikan cerita yang sudah pernah dipakai (1 cerita = 1 konten)
+    </label>
+
+    <div id="bankStats" class="meta-bar"></div>
     <div id="titleChoices" class="choices"></div>
 
-    <div id="bankEditorBox" style="margin-top:10px;">
-      <label>Kelola Bank Judul Sendiri (1 baris = 1 judul, tersimpan di HP)</label>
-      <textarea id="bankTitlesArea" style="min-height:85px;"></textarea>
-      <button type="button" class="sec" onclick="saveBankTitles()">Simpan Bank Judul</button>
+    <div class="row">
+      <div>
+        <label>ID Cerita Terpilih</label>
+        <input id="storyIdInput" readonly placeholder="manual / mst-001" />
+      </div>
+      <div>
+        <label>Catatan Episode (untuk bank_cerita.json)</label>
+        <input id="episodeNoteInput" placeholder="misal: EP-01 / Shorts" />
+      </div>
     </div>
 
     <label>Judul Terpilih</label>
-    <input id="titleInput" placeholder="Pilih salah satu judul di atas..." />
+    <input id="titleInput" placeholder="Pilih cerita dari bank atau buat dengan Gemini..." />
 
     <label>Naskah Skenario (1 baris = 1 adegan)</label>
-    <textarea id="storyText" placeholder="Klik Rekomendasi Judul atau tulis skenario..."></textarea>
+    <textarea id="storyText" placeholder="Klik Acak Stok Baru atau pilih judul di atas..."></textarea>
+
+    <label class="check-row">
+      <input type="checkbox" id="markUsedToggle" checked />
+      Tandai cerita ini sebagai "used" di <code>cerita/bank_cerita.json</code> saat lanjut
+    </label>
 
     <button type="button" onclick="saveScenarioAndNext()">Cocok &rarr; Simpan Naskah &amp; Lanjut ke Images</button>
   </section>
@@ -234,21 +264,16 @@
     </div>
   </section>
 
-  <div id="statusBox" class="status">Status: Siap di Tahap 1.</div>
+  <div id="statusBox" class="status">Status: Memuat bank_cerita.json...</div>
 </div>
 
 <script>
   const BASE_DIR = 'cerita';
   const $ = (id) => document.getElementById(id);
 
-  const DEFAULT_BANK = [
-    'Loket Terakhir di Jalur Selatan',
-    'Panggilan dari Rumah Nomor 14',
-    'Bisikan di Kebun Bambu',
-    'Catatan di Balik Cermin Lorong',
-    'Kursi Kosong di Baris Belakang',
-    'Lampu Teras yang Tidak Pernah Mati'
-  ];
+  let BANK_DATA = [];
+  let bankSha = undefined;
+  let selectedStoryId = null;
 
   function goStep(n) {
     [1, 2, 3].forEach((i) => {
@@ -258,7 +283,9 @@
   }
 
   function toggleIdeMode() {
-    $('bankEditorBox').hidden = $('ideMode').value !== 'bank';
+    const isBank = $('ideMode').value === 'bank';
+    $('durasiFilter').disabled = !isBank;
+    $('hideUsedToggle').disabled = !isBank;
   }
 
   function loadLocal() {
@@ -268,9 +295,6 @@
     $('geminiKey').value = localStorage.getItem('geminiKey') || '';
     $('wfImages').value = localStorage.getItem('wfImages') || 'generate-images.yml';
     $('wfVideo').value = localStorage.getItem('wfVideo') || 'render-video.yml';
-
-    const savedBank = JSON.parse(localStorage.getItem('bankTitles') || 'null') || DEFAULT_BANK;
-    $('bankTitlesArea').value = savedBank.join('\n');
     toggleIdeMode();
   }
 
@@ -284,60 +308,159 @@
     $('statusBox').textContent = 'Kunci & nama workflow tersimpan di browser HP.';
   }
 
-  function saveBankTitles() {
-    const list = $('bankTitlesArea').value.split('\n').map(s => s.trim()).filter(Boolean);
-    localStorage.setItem('bankTitles', JSON.stringify(list.length ? list : DEFAULT_BANK));
-    renderTitleChips(list.length ? list : DEFAULT_BANK);
-    $('statusBox').textContent = 'Bank judul diperbarui.';
+  function utf8ToB64(str) { return btoa(unescape(encodeURIComponent(str))); }
+  function b64ToUtf8(b64) { return decodeURIComponent(escape(atob(b64.replace(/\s+/g, '')))); }
+
+  async function ghContentsGet(path) {
+    const owner = $('ghOwner').value.trim();
+    const repo = $('ghRepo').value.trim();
+    const token = $('ghToken').value.trim();
+    if (!owner || !repo || !token) return null;
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${BASE_DIR}/${path}`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+    });
+    if (!res.ok) return null;
+    return res.json();
   }
 
-  function renderTitleChips(titles) {
+  async function ghContentsPut(path, contentStr, message, knownSha = undefined) {
+    const owner = $('ghOwner').value.trim();
+    const repo = $('ghRepo').value.trim();
+    const token = $('ghToken').value.trim();
+    if (!owner || !repo || !token) throw new Error('Isi Username, Repo, dan GitHub PAT dulu.');
+    const url = `https://api.github.com/repos/${owner}/${repo}/contents/${BASE_DIR}/${path}`;
+    let sha = knownSha;
+    if (!sha) {
+      const head = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+      if (head.ok) sha = (await head.json()).sha;
+    }
+    const res = await fetch(url, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, content: utf8ToB64(contentStr), sha })
+    });
+    if (!res.ok) throw new Error(`Gagal simpan ${path} (HTTP ${res.status})`);
+    const json = await res.json();
+    return json?.content?.sha;
+  }
+
+  async function loadBankJson() {
+    try {
+      const res = await fetch(`bank_cerita.json?t=${Date.now()}`);
+      if (!res.ok) {
+        $('statusBox').textContent = 'bank_cerita.json belum ditemukan di folder cerita/.';
+        return;
+      }
+      BANK_DATA = await res.json();
+      const ghMeta = await ghContentsGet('bank_cerita.json');
+      if (ghMeta?.sha) bankSha = ghMeta.sha;
+      renderBankChoices();
+      $('statusBox').textContent = `Bank cerita dimuat (${BANK_DATA.length} cerita).`;
+    } catch (e) {
+      $('statusBox').textContent = 'Gagal memuat bank_cerita.json: ' + e.message;
+    }
+  }
+
+  function updateBankStats() {
+    const total = BANK_DATA.length;
+    const used = BANK_DATA.filter(it => it.status === 'used' || Boolean(it.used_at)).length;
+    const ready = total - used;
+    $('bankStats').innerHTML = `
+      <span class="badge">Total: ${total}</span>
+      <span class="badge" style="color:#6ee7b7;">Siap (1x): ${ready}</span>
+      <span class="badge" style="color:#fcd34d;">Sudah Dipakai: ${used}</span>
+    `;
+  }
+
+  function applyStoryToEditor(item) {
+    selectedStoryId = item.id;
+    $('storyIdInput').value = item.id;
+    $('titleInput').value = item.title;
+    $('storyText').value = (item.lines || []).join('\n');
+    if (item.voice) $('voiceSelect').value = item.voice;
+    if (item.rate) $('rateSelect').value = item.rate;
+    if (item.bg) $('bgSelect').value = item.bg;
+    if (item.bgm) $('bgmSelect').value = item.bgm;
+    updatePreview();
+  }
+
+  function renderBankChoices() {
+    updateBankStats();
     const box = $('titleChoices');
     box.innerHTML = '';
-    titles.forEach((title) => {
+    const durasi = $('durasiFilter').value;
+    const kw = $('topicInput').value.trim().toLowerCase();
+    const hideUsed = $('hideUsedToggle').checked;
+
+    const list = BANK_DATA.filter((it) => {
+      const isUsed = it.status === 'used' || Boolean(it.used_at);
+      if (hideUsed && isUsed) return false;
+      if (durasi !== 'all' && it.durasi_target !== durasi) return false;
+      if (kw) {
+        const hay = `${it.id} ${it.title} ${it.lokasi} ${it.twist}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+
+    if (!list.length) {
+      box.innerHTML = '<div class="sub">Tidak ada cerita yang cocok dengan filter.</div>';
+      return;
+    }
+
+    list.forEach((item) => {
+      const isUsed = item.status === 'used' || Boolean(item.used_at);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'chip';
-      btn.textContent = title;
+      btn.className = 'chip'
+        + (selectedStoryId === item.id ? ' selected' : '')
+        + (isUsed ? ' used' : '');
+      btn.textContent = isUsed
+        ? `✓ [${item.id}] ${item.title} (${item.used_at || 'used'})`
+        : `[${item.id}] ${item.title} • ${item.durasi_target}`;
       btn.onclick = () => {
-        document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
-        btn.classList.add('selected');
-        $('titleInput').value = title;
-        buildDraftFromTitle(title);
+        applyStoryToEditor(item);
+        renderBankChoices();
+        $('statusBox').textContent = isUsed
+          ? `Peringatan: ${item.id} sudah pernah dipakai (${item.used_at || 'used'}).`
+          : `Dipilih: [${item.id}] ${item.title} (${item.durasi_target}, ${item.jumlah_adegan} adegan).`;
       };
       box.appendChild(btn);
     });
   }
 
-  function buildDraftFromTitle(title) {
-    const kw = $('topicInput').value.trim() || title;
-    $('storyText').value = [
-      `Malam itu ${kw} terasa berbeda dari biasanya; "${title}" mulai menghantui pikiran.`,
-      'Langkah kaki pelan terdengar di ujung jalan yang sunyi tanpa bayangan jelas.',
-      'Sebuah pesan atau tanda kecil muncul tepat saat jam menunjukkan tengah malam.',
-      'Saat menoleh ke belakang, kebenaran di balik peristiwa itu baru benar-benar terbuka.'
-    ].join('\n');
+  function pickRandomUnused() {
+    const durasi = $('durasiFilter').value;
+    const pool = BANK_DATA.filter(
+      it => it.status !== 'used' && !it.used_at && (durasi === 'all' || it.durasi_target === durasi)
+    );
+    if (!pool.length) {
+      $('statusBox').textContent = 'Semua cerita pada filter ini sudah terpakai.';
+      return;
+    }
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    applyStoryToEditor(chosen);
+    renderBankChoices();
+    $('statusBox').textContent = `Acak stok baru: [${chosen.id}] ${chosen.title} (${chosen.durasi_target}).`;
   }
 
-  async function getTitleRecommendations() {
-    const kw = $('topicInput').value.trim() || 'misteri malam';
+  async function handleRecommend() {
     if ($('ideMode').value === 'bank') {
-      const bank = JSON.parse(localStorage.getItem('bankTitles') || 'null') || DEFAULT_BANK;
-      const filtered = bank.filter(t => t.toLowerCase().includes(kw.toLowerCase()));
-      const picks = (filtered.length ? filtered : bank).map(t => filtered.length ? t : `${t} (${kw})`);
-      renderTitleChips(picks.slice(0, 5));
-      $('statusBox').textContent = 'Rekomendasi dari Bank Judul siap dipilih.';
+      renderBankChoices();
+      $('statusBox').textContent = 'Daftar bank cerita diperbarui sesuai filter/kata kunci.';
       return;
     }
 
     const apiKey = $('geminiKey').value.trim();
     if (!apiKey) {
-      $('statusBox').textContent = 'Tempel Gemini API Key dulu di bagian Koneksi, atau ganti ke Mode Bank Judul.';
+      $('statusBox').textContent = 'Tempel Gemini API Key dulu di bagian Koneksi.';
       return;
     }
+    const kw = $('topicInput').value.trim() || 'horor misteri lokal';
+    const durasi = $('durasiFilter').value === '3 menit' ? '3 menit (16 baris adegan)' : '60 detik (7 baris adegan)';
+    $('statusBox').textContent = 'Meminta cerita baru ke Gemini...';
 
-    $('statusBox').textContent = 'Meminta rekomendasi judul & skenario ke Gemini...';
-    const prompt = `Buat 4 judul cerita misteri pendek berbahasa Indonesia berdasarkan topik "${kw}" dan 1 skenario 4 baris (1 baris = 1 adegan) untuk judul pertama. Balas JSON murni: {"titles":["..."],"draft":["...","...","...","..."]}`;
+    const prompt = `Buat 1 cerita horor misteri Indonesia unik tentang "${kw}" dengan durasi ${durasi}. Nama tokoh & tempat harus unik. Balas JSON murni: {"title":"...","lines":["..."]}`;
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -351,38 +474,11 @@
       return;
     }
     const parsed = JSON.parse(match[0]);
-    renderTitleChips(parsed.titles || []);
-    if (parsed.titles?.[0]) $('titleInput').value = parsed.titles[0];
-    if (Array.isArray(parsed.draft)) $('storyText').value = parsed.draft.join('\n');
-    $('statusBox').textContent = 'Judul & skenario dari Gemini siap dicek.';
-  }
-
-  function instantBankPick() {
-    const bank = JSON.parse(localStorage.getItem('bankTitles') || 'null') || DEFAULT_BANK;
-    renderTitleChips(bank);
-    const chosen = bank[Math.floor(Math.random() * bank.length)];
-    $('titleInput').value = chosen;
-    buildDraftFromTitle(chosen);
-    $('statusBox').textContent = `Rekomendasi langsung: "${chosen}".`;
-  }
-
-  function utf8ToB64(str) { return btoa(unescape(encodeURIComponent(str))); }
-
-  async function ghContentsPut(path, contentStr, message) {
-    const owner = $('ghOwner').value.trim();
-    const repo = $('ghRepo').value.trim();
-    const token = $('ghToken').value.trim();
-    if (!owner || !repo || !token) throw new Error('Isi Username, Repo, dan GitHub PAT dulu.');
-    const url = `https://api.github.com/repos/${owner}/${repo}/contents/${BASE_DIR}/${path}`;
-    let sha;
-    const head = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-    if (head.ok) sha = (await head.json()).sha;
-    const res = await fetch(url, {
-      method: 'PUT',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message, content: utf8ToB64(contentStr), sha })
-    });
-    if (!res.ok) throw new Error(`Gagal simpan ${path} (HTTP ${res.status})`);
+    selectedStoryId = 'gemini-' + Date.now().toString().slice(-5);
+    $('storyIdInput').value = selectedStoryId;
+    $('titleInput').value = parsed.title || 'Cerita Gemini';
+    $('storyText').value = Array.isArray(parsed.lines) ? parsed.lines.join('\n') : '';
+    $('statusBox').textContent = 'Skenario baru dari Gemini siap dicek.';
   }
 
   async function saveScenarioAndNext() {
@@ -390,6 +486,23 @@
     if (!text) return ($('statusBox').textContent = 'Skenario masih kosong.');
     try {
       await ghContentsPut('naskah.txt', text, 'Update naskah.txt (Tahap 1)');
+
+      if ($('markUsedToggle').checked && selectedStoryId && BANK_DATA.length) {
+        const idx = BANK_DATA.findIndex(x => x.id === selectedStoryId);
+        if (idx !== -1) {
+          BANK_DATA[idx].status = 'used';
+          BANK_DATA[idx].used_at = new Date().toISOString().slice(0, 10);
+          BANK_DATA[idx].episode_note = $('episodeNoteInput').value.trim();
+          bankSha = await ghContentsPut(
+            'bank_cerita.json',
+            JSON.stringify(BANK_DATA, null, 2),
+            `Tandai ${selectedStoryId} sebagai used`,
+            bankSha
+          );
+          renderBankChoices();
+        }
+      }
+
       $('statusBox').textContent = 'Naskah tersimpan. Lanjut ke Tahap 2 (Images & Suara).';
       goStep(2);
     } catch (e) {
@@ -400,7 +513,9 @@
   async function saveAudioConfigAndNext() {
     try {
       const cfg = {
+        id: $('storyIdInput').value.trim() || 'manual',
         title: $('titleInput').value.trim() || 'Cerita Misteri',
+        episode_note: $('episodeNoteInput').value.trim(),
         voice: $('voiceSelect').value,
         rate: $('rateSelect').value,
         pitch: '-4Hz',
@@ -467,8 +582,8 @@
   }
 
   loadLocal();
-  renderTitleChips(JSON.parse(localStorage.getItem('bankTitles') || 'null') || DEFAULT_BANK);
   updatePreview();
+  loadBankJson();
   loadScenesManifest();
 </script>
 </body>
