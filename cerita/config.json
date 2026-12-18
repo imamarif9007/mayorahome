@@ -1,10 +1,12 @@
 {
-  "title": "Bisikan di Kebun Bambu (misteri malam)",
+  "id": "mst-013",
+  "title": "Jalur Pendakian Gunung Sumbing Lama",
+  "episode_note": "",
   "voice": "id-ID-ArdiNeural",
   "rate": "-10%",
   "pitch": "-4Hz",
-  "bg": "01_stasiun_malam.jpg",
-  "bgm": "01_hujan_malam.wav",
+  "bg": "03_hutan_kabut.jpg",
+  "bgm": "04_kabut_angin.wav",
   "bgm_volume": 0.22,
   "video_preset": "zoom_subtle"
 }
