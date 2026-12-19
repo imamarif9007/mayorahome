@@ -1,10 +1,46 @@
 {
   "wilayah": [
-    { "kode": "3305120", "kecamatan": "Kebumen", "kabupaten": "Kebumen", "skh": "Novi", "aktif": true },
-    { "kode": "3305130", "kecamatan": "Pejagoan", "kabupaten": "Kebumen", "skh": "Usy", "aktif": true },
-    { "kode": "3305190", "kecamatan": "Gombong", "kabupaten": "Kebumen", "skh": "Ary", "aktif": false },
-    { "kode": "3305100", "kecamatan": "Kutowinangun", "kabupaten": "Kebumen", "skh": "Irfan", "aktif": false },
-    { "kode": "3305080", "kecamatan": "Prembun", "kabupaten": "Kebumen", "skh": "Angga", "aktif": false },
-    { "kode": "3304040", "kecamatan": "Purwonegoro", "kabupaten": "Banjarnegara", "skh": "Ahmad Faisal", "aktif": false }
+    {
+      "kode": "3305120",
+      "kecamatan": "Kebumen",
+      "kabupaten": "Kebumen",
+      "skh": "Novi",
+      "aktif": true
+    },
+    {
+      "kode": "3305130",
+      "kecamatan": "Pejagoan",
+      "kabupaten": "Kebumen",
+      "skh": "Usy",
+      "aktif": true
+    },
+    {
+      "kode": "3305190",
+      "kecamatan": "Gombong",
+      "kabupaten": "Kebumen",
+      "skh": "Ary",
+      "aktif": false
+    },
+    {
+      "kode": "3305100",
+      "kecamatan": "Kutowinangun",
+      "kabupaten": "Kebumen",
+      "skh": "Irfan",
+      "aktif": false
+    },
+    {
+      "kode": "3305080",
+      "kecamatan": "Prembun",
+      "kabupaten": "Kebumen",
+      "skh": "Angga",
+      "aktif": false
+    },
+    {
+      "kode": "3304040",
+      "kecamatan": "Purwonegoro",
+      "kabupaten": "Banjarnegara",
+      "skh": "Ahmad Faisal",
+      "aktif": false
+    }
   ]
 }
