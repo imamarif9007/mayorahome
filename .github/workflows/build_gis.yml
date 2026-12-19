@@ -5,6 +5,7 @@ on:
     paths:
       - 'mapping/manifest.json'
       - 'mapping/fetch_gis.py'
+      - '.github/workflows/build_gis.yml'
   workflow_dispatch:
 
 permissions:
@@ -13,6 +14,7 @@ permissions:
 jobs:
   build-gis:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v4
@@ -22,8 +24,8 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install GeoPandas & Shapely
-        run: pip install geopandas shapely
+      - name: Install Shapely & PyProj
+        run: pip install --upgrade pip && pip install shapely pyproj
 
       - name: Jalankan Penarik Data Wilayah & Gedung
         run: python mapping/fetch_gis.py
@@ -32,6 +34,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add mapping/data/
-          git commit -m "Auto-update data GIS Kebumen & Banjarnegara" || exit 0
+          git add -A mapping/data/
+          git commit -m "Auto-update data GIS Kebumen & Banjarnegara" || echo "Tidak ada perubahan data"
+          git pull --rebase --autostash origin HEAD || true
           git push
