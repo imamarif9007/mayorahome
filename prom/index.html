@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Affiliate Video & Flow Prompt Studio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; padding: 14px; background: var(--bg); color: var(--text);
+      line-height: 1.5; max-width: 680px; margin-inline: auto; padding-bottom: 60px;
+    }
+    header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    }
+    header h1 { margin: 0 0 4px; font-size: 1.2rem; color: var(--accent); }
+    header p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+
+    .section-title {
+      font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--accent); margin: 18px 0 8px;
+    }
+
+    /* Mode Selector Cards */
+    .mode-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .mode-btn {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 12px; text-align: left; color: var(--text); cursor: pointer; transition: 0.15s;
+    }
+    .mode-btn.active {
+      border-color: var(--accent); background: rgba(56, 189, 248, 0.12);
+    }
+    .mode-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .mode-name { font-weight: 700; font-size: 0.95rem; }
+    .badge {
+      font-size: 0.7rem; padding: 2px 8px; border-radius: 99px; font-weight: 600;
+      background: var(--card-2); color: var(--accent); border: 1px solid var(--border);
+    }
+    .mode-desc { font-size: 0.8rem; color: var(--muted); margin: 0; }
+
+    /* Photo Requirement Box */
+    .req-box {
+      background: var(--card); border-left: 4px solid var(--warn); border-radius: 10px;
+      padding: 14px; margin-top: 12px; border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .req-title { font-weight: 700; font-size: 0.9rem; color: var(--warn); margin: 0 0 8px; }
+    .req-list { margin: 0; padding-left: 18px; font-size: 0.85rem; }
+    .req-list li { margin-bottom: 5px; }
+    .req-tip {
+      margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
+      font-size: 0.8rem; color: var(--muted);
+    }
+
+    /* Form Inputs */
+    .form-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    label { font-size: 0.8rem; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 12px; border-radius: 8px; font-size: 0.9rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Output Boxes */
+    .output-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-top: 12px;
+    }
+    .out-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .out-title { font-weight: 700; font-size: 0.9rem; color: var(--accent-2); }
+    .copy-btn {
+      background: var(--accent-2); color: #052e16; border: none; border-radius: 6px;
+      padding: 6px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .copy-btn:active { transform: scale(0.96); }
+    pre {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; font-size: 0.8rem; white-space: pre-wrap; word-wrap: break-word;
+      margin: 0; color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .scene-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; margin-bottom: 8px;
+    }
+    .scene-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .scene-label { font-size: 0.78rem; font-weight: 700; color: var(--accent); }
+    .scene-text { font-size: 0.8rem; color: #e2e8f0; margin: 0; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: var(--accent-2); color: #052e16; padding: 8px 18px; border-radius: 99px;
+      font-weight: 700; font-size: 0.85rem; opacity: 0; pointer-events: none; transition: 0.2s;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4); z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎬 Affiliate Storyboard & Flow Studio</h1>
+    <p>Pilih pola video ➡️ Cek kebutuhan foto ➡️ Salin prompt terarah anti-monoton.</p>
+  </header>
+
+  <div class="section-title">1. Pilih Gaya Video (5 Pola Paling Aman)</div>
+  <div class="mode-grid" id="modeGrid"></div>
+
+  <div class="req-box" id="reqBox"></div>
+
+  <div class="section-title">2. Isi Detail Produk & Skenario</div>
+  <div class="form-card">
+    <div>
+      <label>Nama & Detail Kemasan Produk</label>
+      <input type="text" id="prodName" value="Nescafe Caramel Macchiato kaleng biru" placeholder="Contoh: Serum Vitamin C botol kaca oranye 30ml" />
+    </div>
+    <div class="row-2">
+      <div>
+        <label>Keunggulan / Solusi Utama</label>
+        <input type="text" id="prodBenefit" value="rasa karamel creamy, bikin melek kerja" placeholder="Contoh: mencerahkan dalam 7 hari" />
+      </div>
+      <div>
+        <label>Suasana / Lokasi</label>
+        <input type="text" id="prodLoc" value="meja kerja estetik cahaya matahari pagi" placeholder="Contoh: ruang tamu minimalis / teras rumah" />
+      </div>
+    </div>
+    <div id="charFieldWrap">
+      <label>Deskripsi Karakter Orang (Jika Pakai Karakter)</label>
+      <input type="text" id="charDesc" value="Pria Indonesia usia 28 tahun, kemeja kasual rapi, ekspresi ramah" placeholder="Contoh: Wanita berhijab pastel usia 25 tahun, makeup natural" />
+    </div>
+    <div id="dialogFieldWrap">
+      <label>Kalimat Hook & CTA (Untuk Audio/Dialog Flow)</label>
+      <div class="row-2">
+        <input type="text" id="hookDialog" value="Ngantuk pas kerja? Wajib stok ini!" placeholder="Kalimat pembuka (maks 7 kata)" />
+        <input type="text" id="ctaDialog" value="Mumpung promo, cek keranjang kiri!" placeholder="Kalimat penutup (maks 7 kata)" />
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">3. Tahap 1 — Prompt Gambar Storyboard (6 Panel)</div>
+  <div class="output-card">
+    <div class="out-header">
+      <span class="out-title">Tempel di Gemini / Image Generator</span>
+      <button class="copy-btn" onclick="copyText('storyboardOut')">Salin Prompt</button>
+    </div>
+    <pre id="storyboardOut"></pre>
+  </div>
+
+  <div class="section-title">4. Tahap 2 — Prompt Google Flow (Per Scene)</div>
+  <div class="output-card">
+    <div class="out-header">
+      <span class="out-title">Crop tiap panel storyboard ➡️ Upload ke Flow</span>
+      <button class="copy-btn" onclick="copyAllFlow()">Salin Semua</button>
+    </div>
+    <div id="flowScenes"></div>
+  </div>
+
+  <div class="toast" id="toast">Tersalin ke clipboard!</div>
+
+  <script>
+    const MODES = [
+      {
+        id: "pov",
+        name: "Pola 1: Aesthetic POV & ASMR (Tanpa Wajah)",
+        badge: "1 Foto Produk",
+        desc: "Fokus pada tangan, unboxing, dan detail produk. Paling cepat dan anti-gagal wajah.",
+        needsChar: false,
+        needsDialog: false,
+        photos: [
+          "<strong>1 Foto Produk Asli</strong> (pencahayaan terang, label/merek terbaca jelas).",
+          "<strong>Tidak perlu foto orang</strong> (tangan dibuat otomatis oleh AI agar natural)."
+        ],
+        tip: "Cocok untuk minuman, makanan, parfum, gadget, dan produk yang kemasannya menarik.",
+        buildStoryboard: (d) => `Create a 6-panel vertical storyboard grid (3 columns x 2 rows) for a 9:16 aesthetic POV affiliate video featuring the exact product from the uploaded reference image (${d.prod}). Keep the product packaging, logo, colors, and shape 100% consistent across all 6 panels. No human face shown, only natural Indonesian hands. Setting: ${d.loc}. Style: Bright natural daylight, crisp smartphone UGC aesthetic, shallow depth of field.
+- Panel 1 (Top-down flat lay): The ${d.prod} placed neatly on the surface surrounded by aesthetic daily props.
+- Panel 2 (45-degree close-up): Indonesian hand reaching in and holding the ${d.prod} with natural grip.
+- Panel 3 (Extreme macro shot): Ultra-detailed close-up of the ${d.prod} texture, branding, and key feature (${d.benefit}).
+- Panel 4 (Eye-level POV): Hand holding the ${d.prod} up toward bright soft-blurred background light.
+- Panel 5 (Dynamic action angle): Hand opening, pouring, or actively using the ${d.prod} in real motion.
+- Panel 6 (Hero shot with doodle style): Hand presenting the ${d.prod} toward the camera with playful white hand-drawn outline doodle accents around the product.`,
+        buildFlows: (d) => [
+          { label: "Scene 1 (Hook - Flat Lay)", prompt: `Smooth downward push-in camera movement toward the ${d.prod} on ${d.loc}. Soft natural sunlight shifting across the packaging, crisp 4K smartphone UGC style.` },
+          { label: "Scene 2 (Grab Product)", prompt: `First-person POV handheld shot. An Indonesian hand naturally picks up the ${d.prod} from the table. Realistic skin texture, subtle natural camera shake.` },
+          { label: "Scene 3 (Macro Detail)", prompt: `Slow 45-degree orbital camera movement around the ${d.prod}. Crisp focus on the brand label and texture, soft blurred background, commercial macro look.` },
+          { label: "Scene 4 (Aesthetic Showcase)", prompt: `Gentle upward tilt camera movement as the hand holds the ${d.prod} in bright natural daylight. Authentic warm bokeh, realistic lighting reflections.` },
+          { label: "Scene 5 (Demo / Action)", prompt: `Close-up action tracking shot of hands opening and using the ${d.prod} smoothly. Crisp natural ASMR sound effects, realistic physics.` },
+          { label: "Scene 6 (Hero CTA)", prompt: `Steady medium close-up with subtle handheld motion. Hand holds the ${d.prod} clearly toward the lens with subtle animated white doodle accents around it.` }
+        ]
+      },
+      {
+        id: "problem",
+        name: "Pola 2: Problem – Solution (1 Karakter Ekspresif)",
+        badge: "2 Foto (Produk + Orang)",
+        desc: "Menunjukkan masalah sehari-hari lalu produk hadir sebagai penyelamat. Konversi tinggi!",
+        needsChar: true,
+        needsDialog: true,
+        photos: [
+          "<strong>1 Foto Produk Asli</strong> (tampak depan jelas).",
+          "<strong>1 Foto Karakter Orang</strong> (wajah jelas menghadap depan/serong agar wajah konsisten dari awal sampai akhir)."
+        ],
+        tip: "Gunakan foto dirimu sendiri atau karakter AI tetap agar akun terlihat seperti reviewer sungguhan.",
+        buildStoryboard: (d) => `Create a 6-panel vertical storyboard grid (3 columns x 2 rows) for a 9:16 problem-solution TikTok affiliate video featuring the exact product (${d.prod}) and the exact character (${d.char}) from the uploaded reference images. Maintain 100% consistency for both the character's face/outfit and the product packaging across all panels. Setting: ${d.loc}. Lighting: Bright natural window light, realistic smartphone UGC look.
+- Panel 1 (Eye-level medium shot): The character looking tired, stressed, or struggling before using the product.
+- Panel 2 (Over-the-shoulder shot): The character noticing and picking up the ${d.prod} on the table.
+- Panel 3 (Extreme macro close-up): Crisp detail shot of the ${d.prod} showing its quality and ${d.benefit}.
+- Panel 4 (Side-angle medium shot): The character actively using/applying/consuming the ${d.prod} with a curious expression.
+- Panel 5 (Low-angle medium shot): The character smiling brightly, looking refreshed and satisfied with the result.
+- Panel 6 (Hero close-up CTA): The character holding the ${d.prod} close to the camera while pointing downward toward the bottom-left corner.`,
+        buildFlows: (d) => [
+          { label: "Scene 1 (Hook Masalah)", prompt: `Medium handheld shot. ${d.char} sighs and looks tired, then looks at the camera and says naturally in Indonesian: "${d.hook}" Realistic facial expression, natural room lighting.` },
+          { label: "Scene 2 (Menemukan Produk)", prompt: `Over-the-shoulder tracking shot as the character reaches for and picks up the ${d.prod}. Smooth natural motion, authentic smartphone video aesthetic.` },
+          { label: "Scene 3 (Close-up Produk)", prompt: `Smooth push-in macro shot focusing on the ${d.prod}. Brand label stays completely sharp and legible, soft background bokeh.` },
+          { label: "Scene 4 (Pemakaian Produk)", prompt: `Medium side-angle shot. The character naturally uses the ${d.prod} with a pleased nod. Realistic movement and natural daylight.` },
+          { label: "Scene 5 (Hasil Puas)", prompt: `Low-angle medium shot. The character smiles energetically at the camera, showing relief and satisfaction (${d.benefit}). Lively handheld feel.` },
+          { label: "Scene 6 (CTA Keranjang)", prompt: `Medium close-up. The character holds the ${d.prod} at chest level, gestures downward toward the bottom-left corner, and says in Indonesian: "${d.cta}"` }
+        ]
+      },
+      {
+        id: "spill",
+        name: "Pola 3: Spill Racun / Review Jujur (Talking Head)",
+        badge: "2 Foto (Produk + Orang)",
+        desc: "Gaya kreator ngobrol langsung ke kamera sambil pamer detail produk. Terasa personal & jujur.",
+        needsChar: true,
+        needsDialog: true,
+        photos: [
+          "<strong>1 Foto Produk Asli</strong>.",
+          "<strong>1 Foto Karakter Orang</strong> (pose santai/setengah badan)."
+        ],
+        tip: "Cocok untuk produk fashion, tas, skincare, atau barang unik yang butuh testimoni langsung.",
+        buildStoryboard: (d) => `Create a 6-panel vertical storyboard grid (3 columns x 2 rows) for a 9:16 candid talking-head affiliate review featuring the exact product (${d.prod}) and character (${d.char}) from the reference images. Keep face, clothing, and product packaging 100% consistent. Setting: ${d.loc}. Style: Authentic TikTok creator vlog, natural daylight.
+- Panel 1 (Selfie-angle close-up): Character leaning slightly toward camera holding ${d.prod} with an excited, surprised expression.
+- Panel 2 (Close-up hands focus): Both hands showing the texture, packaging, and details of ${d.prod} to the lens.
+- Panel 3 (Medium wide shot): Character demonstrating how ${d.prod} works in real daily life (${d.benefit}).
+- Panel 4 (Dynamic 45-degree angle): Character nodding approvingly while holding ${d.prod} near their face.
+- Panel 5 (Over-the-shoulder mirror/desk view): Candid shot of ${d.prod} placed next to daily essentials.
+- Panel 6 (Hero CTA shot): Character smiling warmly, holding ${d.prod} forward and pointing down-left.`,
+        buildFlows: (d) => [
+          { label: "Scene 1 (Hook Spill)", prompt: `Selfie-angle handheld close-up. ${d.char} leans forward holding ${d.prod} excitedly and says in Indonesian: "${d.hook}" Natural blinking and expressive lip-sync.` },
+          { label: "Scene 2 (Cek Detail)", prompt: `Close-up shot of hands rotating the ${d.prod} slowly so the camera sees its details clearly. Crisp focus, natural window lighting.` },
+          { label: "Scene 3 (Demo Manfaat)", prompt: `Medium shot with gentle handheld sway. The character demonstrates using the ${d.prod} effortlessly. Authentic UGC look.` },
+          { label: "Scene 4 (Reaksi Jujur)", prompt: `45-degree medium close-up. The character raises eyebrows in pleasant surprise and nods approvingly while holding ${d.prod}.` },
+          { label: "Scene 5 (Lifestyle Cutaway)", prompt: `Smooth pan shot across the ${d.prod} sitting naturally in ${d.loc}. Warm sunlit aesthetic, shallow depth of field.` },
+          { label: "Scene 6 (CTA Closing)", prompt: `Medium close-up. The character holds ${d.prod} clearly toward the camera, points to the bottom-left corner, and says in Indonesian: "${d.cta}"` }
+        ]
+      },
+      {
+        id: "skit",
+        name: "Pola 4: Skit Percakapan 2 Orang (Dialog Relatable)",
+        badge: "3 Foto (1 Produk + 2 Orang)",
+        desc: "Adegan teman/pasangan saling merekomendasikan produk. Sangat efektif menahan penonton (watch time).",
+        needsChar: true,
+        needsDialog: true,
+        photos: [
+          "<strong>1 Foto Produk Asli</strong>.",
+          "<strong>1 Foto Orang A</strong> (yang punya masalah).",
+          "<strong>1 Foto Orang B</strong> (yang kasih rekomendasi produk)."
+        ],
+        tip: "Buat dialog sangat singkat (4–6 kata per scene) agar pelafalan AI di Google Flow terdengar alami.",
+        buildStoryboard: (d) => `Create a 6-panel vertical storyboard grid (3 columns x 2 rows) for a 9:16 relatable 2-person affiliate skit featuring the exact product (${d.prod}) and the two Indonesian characters (${d.char}) from the reference images. Keep both characters' faces, outfits, and the product 100% consistent across all panels. Setting: ${d.loc}. Realistic smartphone video style.
+- Panel 1 (Two-shot medium): Person A looking tired/complaining, while Person B looks over with a knowing smile.
+- Panel 2 (Medium close-up): Person B pulling out the ${d.prod} and offering it to Person A.
+- Panel 3 (Macro product insert): Close-up of the ${d.prod} being handed over, brand label crisp and clear.
+- Panel 4 (Over-the-shoulder shot): Person A trying/using the ${d.prod} for the first time.
+- Panel 5 (Reaction two-shot): Person A's eyes widening in happy surprise while Person B laughs and gives a thumbs-up.
+- Panel 6 (Hero two-shot CTA): Both characters smiling at the camera while holding the ${d.prod} forward together.`,
+        buildFlows: (d) => [
+          { label: "Scene 1 (Setup Masalah)", prompt: `Medium two-shot in ${d.loc}. Person A looks tired and says in Indonesian: "${d.hook}" Person B smiles and reaches into their bag. Natural handheld motion.` },
+          { label: "Scene 2 (Kasih Solusi)", prompt: `Medium close-up. Person B holds up the ${d.prod} confidently and says casually in Indonesian: "Nih, cobain yang ini!" Realistic lip-sync and natural lighting.` },
+          { label: "Scene 3 (Insert Produk)", prompt: `Macro close-up tracking shot of the ${d.prod} held in hand. Packaging and text remain 100% sharp, soft blurred background.` },
+          { label: "Scene 4 (Reaksi Coba)", prompt: `Over-the-shoulder medium shot. Person A tries the ${d.prod} and immediately reacts with pleasant surprise. Natural ambient sound.` },
+          { label: "Scene 5 (Testimoni Singkat)", prompt: `Medium two-shot. Person A smiles widely and says in Indonesian: "Wah, beneran enak banget!" while Person B nods proudly.` },
+          { label: "Scene 6 (CTA Berdua)", prompt: `Hero medium close-up. Both characters hold the ${d.prod} toward the camera, point down-left, and say cheerfully in Indonesian: "${d.cta}"` }
+        ]
+      },
+      {
+        id: "beforeafter",
+        name: "Pola 5: Before – After & Multi-Angle Showcase",
+        badge: "2 Foto (Produk + Latar/Objek)",
+        desc: "Membandingkan kondisi sebelum dan sesudah pakai produk, ditambah sudut kamera sinematik.",
+        needsChar: false,
+        needsDialog: false,
+        photos: [
+          "<strong>1 Foto Produk Asli</strong>.",
+          "<strong>1 Foto Objek/Area Sebelum Pakai</strong> (misal: meja berantakan, sepatu kotor, atau sudut ruangan)."
+        ],
+        tip: "Sangat ampuh untuk alat kebersihan, dekorasi rumah, otomotif, dan perkakas.",
+        buildStoryboard: (d) => `Create a 6-panel vertical storyboard grid (3 columns x 2 rows) for a 9:16 before-and-after transformation affiliate video featuring the exact product (${d.prod}) and scene from the uploaded reference images. Keep product packaging and room details 100% consistent. Setting: ${d.loc}. Bright natural daylight, crisp UGC style.
+- Panel 1 (Wide angle 'Before'): Messy, dull, or problematic condition before using ${d.prod}.
+- Panel 2 (Hero product intro): Hand holding the ${d.prod} in front of the messy area, ready to use.
+- Panel 3 (Macro detail shot): Extreme close-up of the ${d.prod} key mechanism/ingredients (${d.benefit}).
+- Panel 4 (Dynamic action shot): Hands actively applying/using the ${d.prod} on the target area.
+- Panel 5 (Wide angle 'After'): Clean, neat, and transformed result after using ${d.prod} with bright sunlight.
+- Panel 6 (Hero CTA shot): Product placed proudly in the transformed clean space with subtle white doodle highlights.`,
+        buildFlows: (d) => [
+          { label: "Scene 1 (Kondisi Before)", prompt: `Slow horizontal pan across the messy/untreated area in ${d.loc}. Realistic natural lighting, handheld smartphone camera feel.` },
+          { label: "Scene 2 (Solusi Muncul)", prompt: `Quick push-in shot as a hand brings the ${d.prod} into the center of the frame. Crisp focus on the product packaging.` },
+          { label: "Scene 3 (Detail Fitur)", prompt: `Macro close-up tracking shot highlighting the texture and build of the ${d.prod}. Smooth camera glide, shallow depth of field.` },
+          { label: "Scene 4 (Proses Kerja)", prompt: `First-person POV action shot of hands actively using the ${d.prod} to fix/clean the area. Fast, satisfying, realistic motion.` },
+          { label: "Scene 5 (Hasil After)", prompt: `Smooth reveal tilt-up showing the clean, neat, transformed result in bright natural daylight. Crisp 4K UGC quality.` },
+          { label: "Scene 6 (Hero Closing)", prompt: `Steady hero shot of the ${d.prod} standing neatly in the transformed space with subtle white hand-drawn sparkle accents around it.` }
+        ]
+      }
+    ];
+
+    let activeMode = MODES[0];
+
+    function renderModes() {
+      const grid = document.getElementById("modeGrid");
+      grid.innerHTML = MODES.map(m => `
+        <button class="mode-btn ${m.id === activeMode.id ? 'active' : ''}" onclick="selectMode('${m.id}')">
+          <div class="mode-header">
+            <span class="mode-name">${m.name}</span>
+            <span class="badge">${m.badge}</span>
+          </div>
+          <p class="mode-desc">${m.desc}</p>
+        </button>
+      `).join("");
+    }
+
+    function selectMode(id) {
+      activeMode = MODES.find(m => m.id === id);
+      renderModes();
+      renderReq();
+      updatePrompts();
+    }
+
+    function renderReq() {
+      const box = document.getElementById("reqBox");
+      box.innerHTML = `
+        <div class="req-title">📸 Kebutuhan Foto untuk ${activeMode.name.split(":")[0]}:</div>
+        <ul class="req-list">
+          ${activeMode.photos.map(p => `<li>${p}</li>`).join("")}
+        </ul>
+        <div class="req-tip">💡 <strong>Tips:</strong> ${activeMode.tip}</div>
+      `;
+      document.getElementById("charFieldWrap").style.display = activeMode.needsChar ? "block" : "none";
+      document.getElementById("dialogFieldWrap").style.display = activeMode.needsDialog ? "block" : "none";
+    }
+
+    function getFormData() {
+      return {
+        prod: document.getElementById("prodName").value.trim() || "[NAMA PRODUK]",
+        benefit: document.getElementById("prodBenefit").value.trim() || "[KEUNGGULAN PRODUK]",
+        loc: document.getElementById("prodLoc").value.trim() || "bright minimalist room",
+        char: document.getElementById("charDesc").value.trim() || "Indonesian young adult in casual outfit",
+        hook: document.getElementById("hookDialog").value.trim() || "Nyesel baru tahu barang ini!",
+        cta: document.getElementById("ctaDialog").value.trim() || "Cek keranjang kuning sekarang!"
+      };
+    }
+
+    function updatePrompts() {
+      const d = getFormData();
+      document.getElementById("storyboardOut").textContent = activeMode.buildStoryboard(d);
+
+      const flows = activeMode.buildFlows(d);
+      const flowContainer = document.getElementById("flowScenes");
+      flowContainer.innerHTML = flows.map((f, idx) => `
+        <div class="scene-item">
+          <div class="scene-top">
+            <span class="scene-label">${f.label}</span>
+            <button class="copy-btn" onclick="copySingleFlow(${idx})">Salin</button>
+          </div>
+          <p class="scene-text" id="flowText_${idx}">${f.prompt}</p>
+        </div>
+      `).join("");
+    }
+
+    function showToast(msg = "Tersalin ke clipboard!") {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1800);
+    }
+
+    function copyText(elId) {
+      const txt = document.getElementById(elId).textContent;
+      navigator.clipboard.writeText(txt).then(() => showToast());
+    }
+
+    function copySingleFlow(idx) {
+      const txt = document.getElementById(`flowText_${idx}`).textContent;
+      navigator.clipboard.writeText(txt).then(() => showToast(`Scene ${idx + 1} tersalin!`));
+    }
+
+    function copyAllFlow() {
+      const d = getFormData();
+      const all = activeMode.buildFlows(d).map(f => `[${f.label}]\n${f.prompt}`).join("\n\n");
+      navigator.clipboard.writeText(all).then(() => showToast("Semua 6 scene tersalin!"));
+    }
+
+    // Bind live input updates
+    ["prodName", "prodBenefit", "prodLoc", "charDesc", "hookDialog", "ctaDialog"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updatePrompts);
+    });
+
+    // Init
+    renderModes();
+    renderReq();
+    updatePrompts();
+  </script>
+</body>
+</html>
