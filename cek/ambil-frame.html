@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Auto Frame Extractor — Rania & Abi Studio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --accent: #38bdf8;
+      --accent-2: #facc15;
+      --success: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 14px 40px;
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    header h1 {
+      font-size: 1.25rem;
+      margin: 0 0 4px;
+      color: var(--accent-2);
+    }
+    header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+    .upload-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed var(--accent);
+      border-radius: 12px;
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(56, 189, 248, 0.06);
+      transition: background 0.2s;
+    }
+    .upload-box:active {
+      background: rgba(56, 189, 248, 0.15);
+    }
+    .upload-box input {
+      display: none;
+    }
+    .upload-icon {
+      font-size: 2rem;
+      margin-bottom: 6px;
+    }
+    .upload-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+    .upload-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-preset {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-preset.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .btn-primary {
+      background: var(--success);
+      color: #052e16;
+      width: 100%;
+      font-size: 0.96rem;
+      padding: 13px;
+      margin-top: 12px;
+    }
+    .btn-secondary {
+      background: var(--accent);
+      color: #0f172a;
+      width: 100%;
+      font-size: 0.9rem;
+      padding: 11px;
+      margin-top: 8px;
+    }
+    .scrubber-wrap {
+      margin-top: 12px;
+      background: var(--card-2);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .scrubber-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .scrubber-header strong {
+      color: var(--accent-2);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .nudge-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .nudge-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 4px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+    }
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .canvas-wrap {
+      position: relative;
+      background: #020617;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    canvas {
+      max-width: 100%;
+      max-height: 56vh;
+      display: block;
+      margin: 0 auto;
+    }
+    .badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--accent-2);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .meta-info {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎬 Auto Frame Extractor HD</h1>
+      <p>Ambil Frame Akhir Video Flow Tanpa Screenshot Manual</p>
+    </header>
+
+    <div class="card">
+      <label class="upload-box" for="videoInput">
+        <div class="upload-icon">📂</div>
+        <div class="upload-title" id="fileLabel">Pilih Video Klip Flow (.mp4)</div>
+        <div class="upload-sub">Otomatis lompat ke frame terakhir bersih (HD asli tanpa tombol player)</div>
+        <input type="file" id="videoInput" accept="video/*" />
+      </label>
+
+      <div id="editorSection" class="hidden">
+        <div class="controls-row">
+          <button type="button" class="btn-preset active" id="btnEnd" onclick="jumpToPreset('end')">Akhir (-0.05s)</button>
+          <button type="button" class="btn-preset" id="btn10s" onclick="jumpToPreset('10s')">Tepat 10.0s</button>
+          <button type="button" class="btn-preset" id="btnStart" onclick="jumpToPreset('start')">Awal (0.05s)</button>
+        </div>
+
+        <div class="scrubber-wrap">
+          <div class="scrubber-header">
+            <span>Posisi Waktu Frame:</span>
+            <span><strong id="timeDisplay">0.00s</strong> / <span id="durDisplay">0.00s</span></span>
+          </div>
+          <input type="range" id="timeSlider" min="0" max="10" step="0.01" value="0" />
+          <div class="nudge-row">
+            <button type="button" class="nudge-btn" onclick="nudgeTime(-0.10)">-0.10s</button>
+            <button type="button" class="nudge-btn" onclick="nudgeTime(-0.03)">-1 Frame</button>
+            <button type="button" class="nudge-btn" onclick="nudgeTime(0.03)">+1 Frame</button>
+            <button type="button" class="nudge-btn" onclick="nudgeTime(0.10)">+0.10s</button>
+          </div>
+        </div>
+
+        <div class="preview-grid">
+          <div class="canvas-wrap">
+            <span class="badge" id="resBadge">HD PNG</span>
+            <canvas id="frameCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="meta-info" id="statusText">Siap diunduh dalam resolusi penuh video.</div>
+
+        <button type="button" class="btn-primary" onclick="downloadFrame('png')">⬇️ Simpan Frame HD (PNG)</button>
+        <button type="button" class="btn-secondary" onclick="downloadFrame('jpg')">⬇️ Simpan Frame Ringan (JPG)</button>
+      </div>
+    </div>
+  </div>
+
+  <video id="hiddenVideo" playsinline muted preload="auto" class="hidden"></video>
+
+  <script>
+    const videoInput = document.getElementById('videoInput');
+    const video = document.getElementById('hiddenVideo');
+    const canvas = document.getElementById('frameCanvas');
+    const ctx = canvas.getContext('2d');
+    const editorSection = document.getElementById('editorSection');
+    const timeSlider = document.getElementById('timeSlider');
+    const timeDisplay = document.getElementById('timeDisplay');
+    const durDisplay = document.getElementById('durDisplay');
+    const resBadge = document.getElementById('resBadge');
+    const statusText = document.getElementById('statusText');
+    const fileLabel = document.getElementById('fileLabel');
+
+    let currentFileName = 'frame_flow';
+    let objectUrl = null;
+
+    videoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      currentFileName = file.name.replace(/\.[^/.]+$/, '');
+      fileLabel.textContent = '✅ ' + file.name;
+
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = URL.createObjectURL(file);
+
+      video.src = objectUrl;
+      video.load();
+    });
+
+    video.addEventListener('loadedmetadata', () => {
+      const dur = video.duration || 10;
+      canvas.width = video.videoWidth || 1080;
+      canvas.height = video.videoHeight || 1920;
+      resBadge.textContent = `${canvas.width} × ${canvas.height} px`;
+
+      timeSlider.max = dur.toFixed(2);
+      durDisplay.textContent = dur.toFixed(2) + 's';
+      editorSection.classList.remove('hidden');
+
+      jumpToPreset('end');
+    });
+
+    video.addEventListener('seeked', () => {
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      timeDisplay.textContent = video.currentTime.toFixed(2) + 's';
+      timeSlider.value = video.currentTime.toFixed(2);
+    });
+
+    timeSlider.addEventListener('input', () => {
+      clearActivePreset();
+      video.currentTime = parseFloat(timeSlider.value);
+    });
+
+    function clearActivePreset() {
+      document.querySelectorAll('.btn-preset').forEach(btn => btn.classList.remove('active'));
+    }
+
+    function jumpToPreset(mode) {
+      clearActivePreset();
+      const dur = video.duration || 10;
+      let target = 0;
+
+      if (mode === 'end') {
+        target = Math.max(0, dur - 0.05);
+        document.getElementById('btnEnd').classList.add('active');
+      } else if (mode === '10s') {
+        target = Math.min(dur - 0.03, 10.0);
+        document.getElementById('btn10s').classList.add('active');
+      } else if (mode === 'start') {
+        target = Math.min(dur, 0.05);
+        document.getElementById('btnStart').classList.add('active');
+      }
+
+      video.currentTime = target;
+    }
+
+    function nudgeTime(delta) {
+      clearActivePreset();
+      const dur = video.duration || 10;
+      const next = Math.min(Math.max(0, video.currentTime + delta), Math.max(0, dur - 0.01));
+      video.currentTime = next;
+    }
+
+    function downloadFrame(format) {
+      const tLabel = video.currentTime.toFixed(2).replace('.', '_');
+      const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
+      const ext = format === 'jpg' ? 'jpg' : 'png';
+      const quality = format === 'jpg' ? 0.95 : 1.0;
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${currentFileName}_frame_${tLabel}s.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        statusText.textContent = `✅ Tersimpan: ${currentFileName}_frame_${tLabel}s.${ext}`;
+      }, mime, quality);
+    }
+  </script>
+</body>
+</html>
