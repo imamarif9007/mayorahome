@@ -304,6 +304,41 @@
   }
   .progress-fill { height: 100%; border-radius: 999px; }
 
+
+  .focus-actions { display: flex; gap: 5px; align-items: center; }
+  .btn-wa {
+    background: #15803d;
+    border-color: #22c55e;
+    color: #fff;
+  }
+  .share-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.85);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .share-modal-backdrop.open { display: flex; }
+  .share-modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 440px;
+    width: 100%;
+    padding: 14px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .share-modal img {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin: 10px 0;
+  }
+
   @media (max-width: 600px) {
     .stat-row { grid-template-columns: repeat(2, 1fr); }
     #mapContainer { height: 390px; }
@@ -1010,7 +1045,10 @@ function renderFocusCards(list) {
             <div class="skh-name">${m.skh} ${isLocked ? '• 🔒 MH FOKUS' : ''}</div>
             <div class="mh-title">${m.muhName} <span style="font-size:11px;font-weight:500;color:var(--muted);">(${m.statusMuh})</span></div>
           </div>
-          <button class="btn btn-sm" onclick="openMapForMh('${m.key}')">🗺️ Peta</button>
+          <div class="focus-actions">
+            <button class="btn btn-sm" onclick="openMapForMh('${m.key}')">🗺️ Peta</button>
+            <button class="btn btn-sm btn-wa" onclick="shareFocusCard('${m.key}')">📤 WA</button>
+          </div>
         </div>
 
         <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px;">
@@ -1471,8 +1509,235 @@ async function loadFromGithubFolder() {
   }
 }
 
+
+let currentShareBlob = null;
+let currentShareFileName = 'mh-fokus.png';
+let currentShareText = '';
+
+function buildWaCaption(m) {
+  const g = DAYS.map(d => `${d.slice(0,3)}:${m.routeSlots['BI_WEEKLY_GANJIL_'+d]||0}`).join(' ');
+  const e = DAYS.map(d => `${d.slice(0,3)}:${m.routeSlots['BI_WEEKLY_GENAP_'+d]||0}`).join(' ');
+  return [
+    `🎯 *MONITORING MH FOKUS — ${m.skh}*`,
+    `👤 *${m.muhName}* (${m.statusMuh})`,
+    `• Aktif (CB): *${m.active.length}* | Inactive: ${m.inactive.length}`,
+    `• Tikum: *${m.tikumCount}/48* | Rute: *${m.filledRoutes}/12*`,
+    `• NOC W50→W51: *${m.nocW50.length} → ${m.nocW51.length}*`,
+    `• Tumpuk <1m: *${m.stackedCount}*`,
+    `Ganjil: ${g}`,
+    `Genap: ${e}`
+  ].join('\n');
+}
+
+function renderCardToCanvas(m) {
+  const scale = 2;
+  const w = 640;
+  const h = 430;
+  const canvas = document.createElement('canvas');
+  canvas.width = w * scale;
+  canvas.height = h * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+
+  // Background
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, w, h);
+
+  // Card box
+  ctx.fillStyle = '#1e293b';
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(14, 14, w - 28, h - 28, 16);
+  ctx.fill();
+  ctx.stroke();
+
+  // Header
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 15px sans-serif';
+  ctx.fillText(`🔒 ${m.skh} • MH FOKUS`, 32, 48);
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '12px sans-serif';
+  ctx.fillText('Monitoring Pansel Kebumen & Banjarnegara', w - 280, 48);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText(`${m.muhName} (${m.statusMuh})`, 32, 82);
+
+  // Pills
+  const pills = [
+    { txt: m.active.length < 720 ? `Kurang ${720 - m.active.length} ke 720` : (m.active.length > 760 ? `Over +${m.active.length - 720}` : 'Ideal 720'), bg: '#451a03', fg: '#fbbf24' },
+    { txt: `${m.tikumCount}/48 Tikum`, bg: '#052e16', fg: '#4ade80' },
+    { txt: `${m.filledRoutes}/12 Rute`, bg: '#082f49', fg: '#38bdf8' },
+    { txt: `⚠️ ${m.stackedCount} Tumpuk <1m`, bg: m.stackedCount > 0 ? '#450a0a' : '#052e16', fg: m.stackedCount > 0 ? '#f87171' : '#4ade80' }
+  ];
+  let px = 32;
+  ctx.font = 'bold 13px sans-serif';
+  pills.forEach(p => {
+    const tw = ctx.measureText(p.txt).width + 20;
+    ctx.fillStyle = p.bg;
+    ctx.beginPath();
+    ctx.roundRect(px, 98, tw, 28, 14);
+    ctx.fill();
+    ctx.fillStyle = p.fg;
+    ctx.fillText(p.txt, px + 10, 117);
+    px += tw + 8;
+  });
+
+  // 2x2 Stat Boxes
+  const stats = [
+    { v: String(m.active.length), l: 'Aktif (CB)', c: '#22c55e' },
+    { v: String(m.inactive.length), l: 'Inactive', c: '#cbd5e1' },
+    { v: String(m.tikumCount), l: 'Tikum Aktif', c: '#f1f5f9' },
+    { v: `${m.nocW50.length} → ${m.nocW51.length}`, l: 'NOC W50 → 51', c: '#38bdf8' }
+  ];
+  const bw = (w - 80) / 2;
+  stats.forEach((s, i) => {
+    const col = i % 2;
+    const row = Math.floor(i / 2);
+    const bx = 32 + col * (bw + 16);
+    const by = 144 + row * 74;
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, 62, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = s.c;
+    ctx.font = 'bold 23px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(s.v, bx + bw / 2, by + 31);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '12px sans-serif';
+    ctx.fillText(s.l, bx + bw / 2, by + 51);
+    ctx.textAlign = 'left';
+  });
+
+  // Route Matrix
+  const mx = 32, my = 304, mw = w - 64;
+  const cols = ['Siklus', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  const colW = mw / cols.length;
+  ctx.font = 'bold 12px sans-serif';
+
+  // Header row
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(mx, my, mw, 28);
+  cols.forEach((c, idx) => {
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'center';
+    ctx.fillText(c, mx + idx * colW + colW / 2, my + 18);
+  });
+
+  // Data rows
+  CYCLES.forEach((cyc, rIdx) => {
+    const ry = my + 28 + rIdx * 32;
+    const label = cyc === 'BI_WEEKLY_GANJIL' ? 'Ganjil' : 'Genap';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(mx, ry, colW, 32);
+    ctx.strokeStyle = '#334155';
+    ctx.strokeRect(mx, ry, colW, 32);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, mx + colW / 2, ry + 21);
+
+    DAYS.forEach((d, dIdx) => {
+      const cnt = m.routeSlots[`${cyc}_${d}`] || 0;
+      const cx = mx + (dIdx + 1) * colW;
+      ctx.fillStyle = cnt === 0 ? 'rgba(239,68,68,0.22)' : (cnt < 45 ? 'rgba(245,158,11,0.22)' : 'rgba(34,197,94,0.22)');
+      ctx.fillRect(cx, ry, colW, 32);
+      ctx.strokeStyle = '#334155';
+      ctx.strokeRect(cx, ry, colW, 32);
+      ctx.fillStyle = cnt === 0 ? '#f87171' : (cnt < 45 ? '#fbbf24' : '#4ade80');
+      ctx.fillText(String(cnt), cx + colW / 2, ry + 21);
+    });
+  });
+  ctx.textAlign = 'left';
+
+  // Footer
+  ctx.fillStyle = '#64748b';
+  ctx.font = '11px sans-serif';
+  ctx.fillText(`mayorahome.web.id • Update ${new Date().toLocaleDateString('id-ID')}`, 32, h - 24);
+
+  return canvas;
+}
+
+window.shareFocusCard = async function(mhKey) {
+  const m = mhMetrics.find(x => x.key === mhKey);
+  if (!m) return;
+  const canvas = renderCardToCanvas(m);
+  currentShareText = buildWaCaption(m);
+  const slug = m.muhName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  currentShareFileName = `mh-fokus-${slug}.png`;
+
+  canvas.toBlob(async (blob) => {
+    if (!blob) return;
+    currentShareBlob = blob;
+    const file = new File([blob], currentShareFileName, { type: 'image/png' });
+
+    // Try direct native image share on mobile browsers (Android Chrome/Samsung Internet)
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          title: `MH Fokus - ${m.muhName}`,
+          text: currentShareText,
+          files: [file]
+        });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+
+    // Fallback: open preview modal with download + WA text button
+    const url = URL.createObjectURL(blob);
+    document.getElementById('shareModalTitle').textContent = `📤 ${m.muhName} (${m.skh.replace('SKH ','')})`;
+    document.getElementById('sharePreviewImg').src = url;
+    const dl = document.getElementById('btnModalDownload');
+    dl.href = url;
+    dl.download = currentShareFileName;
+    document.getElementById('shareModal').classList.add('open');
+  }, 'image/png');
+};
+
+document.getElementById('closeShareModal').addEventListener('click', () => {
+  document.getElementById('shareModal').classList.remove('open');
+});
+document.getElementById('btnModalNativeShare').addEventListener('click', async () => {
+  if (!currentShareBlob) return;
+  const file = new File([currentShareBlob], currentShareFileName, { type: 'image/png' });
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: currentShareFileName, text: currentShareText, files: [file] });
+    } catch (_) {}
+  }
+});
+document.getElementById('btnModalWaText').addEventListener('click', () => {
+  const waUrl = 'https://wa.me/?text=' + encodeURIComponent(currentShareText);
+  window.open(waUrl, '_blank');
+});
+
 document.getElementById('btnReloadGithub').addEventListener('click', loadFromGithubFolder);
 loadFromGithubFolder();
 </script>
+
+<div class="share-modal-backdrop" id="shareModal">
+  <div class="share-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div class="card-title" id="shareModalTitle">Preview Gambar MH Fokus</div>
+      <button class="btn btn-sm" id="closeShareModal">✕</button>
+    </div>
+    <div class="card-sub" id="shareModalSub" style="margin-top:3px;">Siap dibagikan ke WhatsApp atau diunduh.</div>
+    <img id="sharePreviewImg" alt="Preview kartu MH" />
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="btn btn-wa" id="btnModalNativeShare" style="flex:1;">📤 Share ke WA / Apps</button>
+      <a class="btn btn-primary" id="btnModalDownload" download="mh-fokus.png" style="flex:1;justify-content:center;">⬇️ Simpan PNG</a>
+      <button class="btn" id="btnModalWaText" style="flex:1;">💬 Teks WA</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
