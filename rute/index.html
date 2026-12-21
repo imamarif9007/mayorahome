@@ -305,6 +305,22 @@
   .progress-fill { height: 100%; border-radius: 999px; }
 
 
+
+  .admin-panel { display: none; }
+  .admin-panel.open { display: block; }
+  .map-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+
   .focus-actions { display: flex; gap: 5px; align-items: center; }
   .btn-wa {
     background: #15803d;
@@ -367,6 +383,7 @@
       <option value="ALL">Semua MH (Fokus & Non-Fokus)</option>
     </select>
     <input type="text" id="searchInput" placeholder="Cari nama MH / desa / outlet..." style="flex:1; min-width:150px;" />
+    <button class="btn btn-sm" id="btnToggleAdmin">⚙️ Admin Fokus</button>
   </div>
 </header>
 
@@ -386,15 +403,22 @@
 
   <!-- TAB 1: RUTE & MH FOKUS -->
   <div class="section active" id="tab-fokus">
-    <div class="card">
+    <div class="card admin-panel" id="adminFocusPanel">
       <div class="card-header">
         <div>
-          <div class="card-title">Pengaturan Kunci MH Fokus per SKH</div>
-          <div class="card-sub">Kunci 1 MH fokus utama per SKH (tersimpan otomatis di browser). Target: 12 Rute (Senin–Sabtu Ganjil & Genap), 48 Tikum (4/rute), 720 CB Aktif (60/rute).</div>
+          <div class="card-title">⚙️ Admin Pengaturan MH Fokus (6 SKH + 2 Slot Area Fokus SS)</div>
+          <div class="card-sub">Kunci 1 MH per SKH + 2 slot tambahan bebas lintas SKH untuk pantauan khusus SS.</div>
         </div>
-        <button class="btn btn-sm" id="btnResetLock">Reset Kunci Default</button>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" id="btnResetLock">Reset Kunci Default</button>
+          <button class="btn btn-sm btn-primary" id="btnCloseAdmin">Tutup Admin</button>
+        </div>
       </div>
       <div id="lockControls" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:8px;"></div>
+      <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+        <div style="font-size:12px; font-weight:700; color:var(--accent); margin-bottom:6px;">⭐ 2 Slot Area Fokus SS (Bebas Pilih MH dari SKH Mana Saja)</div>
+        <div id="ssExtraLockControls" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:8px;"></div>
+      </div>
     </div>
 
     <div class="skh-grid" id="focusCardsGrid"></div>
@@ -537,28 +561,46 @@
   <!-- TAB 5: PETA TITIK & ANOMALI -->
   <div class="section" id="tab-maps">
     <div class="card">
-      <div class="card-header">
+      <div class="map-topbar">
         <div>
-          <div class="card-title">Peta Sebaran Outlet, NOC Baru & Deteksi Tumpukan &lt;1 Meter</div>
-          <div class="card-sub">Pilih MH untuk melihat sebaran titik, cek apakah NOC baru menyebar atau menumpuk di 1 titik.</div>
+          <div class="card-title">🗺️ Peta Rute & Titik MH</div>
+          <div class="card-sub" id="mapOriginHint">Mode warna: <b>By Rute (12 Rute)</b></div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <select id="mapMhSelect"></select>
-          <select id="mapLayerSelect">
-            <option value="ALL_ACTIVE">Semua Outlet Aktif + NOC</option>
-            <option value="NOC_ONLY">Hanya NOC Baru (Desember 2026)</option>
-            <option value="STACKED_ONLY">Hanya Titik Menumpuk (&lt;1m)</option>
-            <option value="INACTIVE_TOO">Aktif + Inactive</option>
+          <button class="btn btn-sm btn-primary" id="btnBackFromMap">← Kembali ke Menu Awal</button>
+          <button class="btn btn-sm" id="btnCloseMap">✕ Tutup Peta</button>
+        </div>
+      </div>
+      <div class="card-header">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; width:100%;">
+          <select id="mapMhSelect" style="flex:1; min-width:200px;"></select>
+          <select id="mapWeekFilter">
+            <option value="ALL">NOC Week: Semua</option>
+            <option value="51">NOC Week 51</option>
+            <option value="50">NOC Week 50</option>
+            <option value="49">NOC Week 49</option>
+            <option value="48">NOC Week 48</option>
+          </select>
+          <select id="mapDayFilter">
+            <option value="ALL">Hari Rute: Semua</option>
+            <option value="SENIN">Senin</option>
+            <option value="SELASA">Selasa</option>
+            <option value="RABU">Rabu</option>
+            <option value="KAMIS">Kamis</option>
+            <option value="JUMAT">Jumat</option>
+            <option value="SABTU">Sabtu</option>
+          </select>
+          <select id="mapCycleFilter">
+            <option value="ALL">Siklus: Semua</option>
+            <option value="BI_WEEKLY_GANJIL">Ganjil</option>
+            <option value="BI_WEEKLY_GENAP">Genap</option>
           </select>
         </div>
       </div>
       <div id="mapSummaryBar" style="font-size:12px; margin-bottom:8px; color:var(--accent);"></div>
       <div id="mapContainer"></div>
-      <div class="map-legend">
-        <span><i class="dot" style="background:#22c55e;"></i>Outlet Aktif Normal</span>
-        <span><i class="dot" style="background:#38bdf8;"></i>NOC Baru Valid (&ge;1m)</span>
-        <span><i class="dot" style="background:#ef4444;"></i>NOC / Titik Menumpuk (&lt;1m)</span>
-        <span><i class="dot" style="background:#94a3b8;"></i>Outlet Inactive</span>
+      <div class="map-legend" id="mapRouteLegend">
+        <span><i class="dot" style="background:#38bdf8;"></i>Rute Ganjil & Genap dibedakan warna per slot (Sen–Sab)</span>
       </div>
     </div>
   </div>
@@ -632,6 +674,8 @@ const DEFAULT_FOCUS_MAP = {
 };
 
 let lockedFocus = JSON.parse(localStorage.getItem('pansel_locked_focus') || 'null') || { ...DEFAULT_FOCUS_MAP };
+let ssExtraFocus = JSON.parse(localStorage.getItem('pansel_ss_extra_focus') || '["",""]');
+let previousTabId = 'tab-fokus';
 let rawRows = [];
 let mhMetrics = [];
 let skhList = [];
@@ -914,6 +958,29 @@ function populateDropdowns() {
     });
   });
 
+  const ssDiv = document.getElementById('ssExtraLockControls');
+  if (ssDiv) {
+    const allOpts = ['<option value="">-- Kosongkan Slot --</option>'].concat(
+      [...mhMetrics].sort((a, b) => a.skh.localeCompare(b.skh) || a.muhName.localeCompare(b.muhName))
+        .map(m => `<option value="${m.key}">${m.muhName} (${m.skh.replace('SKH ','')} | Akt:${m.active.length})</option>`)
+    ).join('');
+    ssDiv.innerHTML = [0, 1].map(idx => `
+      <div style="background:var(--bg); border:1px solid var(--accent); border-radius:8px; padding:7px 9px;">
+        <div style="font-size:10.5px; color:var(--accent); font-weight:700; margin-bottom:4px;">⭐ Slot Fokus SS #${idx + 1}</div>
+        <select class="ss-extra-select" data-idx="${idx}" style="width:100%;">${allOpts}</select>
+      </div>
+    `).join('');
+    document.querySelectorAll('.ss-extra-select').forEach(sel => {
+      const idx = parseInt(sel.dataset.idx, 10);
+      sel.value = ssExtraFocus[idx] || '';
+      sel.addEventListener('change', (e) => {
+        ssExtraFocus[idx] = e.target.value;
+        localStorage.setItem('pansel_ss_extra_focus', JSON.stringify(ssExtraFocus));
+        renderAll();
+      });
+    });
+  }
+
   // Map MH selector
   const mapSel = document.getElementById('mapMhSelect');
   const prevMapVal = mapSel.value;
@@ -937,7 +1004,11 @@ function getFilteredMhs(forceAll = false) {
 
   return mhMetrics.filter(m => {
     if (skh !== 'ALL' && m.skh !== skh) return false;
-    if (!forceAll && mode === 'FOCUS_ONLY' && lockedFocus[m.skh] !== m.muhName) return false;
+    if (!forceAll && mode === 'FOCUS_ONLY') {
+      const isSkhFocus = lockedFocus[m.skh] === m.muhName;
+      const isSsExtra = ssExtraFocus.includes(m.key);
+      if (!isSkhFocus && !isSsExtra) return false;
+    }
     if (q) {
       const matchMh = m.muhName.toLowerCase().includes(q) || m.skh.toLowerCase().includes(q);
       const matchOut = m.outlets.some(o => o.name.toLowerCase().includes(q) || o.village.toLowerCase().includes(q));
@@ -1042,7 +1113,7 @@ function renderFocusCards(list) {
       <div class="focus-card ${isLocked ? 'locked' : ''}">
         <div class="focus-top">
           <div>
-            <div class="skh-name">${m.skh} ${isLocked ? '• 🔒 MH FOKUS' : ''}</div>
+            <div class="skh-name">${m.skh} ${isLocked ? '• 🔒 MH FOKUS' : ''} ${ssExtraFocus.includes(m.key) ? '• ⭐ FOKUS SS' : ''}</div>
             <div class="mh-title">${m.muhName} <span style="font-size:11px;font-weight:500;color:var(--muted);">(${m.statusMuh})</span></div>
           </div>
           <div class="focus-actions">
@@ -1321,55 +1392,64 @@ function initMap() {
   mapMarkersLayer = L.layerGroup().addTo(mapInstance);
 }
 
+const ROUTE_COLORS = {
+  'BI_WEEKLY_GANJIL_SENIN': '#38bdf8',
+  'BI_WEEKLY_GANJIL_SELASA': '#22c55e',
+  'BI_WEEKLY_GANJIL_RABU': '#f59e0b',
+  'BI_WEEKLY_GANJIL_KAMIS': '#a855f7',
+  'BI_WEEKLY_GANJIL_JUMAT': '#ec4899',
+  'BI_WEEKLY_GANJIL_SABTU': '#14b8a6',
+  'BI_WEEKLY_GENAP_SENIN': '#0284c7',
+  'BI_WEEKLY_GENAP_SELASA': '#16a34a',
+  'BI_WEEKLY_GENAP_RABU': '#d97706',
+  'BI_WEEKLY_GENAP_KAMIS': '#7e22ce',
+  'BI_WEEKLY_GENAP_JUMAT': '#db2777',
+  'BI_WEEKLY_GENAP_SABTU': '#0d9488'
+};
+
 function renderMap() {
   const mhKey = document.getElementById('mapMhSelect').value;
-  const layerMode = document.getElementById('mapLayerSelect').value;
+  const wkVal = document.getElementById('mapWeekFilter').value;
+  const dayVal = document.getElementById('mapDayFilter').value;
+  const cycVal = document.getElementById('mapCycleFilter').value;
   const m = mhMetrics.find(x => x.key === mhKey);
   if (!m) return;
 
   initMap();
   mapMarkersLayer.clearLayers();
 
-  let pool = [];
-  if (layerMode === 'ALL_ACTIVE') pool = m.active;
-  else if (layerMode === 'NOC_ONLY') pool = m.outlets.filter(o => o.isNocDec || o.isNocRecent);
-  else if (layerMode === 'STACKED_ONLY') pool = m.active.filter(o => o.isStacked1m);
-  else pool = m.outlets;
+  const hasFilter = (wkVal !== 'ALL') || (dayVal !== 'ALL') || (cycVal !== 'ALL');
+  let pool = m.outlets.filter(o => {
+    if (wkVal !== 'ALL' && o.createdWeek !== wkVal) return false;
+    if (dayVal !== 'ALL' && o.visitDay !== dayVal) return false;
+    if (cycVal !== 'ALL' && o.cycle !== cycVal) return false;
+    if (!hasFilter && o.status !== 'ACTIVE') return false;
+    return true;
+  });
 
   const valid = pool.filter(o => o.lat !== null && o.lon !== null);
   const bounds = [];
 
   valid.forEach(o => {
-    let color = '#22c55e';
-    let radius = 5;
-    if (o.status !== 'ACTIVE') {
-      color = '#94a3b8';
-      radius = 4;
-    } else if (o.isStacked1m) {
-      color = '#ef4444';
-      radius = 7;
-    } else if (o.isNocDec || o.isNocRecent) {
-      color = '#38bdf8';
-      radius = 7;
-    }
+    const slotKey = `${o.cycle}_${o.visitDay}`;
+    const color = ROUTE_COLORS[slotKey] || '#94a3b8';
 
     const marker = L.circleMarker([o.lat, o.lon], {
-      radius,
+      radius: hasFilter ? 7 : 5.5,
       fillColor: color,
       color: '#0f172a',
-      weight: 1,
+      weight: 1.2,
       opacity: 1,
-      fillOpacity: 0.88
+      fillOpacity: 0.92
     });
 
     marker.bindPopup(`
-      <div style="font-size:12px; color:#0f172a; min-width:190px;">
+      <div style="font-size:12px; color:#0f172a; min-width:195px;">
         <b>${o.name}</b> (${o.code})<br/>
+        Rute: <b>${o.cycle.replace('BI_WEEKLY_','BW ')} • ${o.visitDay || '-'}</b><br/>
         Status: <b>${o.status}</b> | Create: <b>${o.createdDate}</b> (W${o.createdWeek})<br/>
         Desa: ${o.village}, ${o.subdistrict}<br/>
-        Rute: ${o.cycle} - ${o.visitDay}<br/>
         Jarak Terdekat: <b>${o.minDistToOther === Infinity ? '>500 m' : o.minDistToOther.toFixed(2) + ' m'}</b>
-        ${o.isStacked1m ? '<br/><span style="color:#dc2626;font-weight:700;">⚠️ MENUMPUK &lt;1 METER!</span>' : ''}
       </div>
     `);
     marker.addTo(mapMarkersLayer);
@@ -1377,16 +1457,28 @@ function renderMap() {
   });
 
   document.getElementById('mapSummaryBar').innerHTML =
-    `Menampilkan <b>${valid.length}</b> titik koordinat untuk <b>${m.muhName}</b> (${m.skh}) — NOC W51: <b>${m.nocW51.length}</b> | Tumpuk &lt;1m: <b>${m.stackedCount}</b>`;
+    `Menampilkan <b>${valid.length}</b> titik sesuai filter untuk <b>${m.muhName}</b> (${m.skh.replace('SKH ','')}) — Week: <b>${wkVal === 'ALL' ? 'Semua' : 'W'+wkVal}</b> | Hari: <b>${dayVal}</b> | Siklus: <b>${cycVal === 'ALL' ? 'Semua' : cycVal.replace('BI_WEEKLY_','')}</b>`;
+
+  const legendEl = document.getElementById('mapRouteLegend');
+  if (legendEl) {
+    legendEl.innerHTML = Object.entries(ROUTE_COLORS).map(([k, col]) => {
+      const lbl = k.replace('BI_WEEKLY_GANJIL_', 'Ganjil ').replace('BI_WEEKLY_GENAP_', 'Genap ').toLowerCase();
+      return `<span><i class="dot" style="background:${col};"></i>${lbl}</span>`;
+    }).join('');
+  }
 
   if (bounds.length > 0) {
     mapInstance.fitBounds(bounds, { padding: [25, 25], maxZoom: 16 });
   }
 }
 
-window.openMapForMh = function(mhKey, mode = 'ALL_ACTIVE') {
+window.openMapForMh = function(mhKey, mode = 'ALL') {
+  const activeTab = document.querySelector('.tab-btn.active');
+  if (activeTab && activeTab.dataset.tab !== 'tab-maps') previousTabId = activeTab.dataset.tab;
   document.getElementById('mapMhSelect').value = mhKey;
-  document.getElementById('mapLayerSelect').value = mode;
+  document.getElementById('mapWeekFilter').value = (mode === 'NOC_ONLY') ? '51' : 'ALL';
+  document.getElementById('mapDayFilter').value = 'ALL';
+  document.getElementById('mapCycleFilter').value = 'ALL';
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.querySelector('[data-tab="tab-maps"]').classList.add('active');
@@ -1397,6 +1489,15 @@ window.openMapForMh = function(mhKey, mode = 'ALL_ACTIVE') {
     renderMap();
   }, 120);
 };
+
+function goToTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const btn = document.querySelector(`[data-tab="${tabId}"]`);
+  if (btn) btn.classList.add('active');
+  const sec = document.getElementById(tabId);
+  if (sec) sec.classList.add('active');
+}
 
 // Tab navigation
 document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1424,13 +1525,24 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 });
 document.getElementById('tikumFilter').addEventListener('change', renderTikumTab);
 document.getElementById('cbFilter').addEventListener('change', renderCbTab);
-['mapMhSelect', 'mapLayerSelect'].forEach(id => {
+['mapMhSelect', 'mapWeekFilter', 'mapDayFilter', 'mapCycleFilter'].forEach(id => {
   document.getElementById(id).addEventListener('change', renderMap);
+});
+document.getElementById('btnBackFromMap').addEventListener('click', () => goToTab(previousTabId || 'tab-fokus'));
+document.getElementById('btnCloseMap').addEventListener('click', () => goToTab('tab-fokus'));
+document.getElementById('btnToggleAdmin').addEventListener('click', () => {
+  goToTab('tab-fokus');
+  document.getElementById('adminFocusPanel').classList.toggle('open');
+});
+document.getElementById('btnCloseAdmin').addEventListener('click', () => {
+  document.getElementById('adminFocusPanel').classList.remove('open');
 });
 
 document.getElementById('btnResetLock').addEventListener('click', () => {
   lockedFocus = { ...DEFAULT_FOCUS_MAP };
+  ssExtraFocus = ['', ''];
   localStorage.setItem('pansel_locked_focus', JSON.stringify(lockedFocus));
+  localStorage.setItem('pansel_ss_extra_focus', JSON.stringify(ssExtraFocus));
   populateDropdowns();
   renderAll();
 });
