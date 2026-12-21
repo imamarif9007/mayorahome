@@ -410,7 +410,9 @@
           <div class="card-sub">Kunci 1 MH per SKH + 2 slot tambahan bebas lintas SKH untuk pantauan khusus SS.</div>
         </div>
         <div style="display:flex; gap:6px;">
-          <button class="btn btn-sm" id="btnResetLock">Reset Kunci Default</button>
+          <span id="adminSaveStatus" style="font-size:11px;color:var(--green);align-self:center;">Status: Tersimpan</span>
+          <button class="btn btn-sm btn-wa" id="btnSaveFocus">💾 Simpan Fokus</button>
+          <button class="btn btn-sm" id="btnResetLock">Reset Patokan Awal</button>
           <button class="btn btn-sm btn-primary" id="btnCloseAdmin">Tutup Admin</button>
         </div>
       </div>
@@ -667,14 +669,55 @@ const CYCLES = ['BI_WEEKLY_GANJIL', 'BI_WEEKLY_GENAP'];
 const DEFAULT_FOCUS_MAP = {
   'SKH GOMBONG': 'SITI MURTOFINGAH',
   'SKH KEBUMEN KOTA': 'ISNARNI',
-  'SKH PEJAGOAN': 'ANINDITA YULIA KRISTIANTI',
-  'SKH KUTOWINANGUN': 'UMI SANGADAH',
-  'SKH PREMBUN': 'MERY INDAH PERMATASARI',
-  'SKH PURWONEGORO': 'MUJIONO'
+  'SKH PEJAGOAN': 'EFI',
+  'SKH KUTOWINANGUN': 'UMI',
+  'SKH PREMBUN': 'NOVI',
+  'SKH PURWONEGORO': 'SRI'
 };
+const DEFAULT_SS_EXTRA = ['VICKY', 'TUTI'];
 
 let lockedFocus = JSON.parse(localStorage.getItem('pansel_locked_focus') || 'null') || { ...DEFAULT_FOCUS_MAP };
-let ssExtraFocus = JSON.parse(localStorage.getItem('pansel_ss_extra_focus') || '["",""]');
+let ssExtraFocus = JSON.parse(localStorage.getItem('pansel_ss_extra_focus') || 'null') || [...DEFAULT_SS_EXTRA];
+let focusSavedAt = localStorage.getItem('pansel_focus_saved_at') || 'Default Awal';
+
+function findMhByHint(hint, preferredSkh = '') {
+  if (!hint) return null;
+  const h = hint.toLowerCase().trim();
+  if (preferredSkh) {
+    const inSkh = mhMetrics.filter(m => m.skh === preferredSkh);
+    const exactSkh = inSkh.find(m => m.muhName.toLowerCase() === h);
+    if (exactSkh) return exactSkh;
+    const partialSkh = inSkh.find(m => m.muhName.toLowerCase().includes(h));
+    if (partialSkh) return partialSkh;
+  }
+  const exactAll = mhMetrics.find(m => m.key === hint || m.muhName.toLowerCase() === h);
+  if (exactAll) return exactAll;
+  return mhMetrics.find(m => m.muhName.toLowerCase().includes(h)) || null;
+}
+
+function isMhFocus(m) {
+  const skhFocusName = lockedFocus[m.skh] || '';
+  const matchSkh = skhFocusName && (m.muhName === skhFocusName || m.muhName.toLowerCase().includes(skhFocusName.toLowerCase()));
+  const matchSs = ssExtraFocus.some(val => val && (m.key === val || m.muhName === val || m.muhName.toLowerCase().includes(val.toLowerCase())));
+  return Boolean(matchSkh || matchSs);
+}
+
+function saveFocusSettings(showToast = false) {
+  localStorage.setItem('pansel_locked_focus', JSON.stringify(lockedFocus));
+  localStorage.setItem('pansel_ss_extra_focus', JSON.stringify(ssExtraFocus));
+  focusSavedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' (Tersimpan)';
+  localStorage.setItem('pansel_focus_saved_at', focusSavedAt);
+  const st = document.getElementById('adminSaveStatus');
+  if (st) st.textContent = `Status: ${focusSavedAt}`;
+  if (showToast) {
+    const btn = document.getElementById('btnSaveFocus');
+    if (btn) {
+      const orig = btn.textContent;
+      btn.textContent = '✓ Tersimpan!';
+      setTimeout(() => { btn.textContent = orig; }, 1400);
+    }
+  }
+}
 let previousTabId = 'tab-fokus';
 let rawRows = [];
 let mhMetrics = [];
@@ -918,11 +961,17 @@ function processData(rows) {
   // Ensure each SKH has a locked focus MH
   skhList.forEach(skh => {
     const candidates = mhMetrics.filter(m => m.skh === skh);
-    if (!lockedFocus[skh] || !candidates.some(c => c.muhName === lockedFocus[skh])) {
-      // Pick MH with highest recent NOC or closest to active routing
-      candidates.sort((a, b) => (b.nocW51.length + b.nocW50.length) - (a.nocW51.length + a.nocW50.length));
-      if (candidates[0]) lockedFocus[skh] = candidates[0].muhName;
+    const matched = findMhByHint(lockedFocus[skh], skh) || findMhByHint(DEFAULT_FOCUS_MAP[skh], skh);
+    if (matched) {
+      lockedFocus[skh] = matched.muhName;
+    } else if (candidates[0]) {
+      lockedFocus[skh] = candidates[0].muhName;
     }
+  });
+  ssExtraFocus = ssExtraFocus.map((val, idx) => {
+    if (!val) return '';
+    const m = findMhByHint(val);
+    return m ? m.key : (DEFAULT_SS_EXTRA[idx] || '');
   });
   localStorage.setItem('pansel_locked_focus', JSON.stringify(lockedFocus));
 
@@ -941,7 +990,9 @@ function populateDropdowns() {
   const lockDiv = document.getElementById('lockControls');
   lockDiv.innerHTML = skhList.map(skh => {
     const mhs = mhMetrics.filter(m => m.skh === skh).sort((a, b) => a.muhName.localeCompare(b.muhName));
-    const opts = mhs.map(m => `<option value="${m.muhName}" ${lockedFocus[skh] === m.muhName ? 'selected' : ''}>${m.muhName} (${m.statusMuh} | Akt:${m.active.length})</option>`).join('');
+    const curMatch = findMhByHint(lockedFocus[skh], skh);
+    const curName = curMatch ? curMatch.muhName : lockedFocus[skh];
+    const opts = mhs.map(m => `<option value="${m.muhName}" ${curName === m.muhName ? 'selected' : ''}>${m.muhName} (${m.statusMuh} | Akt:${m.active.length})</option>`).join('');
     return `
       <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:7px 9px;">
         <div style="font-size:10.5px; color:var(--accent); font-weight:700; margin-bottom:4px;">🔒 ${skh}</div>
@@ -953,7 +1004,7 @@ function populateDropdowns() {
   document.querySelectorAll('.lock-select').forEach(sel => {
     sel.addEventListener('change', (e) => {
       lockedFocus[e.target.dataset.skh] = e.target.value;
-      localStorage.setItem('pansel_locked_focus', JSON.stringify(lockedFocus));
+      saveFocusSettings(false);
       renderAll();
     });
   });
@@ -975,7 +1026,7 @@ function populateDropdowns() {
       sel.value = ssExtraFocus[idx] || '';
       sel.addEventListener('change', (e) => {
         ssExtraFocus[idx] = e.target.value;
-        localStorage.setItem('pansel_ss_extra_focus', JSON.stringify(ssExtraFocus));
+        saveFocusSettings(false);
         renderAll();
       });
     });
@@ -991,7 +1042,7 @@ function populateDropdowns() {
     return a.skh.localeCompare(b.skh) || a.muhName.localeCompare(b.muhName);
   });
   mapSel.innerHTML = sortedMhs.map(m => {
-    const isF = lockedFocus[m.skh] === m.muhName;
+    const isF = isMhFocus(m);
     return `<option value="${m.key}">${isF ? '🔒 ' : ''}${m.muhName} — ${m.skh} (Akt:${m.active.length} | NOC W51:${m.nocW51.length})</option>`;
   }).join('');
   if (prevMapVal && sortedMhs.some(m => m.key === prevMapVal)) mapSel.value = prevMapVal;
@@ -1005,9 +1056,7 @@ function getFilteredMhs(forceAll = false) {
   return mhMetrics.filter(m => {
     if (skh !== 'ALL' && m.skh !== skh) return false;
     if (!forceAll && mode === 'FOCUS_ONLY') {
-      const isSkhFocus = lockedFocus[m.skh] === m.muhName;
-      const isSsExtra = ssExtraFocus.includes(m.key);
-      if (!isSkhFocus && !isSsExtra) return false;
+      if (!isMhFocus(m)) return false;
     }
     if (q) {
       const matchMh = m.muhName.toLowerCase().includes(q) || m.skh.toLowerCase().includes(q);
@@ -1080,7 +1129,7 @@ function renderFocusCards(list) {
   }
 
   grid.innerHTML = list.map(m => {
-    const isLocked = lockedFocus[m.skh] === m.muhName;
+    const isLocked = isMhFocus(m);
     const cbDiff = m.active.length - 720;
     const cbBadge = m.active.length < 720
       ? `<span class="pill pill-amber">Kurang ${720 - m.active.length} ke 720</span>`
@@ -1156,7 +1205,7 @@ function renderNocTab() {
 
   let mhs = mhMetrics.filter(m => {
     if (skhFilter !== 'ALL' && m.skh !== skhFilter) return false;
-    if (scope === 'FOCUS' && lockedFocus[m.skh] !== m.muhName) return false;
+    if (scope === 'FOCUS' && !isMhFocus(m)) return false;
     return true;
   });
 
@@ -1174,7 +1223,7 @@ function renderNocTab() {
 
   const tbody = document.querySelector('#nocMhTable tbody');
   tbody.innerHTML = mhs.map(m => {
-    const isF = lockedFocus[m.skh] === m.muhName;
+    const isF = isMhFocus(m);
     const dailyEntries = Object.entries(m.nocDailyW51).sort((a, b) => a[0].localeCompare(b[0]));
     const dailyStr = dailyEntries.length
       ? dailyEntries.map(([dt, c]) => `<span class="pill pill-blue" style="margin:1px;">${dt.slice(5)}: <b>${c}</b></span>`).join(' ')
@@ -1260,7 +1309,7 @@ function renderTikumTab() {
 
   const tbody = document.querySelector('#tikumTable tbody');
   tbody.innerHTML = mhs.map(m => {
-    const isF = lockedFocus[m.skh] === m.muhName;
+    const isF = isMhFocus(m);
     const kurang = Math.max(0, 48 - m.tikumCount);
     const avgCb = m.tikumCount > 0 ? (m.active.length / m.tikumCount).toFixed(1) : '0';
     const pct = Math.min(100, Math.round((m.tikumCount / 48) * 100));
@@ -1305,7 +1354,7 @@ function renderCbTab() {
 
   const tbody = document.querySelector('#cbTable tbody');
   tbody.innerHTML = mhs.map(m => {
-    const isF = lockedFocus[m.skh] === m.muhName;
+    const isF = isMhFocus(m);
     const diff = m.active.length - 720;
     let statusBadge = '';
     if (m.active.length < 720) {
@@ -1362,7 +1411,7 @@ function renderSummaryTab() {
   const allBody = document.querySelector('#allMhSummaryTable tbody');
   const sorted = [...mhMetrics].sort((a, b) => a.skh.localeCompare(b.skh) || b.active.length - a.active.length);
   allBody.innerHTML = sorted.map(m => {
-    const isF = lockedFocus[m.skh] === m.muhName;
+    const isF = isMhFocus(m);
     const topAction = m.actions[0] || '✅ On track';
     return `
       <tr>
@@ -1538,11 +1587,16 @@ document.getElementById('btnCloseAdmin').addEventListener('click', () => {
   document.getElementById('adminFocusPanel').classList.remove('open');
 });
 
+document.getElementById('btnSaveFocus').addEventListener('click', () => {
+  saveFocusSettings(true);
+  populateDropdowns();
+  renderAll();
+});
 document.getElementById('btnResetLock').addEventListener('click', () => {
   lockedFocus = { ...DEFAULT_FOCUS_MAP };
-  ssExtraFocus = ['', ''];
-  localStorage.setItem('pansel_locked_focus', JSON.stringify(lockedFocus));
-  localStorage.setItem('pansel_ss_extra_focus', JSON.stringify(ssExtraFocus));
+  ssExtraFocus = [...DEFAULT_SS_EXTRA];
+  if (mhMetrics.length) processData(rawRows);
+  saveFocusSettings(true);
   populateDropdowns();
   renderAll();
 });
@@ -1608,7 +1662,7 @@ async function loadFromGithubFolder() {
     badge.textContent = `GitHub CSV (${parsed.length.toLocaleString('id-ID')} outlet)`;
     processData(parsed);
   } catch (err) {
-    badge.textContent = 'Mode Offline — Upload CSV';
+    badge.textContent = 'Offline Ready (Upload CSV / .gz)';
     document.getElementById('focusCardsGrid').innerHTML = `
       <div class="card">
         <div class="card-title">📂 Data CSV Belum Terhubung Otomatis</div>
