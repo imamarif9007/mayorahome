@@ -2,15 +2,13 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tools Operasional — Mayora Home</title>
   <style>
     :root {
-      --bg: #090d16;
-      --surface: #111827;
-      --surface-hover: #1e293b;
+      --bg: #0b101b;
+      --surface: #121a2a;
       --border: #263245;
-      --primary: #e11d48;
       --accent: #38bdf8;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -20,32 +18,29 @@
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #172033 0%, var(--bg) 65%);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #152035 0%, var(--bg) 280px);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 14px 48px;
+      padding: 18px 14px 40px;
     }
 
-    .wrap {
-      max-width: 520px;
-      margin: 0 auto;
-    }
+    .wrap { max-width: 520px; margin: 0 auto; }
 
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .back-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 13px;
+      padding: 7px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
       text-decoration: none;
@@ -63,52 +58,37 @@
       color: #6ee7b7;
     }
 
-    .profile-head {
-      text-align: center;
-      margin-bottom: 22px;
-    }
+    .profile-head { text-align: center; margin-bottom: 18px; }
 
     .avatar-ring {
-      width: 78px;
-      height: 78px;
-      margin: 0 auto 12px;
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
       border-radius: 50%;
-      background: #ffffff;
+      background: #fff;
+      color: #0f172a;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.25), 0 10px 25px rgba(0, 0, 0, 0.5);
-      font-size: 32px;
+      font-size: 28px;
+      border: 3px solid rgba(225, 29, 72, 0.45);
     }
 
-    .profile-head h1 {
-      margin: 0 0 4px;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .profile-head p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
+    .profile-head h1 { margin: 0 0 4px; font-size: 19px; font-weight: 800; }
+    .profile-head p { margin: 0; font-size: 12.5px; color: var(--muted); }
 
     .search-box {
       width: 100%;
-      padding: 12px 15px;
-      border-radius: 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: rgba(17, 24, 39, 0.85);
+      background: var(--surface);
       color: var(--text);
       font-size: 13px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       outline: none;
     }
-
-    .search-box:focus {
-      border-color: var(--accent);
-    }
+    .search-box:focus { border-color: var(--accent); }
 
     .section-label {
       font-size: 11px;
@@ -116,160 +96,117 @@
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--muted);
-      margin: 18px 4px 10px;
+      margin: 16px 4px 8px;
     }
 
-    .tool-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .tool-list { display: flex; flex-direction: column; gap: 10px; }
 
     .tool-card {
       display: flex;
       align-items: center;
-      gap: 14px;
-      padding: 15px;
-      border-radius: 18px;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 16px;
       background: var(--surface);
       border: 1px solid var(--border);
       text-decoration: none;
       color: var(--text);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      transition: border-color 0.12s ease;
     }
-
-    .tool-card:hover {
-      background: var(--surface-hover);
-      border-color: #475569;
-    }
-
-    .tool-card:active {
-      transform: scale(0.985);
-    }
+    .tool-card:hover, .tool-card:active { border-color: #64748b; }
 
     .tool-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
+      font-size: 20px;
       flex-shrink: 0;
+      border: 1px solid transparent;
     }
+    .icon-blue { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.35); }
+    .icon-emerald { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35); }
+    .icon-rose { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.35); }
+    .icon-amber { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.35); }
+    .icon-purple { background: rgba(168, 85, 247, 0.14); border-color: rgba(168, 85, 247, 0.35); }
 
-    .icon-blue { background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); }
-    .icon-emerald { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); }
-    .icon-rose { background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.35); }
-    .icon-amber { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); }
-    .icon-purple { background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.35); }
-
-    .tool-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .tool-title-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 3px;
-    }
-
-    .tool-title {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: #ffffff;
-    }
+    .tool-info { flex: 1; min-width: 0; }
+    .tool-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 2px; }
+    .tool-title { font-size: 14px; font-weight: 800; color: #fff; }
 
     .pill-tag {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      padding: 2px 7px;
+      padding: 2px 6px;
       border-radius: 999px;
       text-transform: uppercase;
     }
-
     .tag-lapangan { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
     .tag-admin { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
     .tag-audit { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
     .tag-live { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
     .tag-rute { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
 
-    .tool-desc {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
-    .arrow {
-      font-size: 16px;
-      color: var(--muted);
-      font-weight: 800;
-    }
-
-    .footer-note {
-      text-align: center;
-      margin-top: 28px;
-      font-size: 11px;
-      color: #64748b;
-    }
+    .tool-desc { font-size: 12px; color: var(--muted); line-height: 1.35; }
+    .arrow { font-size: 16px; color: var(--muted); font-weight: 800; }
+    .empty-note { display: none; text-align: center; color: var(--muted); font-size: 12.5px; padding: 18px 8px; }
+    .footer-note { text-align: center; margin-top: 24px; font-size: 11px; color: #64748b; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top-bar">
-      <a href="index.html" class="back-btn">← Beranda</a>
+      <a href="./index.html" class="back-btn">← Beranda</a>
       <span class="status-chip">● 6 Tools Aktif</span>
     </div>
 
     <div class="profile-head">
       <div class="avatar-ring">🛠️</div>
       <h1>Tools Mayora Home</h1>
-      <p>Kumpulan aplikasi lapangan, audit GPS, & administrasi</p>
+      <p>Kumpulan aplikasi lapangan, audit GPS, &amp; administrasi</p>
     </div>
 
     <input
       type="text"
       id="toolSearch"
       class="search-box"
-      placeholder="Cari tools (contoh: Rute, Karhutla, Inactive, Monitoring, TTD, GPS)..."
-      oninput="filterTools()"
+      placeholder="Cari tools (Rute, Karhutla, Inactive, Monitoring, TTD, GPS)..."
+      autocomplete="off"
     />
 
-    <div class="section-label">Lapangan & Validasi Outlet</div>
-    <div class="tool-list" id="toolList">
-      <a href="/rute" class="tool-card" data-keywords="rute fokus 12 rute wilayah skh mh kebumen banjarnegara pansel">
+    <div class="section-label">Lapangan &amp; Validasi Outlet</div>
+    <div class="tool-list">
+      <a href="./rute/" class="tool-card" data-keywords="rute fokus 12 rute wilayah skh mh kebumen banjarnegara pansel">
         <div class="tool-icon icon-purple">🧭</div>
         <div class="tool-info">
           <div class="tool-title-row">
             <span class="tool-title">Rute Fokus</span>
             <span class="pill-tag tag-rute">Rute</span>
           </div>
-          <div class="tool-desc">Pemetaan rute fokus SKH & MH wilayah Pansel untuk kontrol kunjungan harian.</div>
+          <div class="tool-desc">Pemetaan rute fokus SKH &amp; MH wilayah Pansel untuk kontrol kunjungan harian.</div>
         </div>
         <div class="arrow">›</div>
       </a>
 
-      <a href="/rute/inactive" class="tool-card" data-keywords="inactive karhutla outlet menumpuk yto 0 msa import field radius">
+      <a href="./rute/inactive/" class="tool-card" data-keywords="inactive karhutla outlet menumpuk yto 0 msa import field radius">
         <div class="tool-icon icon-rose">🔥</div>
         <div class="tool-info">
           <div class="tool-title-row">
             <span class="tool-title">Inactive Karhutla</span>
             <span class="pill-tag tag-audit">Audit EDI</span>
           </div>
-          <div class="tool-desc">Filter outlet menumpuk (&lt;1m), radius Karhutla, cek YTO 0 &gt;2 bln, & export Excel Import Field.</div>
+          <div class="tool-desc">Filter outlet menumpuk (&lt;1m), radius Karhutla, cek YTO 0 &gt;2 bln, &amp; export Excel.</div>
         </div>
         <div class="arrow">›</div>
       </a>
 
-      <a href="tools/cek-outlet-radar.html" class="tool-card" data-keywords="cek outlet barcode radar 16 digit qr peta radius">
+      <a href="./tools/cek-outlet-radar.html" class="tool-card" data-keywords="cek outlet barcode radar 16 digit qr peta radius">
         <div class="tool-icon icon-emerald">🗺️</div>
         <div class="tool-info">
           <div class="tool-title-row">
-            <span class="tool-title">Cek Outlet & QR Radar</span>
+            <span class="tool-title">Cek Outlet &amp; QR Radar</span>
             <span class="pill-tag tag-lapangan">Lapangan</span>
           </div>
           <div class="tool-desc">Cek kerapatan radius 24m, peta satelit asli, dan generator stiker QR Barcode 16 angka.</div>
@@ -277,21 +214,22 @@
         <div class="arrow">›</div>
       </a>
 
-      <a href="tools/anomali-gps.html" class="tool-card" data-keywords="monitoring outlet deteksi anomali gps skh muh edi">
+      <a href="./tools/anomali-gps.html" class="tool-card" data-keywords="monitoring outlet deteksi anomali gps skh muh edi">
         <div class="tool-icon icon-rose">🛰️</div>
         <div class="tool-info">
           <div class="tool-title-row">
-            <span class="tool-title">Deteksi Anomali GPS (SKH & MUH)</span>
+            <span class="tool-title">Deteksi Anomali GPS (SKH &amp; MUH)</span>
             <span class="pill-tag tag-audit">Audit EDI</span>
           </div>
-          <div class="tool-desc">Deteksi titik outlet menumpuk (cluster), filter per Week/Hari, & rekap performa SKH/MUH.</div>
+          <div class="tool-desc">Deteksi titik outlet menumpuk (cluster), filter per Week/Hari, &amp; rekap SKH/MUH.</div>
         </div>
         <div class="arrow">›</div>
       </a>
+    </div>
 
-      <div class="section-label" style="margin-bottom:0;">Monitoring & Administrasi</div>
-
-      <a href="/Monitoring" class="tool-card" data-keywords="monitoring github actions portal status uptime log">
+    <div class="section-label">Monitoring &amp; Administrasi</div>
+    <div class="tool-list">
+      <a href="./Monitoring/" class="tool-card" data-keywords="monitoring github actions portal status uptime log">
         <div class="tool-icon icon-amber">📡</div>
         <div class="tool-info">
           <div class="tool-title-row">
@@ -303,7 +241,7 @@
         <div class="arrow">›</div>
       </a>
 
-      <a href="tools/auto-ttd.html" class="tool-card" data-keywords="auto ttd pdf tanda tangan laporan imam arif">
+      <a href="./tools/auto-ttd.html" class="tool-card" data-keywords="auto ttd pdf tanda tangan laporan imam arif">
         <div class="tool-icon icon-blue">✍️</div>
         <div class="tool-info">
           <div class="tool-title-row">
@@ -316,19 +254,47 @@
       </a>
     </div>
 
-    <div class="footer-note">
-      mayorahome.web.id • Portal Operasional Mandiri
-    </div>
+    <div class="empty-note" id="emptyNote">Tidak ada tools yang cocok dengan kata kunci tersebut.</div>
+
+    <div class="footer-note">mayorahome.web.id • Portal Operasional Mandiri</div>
   </div>
 
   <script>
-    function filterTools() {
-      const q = document.getElementById('toolSearch').value.toLowerCase().trim();
-      document.querySelectorAll('.tool-card').forEach(card => {
-        const text = (card.innerText + ' ' + (card.dataset.keywords || '')).toLowerCase();
-        card.style.display = text.includes(q) ? 'flex' : 'none';
-      });
+    const cards = Array.from(document.querySelectorAll('.tool-card')).map(el => ({
+      el,
+      haystack: (el.textContent + ' ' + (el.dataset.keywords || '')).toLowerCase()
+    }));
+    const groups = Array.from(document.querySelectorAll('.tool-list'));
+    const emptyNote = document.getElementById('emptyNote');
+    const searchInput = document.getElementById('toolSearch');
+
+    let rafId = 0;
+    function runFilter() {
+      const q = searchInput.value.toLowerCase().trim();
+      let visibleTotal = 0;
+
+      for (const item of cards) {
+        const show = !q || item.haystack.includes(q);
+        item.el.style.display = show ? 'flex' : 'none';
+        if (show) visibleTotal++;
+      }
+
+      for (const list of groups) {
+        const hasVisible = Array.from(list.children).some(c => c.style.display !== 'none');
+        const label = list.previousElementSibling;
+        list.style.display = hasVisible ? 'flex' : 'none';
+        if (label && label.classList.contains('section-label')) {
+          label.style.display = hasVisible ? 'block' : 'none';
+        }
+      }
+
+      emptyNote.style.display = visibleTotal === 0 ? 'block' : 'none';
     }
+
+    searchInput.addEventListener('input', () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(runFilter);
+    });
   </script>
 </body>
 </html>
