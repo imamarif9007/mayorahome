@@ -36,7 +36,7 @@
   header {
     background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
     border-bottom: 1px solid var(--border);
-    padding: 12px 14px;
+    padding: 10px 14px;
     position: sticky;
     top: 0;
     z-index: 900;
@@ -65,6 +65,41 @@
     color: var(--green);
     border: 1px solid rgba(34,197,94,0.35);
     font-weight: 600;
+  }
+  .quick-nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-top: 8px;
+    margin-top: 8px;
+    border-top: 1px solid rgba(51,65,85,0.65);
+    scrollbar-width: none;
+  }
+  .quick-nav::-webkit-scrollbar { display: none; }
+  .nav-pill {
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .nav-pill:hover { border-color: var(--accent); color: #fff; }
+  .nav-pill.active {
+    background: rgba(56,189,248,0.16);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .nav-pill.active-purple {
+    background: rgba(168,85,247,0.2);
+    border-color: var(--purple);
+    color: #f3e8ff;
   }
   .btn {
     background: var(--surface-2);
@@ -249,19 +284,79 @@
     box-shadow: 0 6px 20px rgba(0,0,0,0.45);
     display: none;
   }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    z-index: 1200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 540px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 14px;
+  }
+  .focus-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  @media (max-width: 480px) { .focus-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 
 <div class="toast-copy" id="toastCopy">✓ Kode outlet disalin!</div>
 
+<!-- MODAL CEK & ATUR MH FOKUS -->
+<div class="modal-backdrop" id="focusModal">
+  <div class="modal-card">
+    <div class="card-header" style="margin-bottom:8px;">
+      <div>
+        <div class="card-title">🔒 Cek &amp; Atur MH Fokus Pansel</div>
+        <div class="card-sub">Digunakan saat memilih opsi <b>"Hanya MH Fokus Terkunci"</b> pada filter.</div>
+      </div>
+      <button type="button" class="btn btn-sm" id="btnCloseFocusModal">✕ Tutup</button>
+    </div>
+
+    <div class="focus-grid" id="focusSkhInputs"></div>
+
+    <div style="margin-top:8px;">
+      <div class="field-label">MH Fokus Ekstra SS (pisahkan koma)</div>
+      <input type="text" id="inputSsExtraFocus" style="width:100%;" placeholder="Contoh: VICKY, TUTI" />
+    </div>
+
+    <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:12px;">
+      <button type="button" class="btn btn-sm" id="btnResetFocusDefault">↺ Reset Default Pansel</button>
+      <button type="button" class="btn btn-primary btn-sm" id="btnSaveFocusModal">💾 Simpan &amp; Terapkan</button>
+    </div>
+  </div>
+</div>
+
 <header>
   <div class="header-top">
-    <h1>🚫 Proses Inactive Outlet Menumpuk &amp; Karhutla <span class="badge-live" id="pageStatusBadge">Siap Upload</span></h1>
+    <h1>🚫 Inactive Menumpuk &amp; Karhutla <span class="badge-live" id="pageStatusBadge">Siap Upload</span></h1>
     <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-      <a href="../index.html" class="btn btn-primary btn-sm">← Kembali ke Index Rute</a>
-      <button type="button" class="btn btn-sm" id="btnSyncRootEdi">🔄 Sync EDI Root</button>
+      <button type="button" class="btn btn-sm" id="btnOpenFocusModal">🔒 MH Fokus (<span id="badgeFocusCount">8</span>)</button>
+      <button type="button" class="btn btn-sm" id="btnSyncRootEdi">🔄 Sync EDI</button>
     </div>
+  </div>
+
+  <div class="quick-nav">
+    <button type="button" class="nav-pill active" id="navTabStandard">📍 Mode 1: Klaster &amp; Peta</button>
+    <button type="button" class="nav-pill" id="navTabKarhutla">🔥 Mode 2: Karhutla</button>
+    <button type="button" class="nav-pill" data-scroll="#secHotspot">📡 Radar Hotspot</button>
+    <button type="button" class="nav-pill" data-scroll="#secMap">🗺️ Peta Titik</button>
+    <button type="button" class="nav-pill" data-scroll="#secPreview">📋 Preview Import (<span id="navPreviewCount">0</span>)</button>
   </div>
 </header>
 
@@ -316,7 +411,7 @@
   </div>
 
   <!-- RADAR HOTSPOT <1M TERTINGGI (PENCARI TITIK ACUAN KARHUTLA) -->
-  <div class="card" style="border-color: rgba(168,85,247,0.45);">
+  <div class="card" id="secHotspot" style="border-color: rgba(168,85,247,0.45);">
     <div class="card-header">
       <div>
         <div class="card-title">📡 Radar Titik Karhutla — Top Klaster ACTIVE &lt;1m Tertinggi</div>
@@ -345,7 +440,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="secFilter">
     <div class="card-header">
       <div>
         <div class="card-title">Pilih Mode Filter &amp; Klik "Terapkan Filter"</div>
@@ -490,7 +585,7 @@
       </table>
     </div>
 
-    <div class="card-header" style="margin-bottom:6px;">
+    <div class="card-header" id="secMap" style="margin-bottom:6px;">
       <div>
         <div class="card-title">🗺️ Peta Titik Outlet (Klik Titik untuk Copy Kode Outlet)</div>
         <div class="card-sub" id="mapSelectedSummary">Belum ada data diterapkan.</div>
@@ -510,7 +605,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="secPreview">
     <div class="card-header" style="margin-bottom:6px;">
       <div>
         <div class="card-title">Preview Data Siap Import (Format Sheet <code>Import Field</code> — 27 Kolom + MSA)</div>
@@ -547,8 +642,25 @@ const DEFAULT_FOCUS_MAP = {
   'SKH PURWONEGORO': 'SRI'
 };
 const DEFAULT_SS_EXTRA = ['VICKY', 'TUTI'];
-const lockedFocus = JSON.parse(localStorage.getItem('pansel_locked_focus') || 'null') || { ...DEFAULT_FOCUS_MAP };
-const ssExtraFocus = JSON.parse(localStorage.getItem('pansel_ss_extra_focus') || 'null') || [...DEFAULT_SS_EXTRA];
+let lockedFocus = JSON.parse(localStorage.getItem('pansel_locked_focus') || 'null') || { ...DEFAULT_FOCUS_MAP };
+let ssExtraFocus = JSON.parse(localStorage.getItem('pansel_ss_extra_focus') || 'null') || [...DEFAULT_SS_EXTRA];
+
+function updateFocusBadgeCount() {
+  const skhCnt = Object.values(lockedFocus).filter(Boolean).length;
+  const extraCnt = ssExtraFocus.filter(Boolean).length;
+  document.getElementById('badgeFocusCount').textContent = skhCnt + extraCnt;
+}
+
+function renderFocusModalFields() {
+  const container = document.getElementById('focusSkhInputs');
+  container.innerHTML = Object.keys(DEFAULT_FOCUS_MAP).map(skh => `
+    <div>
+      <div class="field-label">${skh}</div>
+      <input type="text" data-skh-focus="${skh}" value="${(lockedFocus[skh] || '').replace(/"/g, '&quot;')}" style="width:100%;" />
+    </div>
+  `).join('');
+  document.getElementById('inputSsExtraFocus').value = ssExtraFocus.join(', ');
+}
 
 function isMhFocus(m) {
   const skhFocusName = lockedFocus[m.skh] || '';
@@ -559,7 +671,6 @@ function isMhFocus(m) {
 
 const DAY_PATTERN_MAP = { 'SENIN':'YNNNNNN','SELASA':'NYNNNNN','RABU':'NNYNNNN','KAMIS':'NNNYNNN','JUMAT':'NNNNYNN','SABTU':'NNNNNYN','MINGGU':'NNNNNNY' };
 
-// Aturan seragam: selain BI_WEEKLY_GANJIL (YNYN) dan BI_WEEKLY_GENAP (NYNY) -> YNYN
 function normalizeWeekPattern(cycleVal) {
   const c = String(cycleVal || '').toUpperCase().trim();
   if (c === 'BI_WEEKLY_GENAP' || c === 'GENAP' || c === 'NYNY') return 'NYNY';
@@ -567,6 +678,7 @@ function normalizeWeekPattern(cycleVal) {
   return 'YNYN';
 }
 
+const MAX_RENDER_ROWS = 250;
 let mhMetrics = [];
 let allActiveEntries = [];
 let allActiveByCode = new Map();
@@ -577,7 +689,6 @@ let selectedKeys = new Set();
 let cbEnrichMap = {};
 let mapInst = null, mapLayer = null;
 let skippedNonActiveCount = 0;
-let cbMatchedStackedCount = 0;
 
 let activeFilterMode = 'STANDARD';
 let appliedState = {
@@ -672,6 +783,7 @@ window.copyAndSendToKarhutla = function(code, autoApply = false) {
   if (autoApply) {
     switchFilterMode('KARHUTLA');
     applyCurrentFilters();
+    document.getElementById('secFilter').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 };
 
@@ -861,7 +973,6 @@ function updateTopKpis() {
   const clusters = new Set(allStacked.map(x => x.clusterKey));
   let matchedCount = 0;
   allStacked.forEach(x => { if (getCustomerMatch(x.o.code)) matchedCount++; });
-  cbMatchedStackedCount = matchedCount;
 
   document.getElementById('kpiYtoStacked').textContent = msaDeleteReady.length.toLocaleString('id-ID');
   document.getElementById('kpiTotalStacked').textContent = allStacked.length.toLocaleString('id-ID');
@@ -893,6 +1004,8 @@ function switchFilterMode(mode) {
   document.getElementById('panelFilterKarhutla').style.display = isStd ? 'none' : 'block';
   document.getElementById('tabModeStandard').className = 'mode-tab' + (isStd ? ' active-standard' : '');
   document.getElementById('tabModeKarhutla').className = 'mode-tab' + (!isStd ? ' active-karhutla' : '');
+  document.getElementById('navTabStandard').className = 'nav-pill' + (isStd ? ' active' : '');
+  document.getElementById('navTabKarhutla').className = 'nav-pill' + (!isStd ? ' active-purple' : '');
   markFilterDirty();
 }
 
@@ -1077,12 +1190,12 @@ function renderSelectedMap(candidates) {
   });
 
   const areaPoints = showAllMapDots ? getAreaAllActiveForMap() : [];
-  const maxBgDots = 1200;
+  const maxBgDots = 500;
   areaPoints.slice(0, maxBgDots).forEach(({ uid, m, o }) => {
     if (selectedKeys.has(uid) || (karhutlaCenterEntry && uid === karhutlaCenterEntry.uid)) return;
     const locked = isCodeLocked(o.code);
     L.circleMarker([o.lat, o.lon], { radius: locked?6.5:4.5, fillColor: locked?'#22c55e':'#38bdf8', color:'#0f172a', weight:1, fillOpacity: locked?0.9:0.55 })
-      .bindPopup(buildMapPopupHtml(m, o, locked ? '<span style="background:#15803d;color:#fff;padding:1px 6px;border-radius:4px;font-size:10px;">🔒 DIKUNCI AMAN</span>' : ''))
+      .bindPopup(() => buildMapPopupHtml(m, o, locked ? '<span style="background:#15803d;color:#fff;padding:1px 6px;border-radius:4px;font-size:10px;">🔒 DIKUNCI AMAN</span>' : ''))
       .addTo(mapLayer);
     allAreaBounds.push([o.lat, o.lon]);
   });
@@ -1091,7 +1204,7 @@ function renderSelectedMap(candidates) {
     const c = karhutlaCenterEntry;
     L.circle([c.o.lat, c.o.lon], { radius: appliedState.karhutlaRadius, color:'#a855f7', fillColor:'#a855f7', fillOpacity:0.12, weight:2 }).addTo(mapLayer);
     L.circleMarker([c.o.lat, c.o.lon], { radius:9, fillColor:'#a855f7', color:'#fff', weight:2, fillOpacity:1 })
-      .bindPopup(buildMapPopupHtml(c.m, c.o, `<span style="background:#7e22ce;color:#fff;padding:1px 6px;border-radius:4px;font-size:10px;">🎯 PUSAT KARHUTLA (&lt;${appliedState.karhutlaRadius}m)</span>`))
+      .bindPopup(() => buildMapPopupHtml(c.m, c.o, `<span style="background:#7e22ce;color:#fff;padding:1px 6px;border-radius:4px;font-size:10px;">🎯 PUSAT KARHUTLA (&lt;${appliedState.karhutlaRadius}m)</span>`))
       .addTo(mapLayer);
     selBounds.push([c.o.lat, c.o.lon]);
   }
@@ -1101,7 +1214,7 @@ function renderSelectedMap(candidates) {
     const isDel = getMsaDecision(o).action === 'DELETE_MSA';
     if (isDel) msaDelSel++;
     L.circleMarker([o.lat, o.lon], { radius:7.5, fillColor:isDel?'#ef4444':'#f59e0b', color:'#fff', weight:1.8, fillOpacity:0.95 })
-      .bindPopup(buildMapPopupHtml(m, o, '<span style="background:#b91c1c;color:#fff;padding:1px 6px;border-radius:4px;font-size:10px;">☑️ DIPILIH → INACTIVE</span>'))
+      .bindPopup(() => buildMapPopupHtml(m, o, '<span style="background:#b91c1c;color:#fff;padding:1px 6px;border-radius:4px;font-size:10px;">☑️ DIPILIH → INACTIVE</span>'))
       .addTo(mapLayer);
     selBounds.push([o.lat, o.lon]);
   });
@@ -1126,11 +1239,14 @@ function renderInactivePreview(candidates = null) {
   let msaDelCnt = 0; selectedPairs.forEach(({ o }) => { if (getMsaDecision(o).action==='DELETE_MSA') msaDelCnt++; });
   document.getElementById('inactSelectedCount').textContent = selectedPairs.length;
   document.getElementById('kpiSelectedCount').textContent = selectedPairs.length;
+  document.getElementById('navPreviewCount').textContent = selectedPairs.length;
   document.getElementById('kpiMsaDeleteCount').textContent = `Hapus MSA: ${msaDelCnt}`;
-  document.getElementById('previewCountPill').textContent = `${selectedPairs.length} baris`;
+  document.getElementById('previewCountPill').textContent = selectedPairs.length > MAX_RENDER_ROWS
+    ? `${MAX_RENDER_ROWS} / ${selectedPairs.length} baris (Export semua)`
+    : `${selectedPairs.length} baris`;
   document.getElementById('inactSelectedBreakdown').textContent = selectedPairs.length ? `(Hapus MSA: ${msaDelCnt} • Hold/Beromzet: ${selectedPairs.length-msaDelCnt})` : '';
   const cols = ['rute_md','kode_outlet','nama_outlet','alamat_gps','channel','longitude','latitude','note','msa_action','prop','kab','kec','kel','rt','rw','status_active','barcode','telp','pola_kunjungan_day','pola_kunjungan_week','agent_id','agent_name','project','year_noc','week_noc','date_registered','last_update_barcode'];
-  const rows = selectedPairs.map(({ m, o }) => buildImportTemplateRow(m, o));
+  const rows = selectedPairs.slice(0, MAX_RENDER_ROWS).map(({ m, o }) => buildImportTemplateRow(m, o));
   document.querySelector('#inactPreviewTable tbody').innerHTML = rows.map(r => `<tr>${cols.map(c => {
     const v = r[c] ?? '';
     if (c==='status_active') return `<td><span class="pill pill-red">${v}</span></td>`;
@@ -1144,14 +1260,17 @@ function renderInactivePreview(candidates = null) {
 function renderAppliedView() {
   updateTopKpis();
   const candidates = getAppliedCandidates();
-  document.getElementById('candidateCountHint').textContent = `${candidates.length} baris ACTIVE tampil`;
+  const visibleSlice = candidates.slice(0, MAX_RENDER_ROWS);
+  document.getElementById('candidateCountHint').textContent = candidates.length > MAX_RENDER_ROWS
+    ? `${visibleSlice.length} dari ${candidates.length} baris ACTIVE tampil`
+    : `${candidates.length} baris ACTIVE tampil`;
   const tbody = document.querySelector('#inactCandidateTable tbody');
   if (!mhMetrics.length) {
     tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:18px;">Upload <b>File Data EDI</b> lalu klik <b>Terapkan Filter</b>.</td></tr>`;
     renderInactivePreview(candidates); return;
   }
   let prevCluster = '', clusterIdx = 0;
-  tbody.innerHTML = candidates.map(({ uid, m, o, clusterKey, msa, distFromCenter }) => {
+  tbody.innerHTML = visibleSlice.map(({ uid, m, o, clusterKey, msa, distFromCenter }) => {
     if (clusterKey!==prevCluster){ prevCluster=clusterKey; clusterIdx++; }
     const locked = isCodeLocked(o.code);
     const checked = (!locked && selectedKeys.has(uid)) ? 'checked' : '';
@@ -1216,6 +1335,55 @@ inputCust.addEventListener('change', async e => {
   } catch (err) { st.textContent = `Gagal: ${err.message}`; alert('Gagal membaca File Customer: ' + err.message); }
 });
 
+// Modal MH Fokus
+document.getElementById('btnOpenFocusModal').addEventListener('click', () => {
+  renderFocusModalFields();
+  document.getElementById('focusModal').style.display = 'flex';
+});
+document.getElementById('btnCloseFocusModal').addEventListener('click', () => {
+  document.getElementById('focusModal').style.display = 'none';
+});
+document.getElementById('focusModal').addEventListener('click', e => {
+  if (e.target.id === 'focusModal') e.target.style.display = 'none';
+});
+document.getElementById('btnResetFocusDefault').addEventListener('click', () => {
+  lockedFocus = { ...DEFAULT_FOCUS_MAP };
+  ssExtraFocus = [...DEFAULT_SS_EXTRA];
+  renderFocusModalFields();
+});
+document.getElementById('btnSaveFocusModal').addEventListener('click', () => {
+  const nextFocus = {};
+  document.querySelectorAll('[data-skh-focus]').forEach(inp => {
+    nextFocus[inp.dataset.skhFocus] = inp.value.trim().toUpperCase();
+  });
+  lockedFocus = nextFocus;
+  ssExtraFocus = document.getElementById('inputSsExtraFocus').value
+    .split(/[,;|]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+  localStorage.setItem('pansel_locked_focus', JSON.stringify(lockedFocus));
+  localStorage.setItem('pansel_ss_extra_focus', JSON.stringify(ssExtraFocus));
+  updateFocusBadgeCount();
+  populateSkhAndMhDropdowns();
+  document.getElementById('focusModal').style.display = 'none';
+  copyTextToClipboard('MH Fokus diperbarui', 'Tersimpan');
+  if (mhMetrics.length) applyCurrentFilters();
+});
+
+// Quick Nav Tabs
+document.getElementById('navTabStandard').addEventListener('click', () => {
+  switchFilterMode('STANDARD');
+  document.getElementById('secFilter').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+document.getElementById('navTabKarhutla').addEventListener('click', () => {
+  switchFilterMode('KARHUTLA');
+  document.getElementById('secFilter').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+document.querySelectorAll('[data-scroll]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = document.querySelector(btn.dataset.scroll);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
 document.getElementById('btnRefreshHotspots').addEventListener('click', () => { renderHotspotTable(); copyTextToClipboard('Hotspot <1m diperbarui', 'Radar'); });
 document.getElementById('tabModeStandard').addEventListener('click', () => switchFilterMode('STANDARD'));
 document.getElementById('tabModeKarhutla').addEventListener('click', () => switchFilterMode('KARHUTLA'));
@@ -1257,7 +1425,9 @@ async function tryAutoLoadRootEdi() {
   } catch (_) {}
 }
 document.getElementById('btnSyncRootEdi').addEventListener('click', tryAutoLoadRootEdi);
-initInactiveMap(); tryAutoLoadRootEdi();
+updateFocusBadgeCount();
+initInactiveMap();
+tryAutoLoadRootEdi();
 </script>
 </body>
 </html>
