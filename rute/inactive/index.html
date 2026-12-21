@@ -81,11 +81,7 @@
     text-decoration: none;
   }
   .btn:hover { border-color: var(--accent); }
-  .btn-primary {
-    background: var(--accent-dark);
-    border-color: var(--accent);
-    color: #fff;
-  }
+  .btn-primary { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
   .btn-apply {
     background: linear-gradient(135deg, #0284c7, #2563eb);
     border-color: #60a5fa;
@@ -94,21 +90,9 @@
     font-size: 13px;
     box-shadow: 0 2px 10px rgba(37,99,235,0.35);
   }
-  .btn-wa {
-    background: #15803d;
-    border-color: #22c55e;
-    color: #fff;
-  }
-  .btn-danger {
-    background: #991b1b;
-    border-color: #ef4444;
-    color: #fff;
-  }
-  .btn-karhutla {
-    background: #7e22ce;
-    border-color: #c084fc;
-    color: #fff;
-  }
+  .btn-wa { background: #15803d; border-color: #22c55e; color: #fff; }
+  .btn-danger { background: #991b1b; border-color: #ef4444; color: #fff; }
+  .btn-karhutla { background: #7e22ce; border-color: #c084fc; color: #fff; }
   .btn-sm { padding: 5px 9px; font-size: 11.5px; }
   select, input[type="text"] {
     background: var(--surface-2);
@@ -118,11 +102,7 @@
     padding: 7px 9px;
     font-size: 12px;
   }
-  .container {
-    max-width: 1320px;
-    margin: 0 auto;
-    padding: 12px;
-  }
+  .container { max-width: 1320px; margin: 0 auto; padding: 12px; }
   .upload-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -139,12 +119,7 @@
     gap: 7px;
   }
   .upload-box.ready { border-color: rgba(34,197,94,0.55); }
-  .upload-box-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-  }
+  .upload-box-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .upload-title { font-size: 13px; font-weight: 700; color: #fff; }
   .upload-status { font-size: 11px; color: var(--muted); }
   .upload-status.ok { color: var(--green); font-weight: 600; }
@@ -183,7 +158,6 @@
   .card-title { font-size: 13.5px; font-weight: 700; color: #fff; }
   .card-sub { font-size: 11.5px; color: var(--muted); }
 
-  /* Mode Switch Tabs */
   .mode-tabs {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -198,16 +172,9 @@
     cursor: pointer;
     text-align: left;
     color: var(--text);
-    transition: all 0.15s ease;
   }
-  .mode-tab.active-standard {
-    border-color: var(--accent);
-    background: rgba(56,189,248,0.12);
-  }
-  .mode-tab.active-karhutla {
-    border-color: var(--purple);
-    background: rgba(168,85,247,0.14);
-  }
+  .mode-tab.active-standard { border-color: var(--accent); background: rgba(56,189,248,0.12); }
+  .mode-tab.active-karhutla { border-color: var(--purple); background: rgba(168,85,247,0.14); }
   .mode-tab-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
   .mode-tab-desc { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
@@ -223,19 +190,10 @@
     grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
     gap: 9px;
   }
-  .field-label {
-    font-size: 10.5px;
-    color: var(--muted);
-    margin-bottom: 4px;
-    font-weight: 600;
-  }
+  .field-label { font-size: 10.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
 
   .table-wrap { overflow-x: auto; }
-  table.data-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-  }
+  table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
   table.data-table th, table.data-table td {
     border-bottom: 1px solid var(--border);
     padding: 8px 7px;
@@ -254,13 +212,7 @@
   }
   table.data-table tr:hover td { background: rgba(255,255,255,0.03); }
 
-  .pill {
-    display: inline-block;
-    padding: 2px 7px;
-    border-radius: 999px;
-    font-size: 10.5px;
-    font-weight: 700;
-  }
+  .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
   .pill-green { background: var(--green-bg); color: var(--green); }
   .pill-amber { background: var(--amber-bg); color: var(--amber); }
   .pill-red { background: var(--red-bg); color: var(--red); }
@@ -282,13 +234,7 @@
     color: var(--muted);
     margin-top: 8px;
   }
-  .dot {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    margin-right: 5px;
-  }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
   .toast-copy {
     position: fixed;
     bottom: 18px;
@@ -314,7 +260,7 @@
     <h1>🚫 Proses Inactive Outlet Menumpuk &amp; Karhutla <span class="badge-live" id="pageStatusBadge">Siap Upload</span></h1>
     <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
       <a href="../index.html" class="btn btn-primary btn-sm">← Kembali ke Index Rute</a>
-      <button type="button" class="btn btn-sm" id="btnSyncRootEdi" title="Coba tarik ../data-edi.csv dari folder root GitHub">🔄 Sync EDI Root</button>
+      <button type="button" class="btn btn-sm" id="btnSyncRootEdi">🔄 Sync EDI Root</button>
     </div>
   </div>
 </header>
@@ -358,7 +304,7 @@
       <div class="kpi-sub" id="kpiTotalCluster">0 titik klaster</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Data Customer Terhubung</div>
+      <div class="kpi-label">Validasi CB / Status ACTIVE</div>
       <div class="kpi-val" style="color:var(--accent);" id="kpiCustMatched">0</div>
       <div class="kpi-sub" id="kpiSkippedNonActive">0 non-aktif dilewati</div>
     </div>
@@ -369,15 +315,44 @@
     </div>
   </div>
 
+  <!-- RADAR HOTSPOT <1M TERTINGGI (PENCARI TITIK ACUAN KARHUTLA) -->
+  <div class="card" style="border-color: rgba(168,85,247,0.45);">
+    <div class="card-header">
+      <div>
+        <div class="card-title">📡 Radar Titik Karhutla — Top Klaster ACTIVE &lt;1m Tertinggi</div>
+        <div class="card-sub">Cari titik tumpukan paling padat dulu, klik <b>🔥 Pakai Karhutla</b> untuk mengisi kode outlet acuan &amp; memproses radiusnya.</div>
+      </div>
+      <button type="button" class="btn btn-karhutla btn-sm" id="btnRefreshHotspots">🔄 Hitung Ulang Hotspot</button>
+    </div>
+    <div class="table-wrap" style="max-height:220px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;">
+      <table class="data-table" id="hotspotTable">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>SKH / MH</th>
+            <th>Jml Numpuk &lt;1m</th>
+            <th>YTO 0</th>
+            <th>Kode Outlet Acuan</th>
+            <th>Nama Outlet</th>
+            <th>Koordinat</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px;">Belum ada data EDI.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <div class="card">
     <div class="card-header">
       <div>
         <div class="card-title">Pilih Mode Filter &amp; Klik "Terapkan Filter"</div>
-        <div class="card-sub">Atur filter terlebih dahulu, lalu tekan <b>Terapkan Filter</b> untuk memproses data &amp; peta. Klik titik di peta awal untuk menyalin <b>Kode Outlet (MU-JAW-...)</b> ke Mode Karhutla.</div>
+        <div class="card-sub">Cycle selain Genap/Ganjil (termasuk <code>UNKNOWN</code>) otomatis diseragamkan menjadi <b>YNYN</b>. Hanya outlet <b>ACTIVE</b> yang diproses.</div>
       </div>
     </div>
 
-    <!-- PILIHAN 2 MODE FILTER -->
     <div class="mode-tabs">
       <button type="button" class="mode-tab active-standard" id="tabModeStandard">
         <div class="mode-tab-title">📍 Mode 1: Filter Klaster &amp; Semua Titik Peta</div>
@@ -389,7 +364,6 @@
       </button>
     </div>
 
-    <!-- PANEL FILTER MODE 1 (STANDARD) -->
     <div class="filter-panel" id="panelFilterStandard">
       <div class="filter-grid">
         <div>
@@ -419,12 +393,11 @@
       </div>
     </div>
 
-    <!-- PANEL FILTER MODE 2 (KARHUTLA) -->
     <div class="filter-panel" id="panelFilterKarhutla" style="display:none; border-color: rgba(168,85,247,0.55); background: rgba(88,28,135,0.14);">
       <div class="filter-grid">
         <div style="grid-column: span 2;">
           <div class="field-label" style="color:#e9d5ff;">1. Kode Outlet Pusat (Titik Acuan Karhutla)</div>
-          <input type="text" id="karhutlaCenterCode" placeholder="Tempel kode outlet, misal: MU-JAW-06455449" style="width:100%; border-color:#a855f7;" />
+          <input type="text" id="karhutlaCenterCode" placeholder="Tempel kode outlet (atau pilih dari Radar Hotspot di atas)" style="width:100%; border-color:#a855f7;" />
         </div>
         <div>
           <div class="field-label" style="color:#e9d5ff;">2. Radius Jarak Menumpuk</div>
@@ -440,12 +413,8 @@
           <input type="text" id="karhutlaLockedCodes" placeholder="Opsional: kode yang tidak ikut dicentang" style="width:100%;" />
         </div>
       </div>
-      <div style="font-size:11px; color:#d8b4fe; margin-top:7px;">
-        ℹ️ Saat klik <b>Terapkan Filter</b> pada Mode Karhutla: titik pusat dipertahankan sebagai acuan, dan semua outlet ACTIVE lain dalam radius terpilih <b>otomatis dicentang</b> untuk masuk preview Inactive.
-      </div>
     </div>
 
-    <!-- PENGATURAN TEMPLATE & TOMBOL TERAPKAN -->
     <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:10px; flex-wrap:wrap; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px;">
       <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1;">
         <div style="min-width:155px;">
@@ -470,7 +439,6 @@
       </div>
     </div>
 
-    <!-- AKSI CEPAT CENTANG -->
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-bottom:10px;">
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
         <button type="button" class="btn btn-danger btn-sm" id="btnSelectMsaDelete">🗑️ Pilih YTO 0 &amp; &gt;2 Bln (Hapus MSA)</button>
@@ -482,7 +450,6 @@
       <div style="font-size:11.5px; color:var(--muted);">Total outlet ACTIVE EDI: <b id="lblTotalAktifInline">0</b></div>
     </div>
 
-    <!-- BAR STATUS TERCENTANG & DOWNLOAD -->
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.3); border-radius:8px; padding:9px 12px; margin-bottom:12px;">
       <div style="font-size:12px;">
         Dicentang untuk Inactive: <b style="color:var(--accent); font-size:15px;" id="inactSelectedCount">0</b> outlet
@@ -494,7 +461,6 @@
       </div>
     </div>
 
-    <!-- TABEL KANDIDAT -->
     <div class="card-header" style="margin-bottom:6px;">
       <div>
         <div class="card-title" id="candidateTableTitle">Daftar Outlet ACTIVE Hasil Terapkan Filter</div>
@@ -506,11 +472,11 @@
       <table class="data-table" id="inactCandidateTable">
         <thead>
           <tr>
-            <th style="width:34px;"><input type="checkbox" id="chkAllInact" title="Pilih/Batal Semua yang Tampil" /></th>
+            <th style="width:34px;"><input type="checkbox" id="chkAllInact" /></th>
             <th>SKH / MH</th>
             <th>Kode &amp; Nama Outlet</th>
             <th>Status Asal</th>
-            <th>Rute &amp; Jadwal</th>
+            <th>Cycle (Norm)</th>
             <th>Tgl Create &amp; Umur</th>
             <th>Omzet YTD (YTO)</th>
             <th>Status MSA</th>
@@ -524,7 +490,6 @@
       </table>
     </div>
 
-    <!-- PETA INTERAKTIF -->
     <div class="card-header" style="margin-bottom:6px;">
       <div>
         <div class="card-title">🗺️ Peta Titik Outlet (Klik Titik untuk Copy Kode Outlet)</div>
@@ -537,20 +502,19 @@
     </div>
     <div id="inactiveMap"></div>
     <div class="map-legend">
-      <span><i class="dot" style="background:#a855f7;"></i>Titik Pusat Karhutla (Acuan)</span>
-      <span><i class="dot" style="background:#ef4444;"></i>Dicentang &amp; YTO 0 + &gt;2 Bln (Hapus MSA)</span>
-      <span><i class="dot" style="background:#f59e0b;"></i>Dicentang (Karhutla / YTO 0 Baru / Beromzet)</span>
+      <span><i class="dot" style="background:#a855f7;"></i>Titik Pusat Karhutla</span>
+      <span><i class="dot" style="background:#ef4444;"></i>Dicentang &amp; Hapus MSA</span>
+      <span><i class="dot" style="background:#f59e0b;"></i>Dicentang (Karhutla / Hold / Beromzet)</span>
       <span><i class="dot" style="background:#22c55e;"></i>Outlet Dikunci (Aman)</span>
-      <span><i class="dot" style="background:#38bdf8;"></i>Semua Titik ACTIVE Area (Klik untuk Copy Kode)</span>
+      <span><i class="dot" style="background:#38bdf8;"></i>Titik ACTIVE Area</span>
     </div>
   </div>
 
-  <!-- PREVIEW TABEL EXCEL -->
   <div class="card">
     <div class="card-header" style="margin-bottom:6px;">
       <div>
         <div class="card-title">Preview Data Siap Import (Format Sheet <code>Import Field</code> — 27 Kolom + MSA)</div>
-        <div class="card-sub">Isi tabel ini <b>100% identik</b> dengan outlet ACTIVE yang dicentang setelah Anda klik <b>Terapkan Filter</b>.</div>
+        <div class="card-sub"><code>pola_kunjungan_week</code> selain Genap/Ganjil otomatis <b>YNYN</b>.</div>
       </div>
       <span class="pill pill-blue" id="previewCountPill">0 baris</span>
     </div>
@@ -594,20 +558,28 @@ function isMhFocus(m) {
 }
 
 const DAY_PATTERN_MAP = { 'SENIN':'YNNNNNN','SELASA':'NYNNNNN','RABU':'NNYNNNN','KAMIS':'NNNYNNN','JUMAT':'NNNNYNN','SABTU':'NNNNNYN','MINGGU':'NNNNNNY' };
-const WEEK_PATTERN_MAP = { 'BI_WEEKLY_GANJIL':'YNYN','BI_WEEKLY_GENAP':'NYNY' };
+
+// Aturan seragam: selain BI_WEEKLY_GANJIL (YNYN) dan BI_WEEKLY_GENAP (NYNY) -> YNYN
+function normalizeWeekPattern(cycleVal) {
+  const c = String(cycleVal || '').toUpperCase().trim();
+  if (c === 'BI_WEEKLY_GENAP' || c === 'GENAP' || c === 'NYNY') return 'NYNY';
+  if (c === 'BI_WEEKLY_GANJIL' || c === 'GANJIL' || c === 'YNYN') return 'YNYN';
+  return 'YNYN';
+}
 
 let mhMetrics = [];
-let allActiveEntries = []; // Semua outlet ACTIVE dari EDI
-let allActiveByCode = new Map(); // code UPPER -> entry
-let stackedOutletMap = new Map(); // uid -> entry (hanya yang <1m)
+let allActiveEntries = [];
+let allActiveByCode = new Map();
+let stackedOutletMap = new Map();
+let hotspotClusters = [];
 let skhList = [];
 let selectedKeys = new Set();
 let cbEnrichMap = {};
 let mapInst = null, mapLayer = null;
 let skippedNonActiveCount = 0;
+let cbMatchedStackedCount = 0;
 
-// State Filter Aktif (Baru berubah saat klik "Terapkan Filter")
-let activeFilterMode = 'STANDARD'; // 'STANDARD' | 'KARHUTLA'
+let activeFilterMode = 'STANDARD';
 let appliedState = {
   mode: 'STANDARD',
   skh: 'ALL',
@@ -622,6 +594,10 @@ let karhutlaResultList = [];
 let showAllMapDots = true;
 
 function outletUid(m, o) { return `${m.key}||${o.code || o.idx}`; }
+
+function isValidCoord(lat, lon) {
+  return !Number.isNaN(lat) && !Number.isNaN(lon) && Math.abs(lat) > 0.1 && Math.abs(lon) > 0.1;
+}
 
 function distMeters(lat1, lon1, lat2, lon2) {
   const R = 6371000, dLat = (lat2-lat1)*Math.PI/180, dLon = (lon2-lon1)*Math.PI/180;
@@ -645,24 +621,14 @@ function computeAgeInfo(createdDateStr, refDate = new Date()) {
   if (!dt) return { days: null, monthsApprox: null, isOver2Months: false, label: 'Tgl tdk valid' };
   const diffDays = Math.floor((refDate.getTime() - dt.getTime()) / 86400000);
   const monthsApprox = Number((diffDays / 30.4375).toFixed(1));
-  const isOver2Months = diffDays > 61;
-  return {
-    days: diffDays,
-    monthsApprox,
-    isOver2Months,
-    label: `${monthsApprox} bln (${diffDays} hr)`
-  };
+  return { days: diffDays, monthsApprox, isOver2Months: diffDays > 61, label: `${monthsApprox} bln (${diffDays} hr)` };
 }
 
 function getMsaDecision(o) {
   const isYto0 = (o.omzet || 0) <= 0;
   const over2m = Boolean(o.ageInfo && o.ageInfo.isOver2Months);
-  if (isYto0 && over2m) {
-    return { action: 'DELETE_MSA', label: 'Hapus MSA', pill: 'pill-red', note: 'DELETE_MSA_YTO0_GT2M' };
-  }
-  if (isYto0 && !over2m) {
-    return { action: 'HOLD_MSA', label: 'Hold MSA (≤2 Bln)', pill: 'pill-amber', note: 'HOLD_MSA_NEW_YTO0' };
-  }
+  if (isYto0 && over2m) return { action: 'DELETE_MSA', label: 'Hapus MSA', pill: 'pill-red', note: 'DELETE_MSA_YTO0_GT2M' };
+  if (isYto0 && !over2m) return { action: 'HOLD_MSA', label: 'Hold MSA (≤2 Bln)', pill: 'pill-amber', note: 'HOLD_MSA_NEW_YTO0' };
   return { action: 'KEEP_MSA', label: 'Ada YTO', pill: 'pill-green', note: 'KEEP_MSA_HAS_YTO' };
 }
 
@@ -670,49 +636,29 @@ function isStatusValueActive(val) {
   const s = String(val ?? '').toUpperCase().trim();
   return s === 'ACTIVE' || s === 'AKTIF' || s === '1' || s === 'TRUE' || s === 'Y';
 }
-
 function isStatusExplicitlyInactive(val) {
   const s = String(val ?? '').toUpperCase().trim();
   if (!s) return false;
   return s === 'INACTIVE' || s === 'NONACTIVE' || s === 'NON-ACTIVE' || s === '0' || s === 'FALSE' || s === 'N';
 }
-
+function getCustomerMatch(code) { return code ? (cbEnrichMap[code.toUpperCase()] || cbEnrichMap[code] || null) : null; }
 function isEntryStillActive(entry) {
   if (!entry || !entry.o) return false;
   if (!isStatusValueActive(entry.o.statusRaw)) return false;
   const cb = getCustomerMatch(entry.o.code);
-  if (cb && cb.status_active !== undefined && cb.status_active !== '' && isStatusExplicitlyInactive(cb.status_active)) {
-    return false;
-  }
+  if (cb && cb.status_active !== undefined && cb.status_active !== '' && isStatusExplicitlyInactive(cb.status_active)) return false;
   return true;
 }
-
 function parseLockedCodes(rawStr) {
   const set = new Set();
-  String(rawStr || '').split(/[\s,;|]+/).forEach(tok => {
-    const clean = tok.trim().toUpperCase();
-    if (clean) set.add(clean);
-  });
+  String(rawStr || '').split(/[\s,;|]+/).forEach(tok => { const clean = tok.trim().toUpperCase(); if (clean) set.add(clean); });
   return set;
 }
-
-function isCodeLocked(code) {
-  if (!code) return false;
-  return appliedState.lockedCodes.has(String(code).trim().toUpperCase());
-}
+function isCodeLocked(code) { return code ? appliedState.lockedCodes.has(String(code).trim().toUpperCase()) : false; }
 
 function copyTextToClipboard(text, msgPrefix = 'Kode disalin') {
   if (!text) return;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).catch(() => {});
-  } else {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(() => {});
   const toast = document.getElementById('toastCopy');
   toast.textContent = `✓ ${msgPrefix}: ${text}`;
   toast.style.display = 'block';
@@ -765,7 +711,7 @@ async function parseUploadedFile(file) {
   return parseDelimitedText(await file.text());
 }
 
-function assignClustersUnder1m(validOutlets, mhKey) {
+function assignClustersUnder1m(validOutlets, mhObj) {
   const n = validOutlets.length;
   const parent = Array.from({ length: n }, (_, i) => i);
   const find = x => (parent[x] === x ? x : (parent[x] = find(parent[x])));
@@ -792,8 +738,20 @@ function assignClustersUnder1m(validOutlets, mhKey) {
   }
 
   membersByRoot.forEach((group, root) => {
-    const clusterKey = `${mhKey}||C${root}`;
+    const clusterKey = `${mhObj.key}||C${root}`;
     group.forEach(o => { o.clusterKey = clusterKey; });
+    const anchor = group.slice().sort((a,b) => (b.omzet - a.omzet) || (a.createdDate||'').localeCompare(b.createdDate||''))[0];
+    hotspotClusters.push({
+      clusterKey,
+      skh: mhObj.skh,
+      muhName: mhObj.muhName,
+      count: group.length,
+      yto0Count: group.filter(x => x.omzet <= 0).length,
+      anchorCode: anchor.code,
+      anchorName: anchor.name,
+      lat: anchor.lat,
+      lon: anchor.lon
+    });
   });
 }
 
@@ -806,6 +764,7 @@ function processEdiRows(rows) {
   allActiveEntries = [];
   allActiveByCode.clear();
   stackedOutletMap.clear();
+  hotspotClusters = [];
 
   rows.forEach((r, idx) => {
     const skh = (r['SKH NAME'] || r['skh_name'] || 'UNKNOWN SKH').trim();
@@ -813,7 +772,7 @@ function processEdiRows(rows) {
     const muhName = (r['MUH NAME'] || r['agent_name'] || 'UNKNOWN').trim();
     const rawStatus = String(r['CUSTOMER STATUS'] ?? r['status_active'] ?? '').toUpperCase().trim();
     const lat = parseFloat(r['LATITUDE'] || r['latitude']), lon = parseFloat(r['LONGITUDE'] || r['longitude']);
-    const hasCoord = !isNaN(lat) && !isNaN(lon) && Math.abs(lat) > 0.1;
+    const hasCoord = isValidCoord(lat, lon);
 
     skhSet.add(skh);
     const key = `${skh}||${muhName}`;
@@ -854,19 +813,46 @@ function processEdiRows(rows) {
 
   mhMetrics = Object.values(byMh).map(m => {
     const valid = m.active.filter(o => o.lat !== null && o.lon !== null).sort((a,b) => a.lat - b.lat);
-    assignClustersUnder1m(valid, m.key);
+    assignClustersUnder1m(valid, m);
     valid.forEach(o => {
-      if (o.isStacked1m) {
-        stackedOutletMap.set(outletUid(m, o), { uid: outletUid(m, o), m, o, clusterKey: o.clusterKey });
-      }
+      if (o.isStacked1m) stackedOutletMap.set(outletUid(m, o), { uid: outletUid(m, o), m, o, clusterKey: o.clusterKey });
     });
     return m;
   });
 
+  hotspotClusters.sort((a,b) => (b.count - a.count) || (b.yto0Count - a.yto0Count));
   skhList = Array.from(skhSet).sort();
   populateSkhAndMhDropdowns();
   document.getElementById('lblTotalAktifInline').textContent = totalAktif.toLocaleString('id-ID');
+  renderHotspotTable();
   updateTopKpis();
+}
+
+function renderHotspotTable() {
+  const tbody = document.querySelector('#hotspotTable tbody');
+  const top = hotspotClusters.slice(0, 25);
+  if (!top.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px;">Tidak ada klaster &lt;1m terdeteksi.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = top.map((h, i) => {
+    const safeCode = String(h.anchorCode || '').replace(/'/g, "\\'");
+    return `<tr>
+      <td><b>#${i+1}</b></td>
+      <td><b>${h.muhName}</b><br><span style="font-size:10.5px;color:var(--muted);">${h.skh.replace('SKH ','')}</span></td>
+      <td><span class="pill pill-purple">${h.count} titik</span></td>
+      <td><span class="pill ${h.yto0Count>0?'pill-red':'pill-green'}">${h.yto0Count}</span></td>
+      <td style="font-family:monospace;color:var(--accent);">${h.anchorCode || '-'}</td>
+      <td>${h.anchorName || '-'}</td>
+      <td style="font-family:monospace;font-size:11px;">${h.lat.toFixed(5)}, ${h.lon.toFixed(5)}</td>
+      <td>
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="btn btn-sm" onclick="copyAndSendToKarhutla('${safeCode}', false)">📋 Copy</button>
+          <button type="button" class="btn btn-karhutla btn-sm" onclick="copyAndSendToKarhutla('${safeCode}', true)">🔥 Pakai Karhutla</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
 }
 
 function updateTopKpis() {
@@ -875,11 +861,14 @@ function updateTopKpis() {
   const clusters = new Set(allStacked.map(x => x.clusterKey));
   let matchedCount = 0;
   allStacked.forEach(x => { if (getCustomerMatch(x.o.code)) matchedCount++; });
+  cbMatchedStackedCount = matchedCount;
 
   document.getElementById('kpiYtoStacked').textContent = msaDeleteReady.length.toLocaleString('id-ID');
   document.getElementById('kpiTotalStacked').textContent = allStacked.length.toLocaleString('id-ID');
   document.getElementById('kpiTotalCluster').textContent = `${clusters.size.toLocaleString('id-ID')} titik klaster`;
-  document.getElementById('kpiCustMatched').textContent = `${matchedCount} / ${allStacked.length}`;
+  document.getElementById('kpiCustMatched').textContent = Object.keys(cbEnrichMap).length
+    ? `${matchedCount.toLocaleString('id-ID')} CB cocok`
+    : `${allStacked.length.toLocaleString('id-ID')} EDI ACTIVE`;
   document.getElementById('kpiSkippedNonActive').textContent = `${skippedNonActiveCount.toLocaleString('id-ID')} non-aktif dilewati`;
 }
 
@@ -916,7 +905,6 @@ function getAllActiveEntriesByUid(uid) {
   return allActiveEntries.find(e => e.uid === uid) || null;
 }
 
-// TERAPKAN FILTER (Satu-satunya pemicu pemrosesan data filter & Karhutla)
 function applyCurrentFilters() {
   document.getElementById('filterDirtyNotice').textContent = '';
 
@@ -938,21 +926,18 @@ function applyCurrentFilters() {
       ? `🔒 ${lockedSet.size} kode outlet dikunci (aman dari centang otomatis).`
       : '';
 
-    // Pastikan outlet terkunci tidak tercentang
     selectedKeys.forEach(uid => {
       const e = getAllActiveEntriesByUid(uid);
       if (!e || !isEntryStillActive(e) || isCodeLocked(e.o.code)) selectedKeys.delete(uid);
     });
-
     renderAppliedView();
     return;
   }
 
-  // MODE KARHUTLA
   const rawCenter = document.getElementById('karhutlaCenterCode').value.trim().toUpperCase();
   const radiusM = parseFloat(document.getElementById('karhutlaRadius').value) || 1;
   const lockedSet = parseLockedCodes(document.getElementById('karhutlaLockedCodes').value);
-  if (rawCenter) lockedSet.add(rawCenter); // Titik pusat otomatis dikunci agar tidak terhapus
+  if (rawCenter) lockedSet.add(rawCenter);
 
   appliedState = {
     mode: 'KARHUTLA',
@@ -973,15 +958,7 @@ function applyCurrentFilters() {
   if (!center || !isEntryStillActive(center)) {
     karhutlaCenterEntry = null;
     karhutlaResultList = [];
-    alert(`Kode outlet "${rawCenter}" tidak ditemukan atau statusnya bukan ACTIVE di file EDI.`);
-    renderAppliedView();
-    return;
-  }
-
-  if (center.o.lat === null || center.o.lon === null) {
-    karhutlaCenterEntry = center;
-    karhutlaResultList = [];
-    alert(`Outlet pusat "${center.o.name}" (${rawCenter}) tidak memiliki koordinat GPS valid.`);
+    alert(`Kode outlet "${rawCenter}" tidak ditemukan atau bukan ACTIVE di file EDI.`);
     renderAppliedView();
     return;
   }
@@ -990,77 +967,54 @@ function applyCurrentFilters() {
   karhutlaResultList = [];
   selectedKeys.clear();
 
-  // Cari seluruh outlet ACTIVE dalam radius terpilih dari titik pusat
   allActiveEntries.forEach(entry => {
     if (!isEntryStillActive(entry)) return;
     if (entry.uid === center.uid) return;
     if (entry.o.lat === null || entry.o.lon === null) return;
     const d = distMeters(center.o.lat, center.o.lon, entry.o.lat, entry.o.lon);
     if (d <= radiusM) {
-      const msa = getMsaDecision(entry.o);
       karhutlaResultList.push({
         uid: entry.uid,
         m: entry.m,
         o: entry.o,
         clusterKey: `KARHUTLA||${rawCenter}`,
-        msa,
+        msa: getMsaDecision(entry.o),
         distFromCenter: d
       });
-      // Otomatis centang jika tidak dikunci
-      if (!isCodeLocked(entry.o.code)) {
-        selectedKeys.add(entry.uid);
-      }
+      if (!isCodeLocked(entry.o.code)) selectedKeys.add(entry.uid);
     }
   });
 
   karhutlaResultList.sort((a, b) => a.distFromCenter - b.distFromCenter);
-
   document.getElementById('candidateTableTitle').textContent = `🔥 Hasil Filter Karhutla — Radius < ${radiusM}m dari ${center.o.name} (${center.o.code})`;
-  document.getElementById('karhutlaCenterBanner').innerHTML = `Titik Pusat: <b>${center.o.name}</b> (${center.o.code}) • MH: <b>${center.m.muhName}</b> • Ditemukan <b>${karhutlaResultList.length}</b> outlet dalam radius &lt;${radiusM}m (otomatis tercentang).`;
-
+  document.getElementById('karhutlaCenterBanner').innerHTML = `Titik Pusat: <b>${center.o.name}</b> (${center.o.code}) • MH: <b>${center.m.muhName}</b> • Ditemukan <b>${karhutlaResultList.length}</b> outlet ACTIVE dalam radius &lt;${radiusM}m (otomatis tercentang).`;
   renderAppliedView();
 }
 
 function getAppliedCandidates() {
-  if (appliedState.mode === 'KARHUTLA') {
-    return karhutlaResultList.filter(item => isEntryStillActive(item));
-  }
-
+  if (appliedState.mode === 'KARHUTLA') return karhutlaResultList.filter(item => isEntryStillActive(item));
   const { skh, mh, priority } = appliedState;
   const list = [];
   stackedOutletMap.forEach((entry, uid) => {
-    if (!isEntryStillActive(entry)) {
-      selectedKeys.delete(uid);
-      return;
-    }
+    if (!isEntryStillActive(entry)) { selectedKeys.delete(uid); return; }
     const { m, o, clusterKey } = entry;
     if (skh !== 'ALL' && m.skh !== skh) return;
     if (mh === 'FOCUS_ONLY' && !isMhFocus(m)) return;
     if (mh !== 'ALL' && mh !== 'FOCUS_ONLY' && m.key !== mh) return;
-
     const isChecked = selectedKeys.has(uid);
     const msa = getMsaDecision(o);
     if (priority === 'MSA_DELETE_READY' && !(msa.action === 'DELETE_MSA' || isChecked)) return;
     if (priority === 'YTO_STACKED' && !(o.omzet <= 0 || isChecked)) return;
     if (priority === 'SELECTED_ONLY' && !isChecked) return;
-
     list.push({ uid, m, o, clusterKey, msa, distFromCenter: o.minDistToOther });
   });
-
-  return list.sort((a, b) =>
-    a.clusterKey.localeCompare(b.clusterKey) ||
-    ((a.msa.action === 'DELETE_MSA' ? 0 : 1) - (b.msa.action === 'DELETE_MSA' ? 0 : 1)) ||
-    (a.o.createdDate || '').localeCompare(b.o.createdDate || '')
-  );
+  return list.sort((a, b) => a.clusterKey.localeCompare(b.clusterKey) || ((a.msa.action==='DELETE_MSA'?0:1)-(b.msa.action==='DELETE_MSA'?0:1)) || (a.o.createdDate||'').localeCompare(b.o.createdDate||''));
 }
 
 function getAreaAllActiveForMap() {
   if (appliedState.mode === 'KARHUTLA' && karhutlaCenterEntry && karhutlaCenterEntry.o.lat !== null) {
     const cLat = karhutlaCenterEntry.o.lat, cLon = karhutlaCenterEntry.o.lon;
-    return allActiveEntries.filter(e =>
-      isEntryStillActive(e) && e.o.lat !== null && e.o.lon !== null &&
-      distMeters(cLat, cLon, e.o.lat, e.o.lon) <= 500
-    );
+    return allActiveEntries.filter(e => isEntryStillActive(e) && e.o.lat !== null && e.o.lon !== null && distMeters(cLat, cLon, e.o.lat, e.o.lon) <= 500);
   }
   const { skh, mh } = appliedState;
   return allActiveEntries.filter(e => {
@@ -1072,16 +1026,12 @@ function getAreaAllActiveForMap() {
   });
 }
 
-function getCustomerMatch(code) { return code ? (cbEnrichMap[code.toUpperCase()] || cbEnrichMap[code] || null) : null; }
-
 function buildImportTemplateRow(m, o) {
   const statusVal = document.getElementById('inactStatusRule').value, coordRule = document.getElementById('inactCoordRule').value;
   const cb = getCustomerMatch(o.code) || {}, stripQuote = v => String(v||'').replace(/^'+/,'').trim();
   const ediLat = o.lat!==null?String(o.lat):'', ediLon = o.lon!==null?String(o.lon):'';
   const msa = getMsaDecision(o);
-  const noteVal = appliedState.mode === 'KARHUTLA'
-    ? `INACTIVE_KARHUTLA_${appliedState.karhutlaCenter}`
-    : (cb.note || msa.note);
+  const noteVal = appliedState.mode === 'KARHUTLA' ? `INACTIVE_KARHUTLA_${appliedState.karhutlaCenter}` : (cb.note || msa.note);
   return {
     rute_md: cb.rute_md||'', kode_outlet: o.code, nama_outlet: cb.nama_outlet||o.name,
     alamat_gps: cb.alamat_gps||o.gpsAddr||`${o.village}, ${o.subdistrict}`, channel: cb.channel||'',
@@ -1090,7 +1040,7 @@ function buildImportTemplateRow(m, o) {
     kab: cb.kab||'', kec: cb.kec||o.subdistrict||'', kel: cb.kel||o.village||'', rt: cb.rt||'', rw: cb.rw||'',
     status_active: statusVal==='0'?0:'INACTIVE', barcode: stripQuote(cb.barcode), telp: stripQuote(cb.telp),
     pola_kunjungan_day: cb.pola_kunjungan_day||DAY_PATTERN_MAP[o.visitDay]||'',
-    pola_kunjungan_week: cb.pola_kunjungan_week||WEEK_PATTERN_MAP[o.cycle]||o.cycle||'',
+    pola_kunjungan_week: normalizeWeekPattern(cb.pola_kunjungan_week || o.cycle),
     agent_id: cb.agent_id||m.muhId||'', agent_name: cb.agent_name||m.muhName||'', project: cb.project||'MUH',
     year_noc: cb.year_noc||o.createdYear||'', week_noc: cb.week_noc||o.createdWeek||'',
     date_registered: cb.date_registered||o.createdDate||'', last_update_barcode: cb.last_update_barcode||''
@@ -1106,96 +1056,59 @@ function initInactiveMap() {
 
 function buildMapPopupHtml(m, o, extraBadge = '') {
   const safeCode = String(o.code || '').replace(/'/g, "\\'");
-  return `
-    <div style="min-width:205px; font-size:12px; line-height:1.45;">
-      ${extraBadge ? `<div style="margin-bottom:4px;">${extraBadge}</div>` : ''}
-      <b>${o.name}</b><br/>
-      <span style="font-family:monospace; color:#0284c7; font-weight:700;">${o.code}</span><br/>
-      MH: <b>${m.muhName}</b> (${m.skh.replace('SKH ','')})<br/>
-      YTO: <b>Rp ${o.omzet.toLocaleString('id-ID')}</b> • Create: ${o.createdDate || '-'}<br/>
-      <div style="display:flex; gap:5px; margin-top:7px; flex-wrap:wrap;">
-        <button type="button" onclick="copyAndSendToKarhutla('${safeCode}', false)" style="background:#0284c7;color:#fff;border:none;border-radius:5px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">📋 Copy Kode</button>
-        <button type="button" onclick="copyAndSendToKarhutla('${safeCode}', true)" style="background:#7e22ce;color:#fff;border:none;border-radius:5px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">🔥 Proses Karhutla</button>
-      </div>
+  return `<div style="min-width:205px;font-size:12px;line-height:1.45;">
+    ${extraBadge ? `<div style="margin-bottom:4px;">${extraBadge}</div>` : ''}
+    <b>${o.name}</b><br/><span style="font-family:monospace;color:#0284c7;font-weight:700;">${o.code}</span><br/>
+    MH: <b>${m.muhName}</b> (${m.skh.replace('SKH ','')})<br/>
+    YTO: <b>Rp ${o.omzet.toLocaleString('id-ID')}</b> • Create: ${o.createdDate || '-'}<br/>
+    <div style="display:flex;gap:5px;margin-top:7px;flex-wrap:wrap;">
+      <button type="button" onclick="copyAndSendToKarhutla('${safeCode}', false)" style="background:#0284c7;color:#fff;border:none;border-radius:5px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">📋 Copy Kode</button>
+      <button type="button" onclick="copyAndSendToKarhutla('${safeCode}', true)" style="background:#7e22ce;color:#fff;border:none;border-radius:5px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">🔥 Proses Karhutla</button>
     </div>
-  `;
+  </div>`;
 }
 
 function renderSelectedMap(candidates) {
-  initInactiveMap();
-  mapLayer.clearLayers();
-
+  initInactiveMap(); mapLayer.clearLayers();
   const selectedEntries = [], allAreaBounds = [], selBounds = [];
   selectedKeys.forEach(uid => {
     const e = getAllActiveEntriesByUid(uid);
     if (isEntryStillActive(e) && e.o.lat !== null && e.o.lon !== null) selectedEntries.push(e);
   });
 
-  // 1. Gambar semua titik ACTIVE di area terfilter (agar bisa klik & copy kode outlet kapan saja)
   const areaPoints = showAllMapDots ? getAreaAllActiveForMap() : [];
   const maxBgDots = 1200;
   areaPoints.slice(0, maxBgDots).forEach(({ uid, m, o }) => {
-    if (selectedKeys.has(uid)) return;
-    if (karhutlaCenterEntry && uid === karhutlaCenterEntry.uid) return;
+    if (selectedKeys.has(uid) || (karhutlaCenterEntry && uid === karhutlaCenterEntry.uid)) return;
     const locked = isCodeLocked(o.code);
-    L.circleMarker([o.lat, o.lon], {
-      radius: locked ? 6.5 : 4.5,
-      fillColor: locked ? '#22c55e' : '#38bdf8',
-      color: '#0f172a',
-      weight: 1,
-      fillOpacity: locked ? 0.9 : 0.55
-    })
+    L.circleMarker([o.lat, o.lon], { radius: locked?6.5:4.5, fillColor: locked?'#22c55e':'#38bdf8', color:'#0f172a', weight:1, fillOpacity: locked?0.9:0.55 })
       .bindPopup(buildMapPopupHtml(m, o, locked ? '<span style="background:#15803d;color:#fff;padding:1px 6px;border-radius:4px;font-size:10px;">🔒 DIKUNCI AMAN</span>' : ''))
       .addTo(mapLayer);
     allAreaBounds.push([o.lat, o.lon]);
   });
 
-  // 2. Jika Mode Karhutla, gambar lingkaran radius & titik pusat
   if (appliedState.mode === 'KARHUTLA' && karhutlaCenterEntry && karhutlaCenterEntry.o.lat !== null) {
     const c = karhutlaCenterEntry;
-    L.circle([c.o.lat, c.o.lon], {
-      radius: appliedState.karhutlaRadius,
-      color: '#a855f7',
-      fillColor: '#a855f7',
-      fillOpacity: 0.12,
-      weight: 2
-    }).addTo(mapLayer);
-
-    L.circleMarker([c.o.lat, c.o.lon], {
-      radius: 9,
-      fillColor: '#a855f7',
-      color: '#fff',
-      weight: 2,
-      fillOpacity: 1
-    })
+    L.circle([c.o.lat, c.o.lon], { radius: appliedState.karhutlaRadius, color:'#a855f7', fillColor:'#a855f7', fillOpacity:0.12, weight:2 }).addTo(mapLayer);
+    L.circleMarker([c.o.lat, c.o.lon], { radius:9, fillColor:'#a855f7', color:'#fff', weight:2, fillOpacity:1 })
       .bindPopup(buildMapPopupHtml(c.m, c.o, `<span style="background:#7e22ce;color:#fff;padding:1px 6px;border-radius:4px;font-size:10px;">🎯 PUSAT KARHUTLA (&lt;${appliedState.karhutlaRadius}m)</span>`))
       .addTo(mapLayer);
     selBounds.push([c.o.lat, c.o.lon]);
   }
 
-  // 3. Gambar titik yang dicentang untuk Inactive
   let msaDelSel = 0;
   selectedEntries.forEach(({ m, o }) => {
-    const msa = getMsaDecision(o);
-    const isDel = msa.action === 'DELETE_MSA';
+    const isDel = getMsaDecision(o).action === 'DELETE_MSA';
     if (isDel) msaDelSel++;
-    L.circleMarker([o.lat, o.lon], {
-      radius: 7.5,
-      fillColor: isDel ? '#ef4444' : '#f59e0b',
-      color: '#fff',
-      weight: 1.8,
-      fillOpacity: 0.95
-    })
+    L.circleMarker([o.lat, o.lon], { radius:7.5, fillColor:isDel?'#ef4444':'#f59e0b', color:'#fff', weight:1.8, fillOpacity:0.95 })
       .bindPopup(buildMapPopupHtml(m, o, '<span style="background:#b91c1c;color:#fff;padding:1px 6px;border-radius:4px;font-size:10px;">☑️ DIPILIH → INACTIVE</span>'))
       .addTo(mapLayer);
     selBounds.push([o.lat, o.lon]);
   });
 
-  document.getElementById('mapSelectedSummary').innerHTML =
-    `Titik area di peta: <b>${Math.min(areaPoints.length, maxBgDots)}</b> • Dicentang Inactive: <b style="color:var(--green);">${selectedEntries.length}</b> (<span style="color:var(--red);">Hapus MSA: ${msaDelSel}</span>, <span style="color:var(--amber);">Lainnya: ${selectedEntries.length - msaDelSel}</span>)`;
-
-  if (selBounds.length) mapInst.fitBounds(selBounds, { padding: [32, 32], maxZoom: 18 });
-  else if (allAreaBounds.length) mapInst.fitBounds(allAreaBounds, { padding: [28, 28], maxZoom: 14 });
+  document.getElementById('mapSelectedSummary').innerHTML = `Titik area di peta: <b>${Math.min(areaPoints.length, maxBgDots)}</b> • Dicentang Inactive: <b style="color:var(--green);">${selectedEntries.length}</b> (<span style="color:var(--red);">Hapus MSA: ${msaDelSel}</span>, <span style="color:var(--amber);">Lainnya: ${selectedEntries.length-msaDelSel}</span>)`;
+  if (selBounds.length) mapInst.fitBounds(selBounds, { padding:[32,32], maxZoom:18 });
+  else if (allAreaBounds.length) mapInst.fitBounds(allAreaBounds, { padding:[28,28], maxZoom:14 });
 }
 
 function getSelectedEntriesStrict() {
@@ -1210,28 +1123,21 @@ function getSelectedEntriesStrict() {
 
 function renderInactivePreview(candidates = null) {
   const selectedPairs = getSelectedEntriesStrict();
-  let msaDelCnt = 0;
-  selectedPairs.forEach(({ o }) => { if (getMsaDecision(o).action === 'DELETE_MSA') msaDelCnt++; });
-
+  let msaDelCnt = 0; selectedPairs.forEach(({ o }) => { if (getMsaDecision(o).action==='DELETE_MSA') msaDelCnt++; });
   document.getElementById('inactSelectedCount').textContent = selectedPairs.length;
   document.getElementById('kpiSelectedCount').textContent = selectedPairs.length;
   document.getElementById('kpiMsaDeleteCount').textContent = `Hapus MSA: ${msaDelCnt}`;
   document.getElementById('previewCountPill').textContent = `${selectedPairs.length} baris`;
-  document.getElementById('inactSelectedBreakdown').textContent = selectedPairs.length
-    ? `(Hapus MSA: ${msaDelCnt} • Hold/Beromzet: ${selectedPairs.length - msaDelCnt})`
-    : '';
-
+  document.getElementById('inactSelectedBreakdown').textContent = selectedPairs.length ? `(Hapus MSA: ${msaDelCnt} • Hold/Beromzet: ${selectedPairs.length-msaDelCnt})` : '';
   const cols = ['rute_md','kode_outlet','nama_outlet','alamat_gps','channel','longitude','latitude','note','msa_action','prop','kab','kec','kel','rt','rw','status_active','barcode','telp','pola_kunjungan_day','pola_kunjungan_week','agent_id','agent_name','project','year_noc','week_noc','date_registered','last_update_barcode'];
   const rows = selectedPairs.map(({ m, o }) => buildImportTemplateRow(m, o));
-
   document.querySelector('#inactPreviewTable tbody').innerHTML = rows.map(r => `<tr>${cols.map(c => {
     const v = r[c] ?? '';
-    if (c === 'status_active') return `<td><span class="pill pill-red">${v}</span></td>`;
-    if (c === 'msa_action') return `<td><span class="pill ${v === 'DELETE_MSA' ? 'pill-red' : 'pill-amber'}">${v}</span></td>`;
-    if (c === 'longitude' || c === 'latitude') return `<td style="font-family:monospace;color:var(--accent);">${v}</td>`;
+    if (c==='status_active') return `<td><span class="pill pill-red">${v}</span></td>`;
+    if (c==='msa_action') return `<td><span class="pill ${v==='DELETE_MSA'?'pill-red':'pill-amber'}">${v}</span></td>`;
+    if (c==='longitude'||c==='latitude') return `<td style="font-family:monospace;color:var(--accent);">${v}</td>`;
     return `<td style="white-space:nowrap;">${v}</td>`;
   }).join('')}</tr>`).join('') || `<tr><td colspan="27" style="text-align:center;color:var(--muted);padding:16px;">Belum ada outlet ACTIVE yang dicentang.</td></tr>`;
-
   renderSelectedMap(candidates || getAppliedCandidates());
 }
 
@@ -1240,56 +1146,46 @@ function renderAppliedView() {
   const candidates = getAppliedCandidates();
   document.getElementById('candidateCountHint').textContent = `${candidates.length} baris ACTIVE tampil`;
   const tbody = document.querySelector('#inactCandidateTable tbody');
-
   if (!mhMetrics.length) {
     tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:18px;">Upload <b>File Data EDI</b> lalu klik <b>Terapkan Filter</b>.</td></tr>`;
-    renderInactivePreview(candidates);
-    return;
+    renderInactivePreview(candidates); return;
   }
-
   let prevCluster = '', clusterIdx = 0;
   tbody.innerHTML = candidates.map(({ uid, m, o, clusterKey, msa, distFromCenter }) => {
-    if (clusterKey !== prevCluster) { prevCluster = clusterKey; clusterIdx++; }
+    if (clusterKey!==prevCluster){ prevCluster=clusterKey; clusterIdx++; }
     const locked = isCodeLocked(o.code);
     const checked = (!locked && selectedKeys.has(uid)) ? 'checked' : '';
     const isDel = msa.action === 'DELETE_MSA';
     const distVal = typeof distFromCenter === 'number' ? distFromCenter : o.minDistToOther;
-    const bg = locked
-      ? 'background:rgba(34,197,94,0.08);'
-      : (isDel ? 'background:rgba(239,68,68,0.07);' : (clusterIdx % 2 === 0 ? 'background:rgba(56,189,248,0.03);' : ''));
+    const normWeek = normalizeWeekPattern(getCustomerMatch(o.code)?.pola_kunjungan_week || o.cycle);
+    const bg = locked ? 'background:rgba(34,197,94,0.08);' : (isDel ? 'background:rgba(239,68,68,0.07);' : (clusterIdx%2===0 ? 'background:rgba(56,189,248,0.03);' : ''));
     const safeCode = String(o.code || '').replace(/'/g, "\\'");
-
     return `<tr style="${bg}">
       <td>${locked ? '🔒' : `<input type="checkbox" class="inact-chk" data-uid="${uid}" ${checked} />`}</td>
       <td><b>${m.muhName}</b><br><span style="font-size:10.5px;color:var(--muted);">${m.skh.replace('SKH ','')}</span></td>
       <td><b>${o.name}</b><br><span style="font-size:10.5px;color:var(--accent);font-family:monospace;">${o.code}</span></td>
       <td>${locked ? '<span class="pill pill-green">DIKUNCI</span>' : `<span class="pill pill-green">${o.statusRaw || 'ACTIVE'}</span>`}</td>
-      <td><span style="font-size:11px;">${o.cycle.replace('BI_WEEKLY_','BW ')} • ${o.visitDay||'-'}</span></td>
+      <td><span style="font-size:11px;">${o.cycle||'-'} → <b>${normWeek}</b></span></td>
       <td>${o.createdDate||'-'}<br><span class="pill ${o.ageInfo?.isOver2Months?'pill-amber':'pill-blue'}">${o.ageInfo?.label||'-'}</span></td>
       <td>${o.omzet<=0?'<span class="pill pill-red">YTO 0</span>':'Rp '+o.omzet.toLocaleString('id-ID')}</td>
       <td><span class="pill ${msa.pill}">${msa.label}</span></td>
       <td><span class="pill pill-amber">${distVal.toFixed(2)} m</span></td>
-      <td>
-        <div style="display:flex; gap:4px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" onclick="copyAndSendToKarhutla('${safeCode}', false)" title="Copy Kode Outlet">📋 Copy</button>
-          <button type="button" class="btn btn-karhutla btn-sm" onclick="copyAndSendToKarhutla('${safeCode}', true)" title="Jadikan Pusat Filter Karhutla">🔥</button>
-        </div>
-      </td>
+      <td><div style="display:flex;gap:4px;">
+        <button type="button" class="btn btn-sm" onclick="copyAndSendToKarhutla('${safeCode}', false)">📋 Copy</button>
+        <button type="button" class="btn btn-karhutla btn-sm" onclick="copyAndSendToKarhutla('${safeCode}', true)">🔥</button>
+      </div></td>
     </tr>`;
   }).join('') || `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:16px;">Tidak ada outlet ACTIVE pada hasil filter ini.</td></tr>`;
 
   document.querySelectorAll('.inact-chk').forEach(chk => chk.addEventListener('change', e => {
-    const uid = e.target.dataset.uid;
-    const entry = getAllActiveEntriesByUid(uid);
+    const uid = e.target.dataset.uid, entry = getAllActiveEntriesByUid(uid);
     if (e.target.checked && isEntryStillActive(entry) && !isCodeLocked(entry.o.code)) selectedKeys.add(uid);
     else selectedKeys.delete(uid);
     renderInactivePreview(getAppliedCandidates());
   }));
-
   renderInactivePreview(candidates);
 }
 
-// EVENT LISTENERS
 const inputEdi = document.getElementById('inputEdiFile'), inputCust = document.getElementById('inputCustFile');
 document.getElementById('btnUploadEdi').addEventListener('click', e => { e.preventDefault(); inputEdi.value=''; inputEdi.click(); });
 document.getElementById('btnUploadCust').addEventListener('click', e => { e.preventDefault(); inputCust.value=''; inputCust.click(); });
@@ -1299,16 +1195,11 @@ inputEdi.addEventListener('change', async e => {
   const st = document.getElementById('ediStatusText'); st.textContent = `Membaca ${file.name}...`;
   try {
     const parsed = await parseUploadedFile(file); if (!parsed.length) throw new Error('File kosong.');
-    selectedKeys.clear();
-    processEdiRows(parsed);
+    selectedKeys.clear(); processEdiRows(parsed);
     st.textContent = `✓ ${file.name} (${parsed.length.toLocaleString('id-ID')} baris)`; st.className = 'upload-status ok';
-    document.getElementById('boxEdiUpload').classList.add('ready');
-    document.getElementById('pageStatusBadge').textContent = 'EDI Aktif';
+    document.getElementById('boxEdiUpload').classList.add('ready'); document.getElementById('pageStatusBadge').textContent = 'EDI Aktif';
     applyCurrentFilters();
-  } catch (err) {
-    st.textContent = `Gagal: ${err.message}`;
-    alert('Gagal membaca File EDI: ' + err.message);
-  }
+  } catch (err) { st.textContent = `Gagal: ${err.message}`; alert('Gagal membaca File EDI: ' + err.message); }
 });
 
 inputCust.addEventListener('change', async e => {
@@ -1317,115 +1208,56 @@ inputCust.addEventListener('change', async e => {
   try {
     const parsed = await parseUploadedFile(file); if (!parsed.length) throw new Error('File kosong.');
     let count = 0;
-    parsed.forEach(r => {
-      const code = String(r['kode_outlet']||r['OUTLET CODE']||r['Kode Outlet']||'').trim();
-      if (code) { cbEnrichMap[code.toUpperCase()] = r; count++; }
-    });
+    parsed.forEach(r => { const code = String(r['kode_outlet']||r['OUTLET CODE']||r['Kode Outlet']||'').trim(); if (code){ cbEnrichMap[code.toUpperCase()]=r; count++; } });
     if (!count) throw new Error('Kolom kode_outlet tidak ditemukan.');
     st.textContent = `✓ ${file.name} (${count.toLocaleString('id-ID')} outlet)`; st.className = 'upload-status ok';
     document.getElementById('boxCustUpload').classList.add('ready');
-    populateSkhAndMhDropdowns();
-    applyCurrentFilters();
-  } catch (err) {
-    st.textContent = `Gagal: ${err.message}`;
-    alert('Gagal membaca File Customer: ' + err.message);
-  }
+    populateSkhAndMhDropdowns(); applyCurrentFilters();
+  } catch (err) { st.textContent = `Gagal: ${err.message}`; alert('Gagal membaca File Customer: ' + err.message); }
 });
 
+document.getElementById('btnRefreshHotspots').addEventListener('click', () => { renderHotspotTable(); copyTextToClipboard('Hotspot <1m diperbarui', 'Radar'); });
 document.getElementById('tabModeStandard').addEventListener('click', () => switchFilterMode('STANDARD'));
 document.getElementById('tabModeKarhutla').addEventListener('click', () => switchFilterMode('KARHUTLA'));
-
 document.getElementById('filterSkh').addEventListener('change', () => { populateSkhAndMhDropdowns(); markFilterDirty(); });
-['filterMhSelect', 'filterPriority', 'lockedOutletInput', 'karhutlaCenterCode', 'karhutlaRadius', 'karhutlaLockedCodes'].forEach(id => {
+['filterMhSelect','filterPriority','lockedOutletInput','karhutlaCenterCode','karhutlaRadius','karhutlaLockedCodes'].forEach(id => {
   document.getElementById(id).addEventListener('change', markFilterDirty);
   document.getElementById(id).addEventListener('input', markFilterDirty);
 });
-
 document.getElementById('btnApplyFilter').addEventListener('click', applyCurrentFilters);
-
-['inactStatusRule', 'inactCoordRule'].forEach(id => document.getElementById(id).addEventListener('change', () => renderInactivePreview()));
-
-document.getElementById('btnSelectMsaDelete').addEventListener('click', () => {
-  getAppliedCandidates().forEach(({ uid, o }) => {
-    if (!isCodeLocked(o.code) && getMsaDecision(o).action === 'DELETE_MSA') selectedKeys.add(uid);
-  });
-  renderAppliedView();
-});
-
-document.getElementById('chkAllInact').addEventListener('change', e => {
-  getAppliedCandidates().forEach(({ uid, o }) => {
-    if (isCodeLocked(o.code)) return;
-    e.target.checked ? selectedKeys.add(uid) : selectedKeys.delete(uid);
-  });
-  renderAppliedView();
-});
-
-document.getElementById('btnSelectVisibleAll').addEventListener('click', () => {
-  getAppliedCandidates().forEach(({ uid, o }) => { if (!isCodeLocked(o.code)) selectedKeys.add(uid); });
-  renderAppliedView();
-});
-
-document.getElementById('btnSelectKeepOne').addEventListener('click', () => {
-  const seen = new Set();
-  getAppliedCandidates().forEach(({ uid, o, clusterKey }) => {
-    if (isCodeLocked(o.code)) { seen.add(clusterKey); selectedKeys.delete(uid); return; }
-    if (!seen.has(clusterKey)) { seen.add(clusterKey); selectedKeys.delete(uid); }
-    else selectedKeys.add(uid);
-  });
-  renderAppliedView();
-});
-
-document.getElementById('btnSelectZeroOmzet').addEventListener('click', () => {
-  getAppliedCandidates().forEach(({ uid, o }) => {
-    if (!isCodeLocked(o.code) && o.omzet <= 0) selectedKeys.add(uid);
-  });
-  renderAppliedView();
-});
-
-document.getElementById('btnClearInactSel').addEventListener('click', () => {
-  selectedKeys.clear();
-  document.getElementById('chkAllInact').checked = false;
-  renderAppliedView();
-});
-
+['inactStatusRule','inactCoordRule'].forEach(id => document.getElementById(id).addEventListener('change', () => renderInactivePreview()));
+document.getElementById('btnSelectMsaDelete').addEventListener('click', () => { getAppliedCandidates().forEach(({uid,o}) => { if(!isCodeLocked(o.code)&&getMsaDecision(o).action==='DELETE_MSA') selectedKeys.add(uid); }); renderAppliedView(); });
+document.getElementById('chkAllInact').addEventListener('change', e => { getAppliedCandidates().forEach(({uid,o}) => { if(isCodeLocked(o.code)) return; e.target.checked?selectedKeys.add(uid):selectedKeys.delete(uid); }); renderAppliedView(); });
+document.getElementById('btnSelectVisibleAll').addEventListener('click', () => { getAppliedCandidates().forEach(({uid,o}) => { if(!isCodeLocked(o.code)) selectedKeys.add(uid); }); renderAppliedView(); });
+document.getElementById('btnSelectKeepOne').addEventListener('click', () => { const seen=new Set(); getAppliedCandidates().forEach(({uid,o,clusterKey})=>{ if(isCodeLocked(o.code)){seen.add(clusterKey);selectedKeys.delete(uid);return;} if(!seen.has(clusterKey)){seen.add(clusterKey);selectedKeys.delete(uid);}else selectedKeys.add(uid); }); renderAppliedView(); });
+document.getElementById('btnSelectZeroOmzet').addEventListener('click', () => { getAppliedCandidates().forEach(({uid,o}) => { if(!isCodeLocked(o.code)&&o.omzet<=0) selectedKeys.add(uid); }); renderAppliedView(); });
+document.getElementById('btnClearInactSel').addEventListener('click', () => { selectedKeys.clear(); document.getElementById('chkAllInact').checked=false; renderAppliedView(); });
 document.getElementById('btnPreviewInactTemplate').addEventListener('click', () => renderInactivePreview());
 document.getElementById('btnFitSelectedMap').addEventListener('click', () => renderSelectedMap(getAppliedCandidates()));
-document.getElementById('btnToggleAllMapDots').addEventListener('click', e => {
-  showAllMapDots = !showAllMapDots;
-  e.target.textContent = `🌐 Tampilkan Semua Titik Area: ${showAllMapDots ? 'ON' : 'OFF'}`;
-  renderSelectedMap(getAppliedCandidates());
-});
+document.getElementById('btnToggleAllMapDots').addEventListener('click', e => { showAllMapDots=!showAllMapDots; e.target.textContent=`🌐 Tampilkan Semua Titik Area: ${showAllMapDots?'ON':'OFF'}`; renderSelectedMap(getAppliedCandidates()); });
 
 document.getElementById('btnDownloadInactXlsx').addEventListener('click', () => {
   const pairs = getSelectedEntriesStrict();
   if (!pairs.length) return alert('Centang minimal 1 outlet ACTIVE sebelum download Excel.');
   const cols = ['rute_md','kode_outlet','nama_outlet','alamat_gps','channel','longitude','latitude','note','msa_action','prop','kab','kec','kel','rt','rw','status_active','barcode','telp','pola_kunjungan_day','pola_kunjungan_week','agent_id','agent_name','project','year_noc','week_noc','date_registered','last_update_barcode'];
-  const ws = XLSX.utils.json_to_sheet(pairs.map(({ m, o }) => buildImportTemplateRow(m, o)), { header: cols });
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Import Field');
+  const ws = XLSX.utils.json_to_sheet(pairs.map(({m,o}) => buildImportTemplateRow(m,o)), { header: cols });
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Import Field');
   const tag = appliedState.mode === 'KARHUTLA' ? `karhutla-${appliedState.karhutlaCenter}` : 'klaster';
   XLSX.writeFile(wb, `import-inactive-${tag}-${pairs.length}-rows-${new Date().toISOString().slice(0,10)}.xlsx`);
 });
 
 async function tryAutoLoadRootEdi() {
   try {
-    const res = await fetch('../data-edi.csv?t=' + Date.now());
-    if (!res.ok) return;
-    const parsed = parseDelimitedText(await res.text());
-    if (!parsed.length) return;
+    const res = await fetch('../data-edi.csv?t=' + Date.now()); if (!res.ok) return;
+    const parsed = parseDelimitedText(await res.text()); if (!parsed.length) return;
     processEdiRows(parsed);
-    const st = document.getElementById('ediStatusText');
-    st.textContent = `✓ Auto-sync ../data-edi.csv (${parsed.length.toLocaleString('id-ID')} baris)`;
-    st.className = 'upload-status ok';
-    document.getElementById('boxEdiUpload').classList.add('ready');
-    document.getElementById('pageStatusBadge').textContent = 'EDI Terhubung';
+    const st = document.getElementById('ediStatusText'); st.textContent = `✓ Auto-sync ../data-edi.csv (${parsed.length.toLocaleString('id-ID')} baris)`; st.className = 'upload-status ok';
+    document.getElementById('boxEdiUpload').classList.add('ready'); document.getElementById('pageStatusBadge').textContent = 'EDI Terhubung';
     applyCurrentFilters();
   } catch (_) {}
 }
-
 document.getElementById('btnSyncRootEdi').addEventListener('click', tryAutoLoadRootEdi);
-initInactiveMap();
-tryAutoLoadRootEdi();
+initInactiveMap(); tryAutoLoadRootEdi();
 </script>
 </body>
 </html>
