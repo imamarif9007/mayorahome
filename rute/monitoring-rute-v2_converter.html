@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Konverter CSV EDI → data-edi.json.gz (Super Ringan)</title>
+<style>
+  :root {
+    --bg: #0f172a; --surface: #1e293b; --border: #334155;
+    --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --green: #22c55e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px; margin-bottom: 14px;
+  }
+  h1 { font-size: 18px; margin-bottom: 6px; color: #fff; }
+  p { font-size: 13px; color: var(--muted); }
+  .dropzone {
+    border: 2px dashed var(--accent); border-radius: 10px;
+    padding: 28px 16px; text-align: center; margin: 14px 0;
+    background: rgba(56,189,248,0.06); cursor: pointer;
+  }
+  .btn {
+    display: inline-block; background: #0284c7; color: #fff;
+    border: 1px solid var(--accent); border-radius: 8px;
+    padding: 10px 16px; font-size: 13.5px; font-weight: 700;
+    cursor: pointer; text-decoration: none; margin-top: 8px;
+  }
+  .btn-green { background: #15803d; border-color: var(--green); }
+  .stat-box {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin: 14px 0;
+  }
+  .stat {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px; text-align: center;
+  }
+  .stat .v { font-size: 16px; font-weight: 800; color: var(--accent); }
+  .stat .l { font-size: 11px; color: var(--muted); }
+  code { background: var(--bg); padding: 2px 5px; border-radius: 4px; color: #fde68a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>⚡ Konverter CSV EDI → <code>data-edi.json.gz</code></h1>
+    <p>Memangkas kolom tidak terpakai dan mengompres CSV besar (12+ MB) menjadi file <b>.json.gz (~600 KB)</b> langsung di HP/browser tanpa internet, siap upload ke GitHub!</p>
+
+    <label class="dropzone" id="dropZone">
+      <div style="font-size:28px; margin-bottom:6px;">📂</div>
+      <div style="font-weight:700; font-size:14px;">Tap untuk Pilih File CSV Export EDI</div>
+      <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">Mendukung pemisah pipa (<code>|</code>) maupun koma (<code>,</code>)</div>
+      <input type="file" id="fileInput" accept=".csv,.txt" style="display:none;" />
+    </label>
+
+    <div id="statusMsg" style="font-size:13px; color:var(--accent); font-weight:600;"></div>
+
+    <div id="resultArea" style="display:none;">
+      <div class="stat-box">
+        <div class="stat"><div class="v" id="origSize">-</div><div class="l">Ukuran CSV Asli</div></div>
+        <div class="stat"><div class="v" id="gzSize" style="color:var(--green);">-</div><div class="l">Hasil .json.gz</div></div>
+        <div class="stat"><div class="v" id="ratioVal">-</div><div class="l">Hemat Memori</div></div>
+      </div>
+      <div style="font-size:12.5px; margin-bottom:10px; color:#cbd5e1;" id="rowSummary"></div>
+      <a id="downloadGzBtn" class="btn btn-green" download="data-edi.json.gz">⬇️ Download data-edi.json.gz (~600 KB)</a>
+      <a id="downloadJsonBtn" class="btn" style="margin-left:6px;" download="data-edi.json">⬇️ Download .json (Cadangan)</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h1 style="font-size:15px;">📌 Cara Pakai di GitHub Pages</h1>
+    <p style="margin-top:6px;">
+      1. Pilih file CSV export EDI terbaru di atas.<br/>
+      2. Download hasil <code>data-edi.json.gz</code> (ukurannya cuma ±600 KB, sangat ringan diunggah lewat HP ke GitHub).<br/>
+      3. Upload & timpa file <code>data-edi.json.gz</code> di folder GitHub yang sama dengan <code>index.html</code>.
+    </p>
+  </div>
+</div>
+
+<script>
+const KEEP_COLS = [
+  'SKH NAME', 'MUH ID', 'MUH NAME', 'STATUS MUH',
+  'OUTLET CODE', 'OUTLET NAME', 'CUSTOMER STATUS',
+  'CREATED DATE', 'CREATED WEEK', 'CREATED PERIOD', 'CREATED DATE YEAR',
+  'CYCLE', 'VISIT DAY', 'SUBDISTRICT', 'URBANVILLAGE',
+  'LATITUDE', 'LONGITUDE', 'OMZET YTD', 'FTO YTD'
+];
+
+function parseCSVToCompact(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+  if (!lines.length) throw new Error('File kosong');
+  const sep = lines[0].includes('|') ? '|' : ',';
+  const parseLine = (line) => {
+    const res = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') inQ = !inQ;
+      else if (ch === sep && !inQ) { res.push(cur.trim()); cur = ''; }
+      else cur += ch;
+    }
+    res.push(cur.trim());
+    return res;
+  };
+
+  const rawHeaders = parseLine(lines[0]).map(h => h.replace(/^"|"$/g, '').trim());
+  const colIndices = KEEP_COLS.map(col => rawHeaders.indexOf(col));
+  const rows = [];
+
+  for (let i = 1; i < lines.length; i++) {
+    const cols = parseLine(lines[i]);
+    if (cols.length < 10) continue;
+    const rowArr = colIndices.map(idx => idx >= 0 ? (cols[idx] || '').replace(/^"|"$/g, '').trim() : '');
+    rows.push(rowArr);
+  }
+  return { h: KEEP_COLS, r: rows };
+}
+
+async function gzipString(str) {
+  const encoder = new TextEncoder();
+  const rawBytes = encoder.encode(str);
+  if ('CompressionStream' in window) {
+    const cs = new CompressionStream('gzip');
+    const writer = cs.writable.getWriter();
+    writer.write(rawBytes);
+    writer.close();
+    const buf = await new Response(cs.readable).arrayBuffer();
+    return new Uint8Array(buf);
+  } else {
+    throw new Error('Browser ini tidak mendukung CompressionStream GZIP. Gunakan file .json cadangan.');
+  }
+}
+
+document.getElementById('fileInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const status = document.getElementById('statusMsg');
+  status.textContent = '⏳ Membaca & mengompres CSV...';
+
+  try {
+    const text = await file.text();
+    const compactObj = parseCSVToCompact(text);
+    const jsonStr = JSON.stringify(compactObj);
+    const jsonBlob = new Blob([jsonStr], { type: 'application/json' });
+    document.getElementById('downloadJsonBtn').href = URL.createObjectURL(jsonBlob);
+
+    const gzBytes = await gzipString(jsonStr);
+    const gzBlob = new Blob([gzBytes], { type: 'application/gzip' });
+    document.getElementById('downloadGzBtn').href = URL.createObjectURL(gzBlob);
+
+    const origMB = (file.size / 1024 / 1024).toFixed(2);
+    const gzKB = (gzBytes.byteLength / 1024).toFixed(1);
+    const saved = (100 - (gzBytes.byteLength / file.size * 100)).toFixed(1);
+
+    document.getElementById('origSize').textContent = origMB + ' MB';
+    document.getElementById('gzSize').textContent = gzKB + ' KB';
+    document.getElementById('ratioVal').textContent = saved + '%';
+    document.getElementById('rowSummary').innerHTML =
+      `Berhasil memproses <b>${compactObj.r.length.toLocaleString('id-ID')} outlet</b> (dari 43 kolom dipangkas menjadi ${KEEP_COLS.length} kolom inti + GZIP).`;
+
+    document.getElementById('resultArea').style.display = 'block';
+    status.textContent = '✅ Selesai! Silakan download file di bawah:';
+  } catch (err) {
+    status.textContent = '❌ Gagal: ' + err.message;
+  }
+});
+</script>
+</body>
+</html>
