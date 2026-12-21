@@ -360,6 +360,7 @@
     #mapContainer { height: 390px; }
   }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -398,6 +399,7 @@
     <button class="tab-btn" data-tab="tab-tikum">📍 Kejar 48 Tikum <span class="count-pill" id="cnt-tikum">0</span></button>
     <button class="tab-btn" data-tab="tab-cb">📊 CB Standpro 720 <span class="count-pill" id="cnt-cb">0</span></button>
     <button class="tab-btn" data-tab="tab-maps">🗺️ Peta Titik & Anomali</button>
+    <button class="tab-btn" data-tab="tab-inactive">🚫 Inactive Outlet <span class="count-pill" id="cnt-inactive">0</span></button>
     <button class="tab-btn" data-tab="tab-summary">📋 Ringkasan SKH & MH</button>
   </div>
 
@@ -603,6 +605,129 @@
       <div id="mapContainer"></div>
       <div class="map-legend" id="mapRouteLegend">
         <span><i class="dot" style="background:#38bdf8;"></i>Rute Ganjil & Genap dibedakan warna per slot (Sen–Sab)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB INACTIVE OUTLET -->
+  <div class="section" id="tab-inactive">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🚫 Proses Inactive Outlet Menumpuk (&lt;1m) → Export Excel Siap Import</div>
+          <div class="card-sub">Pilih outlet menumpuk secara manual atau otomatis (sisakan 1 outlet utama per titik), atur format status & koordinat, cek preview 26 kolom template, lalu download <b>.xlsx</b> siap import.</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <label class="btn btn-sm" style="cursor:pointer;" title="Opsional: muat cb-export CSV untuk melengkapi kolom rute_md, barcode, telp, pola_kunjungan">
+            📎 Lengkapi dari CB-Export CSV
+            <input type="file" id="cbEnrichFileInput" accept=".csv,.txt" style="display:none;" />
+          </label>
+          <span id="cbEnrichBadge" style="font-size:11px; color:var(--muted); align-self:center;">CB-Export: Belum dimuat</span>
+        </div>
+      </div>
+
+      <!-- Control Bar -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px;">
+        <div>
+          <div style="font-size:10.5px; color:var(--muted); margin-bottom:3px;">1. Filter MH / SKH</div>
+          <select id="inactMhFilter" style="width:100%;">
+            <option value="ALL_STACKED">Semua MH (Outlet Menumpuk &lt;1m)</option>
+            <option value="FOCUS_STACKED">Hanya MH Fokus Terkunci</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:10.5px; color:var(--muted); margin-bottom:3px;">2. Aturan Isi Kolom <code>status_active</code></div>
+          <select id="inactStatusRule" style="width:100%;">
+            <option value="INACTIVE">INACTIVE (Teks)</option>
+            <option value="0">0 (Angka 0)</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:10.5px; color:var(--muted); margin-bottom:3px;">3. Aturan Koordinat Template</div>
+          <select id="inactCoordRule" style="width:100%;">
+            <option value="SWAP_EDI">Balik Lat↔Lon (EDI: Lat→longitude, Lon→latitude)</option>
+            <option value="NORMAL">Normal (longitude=Lon, latitude=Lat)</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:10.5px; color:var(--muted); margin-bottom:3px;">4. Pilih Cepat / Manual</div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button class="btn btn-sm" id="btnSelectKeepOne" title="Centang semua duplikat tumpuk kecuali 1 outlet tertua/beromzet per titik">✨ Sisakan 1/Titik</button>
+            <button class="btn btn-sm" id="btnSelectZeroOmzet" title="Centang hanya outlet tumpuk yang omzet YTD = 0">Omzet 0</button>
+            <button class="btn btn-sm" id="btnClearInactSel">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary & Download Action Bar -->
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.3); border-radius:8px; padding:9px 12px; margin-bottom:10px;">
+        <div style="font-size:12px;">
+          Terpilih untuk di-inactive-kan: <b style="color:var(--accent); font-size:14px;" id="inactSelectedCount">0</b> outlet
+          <span style="color:var(--muted);" id="inactClusterInfo"></span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm" id="btnPreviewInactTemplate">👁️ Refresh Preview Template</button>
+          <button class="btn btn-sm btn-wa" id="btnDownloadInactXlsx">📥 Proses & Download Excel (.xlsx)</button>
+        </div>
+      </div>
+
+      <!-- Candidate Table (Stacked Outlets) -->
+      <div class="card-title" style="margin-bottom:6px;">Daftar Outlet Menumpuk (&lt;1 Meter) — Centang Manual Outlet yang Akan Di-Inactive-kan</div>
+      <div class="table-wrap" style="max-height:330px; overflow-y:auto; margin-bottom:14px; border:1px solid var(--border); border-radius:8px;">
+        <table class="data-table" id="inactCandidateTable">
+          <thead>
+            <tr>
+              <th style="width:34px;"><input type="checkbox" id="chkAllInact" title="Pilih/Batal Semua yang Tampil" /></th>
+              <th>SKH / MH</th>
+              <th>Kode & Nama Outlet</th>
+              <th>Rute & Jadwal</th>
+              <th>Tgl Create</th>
+              <th>Omzet YTD</th>
+              <th>Jarak Tumpuk</th>
+              <th>Koordinat EDI (Lat, Lon)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- Preview 26 Kolom Import Field -->
+      <div class="card-title" style="margin-bottom:4px;">Preview Data Siap Import (Format Sheet <code>Import Field</code> — 26 Kolom)</div>
+      <div class="card-sub" style="margin-bottom:8px;">Pastikan kolom <code>longitude</code>, <code>latitude</code>, <code>status_active</code>, dan pola jadwal sudah sesuai sebelum klik Download Excel.</div>
+      <div class="table-wrap" style="max-height:300px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;">
+        <table class="data-table" id="inactPreviewTable">
+          <thead>
+            <tr>
+              <th>rute_md</th>
+              <th>kode_outlet</th>
+              <th>nama_outlet</th>
+              <th>alamat_gps</th>
+              <th>channel</th>
+              <th>longitude</th>
+              <th>latitude</th>
+              <th>note</th>
+              <th>prop</th>
+              <th>kab</th>
+              <th>kec</th>
+              <th>kel</th>
+              <th>rt</th>
+              <th>rw</th>
+              <th>status_active</th>
+              <th>barcode</th>
+              <th>telp</th>
+              <th>pola_kunjungan_day</th>
+              <th>pola_kunjungan_week</th>
+              <th>agent_id</th>
+              <th>agent_name</th>
+              <th>project</th>
+              <th>year_noc</th>
+              <th>week_noc</th>
+              <th>date_registered</th>
+              <th>last_update_barcode</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -1117,6 +1242,7 @@ function renderAll() {
   renderNocTab();
   renderTikumTab();
   renderCbTab();
+  renderInactiveTab();
   renderSummaryTab();
   renderMap();
 }
@@ -1379,6 +1505,189 @@ function renderCbTab() {
       </tr>
     `;
   }).join('');
+}
+
+
+let selectedInactiveCodes = new Set();
+let cbEnrichMap = {}; // kode_outlet -> row object from cb-export
+
+const DAY_PATTERN_MAP = {
+  'SENIN': 'YNNNNNN',
+  'SELASA': 'NYNNNNN',
+  'RABU': 'NNYNNNN',
+  'KAMIS': 'NNNYNNN',
+  'JUMAT': 'NNNNYNN',
+  'SABTU': 'NNNNNYN',
+  'MINGGU': 'NNNNNNY'
+};
+
+const WEEK_PATTERN_MAP = {
+  'BI_WEEKLY_GANJIL': 'YNYN',
+  'BI_WEEKLY_GENAP': 'NYNY'
+};
+
+function getStackedCandidates() {
+  const skhFilter = document.getElementById('filterSkh').value;
+  const mhScope = document.getElementById('inactMhFilter') ? document.getElementById('inactMhFilter').value : 'ALL_STACKED';
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+
+  const list = [];
+  mhMetrics.forEach(m => {
+    if (skhFilter !== 'ALL' && m.skh !== skhFilter) return;
+    if (mhScope === 'FOCUS_STACKED' && !isMhFocus(m)) return;
+
+    // Group stacked active outlets by rounded coordinate (~1m grid) per MH so duplicates stay adjacent
+    const stackedOutlets = m.active.filter(o => o.isStacked1m && o.lat !== null && o.lon !== null);
+    stackedOutlets.forEach(o => {
+      if (q) {
+        const hay = `${m.muhName} ${m.skh} ${o.code} ${o.name} ${o.village}`.toLowerCase();
+        if (!hay.includes(q)) return;
+      }
+      const clusterKey = `${m.key}||${o.lat.toFixed(5)},${o.lon.toFixed(5)}`;
+      list.push({ m, o, clusterKey });
+    });
+  });
+
+  // Sort by clusterKey so outlets on the exact same spot appear grouped together, then by omzet desc & createdDate asc
+  list.sort((a, b) => {
+    if (a.clusterKey !== b.clusterKey) return a.clusterKey.localeCompare(b.clusterKey);
+    if (b.o.omzet !== a.o.omzet) return b.o.omzet - a.o.omzet;
+    return (a.o.createdDate || '').localeCompare(b.o.createdDate || '');
+  });
+  return list;
+}
+
+function buildImportTemplateRow(m, o) {
+  const statusVal = document.getElementById('inactStatusRule').value; // 'INACTIVE' or '0'
+  const coordRule = document.getElementById('inactCoordRule').value; // 'SWAP_EDI' or 'NORMAL'
+  const cb = cbEnrichMap[o.code] || {};
+
+  const stripQuote = (v) => String(v || '').replace(/^'+/, '').trim();
+  const ediLat = o.lat !== null ? String(o.lat) : '';
+  const ediLon = o.lon !== null ? String(o.lon) : '';
+
+  let outLon = ediLon;
+  let outLat = ediLat;
+  if (coordRule === 'SWAP_EDI') {
+    outLon = ediLat; // EDI LATITUDE masuk ke kolom longitude
+    outLat = ediLon; // EDI LONGITUDE masuk ke kolom latitude
+  }
+
+  const dayPat = cb.pola_kunjungan_day || DAY_PATTERN_MAP[o.visitDay] || '';
+  const weekPat = cb.pola_kunjungan_week || WEEK_PATTERN_MAP[o.cycle] || o.cycle || '';
+
+  return {
+    rute_md: cb.rute_md || '',
+    kode_outlet: o.code,
+    nama_outlet: cb.nama_outlet || o.name,
+    alamat_gps: cb.alamat_gps || o.gpsAddr || `${o.village}, ${o.subdistrict}`,
+    channel: cb.channel || '',
+    longitude: outLon,
+    latitude: outLat,
+    note: cb.note || 'INACTIVE_TUMPUK',
+    prop: cb.prop || 'JAWA TENGAH',
+    kab: cb.kab || '',
+    kec: cb.kec || o.subdistrict || '',
+    kel: cb.kel || o.village || '',
+    rt: cb.rt || '',
+    rw: cb.rw || '',
+    status_active: statusVal === '0' ? 0 : 'INACTIVE',
+    barcode: stripQuote(cb.barcode),
+    telp: stripQuote(cb.telp),
+    pola_kunjungan_day: dayPat,
+    pola_kunjungan_week: weekPat,
+    agent_id: cb.agent_id || m.muhId || '',
+    agent_name: cb.agent_name || m.muhName || '',
+    project: cb.project || 'MUH',
+    year_noc: cb.year_noc || o.createdYear || '',
+    week_noc: cb.week_noc || o.createdWeek || '',
+    date_registered: cb.date_registered || o.createdDate || '',
+    last_update_barcode: cb.last_update_barcode || ''
+  };
+}
+
+function renderInactiveTab() {
+  const candidates = getStackedCandidates();
+  const cntPill = document.getElementById('cnt-inactive');
+  if (cntPill) cntPill.textContent = candidates.length;
+
+  const tbody = document.querySelector('#inactCandidateTable tbody');
+  if (!tbody) return;
+
+  let prevCluster = '';
+  let clusterIdx = 0;
+
+  tbody.innerHTML = candidates.map(({ m, o, clusterKey }) => {
+    if (clusterKey !== prevCluster) {
+      prevCluster = clusterKey;
+      clusterIdx++;
+    }
+    const checked = selectedInactiveCodes.has(o.code) ? 'checked' : '';
+    const bgTint = clusterIdx % 2 === 0 ? 'background:rgba(56,189,248,0.04);' : '';
+    return `
+      <tr style="${bgTint}">
+        <td><input type="checkbox" class="inact-chk" data-code="${o.code}" ${checked} /></td>
+        <td><b>${m.muhName}</b><br><span style="font-size:10.5px;color:var(--muted);">${m.skh.replace('SKH ','')}</span></td>
+        <td><b>${o.name}</b><br><span style="font-size:10.5px;color:var(--accent);">${o.code}</span></td>
+        <td><span style="font-size:11px;">${o.cycle.replace('BI_WEEKLY_','BW ')} • ${o.visitDay || '-'}</span></td>
+        <td>${o.createdDate || '-'} <span style="color:var(--muted);font-size:10.5px;">(W${o.createdWeek || '-'})</span></td>
+        <td>${o.omzet > 0 ? 'Rp ' + o.omzet.toLocaleString('id-ID') : '<span style="color:var(--amber);">0</span>'}</td>
+        <td><span class="pill pill-red">${o.minDistToOther.toFixed(2)} m</span></td>
+        <td style="font-size:11px;font-family:monospace;">${o.lat}, ${o.lon}</td>
+      </tr>
+    `;
+  }).join('') || `<tr><td colspan="8" style="text-align:center;color:var(--muted);">Tidak ada outlet menumpuk (&lt;1m) pada filter ini.</td></tr>`;
+
+  document.querySelectorAll('.inact-chk').forEach(chk => {
+    chk.addEventListener('change', (e) => {
+      const code = e.target.dataset.code;
+      if (e.target.checked) selectedInactiveCodes.add(code);
+      else selectedInactiveCodes.delete(code);
+      renderInactivePreview();
+    });
+  });
+
+  renderInactivePreview();
+}
+
+function renderInactivePreview() {
+  const candidates = getStackedCandidates();
+  // Also include any selected codes even if filter changed
+  const selectedPairs = [];
+  const seen = new Set();
+  candidates.forEach(item => {
+    if (selectedInactiveCodes.has(item.o.code) && !seen.has(item.o.code)) {
+      seen.add(item.o.code);
+      selectedPairs.push(item);
+    }
+  });
+  mhMetrics.forEach(m => {
+    m.active.forEach(o => {
+      if (selectedInactiveCodes.has(o.code) && !seen.has(o.code)) {
+        seen.add(o.code);
+        selectedPairs.push({ m, o });
+      }
+    });
+  });
+
+  document.getElementById('inactSelectedCount').textContent = selectedPairs.length;
+  const rows = selectedPairs.map(({ m, o }) => buildImportTemplateRow(m, o));
+
+  const prevBody = document.querySelector('#inactPreviewTable tbody');
+  const cols = ['rute_md','kode_outlet','nama_outlet','alamat_gps','channel','longitude','latitude','note','prop','kab','kec','kel','rt','rw','status_active','barcode','telp','pola_kunjungan_day','pola_kunjungan_week','agent_id','agent_name','project','year_noc','week_noc','date_registered','last_update_barcode'];
+
+  prevBody.innerHTML = rows.map(r => `
+    <tr>
+      ${cols.map(c => {
+        const val = r[c] !== undefined && r[c] !== null ? String(r[c]) : '';
+        if (c === 'status_active') return `<td><span class="pill pill-red">${val}</span></td>`;
+        if (c === 'longitude' || c === 'latitude') return `<td style="font-family:monospace;color:var(--accent);">${val}</td>`;
+        return `<td style="white-space:nowrap;">${val}</td>`;
+      }).join('')}
+    </tr>
+  `).join('') || `<tr><td colspan="26" style="text-align:center;color:var(--muted);">Belum ada outlet yang dicentang. Centang outlet di tabel atas untuk melihat preview siap import.</td></tr>`;
+
+  return rows;
 }
 
 function renderSummaryTab() {
@@ -1884,6 +2193,116 @@ document.getElementById('btnModalWaText').addEventListener('click', () => {
   const waUrl = 'https://wa.me/?text=' + encodeURIComponent(currentShareText);
   window.open(waUrl, '_blank');
 });
+
+
+['inactMhFilter', 'inactStatusRule', 'inactCoordRule'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('change', () => {
+    if (id === 'inactMhFilter') renderInactiveTab();
+    else renderInactivePreview();
+  });
+});
+
+const chkAllInact = document.getElementById('chkAllInact');
+if (chkAllInact) {
+  chkAllInact.addEventListener('change', (e) => {
+    const candidates = getStackedCandidates();
+    candidates.forEach(({ o }) => {
+      if (e.target.checked) selectedInactiveCodes.add(o.code);
+      else selectedInactiveCodes.delete(o.code);
+    });
+    renderInactiveTab();
+  });
+}
+
+const btnKeepOne = document.getElementById('btnSelectKeepOne');
+if (btnKeepOne) {
+  btnKeepOne.addEventListener('click', () => {
+    const candidates = getStackedCandidates();
+    const seenClusters = new Set();
+    candidates.forEach(({ o, clusterKey }) => {
+      if (!seenClusters.has(clusterKey)) {
+        // Keep the first one (highest omzet / earliest createdDate) active
+        seenClusters.add(clusterKey);
+        selectedInactiveCodes.delete(o.code);
+      } else {
+        selectedInactiveCodes.add(o.code);
+      }
+    });
+    renderInactiveTab();
+  });
+}
+
+const btnZeroOmz = document.getElementById('btnSelectZeroOmzet');
+if (btnZeroOmz) {
+  btnZeroOmz.addEventListener('click', () => {
+    const candidates = getStackedCandidates();
+    candidates.forEach(({ o }) => {
+      if (o.omzet <= 0) selectedInactiveCodes.add(o.code);
+    });
+    renderInactiveTab();
+  });
+}
+
+const btnClearSel = document.getElementById('btnClearInactSel');
+if (btnClearSel) {
+  btnClearSel.addEventListener('click', () => {
+    selectedInactiveCodes.clear();
+    if (chkAllInact) chkAllInact.checked = false;
+    renderInactiveTab();
+  });
+}
+
+const btnPrevInact = document.getElementById('btnPreviewInactTemplate');
+if (btnPrevInact) {
+  btnPrevInact.addEventListener('click', renderInactivePreview);
+}
+
+const btnDlXlsx = document.getElementById('btnDownloadInactXlsx');
+if (btnDlXlsx) {
+  btnDlXlsx.addEventListener('click', () => {
+    const rows = renderInactivePreview();
+    if (!rows.length) {
+      alert('Pilih minimal 1 outlet di tabel atas sebelum download Excel.');
+      return;
+    }
+    const cols = ['rute_md','kode_outlet','nama_outlet','alamat_gps','channel','longitude','latitude','note','prop','kab','kec','kel','rt','rw','status_active','barcode','telp','pola_kunjungan_day','pola_kunjungan_week','agent_id','agent_name','project','year_noc','week_noc','date_registered','last_update_barcode'];
+    if (typeof XLSX === 'undefined') {
+      alert('Library Excel (SheetJS) belum termuat (cek koneksi internet).');
+      return;
+    }
+    const ws = XLSX.utils.json_to_sheet(rows, { header: cols });
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Import Field');
+    const fname = `import-inactive-outlet-${new Date().toISOString().slice(0,10)}.xlsx`;
+    XLSX.writeFile(wb, fname);
+  });
+}
+
+const cbEnrichInput = document.getElementById('cbEnrichFileInput');
+if (cbEnrichInput) {
+  cbEnrichInput.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const txt = await file.text();
+      const parsed = parseCSV(txt);
+      let count = 0;
+      parsed.forEach(r => {
+        const code = (r['kode_outlet'] || r['OUTLET CODE'] || '').trim();
+        if (code) {
+          cbEnrichMap[code] = r;
+          count++;
+        }
+      });
+      document.getElementById('cbEnrichBadge').textContent = `CB-Export: ${count.toLocaleString('id-ID')} outlet terhubung`;
+      document.getElementById('cbEnrichBadge').style.color = 'var(--green)';
+      renderInactivePreview();
+    } catch (err) {
+      alert('Gagal membaca CB-Export CSV: ' + err.message);
+    }
+  });
+}
 
 document.getElementById('btnReloadGithub').addEventListener('click', loadFromGithubFolder);
 loadFromGithubFolder();
