@@ -618,10 +618,10 @@
           <div class="card-sub">Pilih outlet menumpuk secara manual atau otomatis (sisakan 1 outlet utama per titik), atur format status & koordinat, cek preview 26 kolom template, lalu download <b>.xlsx</b> siap import.</div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <label class="btn btn-sm" style="cursor:pointer;" title="Opsional: muat cb-export CSV untuk melengkapi kolom rute_md, barcode, telp, pola_kunjungan">
+          <button type="button" class="btn btn-sm" id="btnTriggerCbEnrich" title="Opsional: muat cb-export CSV untuk melengkapi kolom rute_md, barcode, telp, pola_kunjungan">
             📎 Lengkapi dari CB-Export CSV
-            <input type="file" id="cbEnrichFileInput" accept=".csv,.txt" style="display:none;" />
-          </label>
+          </button>
+          <input type="file" id="cbEnrichFileInput" accept=".csv,text/csv,application/vnd.ms-excel,text/plain,application/octet-stream,*/*" style="position:fixed;left:-9999px;opacity:0;width:1px;height:1px;" />
           <span id="cbEnrichBadge" style="font-size:11px; color:var(--muted); align-self:center;">CB-Export: Belum dimuat</span>
         </div>
       </div>
@@ -2280,9 +2280,18 @@ if (btnDlXlsx) {
 }
 
 const cbEnrichInput = document.getElementById('cbEnrichFileInput');
+const btnTriggerCbEnrich = document.getElementById('btnTriggerCbEnrich');
+if (btnTriggerCbEnrich && cbEnrichInput) {
+  btnTriggerCbEnrich.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    cbEnrichInput.value = '';
+    cbEnrichInput.click();
+  });
+}
 if (cbEnrichInput) {
   cbEnrichInput.addEventListener('change', async (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files && e.target.files[0];
     if (!file) return;
     try {
       const txt = await file.text();
@@ -2298,6 +2307,7 @@ if (cbEnrichInput) {
       document.getElementById('cbEnrichBadge').textContent = `CB-Export: ${count.toLocaleString('id-ID')} outlet terhubung`;
       document.getElementById('cbEnrichBadge').style.color = 'var(--green)';
       renderInactivePreview();
+      e.target.value = '';
     } catch (err) {
       alert('Gagal membaca CB-Export CSV: ' + err.message);
     }
