@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Monitoring Optimalisasi Rute Fokus — SS Pansel</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dark: #0284c7;
+    --green: #22c55e;
+    --green-bg: rgba(34,197,94,0.14);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.14);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.14);
+    --purple: #a855f7;
+    --purple-bg: rgba(168,85,247,0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+    padding-bottom: 74px;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 900;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  h1 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge-live {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--green-bg);
+    color: var(--green);
+    border: 1px solid rgba(34,197,94,0.35);
+    font-weight: 600;
+  }
+  .toolbar {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary {
+    background: var(--accent-dark);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-sm { padding: 4px 8px; font-size: 11px; }
+  select, input[type="text"], input[type="number"] {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 12px;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    white-space: nowrap;
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--accent-dark);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .tab-btn .count-pill {
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    background: rgba(0,0,0,0.28);
+  }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .grid-kpi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .kpi-label { font-size: 11px; color: var(--muted); }
+  .kpi-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .card-title { font-size: 13.5px; font-weight: 700; color: #fff; }
+  .card-sub { font-size: 11.5px; color: var(--muted); }
+
+  .skh-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .focus-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px;
+  }
+  .focus-card.locked { border-left: 4px solid var(--accent); }
+  .focus-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .skh-name { font-size: 12px; font-weight: 700; color: var(--accent); }
+  .mh-title { font-size: 14px; font-weight: 700; color: #fff; }
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin: 8px 0;
+  }
+  .mini-stat {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px;
+    text-align: center;
+  }
+  .mini-stat .v { font-size: 14px; font-weight: 700; }
+  .mini-stat .l { font-size: 10px; color: var(--muted); }
+
+  .route-matrix {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    margin-top: 6px;
+  }
+  .route-matrix th, .route-matrix td {
+    border: 1px solid var(--border);
+    padding: 4px 5px;
+    text-align: center;
+  }
+  .route-matrix th { background: var(--bg); color: var(--muted); font-weight: 600; }
+  .cell-empty { background: var(--red-bg); color: var(--red); font-weight: 700; }
+  .cell-low { background: var(--amber-bg); color: var(--amber); font-weight: 700; }
+  .cell-ok { background: var(--green-bg); color: var(--green); font-weight: 700; }
+
+  .table-wrap { overflow-x: auto; }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  table.data-table th, table.data-table td {
+    border-bottom: 1px solid var(--border);
+    padding: 8px 7px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  table.data-table th {
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    position: sticky;
+    top: 0;
+  }
+  table.data-table tr:hover td { background: rgba(255,255,255,0.03); }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .pill-green { background: var(--green-bg); color: var(--green); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber); }
+  .pill-red { background: var(--red-bg); color: var(--red); }
+  .pill-purple { background: var(--purple-bg); color: var(--purple); }
+  .pill-blue { background: rgba(56,189,248,0.14); color: var(--accent); }
+
+  #mapContainer {
+    height: 480px;
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    z-index: 1;
+  }
+  .map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    margin-top: 8px;
+    color: var(--muted);
+  }
+  .dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 4px;
+  }
+  .alert-box {
+    background: var(--amber-bg);
+    border: 1px solid rgba(245,158,11,0.35);
+    color: #fde68a;
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  .progress-bar {
+    height: 6px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .progress-fill { height: 100%; border-radius: 999px; }
+
+  @media (max-width: 600px) {
+    .stat-row { grid-template-columns: repeat(2, 1fr); }
+    #mapContainer { height: 390px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>🎯 Monitoring Optimalisasi Rute Fokus <span class="badge-live" id="dataStatusBadge">Memuat data...</span></h1>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+        📂 Upload CSV Offline
+        <input type="file" id="csvFileInput" accept=".csv,.txt" style="display:none;" />
+      </label>
+      <button class="btn btn-sm" id="btnReloadGithub" title="Muat ulang data-edi.csv dari folder GitHub">🔄 Sync GitHub</button>
+    </div>
+  </div>
+  <div class="toolbar">
+    <select id="filterSkh">
+      <option value="ALL">Semua SKH (6 Area Pansel)</option>
+    </select>
+    <select id="filterMh">
+      <option value="FOCUS_ONLY">Hanya MH Fokus Terkunci</option>
+      <option value="ALL">Semua MH (Fokus & Non-Fokus)</option>
+    </select>
+    <input type="text" id="searchInput" placeholder="Cari nama MH / desa / outlet..." style="flex:1; min-width:150px;" />
+  </div>
+</header>
+
+<div class="container">
+  <!-- KPI RINGKASAN -->
+  <div class="grid-kpi" id="kpiGrid"></div>
+
+  <!-- NAV TABS -->
+  <div class="tabs" id="navTabs">
+    <button class="tab-btn active" data-tab="tab-fokus">🔒 Rute & MH Fokus <span class="count-pill" id="cnt-fokus">0</span></button>
+    <button class="tab-btn" data-tab="tab-noc">🆕 Monitoring NOC Baru <span class="count-pill" id="cnt-noc">0</span></button>
+    <button class="tab-btn" data-tab="tab-tikum">📍 Kejar 48 Tikum <span class="count-pill" id="cnt-tikum">0</span></button>
+    <button class="tab-btn" data-tab="tab-cb">📊 CB Standpro 720 <span class="count-pill" id="cnt-cb">0</span></button>
+    <button class="tab-btn" data-tab="tab-maps">🗺️ Peta Titik & Anomali</button>
+    <button class="tab-btn" data-tab="tab-summary">📋 Ringkasan SKH & MH</button>
+  </div>
+
+  <!-- TAB 1: RUTE & MH FOKUS -->
+  <div class="section active" id="tab-fokus">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Pengaturan Kunci MH Fokus per SKH</div>
+          <div class="card-sub">Kunci 1 MH fokus utama per SKH (tersimpan otomatis di browser). Target: 12 Rute (Senin–Sabtu Ganjil & Genap), 48 Tikum (4/rute), 720 CB Aktif (60/rute).</div>
+        </div>
+        <button class="btn btn-sm" id="btnResetLock">Reset Kunci Default</button>
+      </div>
+      <div id="lockControls" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:8px;"></div>
+    </div>
+
+    <div class="skh-grid" id="focusCardsGrid"></div>
+  </div>
+
+  <!-- TAB 2: MONITORING NOC BARU -->
+  <div class="section" id="tab-noc">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Monitoring Penambahan Customer Baru (NOC) — Per Week & Per Hari</div>
+          <div class="card-sub">Deteksi otomatis NOC baru yang menumpuk (&lt;1 meter / duplikat koordinat) & arahkan MH yang belum pernah NOC.</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <select id="nocWeekFilter">
+            <option value="RECENT2">2 Week Terakhir (W50 & W51)</option>
+            <option value="W51">Hanya Week 51</option>
+            <option value="W50">Hanya Week 50</option>
+            <option value="ALL_DEC">Semua Desember 2026</option>
+          </select>
+          <select id="nocScopeFilter">
+            <option value="FOCUS">MH Fokus Terkunci</option>
+            <option value="ALL">Semua MH</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="noNocAlert" class="alert-box"></div>
+
+      <div class="table-wrap" style="margin-bottom:14px;">
+        <table class="data-table" id="nocMhTable">
+          <thead>
+            <tr>
+              <th>SKH</th>
+              <th>Nama MH (Status)</th>
+              <th>Peran</th>
+              <th>NOC W50</th>
+              <th>NOC W51</th>
+              <th>Rincian Harian (W51)</th>
+              <th>Tumpuk &lt;1m</th>
+              <th>Tindakan / Arahan</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="card-title" style="margin:10px 0 6px;">Log Detail Outlet NOC Terbaru & Status Jarak GPS</div>
+      <div class="table-wrap">
+        <table class="data-table" id="nocDetailTable">
+          <thead>
+            <tr>
+              <th>Tgl Create</th>
+              <th>Wk</th>
+              <th>SKH / MH</th>
+              <th>Kode & Nama Outlet</th>
+              <th>Desa / Kec</th>
+              <th>Jadwal Rute</th>
+              <th>Validasi Jarak GPS</th>
+              <th>Peta</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: KEJAR 48 TIKUM -->
+  <div class="section" id="tab-tikum">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Tab Khusus Kejar Target 48 Titik Kumpul (Tikum)</div>
+          <div class="card-sub">Standar optimalisasi: 12 rute × 4 tikum = 48 tikum. Dihitung dari klaster koordinat aktif (radius ~15m) & titik kumpul GPS.</div>
+        </div>
+        <select id="tikumFilter">
+          <option value="BELUM48">Belum 48 Tikum (Prioritas Kejar)</option>
+          <option value="ALL">Semua MH</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="tikumTable">
+          <thead>
+            <tr>
+              <th>SKH</th>
+              <th>Nama MH</th>
+              <th>Status</th>
+              <th>CB Aktif</th>
+              <th>Tikum Terdeteksi</th>
+              <th>Kurang ke 48</th>
+              <th>Rata2 CB/Tikum</th>
+              <th>Rute Aktif (/12)</th>
+              <th>Rekomendasi</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: CB STANDPRO 720 -->
+  <div class="section" id="tab-cb">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Monitoring Customer Base (CB) Standpro 720</div>
+          <div class="card-sub">Target ideal: 720 CB aktif (60 outlet × 12 rute). Di bawah 720 = kejar NOC/aktivasi; di atas 720 = warning cek validitas & outlet fiktif/menumpuk.</div>
+        </div>
+        <select id="cbFilter">
+          <option value="ALL">Semua Kategori</option>
+          <option value="UNDER">Kurang dari 720 (Kejar Target)</option>
+          <option value="OVER">Lebih dari 720 (Warning Cek Validitas)</option>
+          <option value="IDEAL">Ideal (680 – 760)</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="cbTable">
+          <thead>
+            <tr>
+              <th>SKH</th>
+              <th>Nama MH</th>
+              <th>Status</th>
+              <th>CB Aktif</th>
+              <th>Selisih vs 720</th>
+              <th>Inactive</th>
+              <th>YTD Omzet > 0</th>
+              <th>Tumpuk &lt;1m</th>
+              <th>Status Standpro</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: PETA TITIK & ANOMALI -->
+  <div class="section" id="tab-maps">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Peta Sebaran Outlet, NOC Baru & Deteksi Tumpukan &lt;1 Meter</div>
+          <div class="card-sub">Pilih MH untuk melihat sebaran titik, cek apakah NOC baru menyebar atau menumpuk di 1 titik.</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <select id="mapMhSelect"></select>
+          <select id="mapLayerSelect">
+            <option value="ALL_ACTIVE">Semua Outlet Aktif + NOC</option>
+            <option value="NOC_ONLY">Hanya NOC Baru (Desember 2026)</option>
+            <option value="STACKED_ONLY">Hanya Titik Menumpuk (&lt;1m)</option>
+            <option value="INACTIVE_TOO">Aktif + Inactive</option>
+          </select>
+        </div>
+      </div>
+      <div id="mapSummaryBar" style="font-size:12px; margin-bottom:8px; color:var(--accent);"></div>
+      <div id="mapContainer"></div>
+      <div class="map-legend">
+        <span><i class="dot" style="background:#22c55e;"></i>Outlet Aktif Normal</span>
+        <span><i class="dot" style="background:#38bdf8;"></i>NOC Baru Valid (&ge;1m)</span>
+        <span><i class="dot" style="background:#ef4444;"></i>NOC / Titik Menumpuk (&lt;1m)</span>
+        <span><i class="dot" style="background:#94a3b8;"></i>Outlet Inactive</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 6: RINGKASAN PER SKH & PER MH -->
+  <div class="section" id="tab-summary">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Ringkasan Rekap per SKH (Pansel Kebumen & Banjarnegara)</div>
+          <div class="card-sub">Agregat seluruh MH aktif per wilayah SKH.</div>
+        </div>
+        <button class="btn btn-sm" id="btnExportCsv">⬇️ Export Rekap CSV</button>
+      </div>
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table class="data-table" id="skhSummaryTable">
+          <thead>
+            <tr>
+              <th>SKH Area</th>
+              <th>Jml MH</th>
+              <th>MH Fokus Terkunci</th>
+              <th>Outlet Aktif</th>
+              <th>Outlet Inactive</th>
+              <th>Total Tikum</th>
+              <th>NOC W50</th>
+              <th>NOC W51</th>
+              <th>Tumpuk &lt;1m</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="card-title" style="margin-bottom:8px;">Ringkasan Lengkap Semua MH</div>
+      <div class="table-wrap">
+        <table class="data-table" id="allMhSummaryTable">
+          <thead>
+            <tr>
+              <th>SKH</th>
+              <th>Nama MH</th>
+              <th>Status</th>
+              <th>Aktif</th>
+              <th>Inactive</th>
+              <th>Tikum</th>
+              <th>Slot Rute (/12)</th>
+              <th>NOC W50</th>
+              <th>NOC W51</th>
+              <th>Tumpuk &lt;1m</th>
+              <th>Arahan</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DAYS = ['SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
+const CYCLES = ['BI_WEEKLY_GANJIL', 'BI_WEEKLY_GENAP'];
+
+// Default kunci MH Fokus per SKH (berdasarkan data & histori wilayah Pansel)
+const DEFAULT_FOCUS_MAP = {
+  'SKH GOMBONG': 'SITI MURTOFINGAH',
+  'SKH KEBUMEN KOTA': 'ISNARNI',
+  'SKH PEJAGOAN': 'ANINDITA YULIA KRISTIANTI',
+  'SKH KUTOWINANGUN': 'UMI SANGADAH',
+  'SKH PREMBUN': 'MERY INDAH PERMATASARI',
+  'SKH PURWONEGORO': 'MUJIONO'
+};
+
+let lockedFocus = JSON.parse(localStorage.getItem('pansel_locked_focus') || 'null') || { ...DEFAULT_FOCUS_MAP };
+let rawRows = [];
+let mhMetrics = [];
+let skhList = [];
+let mapInstance = null;
+let mapMarkersLayer = null;
+
+// Haversine distance in meters
+function distMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+// Parse pipe-delimited or comma-delimited CSV safely
+function parseCSV(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+  if (!lines.length) return [];
+  const sep = lines[0].includes('|') ? '|' : ',';
+  const parseLine = (line) => {
+    const res = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { inQ = !inQ; }
+      else if (ch === sep && !inQ) { res.push(cur.trim()); cur = ''; }
+      else { cur += ch; }
+    }
+    res.push(cur.trim());
+    return res;
+  };
+  const headers = parseLine(lines[0]).map(h => h.replace(/^"|"$/g, '').trim());
+  const data = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = parseLine(lines[i]);
+    if (cols.length < 10) continue;
+    const obj = {};
+    for (let j = 0; j < headers.length; j++) {
+      obj[headers[j]] = (cols[j] || '').replace(/^"|"$/g, '').trim();
+    }
+    data.push(obj);
+  }
+  return data;
+}
+
+function processData(rows) {
+  rawRows = rows;
+  const byMh = {};
+  const skhSet = new Set();
+
+  rows.forEach((r, idx) => {
+    const skh = r['SKH NAME'] || 'UNKNOWN SKH';
+    const muhId = r['MUH ID'] || r['MUH NAME'] || 'UNKNOWN';
+    const muhName = (r['MUH NAME'] || 'UNKNOWN').trim();
+    const statusMuh = r['STATUS MUH'] || '-';
+    const custStatus = (r['CUSTOMER STATUS'] || '').toUpperCase();
+    const lat = parseFloat(r['LATITUDE']);
+    const lon = parseFloat(r['LONGITUDE']);
+    const hasCoord = !isNaN(lat) && !isNaN(lon) && Math.abs(lat) > 0.1;
+    const createdDate = r['CREATED DATE'] || '';
+    const createdWeek = String(r['CREATED WEEK'] || '').trim();
+    const createdPeriod = (r['CREATED PERIOD'] || '').toUpperCase();
+    const createdYear = String(r['CREATED DATE YEAR'] || '').trim();
+    const omzet = parseFloat(r['OMZET YTD']) || 0;
+    const fto = parseInt(r['FTO YTD']) || 0;
+    const cycle = (r['CYCLE'] || 'UNKNOWN_CYCLE').toUpperCase();
+    const visitDay = (r['VISIT DAY'] || '').toUpperCase();
+
+    skhSet.add(skh);
+    const key = `${skh}||${muhName}`;
+    if (!byMh[key]) {
+      byMh[key] = {
+        key, skh, muhId, muhName, statusMuh,
+        outlets: [],
+        active: [],
+        inactive: [],
+        nocW50: [],
+        nocW51: [],
+        nocDec: [],
+        nocDailyW51: {},
+        routeSlots: {}, // e.g. BI_WEEKLY_GANJIL_SENIN
+        otherCycleCount: 0,
+        omzetPosCount: 0,
+        stackedCount: 0,
+        nocStackedCount: 0
+      };
+      CYCLES.forEach(c => DAYS.forEach(d => { byMh[key].routeSlots[`${c}_${d}`] = 0; }));
+    }
+
+    const rec = {
+      idx,
+      code: r['OUTLET CODE'] || '',
+      name: r['OUTLET NAME'] || '',
+      status: custStatus,
+      createdDate,
+      createdWeek,
+      createdPeriod,
+      createdYear,
+      cycle,
+      visitDay,
+      village: r['URBANVILLAGE'] || '',
+      subdistrict: r['SUBDISTRICT'] || '',
+      gpsAddr: r['GPS ADDRESS'] || '',
+      lat: hasCoord ? lat : null,
+      lon: hasCoord ? lon : null,
+      omzet,
+      fto,
+      minDistToOther: Infinity,
+      isStacked1m: false,
+      isNocRecent: (createdYear === '2026' && (createdWeek === '50' || createdWeek === '51')),
+      isNocDec: (createdYear === '2026' && createdPeriod === 'DECEMBER')
+    };
+
+    const m = byMh[key];
+    m.outlets.push(rec);
+    if (custStatus === 'ACTIVE') {
+      m.active.push(rec);
+      if (omzet > 0) m.omzetPosCount++;
+      const slotKey = `${cycle}_${visitDay}`;
+      if (m.routeSlots.hasOwnProperty(slotKey)) {
+        m.routeSlots[slotKey]++;
+      } else {
+        m.otherCycleCount++;
+      }
+    } else {
+      m.inactive.push(rec);
+    }
+
+    if (createdYear === '2026' && createdWeek === '50') m.nocW50.push(rec);
+    if (createdYear === '2026' && createdWeek === '51') {
+      m.nocW51.push(rec);
+      if (createdDate) {
+        m.nocDailyW51[createdDate] = (m.nocDailyW51[createdDate] || 0) + 1;
+      }
+    }
+    if (rec.isNocDec) m.nocDec.push(rec);
+  });
+
+  // Compute Tikum (spatial clusters ~15m on active outlets) & <1m stacking per MH
+  mhMetrics = Object.values(byMh).map(m => {
+    const validAct = m.active.filter(o => o.lat !== null && o.lon !== null);
+    // Sort by lat for fast neighbor check
+    validAct.sort((a, b) => a.lat - b.lat);
+
+    for (let i = 0; i < validAct.length; i++) {
+      const a = validAct[i];
+      for (let j = i + 1; j < validAct.length; j++) {
+        const b = validAct[j];
+        if ((b.lat - a.lat) * 111000 > 5) break; // >5m lat diff
+        const d = distMeters(a.lat, a.lon, b.lat, b.lon);
+        if (d < a.minDistToOther) a.minDistToOther = d;
+        if (d < b.minDistToOther) b.minDistToOther = d;
+      }
+    }
+
+    validAct.forEach(o => {
+      if (o.minDistToOther < 1.0) {
+        o.isStacked1m = true;
+        m.stackedCount++;
+        if (o.isNocRecent || o.isNocDec) m.nocStackedCount++;
+      }
+    });
+
+    // Greedy clustering for Tikum (~18m radius)
+    const visited = new Array(validAct.length).fill(false);
+    let tikumClusters = 0;
+    for (let i = 0; i < validAct.length; i++) {
+      if (visited[i]) continue;
+      visited[i] = true;
+      tikumClusters++;
+      const a = validAct[i];
+      for (let j = i + 1; j < validAct.length; j++) {
+        if (visited[j]) continue;
+        const b = validAct[j];
+        if ((b.lat - a.lat) * 111000 > 20) break;
+        if (distMeters(a.lat, a.lon, b.lat, b.lon) <= 18) {
+          visited[j] = true;
+        }
+      }
+    }
+
+    // Count filled biweekly slots out of 12
+    const filledRoutes = Object.values(m.routeSlots).filter(v => v > 0).length;
+    const emptyRoutes = 12 - filledRoutes;
+
+    // Generate action guidance
+    const actions = [];
+    if (m.nocW50.length === 0 && m.nocW51.length === 0) {
+      actions.push('🚨 Belum pernah NOC W50-W51: Wajib buka outlet baru di rute kosong');
+    } else if (m.nocW51.length === 0) {
+      actions.push('⚠️ Mandek NOC di W51: Dorong tambah NOC harian');
+    }
+    if (m.nocStackedCount > 0) {
+      actions.push(`📍 ${m.nocStackedCount} NOC baru menumpuk <1m: Cek lapangan`);
+    }
+    if (tikumClusters < 48) {
+      actions.push(`🎯 Kejar +${48 - tikumClusters} tikum (baru ${tikumClusters}/48)`);
+    }
+    if (m.active.length < 720) {
+      actions.push(`📈 Kejar +${720 - m.active.length} CB ke Standpro 720`);
+    } else if (m.active.length > 760) {
+      actions.push(`🔍 CB >720 (${m.active.length}): Audit outlet fiktif/tumpuk`);
+    }
+    if (emptyRoutes > 0) {
+      actions.push(`🗓️ ${emptyRoutes} slot rute masih kosong`);
+    }
+
+    m.tikumCount = tikumClusters;
+    m.filledRoutes = filledRoutes;
+    m.emptyRoutes = emptyRoutes;
+    m.actions = actions;
+    return m;
+  });
+
+  skhList = Array.from(skhSet).sort();
+
+  // Ensure each SKH has a locked focus MH
+  skhList.forEach(skh => {
+    const candidates = mhMetrics.filter(m => m.skh === skh);
+    if (!lockedFocus[skh] || !candidates.some(c => c.muhName === lockedFocus[skh])) {
+      // Pick MH with highest recent NOC or closest to active routing
+      candidates.sort((a, b) => (b.nocW51.length + b.nocW50.length) - (a.nocW51.length + a.nocW50.length));
+      if (candidates[0]) lockedFocus[skh] = candidates[0].muhName;
+    }
+  });
+  localStorage.setItem('pansel_locked_focus', JSON.stringify(lockedFocus));
+
+  populateDropdowns();
+  renderAll();
+}
+
+function populateDropdowns() {
+  const fSkh = document.getElementById('filterSkh');
+  const curSkh = fSkh.value;
+  fSkh.innerHTML = `<option value="ALL">Semua SKH (${skhList.length} Area)</option>` +
+    skhList.map(s => `<option value="${s}">${s}</option>`).join('');
+  if (skhList.includes(curSkh)) fSkh.value = curSkh;
+
+  // Lock controls
+  const lockDiv = document.getElementById('lockControls');
+  lockDiv.innerHTML = skhList.map(skh => {
+    const mhs = mhMetrics.filter(m => m.skh === skh).sort((a, b) => a.muhName.localeCompare(b.muhName));
+    const opts = mhs.map(m => `<option value="${m.muhName}" ${lockedFocus[skh] === m.muhName ? 'selected' : ''}>${m.muhName} (${m.statusMuh} | Akt:${m.active.length})</option>`).join('');
+    return `
+      <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:7px 9px;">
+        <div style="font-size:10.5px; color:var(--accent); font-weight:700; margin-bottom:4px;">🔒 ${skh}</div>
+        <select class="lock-select" data-skh="${skh}" style="width:100%;">${opts}</select>
+      </div>
+    `;
+  }).join('');
+
+  document.querySelectorAll('.lock-select').forEach(sel => {
+    sel.addEventListener('change', (e) => {
+      lockedFocus[e.target.dataset.skh] = e.target.value;
+      localStorage.setItem('pansel_locked_focus', JSON.stringify(lockedFocus));
+      renderAll();
+    });
+  });
+
+  // Map MH selector
+  const mapSel = document.getElementById('mapMhSelect');
+  const prevMapVal = mapSel.value;
+  const sortedMhs = [...mhMetrics].sort((a, b) => {
+    const aF = lockedFocus[a.skh] === a.muhName ? 0 : 1;
+    const bF = lockedFocus[b.skh] === b.muhName ? 0 : 1;
+    if (aF !== bF) return aF - bF;
+    return a.skh.localeCompare(b.skh) || a.muhName.localeCompare(b.muhName);
+  });
+  mapSel.innerHTML = sortedMhs.map(m => {
+    const isF = lockedFocus[m.skh] === m.muhName;
+    return `<option value="${m.key}">${isF ? '🔒 ' : ''}${m.muhName} — ${m.skh} (Akt:${m.active.length} | NOC W51:${m.nocW51.length})</option>`;
+  }).join('');
+  if (prevMapVal && sortedMhs.some(m => m.key === prevMapVal)) mapSel.value = prevMapVal;
+}
+
+function getFilteredMhs(forceAll = false) {
+  const skh = document.getElementById('filterSkh').value;
+  const mode = document.getElementById('filterMh').value;
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+
+  return mhMetrics.filter(m => {
+    if (skh !== 'ALL' && m.skh !== skh) return false;
+    if (!forceAll && mode === 'FOCUS_ONLY' && lockedFocus[m.skh] !== m.muhName) return false;
+    if (q) {
+      const matchMh = m.muhName.toLowerCase().includes(q) || m.skh.toLowerCase().includes(q);
+      const matchOut = m.outlets.some(o => o.name.toLowerCase().includes(q) || o.village.toLowerCase().includes(q));
+      if (!matchMh && !matchOut) return false;
+    }
+    return true;
+  });
+}
+
+function renderAll() {
+  const list = getFilteredMhs(false);
+  const allList = getFilteredMhs(true);
+
+  // KPIs
+  const totAct = list.reduce((s, m) => s + m.active.length, 0);
+  const totInact = list.reduce((s, m) => s + m.inactive.length, 0);
+  const totTikum = list.reduce((s, m) => s + m.tikumCount, 0);
+  const totNoc50 = list.reduce((s, m) => s + m.nocW50.length, 0);
+  const totNoc51 = list.reduce((s, m) => s + m.nocW51.length, 0);
+  const totStack = list.reduce((s, m) => s + m.stackedCount, 0);
+  const zeroNocCount = list.filter(m => m.nocW50.length === 0 && m.nocW51.length === 0).length;
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">MH Terfilter</div>
+      <div class="kpi-val" style="color:var(--accent);">${list.length} <span style="font-size:12px;color:var(--muted);">/ ${allList.length} MH</span></div>
+      <div class="kpi-sub">${zeroNocCount} MH belum pernah NOC</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Outlet Aktif (CB)</div>
+      <div class="kpi-val" style="color:var(--green);">${totAct.toLocaleString('id-ID')}</div>
+      <div class="kpi-sub">Inactive: ${totInact.toLocaleString('id-ID')} outlet</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Tikum Aktif</div>
+      <div class="kpi-val">${totTikum.toLocaleString('id-ID')}</div>
+      <div class="kpi-sub">Target ideal: ${list.length * 48} (48/MH)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">NOC Baru (W50 → W51)</div>
+      <div class="kpi-val" style="color:var(--accent);">${totNoc50} → ${totNoc51}</div>
+      <div class="kpi-sub">${totNoc51 >= totNoc50 ? '📈 Naik +' + (totNoc51 - totNoc50) : '📉 Turun ' + (totNoc51 - totNoc50)} vs W50</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Titik Menumpuk (&lt;1m)</div>
+      <div class="kpi-val" style="color:${totStack > 0 ? 'var(--red)' : 'var(--green)'};">${totStack.toLocaleString('id-ID')}</div>
+      <div class="kpi-sub">Wajib cek validitas GPS</div>
+    </div>
+  `;
+
+  document.getElementById('cnt-fokus').textContent = list.length;
+  document.getElementById('cnt-noc').textContent = totNoc51;
+  document.getElementById('cnt-tikum').textContent = allList.filter(m => m.tikumCount < 48).length;
+  document.getElementById('cnt-cb').textContent = allList.filter(m => m.active.length !== 720).length;
+
+  renderFocusCards(list);
+  renderNocTab();
+  renderTikumTab();
+  renderCbTab();
+  renderSummaryTab();
+  renderMap();
+}
+
+function renderFocusCards(list) {
+  const grid = document.getElementById('focusCardsGrid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="card">Tidak ada data MH yang sesuai filter.</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(m => {
+    const isLocked = lockedFocus[m.skh] === m.muhName;
+    const cbDiff = m.active.length - 720;
+    const cbBadge = m.active.length < 720
+      ? `<span class="pill pill-amber">Kurang ${720 - m.active.length} ke 720</span>`
+      : (m.active.length > 760
+        ? `<span class="pill pill-red">Over +${cbDiff} (Cek Valid!)</span>`
+        : `<span class="pill pill-green">Ideal Standpro</span>`);
+
+    const tikumBadge = m.tikumCount < 48
+      ? `<span class="pill pill-amber">${m.tikumCount}/48 Tikum</span>`
+      : `<span class="pill pill-green">${m.tikumCount}/48 Tikum</span>`;
+
+    // Build 12-route matrix (Ganjil/Genap x Senin..Sabtu)
+    const matrixRows = CYCLES.map(cyc => {
+      const label = cyc === 'BI_WEEKLY_GANJIL' ? 'Ganjil' : 'Genap';
+      const cells = DAYS.map(d => {
+        const cnt = m.routeSlots[`${cyc}_${d}`] || 0;
+        const cls = cnt === 0 ? 'cell-empty' : (cnt < 45 ? 'cell-low' : 'cell-ok');
+        return `<td class="${cls}" title="${label} ${d}: ${cnt} outlet aktif">${cnt}</td>`;
+      }).join('');
+      return `<tr><th>${label}</th>${cells}</tr>`;
+    }).join('');
+
+    const emptyNotice = m.active.length < 720
+      ? (m.emptyRoutes > 0
+        ? `<span style="color:var(--amber);">✓ Bagus: CB &lt;720 terkonsentrasi, ada <b>${m.emptyRoutes} rute kosong</b> siap diisi bertahap.</span>`
+        : `<span style="color:var(--red);">⚠️ Perhatian: CB &lt;720 (${m.active.length}) tapi tersebar di semua 12 rute (rata2 ${Math.round(m.active.length/12)}/rute), rapatkan ke rute tertentu!</span>`)
+      : `<span>Distribusi 12 rute aktif (${m.filledRoutes}/12 terisi).</span>`;
+
+    return `
+      <div class="focus-card ${isLocked ? 'locked' : ''}">
+        <div class="focus-top">
+          <div>
+            <div class="skh-name">${m.skh} ${isLocked ? '• 🔒 MH FOKUS' : ''}</div>
+            <div class="mh-title">${m.muhName} <span style="font-size:11px;font-weight:500;color:var(--muted);">(${m.statusMuh})</span></div>
+          </div>
+          <button class="btn btn-sm" onclick="openMapForMh('${m.key}')">🗺️ Peta</button>
+        </div>
+
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px;">
+          ${cbBadge}
+          ${tikumBadge}
+          <span class="pill ${m.filledRoutes === 12 ? 'pill-green' : 'pill-blue'}">${m.filledRoutes}/12 Rute</span>
+          ${m.stackedCount > 0 ? `<span class="pill pill-red">⚠️ ${m.stackedCount} Tumpuk &lt;1m</span>` : ''}
+        </div>
+
+        <div class="stat-row">
+          <div class="mini-stat"><div class="v" style="color:var(--green);">${m.active.length}</div><div class="l">Aktif</div></div>
+          <div class="mini-stat"><div class="v" style="color:var(--muted);">${m.inactive.length}</div><div class="l">Inactive</div></div>
+          <div class="mini-stat"><div class="v">${m.tikumCount}</div><div class="l">Tikum</div></div>
+          <div class="mini-stat"><div class="v" style="color:var(--accent);">${m.nocW50.length}→${m.nocW51.length}</div><div class="l">NOC W50→51</div></div>
+        </div>
+
+        <div style="font-size:11px; margin-bottom:4px;">${emptyNotice}</div>
+        <table class="route-matrix">
+          <thead>
+            <tr><th>Siklus</th><th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th></tr>
+          </thead>
+          <tbody>${matrixRows}</tbody>
+        </table>
+        ${m.otherCycleCount > 0 ? `<div style="font-size:10.5px; color:var(--amber); margin-top:4px;">*Ada ${m.otherCycleCount} outlet aktif di luar jadwal Bi-Weekly (Monthly/Unknown Cycle).</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderNocTab() {
+  const scope = document.getElementById('nocScopeFilter').value;
+  const wkFilter = document.getElementById('nocWeekFilter').value;
+  const skhFilter = document.getElementById('filterSkh').value;
+
+  let mhs = mhMetrics.filter(m => {
+    if (skhFilter !== 'ALL' && m.skh !== skhFilter) return false;
+    if (scope === 'FOCUS' && lockedFocus[m.skh] !== m.muhName) return false;
+    return true;
+  });
+
+  // Sort: active NOC W51 desc, then W50 desc
+  mhs.sort((a, b) => (b.nocW51.length - a.nocW51.length) || (b.nocW50.length - a.nocW50.length));
+
+  const zeroMhs = mhs.filter(m => m.nocW50.length === 0 && m.nocW51.length === 0);
+  const alertBox = document.getElementById('noNocAlert');
+  if (zeroMhs.length > 0) {
+    alertBox.style.display = 'block';
+    alertBox.innerHTML = `<b>🚨 Arahan Khusus (${zeroMhs.length} MH Belum Pernah NOC W50–W51):</b> ${zeroMhs.map(m => `${m.muhName} (${m.skh.replace('SKH ','')})`).join(', ')}. <i>Arahkan wajib buka minimal 5–10 NOC/hari di rute yang masih kosong/kurang tikum.</i>`;
+  } else {
+    alertBox.style.display = 'none';
+  }
+
+  const tbody = document.querySelector('#nocMhTable tbody');
+  tbody.innerHTML = mhs.map(m => {
+    const isF = lockedFocus[m.skh] === m.muhName;
+    const dailyEntries = Object.entries(m.nocDailyW51).sort((a, b) => a[0].localeCompare(b[0]));
+    const dailyStr = dailyEntries.length
+      ? dailyEntries.map(([dt, c]) => `<span class="pill pill-blue" style="margin:1px;">${dt.slice(5)}: <b>${c}</b></span>`).join(' ')
+      : '<span style="color:var(--muted);font-size:11px;">0 NOC di W51</span>';
+
+    let guide = '';
+    if (m.nocW50.length === 0 && m.nocW51.length === 0) {
+      guide = `<span class="pill pill-red">Tidak Bergerak (0 NOC)</span><div style="font-size:11px;color:var(--muted);margin-top:2px;">Wajib arahkan buka tikum baru di desa kosong</div>`;
+    } else if (m.nocStackedCount > 0) {
+      guide = `<span class="pill pill-amber">⚠️ ${m.nocStackedCount} NOC Tumpuk &lt;1m</span><div style="font-size:11px;color:var(--muted);margin-top:2px;">Cek peta: titik berhimpit, pastikan outlet riil</div>`;
+    } else if (m.nocW51.length > 0) {
+      guide = `<span class="pill pill-green">✅ Aktif Menyebar</span><div style="font-size:11px;color:var(--muted);margin-top:2px;">Pertahankan & kunci ke jadwal 12 rute</div>`;
+    } else {
+      guide = `<span class="pill pill-amber">Berhenti di W51</span><div style="font-size:11px;color:var(--muted);margin-top:2px;">W50 ada ${m.nocW50.length}, dorong lanjut W52</div>`;
+    }
+
+    return `
+      <tr>
+        <td><b>${m.skh.replace('SKH ','')}</b></td>
+        <td><b>${m.muhName}</b><br><span style="font-size:11px;color:var(--muted);">${m.statusMuh} • Aktif: ${m.active.length}</span></td>
+        <td>${isF ? '<span class="pill pill-blue">🔒 Fokus</span>' : '<span style="color:var(--muted);font-size:11px;">Reguler</span>'}</td>
+        <td><b>${m.nocW50.length}</b></td>
+        <td><b style="color:var(--accent);font-size:14px;">${m.nocW51.length}</b></td>
+        <td>${dailyStr}</td>
+        <td>${m.nocStackedCount > 0 ? `<span class="pill pill-red">${m.nocStackedCount} titik</span>` : '<span style="color:var(--green);">0</span>'}</td>
+        <td>${guide}</td>
+        <td><button class="btn btn-sm" onclick="openMapForMh('${m.key}', 'NOC_ONLY')">🗺️ Cek NOC</button></td>
+      </tr>
+    `;
+  }).join('');
+
+  // Detail rows
+  let detailOutlets = [];
+  mhs.forEach(m => {
+    m.outlets.forEach(o => {
+      if (wkFilter === 'W51' && o.createdWeek !== '51') return;
+      if (wkFilter === 'W50' && o.createdWeek !== '50') return;
+      if (wkFilter === 'RECENT2' && !(o.createdWeek === '50' || o.createdWeek === '51')) return;
+      if (wkFilter === 'ALL_DEC' && !o.isNocDec) return;
+      detailOutlets.push({ m, o });
+    });
+  });
+
+  detailOutlets.sort((a, b) => (b.o.createdDate.localeCompare(a.o.createdDate)) || (a.o.isStacked1m ? -1 : 1));
+  const detailBody = document.querySelector('#nocDetailTable tbody');
+  detailBody.innerHTML = detailOutlets.slice(0, 150).map(({ m, o }) => {
+    const distInfo = o.lat === null
+      ? '<span class="pill pill-red">Tanpa Koordinat</span>'
+      : (o.isStacked1m
+        ? `<span class="pill pill-red">⚠️ Tumpuk (${o.minDistToOther.toFixed(2)} m)</span>`
+        : `<span class="pill pill-green">✓ Menyebar (${o.minDistToOther === Infinity ? '>500' : Math.round(o.minDistToOther)} m)</span>`);
+    return `
+      <tr>
+        <td>${o.createdDate}</td>
+        <td>W${o.createdWeek}</td>
+        <td><b>${m.muhName}</b><br><span style="font-size:10.5px;color:var(--muted);">${m.skh.replace('SKH ','')}</span></td>
+        <td><b>${o.name}</b><br><span style="font-size:10.5px;color:var(--muted);">${o.code}</span></td>
+        <td>${o.village}<br><span style="font-size:10.5px;color:var(--muted);">${o.subdistrict}</span></td>
+        <td><span style="font-size:11px;">${o.cycle.replace('BI_WEEKLY_','BW ')} • ${o.visitDay}</span></td>
+        <td>${distInfo}</td>
+        <td>${o.lat ? `<a class="btn btn-sm" href="https://www.google.com/maps?q=${o.lat},${o.lon}" target="_blank">GMap</a>` : '-'}</td>
+      </tr>
+    `;
+  }).join('') || `<tr><td colspan="8" style="text-align:center;color:var(--muted);">Tidak ada data NOC pada filter ini.</td></tr>`;
+}
+
+function renderTikumTab() {
+  const f = document.getElementById('tikumFilter').value;
+  const skhFilter = document.getElementById('filterSkh').value;
+  let mhs = mhMetrics.filter(m => {
+    if (skhFilter !== 'ALL' && m.skh !== skhFilter) return false;
+    if (f === 'BELUM48' && m.tikumCount >= 48) return false;
+    return true;
+  });
+
+  // Prioritize locked focus first, then ascending tikum
+  mhs.sort((a, b) => {
+    const aF = lockedFocus[a.skh] === a.muhName ? 0 : 1;
+    const bF = lockedFocus[b.skh] === b.muhName ? 0 : 1;
+    if (aF !== bF) return aF - bF;
+    return a.tikumCount - b.tikumCount;
+  });
+
+  const tbody = document.querySelector('#tikumTable tbody');
+  tbody.innerHTML = mhs.map(m => {
+    const isF = lockedFocus[m.skh] === m.muhName;
+    const kurang = Math.max(0, 48 - m.tikumCount);
+    const avgCb = m.tikumCount > 0 ? (m.active.length / m.tikumCount).toFixed(1) : '0';
+    const pct = Math.min(100, Math.round((m.tikumCount / 48) * 100));
+    const barColor = m.tikumCount >= 48 ? 'var(--green)' : (m.tikumCount >= 30 ? 'var(--amber)' : 'var(--red)');
+
+    return `
+      <tr>
+        <td><b>${m.skh.replace('SKH ','')}</b></td>
+        <td><b>${m.muhName}</b> ${isF ? '<span class="pill pill-blue">🔒 Fokus</span>' : ''}</td>
+        <td>${m.statusMuh}</td>
+        <td>${m.active.length}</td>
+        <td>
+          <b>${m.tikumCount}</b> / 48
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${barColor};"></div></div>
+        </td>
+        <td>${kurang > 0 ? `<span class="pill pill-red">-${kurang} tikum</span>` : '<span class="pill pill-green">Tercapai</span>'}</td>
+        <td>${avgCb} CB/tikum</td>
+        <td>${m.filledRoutes}/12</td>
+        <td style="font-size:11px;">${kurang > 0 ? `Tambah ${Math.ceil(kurang / Math.max(1, m.emptyRoutes || 4))} tikum di rute kosong/kurang` : 'Jaga kerapatan 15 CB/tikum'}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderCbTab() {
+  const f = document.getElementById('cbFilter').value;
+  const skhFilter = document.getElementById('filterSkh').value;
+  let mhs = mhMetrics.filter(m => {
+    if (skhFilter !== 'ALL' && m.skh !== skhFilter) return false;
+    if (f === 'UNDER' && m.active.length >= 720) return false;
+    if (f === 'OVER' && m.active.length <= 720) return false;
+    if (f === 'IDEAL' && (m.active.length < 680 || m.active.length > 760)) return false;
+    return true;
+  });
+
+  mhs.sort((a, b) => {
+    const aF = lockedFocus[a.skh] === a.muhName ? 0 : 1;
+    const bF = lockedFocus[b.skh] === b.muhName ? 0 : 1;
+    if (aF !== bF) return aF - bF;
+    return b.active.length - a.active.length;
+  });
+
+  const tbody = document.querySelector('#cbTable tbody');
+  tbody.innerHTML = mhs.map(m => {
+    const isF = lockedFocus[m.skh] === m.muhName;
+    const diff = m.active.length - 720;
+    let statusBadge = '';
+    if (m.active.length < 720) {
+      statusBadge = `<span class="pill pill-amber">Kejar +${720 - m.active.length} CB</span>`;
+    } else if (m.active.length > 760) {
+      statusBadge = `<span class="pill pill-red">⚠️ Over Standpro: Cek Validitas!</span>`;
+    } else {
+      statusBadge = `<span class="pill pill-green">✓ Sesuai Standpro</span>`;
+    }
+
+    return `
+      <tr>
+        <td><b>${m.skh.replace('SKH ','')}</b></td>
+        <td><b>${m.muhName}</b> ${isF ? '<span class="pill pill-blue">🔒 Fokus</span>' : ''}</td>
+        <td>${m.statusMuh}</td>
+        <td><b style="font-size:13.5px;">${m.active.length}</b></td>
+        <td style="color:${diff < 0 ? 'var(--amber)' : (diff > 40 ? 'var(--red)' : 'var(--green)')}; font-weight:700;">${diff >= 0 ? '+' + diff : diff}</td>
+        <td>${m.inactive.length}</td>
+        <td>${m.omzetPosCount} <span style="font-size:10.5px;color:var(--muted);">(${m.active.length ? Math.round(m.omzetPosCount/m.active.length*100) : 0}%)</span></td>
+        <td>${m.stackedCount > 0 ? `<span class="pill pill-red">${m.stackedCount}</span>` : '0'}</td>
+        <td>${statusBadge}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderSummaryTab() {
+  // Per SKH
+  const skhBody = document.querySelector('#skhSummaryTable tbody');
+  skhBody.innerHTML = skhList.map(skh => {
+    const list = mhMetrics.filter(m => m.skh === skh);
+    const act = list.reduce((s, m) => s + m.active.length, 0);
+    const inact = list.reduce((s, m) => s + m.inactive.length, 0);
+    const tikum = list.reduce((s, m) => s + m.tikumCount, 0);
+    const n50 = list.reduce((s, m) => s + m.nocW50.length, 0);
+    const n51 = list.reduce((s, m) => s + m.nocW51.length, 0);
+    const stk = list.reduce((s, m) => s + m.stackedCount, 0);
+    return `
+      <tr>
+        <td><b>${skh}</b></td>
+        <td>${list.length} MH</td>
+        <td><span class="pill pill-blue">🔒 ${lockedFocus[skh] || '-'}</span></td>
+        <td><b>${act.toLocaleString('id-ID')}</b></td>
+        <td>${inact.toLocaleString('id-ID')}</td>
+        <td>${tikum}</td>
+        <td>${n50}</td>
+        <td><b style="color:var(--accent);">${n51}</b></td>
+        <td>${stk > 0 ? `<span class="pill pill-red">${stk}</span>` : '0'}</td>
+      </tr>
+    `;
+  }).join('');
+
+  // All MH
+  const allBody = document.querySelector('#allMhSummaryTable tbody');
+  const sorted = [...mhMetrics].sort((a, b) => a.skh.localeCompare(b.skh) || b.active.length - a.active.length);
+  allBody.innerHTML = sorted.map(m => {
+    const isF = lockedFocus[m.skh] === m.muhName;
+    const topAction = m.actions[0] || '✅ On track';
+    return `
+      <tr>
+        <td>${m.skh.replace('SKH ','')}</td>
+        <td><b>${m.muhName}</b> ${isF ? '<span class="pill pill-blue">🔒 Fokus</span>' : ''}</td>
+        <td>${m.statusMuh}</td>
+        <td><b>${m.active.length}</b></td>
+        <td>${m.inactive.length}</td>
+        <td>${m.tikumCount}/48</td>
+        <td>${m.filledRoutes}/12</td>
+        <td>${m.nocW50.length}</td>
+        <td><b>${m.nocW51.length}</b></td>
+        <td>${m.stackedCount}</td>
+        <td style="font-size:11px;">${topAction}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function initMap() {
+  if (mapInstance) return;
+  mapInstance = L.map('mapContainer').setView([-7.668, 109.655], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(mapInstance);
+  mapMarkersLayer = L.layerGroup().addTo(mapInstance);
+}
+
+function renderMap() {
+  const mhKey = document.getElementById('mapMhSelect').value;
+  const layerMode = document.getElementById('mapLayerSelect').value;
+  const m = mhMetrics.find(x => x.key === mhKey);
+  if (!m) return;
+
+  initMap();
+  mapMarkersLayer.clearLayers();
+
+  let pool = [];
+  if (layerMode === 'ALL_ACTIVE') pool = m.active;
+  else if (layerMode === 'NOC_ONLY') pool = m.outlets.filter(o => o.isNocDec || o.isNocRecent);
+  else if (layerMode === 'STACKED_ONLY') pool = m.active.filter(o => o.isStacked1m);
+  else pool = m.outlets;
+
+  const valid = pool.filter(o => o.lat !== null && o.lon !== null);
+  const bounds = [];
+
+  valid.forEach(o => {
+    let color = '#22c55e';
+    let radius = 5;
+    if (o.status !== 'ACTIVE') {
+      color = '#94a3b8';
+      radius = 4;
+    } else if (o.isStacked1m) {
+      color = '#ef4444';
+      radius = 7;
+    } else if (o.isNocDec || o.isNocRecent) {
+      color = '#38bdf8';
+      radius = 7;
+    }
+
+    const marker = L.circleMarker([o.lat, o.lon], {
+      radius,
+      fillColor: color,
+      color: '#0f172a',
+      weight: 1,
+      opacity: 1,
+      fillOpacity: 0.88
+    });
+
+    marker.bindPopup(`
+      <div style="font-size:12px; color:#0f172a; min-width:190px;">
+        <b>${o.name}</b> (${o.code})<br/>
+        Status: <b>${o.status}</b> | Create: <b>${o.createdDate}</b> (W${o.createdWeek})<br/>
+        Desa: ${o.village}, ${o.subdistrict}<br/>
+        Rute: ${o.cycle} - ${o.visitDay}<br/>
+        Jarak Terdekat: <b>${o.minDistToOther === Infinity ? '>500 m' : o.minDistToOther.toFixed(2) + ' m'}</b>
+        ${o.isStacked1m ? '<br/><span style="color:#dc2626;font-weight:700;">⚠️ MENUMPUK &lt;1 METER!</span>' : ''}
+      </div>
+    `);
+    marker.addTo(mapMarkersLayer);
+    bounds.push([o.lat, o.lon]);
+  });
+
+  document.getElementById('mapSummaryBar').innerHTML =
+    `Menampilkan <b>${valid.length}</b> titik koordinat untuk <b>${m.muhName}</b> (${m.skh}) — NOC W51: <b>${m.nocW51.length}</b> | Tumpuk &lt;1m: <b>${m.stackedCount}</b>`;
+
+  if (bounds.length > 0) {
+    mapInstance.fitBounds(bounds, { padding: [25, 25], maxZoom: 16 });
+  }
+}
+
+window.openMapForMh = function(mhKey, mode = 'ALL_ACTIVE') {
+  document.getElementById('mapMhSelect').value = mhKey;
+  document.getElementById('mapLayerSelect').value = mode;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelector('[data-tab="tab-maps"]').classList.add('active');
+  document.getElementById('tab-maps').classList.add('active');
+  setTimeout(() => {
+    initMap();
+    mapInstance.invalidateSize();
+    renderMap();
+  }, 120);
+};
+
+// Tab navigation
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'tab-maps') {
+      setTimeout(() => {
+        initMap();
+        mapInstance.invalidateSize();
+        renderMap();
+      }, 120);
+    }
+  });
+});
+
+// Filters
+['filterSkh', 'filterMh', 'searchInput'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderAll);
+});
+['nocWeekFilter', 'nocScopeFilter'].forEach(id => {
+  document.getElementById(id).addEventListener('change', renderNocTab);
+});
+document.getElementById('tikumFilter').addEventListener('change', renderTikumTab);
+document.getElementById('cbFilter').addEventListener('change', renderCbTab);
+['mapMhSelect', 'mapLayerSelect'].forEach(id => {
+  document.getElementById(id).addEventListener('change', renderMap);
+});
+
+document.getElementById('btnResetLock').addEventListener('click', () => {
+  lockedFocus = { ...DEFAULT_FOCUS_MAP };
+  localStorage.setItem('pansel_locked_focus', JSON.stringify(lockedFocus));
+  populateDropdowns();
+  renderAll();
+});
+
+// Offline CSV Upload
+document.getElementById('csvFileInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const parsed = parseCSV(ev.target.result);
+    if (parsed.length > 0) {
+      document.getElementById('dataStatusBadge').textContent = `Offline: ${file.name} (${parsed.length.toLocaleString('id-ID')} baris)`;
+      processData(parsed);
+    } else {
+      alert('Format CSV tidak terbaca. Pastikan file export EDI dipisahkan tanda | atau koma.');
+    }
+  };
+  reader.readAsText(file);
+});
+
+// Export Rekap CSV
+document.getElementById('btnExportCsv').addEventListener('click', () => {
+  const header = ['SKH', 'MH_NAME', 'STATUS_MUH', 'FOKUS_TERKUNCI', 'OUTLET_AKTIF', 'OUTLET_INACTIVE', 'TIKUM', 'RUTE_TERISI_12', 'NOC_W50', 'NOC_W51', 'TUMPUK_1M', 'ARAHAN'];
+  const lines = [header.join(',')];
+  mhMetrics.forEach(m => {
+    const isF = lockedFocus[m.skh] === m.muhName ? 'YA' : 'TIDAK';
+    lines.push([
+      `"${m.skh}"`, `"${m.muhName}"`, `"${m.statusMuh}"`, isF,
+      m.active.length, m.inactive.length, m.tikumCount, m.filledRoutes,
+      m.nocW50.length, m.nocW51.length, m.stackedCount,
+      `"${(m.actions[0] || 'On track').replace(/"/g, '')}"`
+    ].join(','));
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `rekap-monitoring-rute-pansel-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+});
+
+// Auto-load ./data-edi.csv from same GitHub folder
+async function loadFromGithubFolder() {
+  const badge = document.getElementById('dataStatusBadge');
+  badge.textContent = 'Memuat data-edi.csv...';
+  try {
+    const res = await fetch('./data-edi.csv?t=' + Date.now());
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const txt = await res.text();
+    const parsed = parseCSV(txt);
+    if (!parsed.length) throw new Error('CSV kosong');
+    badge.textContent = `GitHub CSV (${parsed.length.toLocaleString('id-ID')} outlet)`;
+    processData(parsed);
+  } catch (err) {
+    badge.textContent = 'Mode Offline — Upload CSV';
+    document.getElementById('focusCardsGrid').innerHTML = `
+      <div class="card">
+        <div class="card-title">📂 Data CSV Belum Terhubung Otomatis</div>
+        <div class="card-sub" style="margin-top:6px;">
+          Jika dibuka langsung dari penyimpanan HP (<code>file://</code>), klik tombol <b>"📂 Upload CSV Offline"</b> di kanan atas untuk memilih file EDI CSV Anda.<br/>
+          Jika ditaruh di 1 folder GitHub Pages bersama file <code>data-edi.csv</code>, data akan termuat otomatis.
+        </div>
+      </div>
+    `;
+  }
+}
+
+document.getElementById('btnReloadGithub').addEventListener('click', loadFromGithubFolder);
+loadFromGithubFolder();
+</script>
+</body>
+</html>
