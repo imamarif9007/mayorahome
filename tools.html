@@ -163,6 +163,7 @@
     .icon-emerald { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); }
     .icon-rose { background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.35); }
     .icon-amber { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .icon-purple { background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.35); }
 
     .tool-info {
       flex: 1;
@@ -195,6 +196,7 @@
     .tag-admin { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
     .tag-audit { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
     .tag-live { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .tag-rute { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
 
     .tool-desc {
       font-size: 12px;
@@ -220,7 +222,7 @@
   <div class="wrap">
     <div class="top-bar">
       <a href="index.html" class="back-btn">← Beranda</a>
-      <span class="status-chip">● 4 Tools Aktif</span>
+      <span class="status-chip">● 6 Tools Aktif</span>
     </div>
 
     <div class="profile-head">
@@ -233,12 +235,36 @@
       type="text"
       id="toolSearch"
       class="search-box"
-      placeholder="Cari tools (contoh: Monitoring, TTD, Radar, GPS, Barcode)..."
+      placeholder="Cari tools (contoh: Rute, Karhutla, Inactive, Monitoring, TTD, GPS)..."
       oninput="filterTools()"
     />
 
     <div class="section-label">Lapangan & Validasi Outlet</div>
     <div class="tool-list" id="toolList">
+      <a href="/rute" class="tool-card" data-keywords="rute fokus 12 rute wilayah skh mh kebumen banjarnegara pansel">
+        <div class="tool-icon icon-purple">🧭</div>
+        <div class="tool-info">
+          <div class="tool-title-row">
+            <span class="tool-title">Rute Fokus</span>
+            <span class="pill-tag tag-rute">Rute</span>
+          </div>
+          <div class="tool-desc">Pemetaan rute fokus SKH & MH wilayah Pansel untuk kontrol kunjungan harian.</div>
+        </div>
+        <div class="arrow">›</div>
+      </a>
+
+      <a href="/rute/inactive" class="tool-card" data-keywords="inactive karhutla outlet menumpuk yto 0 msa import field radius">
+        <div class="tool-icon icon-rose">🔥</div>
+        <div class="tool-info">
+          <div class="tool-title-row">
+            <span class="tool-title">Inactive Karhutla</span>
+            <span class="pill-tag tag-audit">Audit EDI</span>
+          </div>
+          <div class="tool-desc">Filter outlet menumpuk (&lt;1m), radius Karhutla, cek YTO 0 &gt;2 bln, & export Excel Import Field.</div>
+        </div>
+        <div class="arrow">›</div>
+      </a>
+
       <a href="tools/cek-outlet-radar.html" class="tool-card" data-keywords="cek outlet barcode radar 16 digit qr peta radius">
         <div class="tool-icon icon-emerald">🗺️</div>
         <div class="tool-info">
