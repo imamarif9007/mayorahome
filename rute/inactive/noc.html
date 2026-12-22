@@ -20,7 +20,7 @@
   .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   h1 { font-size: 15px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .badge { font-size: 10.5px; padding: 2px 8px; border-radius: 999px; background: var(--green-bg); color: var(--green); border: 1px solid rgba(34,197,94,0.35); font-weight: 700; }
-  .btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 6px 10px; font-size: 12px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
+  .btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
   .btn:hover { border-color: var(--accent); }
   .btn-primary { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
   .btn-apply { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #60a5fa; color: #fff; padding: 7px 14px; font-size: 12.5px; }
@@ -39,10 +39,8 @@
   .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
   .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 9px; }
   .field-label { font-size: 10.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-bottom: 12px; }
-  .alert-box { background: var(--red-bg); border: 1px solid rgba(239,68,68,0.45); border-radius: 9px; padding: 10px 12px; font-size: 12px; color: #fecaca; }
-  .warn-box { background: var(--amber-bg); border: 1px solid rgba(245,158,11,0.45); border-radius: 9px; padding: 10px 12px; font-size: 12px; color: #fde68a; }
-  .table-wrap { overflow-x: auto; max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .alert-box { background: var(--red-bg); border: 1px solid rgba(239,68,68,0.45); border-radius: 9px; padding: 10px 12px; font-size: 12px; color: #fecaca; margin-bottom: 12px; }
+  .table-wrap { overflow-x: auto; max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
   table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
   table.data-table th, table.data-table td { border-bottom: 1px solid var(--border); padding: 7px 7px; text-align: left; vertical-align: middle; }
   table.data-table th { background: var(--bg); color: var(--muted); font-size: 11px; position: sticky; top: 0; z-index: 2; }
@@ -54,7 +52,7 @@
   #nocMap { height: 350px; width: 100%; border-radius: 9px; border: 1px solid var(--border); z-index: 1; }
   .map-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--muted); margin-top: 8px; }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
-  textarea.wa-box { width: 100%; min-height: 170px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+  textarea.wa-box { width: 100%; min-height: 160px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
   .toast { position: fixed; bottom: 16px; right: 16px; background: #15803d; color: #fff; padding: 9px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; display: none; z-index: 9999; }
   footer.app-footer { text-align: center; padding: 16px 12px 6px; font-size: 11.5px; color: var(--muted); }
   .watermark-tag { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.28); color: var(--accent); font-weight: 700; }
@@ -80,8 +78,8 @@
   <div class="grid-kpi">
     <div class="kpi"><div class="kpi-label">Total Outlet (Filter)</div><div class="kpi-val" style="color:var(--accent);" id="kpiTotalNoc">0</div><div class="kpi-sub" id="kpiNocSub">Status ACTIVE</div></div>
     <div class="kpi"><div class="kpi-label">NOC Numpuk (3 Wk Terakhir)</div><div class="kpi-val" style="color:var(--red);" id="kpiStackedNoc">0</div><div class="kpi-sub" id="kpiStackedSub">Window 3 minggu</div></div>
-    <div class="kpi"><div class="kpi-label">MH Sudah NOC (Week Terakhir)</div><div class="kpi-val" style="color:var(--green);" id="kpiMhDone">0</div><div class="kpi-sub" id="kpiMhTotal">dari 0 MH</div></div>
-    <div class="kpi"><div class="kpi-label">Belum Tambah CB (Week Terakhir)</div><div class="kpi-val" style="color:var(--amber);" id="kpiMhPending">0</div><div class="kpi-sub" id="kpiLatestWeekLabel">Week -</div></div>
+    <div class="kpi"><div class="kpi-label" id="kpiDoneLabel">NOC WEEK - (Sudah)</div><div class="kpi-val" style="color:var(--green);" id="kpiMhDone">0</div><div class="kpi-sub" id="kpiMhTotal">dari 0 MH</div></div>
+    <div class="kpi"><div class="kpi-label" id="kpiPendingLabel">NOC WEEK - (Belum)</div><div class="kpi-val" style="color:var(--amber);" id="kpiMhPending">0</div><div class="kpi-sub" id="kpiLatestWeekLabel">Week ini belum ada NOC</div></div>
   </div>
 
   <div class="card">
@@ -115,15 +113,32 @@
     </div>
   </div>
 
-  <div class="two-col">
-    <div class="alert-box">
-      <div style="font-weight:800; margin-bottom:5px;">🚨 Peringatan NOC Numpuk (3 Minggu Kebelakang)</div>
-      <div id="alertStackedList" style="max-height:135px; overflow-y:auto;">Belum ada data NOC numpuk.</div>
-      <div style="font-size:11px; color:#fca5a5; margin-top:6px;" id="legacyStackedNote"></div>
+  <div class="alert-box">
+    <div style="font-weight:800; margin-bottom:4px;">🚨 Peringatan NOC Numpuk (3 Minggu Kebelakang)</div>
+    <div id="alertStackedList" style="max-height:110px; overflow-y:auto;">Belum ada data NOC numpuk.</div>
+    <div style="font-size:11px; color:#fca5a5; margin-top:5px;" id="legacyStackedNote"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title" id="pendingTableTitle">Rekap MH Belum Ada NOC di Week Terakhir</div>
+        <div class="card-sub">StandPro CB: <b>720</b> — di bawah 720 cek gap &amp; potensi tambah CB, di atas 720 cek validasi outlet.</div>
+      </div>
+      <div class="card-sub" id="pendingTableCount">0 MH</div>
     </div>
-    <div class="warn-box">
-      <div style="font-weight:800; margin-bottom:5px;">⏳ Belum Tambah Customer Base (Week Terakhir)</div>
-      <div id="alertPendingList" style="max-height:135px; overflow-y:auto;">Belum ada data MH.</div>
+    <div class="table-wrap" style="max-height:230px;">
+      <table class="data-table" id="pendingMhTable">
+        <thead>
+          <tr>
+            <th>MH / SKH</th>
+            <th>CB Active</th>
+            <th>Gap StandPro (720)</th>
+            <th>Catatan</th>
+          </tr>
+        </thead>
+        <tbody><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:14px;">Belum ada data EDI.</td></tr></tbody>
+      </table>
     </div>
   </div>
 
@@ -167,7 +182,7 @@
     <div class="card-header">
       <div>
         <div class="card-title">📤 Format Lempar ke WA (Ringkas)</div>
-        <div class="card-sub">Ringkasan alert numpuk 3 minggu, daftar belum tambah CB, dan arahan standar CB 720.</div>
+        <div class="card-sub">Ringkasan NOC week terakhir, alert numpuk 3 minggu, dan arahan StandPro 720.</div>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" class="btn btn-sm" id="btnCopyWa">📋 Copy Teks WA</button>
@@ -219,10 +234,8 @@ function initMap() {
   if (mapInst) return;
   mapInst = L.map('nocMap').setView([-7.668, 109.655], 11);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(mapInst);
-  mapInst.createPane('activePane');
-  mapInst.getPane('activePane').style.zIndex = 420;
-  mapInst.createPane('inactivePane');
-  mapInst.getPane('inactivePane').style.zIndex = 460;
+  mapInst.createPane('activePane'); mapInst.getPane('activePane').style.zIndex = 420;
+  mapInst.createPane('inactivePane'); mapInst.getPane('inactivePane').style.zIndex = 460;
   activeLayer = L.layerGroup().addTo(mapInst);
   inactiveLayer = L.layerGroup().addTo(mapInst);
 }
@@ -256,8 +269,7 @@ function loadRows(rows, label) {
       clusterSize1m: 1
     };
   });
-  latestPeriod = { year: maxY, week: maxW, idx: maxIdx, label: maxW ? `${maxY}-W${maxW}` : '-' };
-  document.getElementById('kpiLatestWeekLabel').textContent = `Target: ${latestPeriod.label}`;
+  latestPeriod = { year: maxY, week: maxW, idx: maxIdx, label: maxW ? `WEEK ${maxW}` : '-' };
 
   const byMh = new Map();
   rawRows.forEach(o => {
@@ -278,7 +290,7 @@ function loadRows(rows, label) {
   populateFilters();
   applyFilters();
   document.getElementById('syncBadge').textContent = 'Terhubung';
-  document.getElementById('sourceInfo').textContent = `Sumber: ${label} (${rawRows.length.toLocaleString('id-ID')} baris) • Week terakhir: ${latestPeriod.label}`;
+  document.getElementById('sourceInfo').textContent = `Sumber: ${label} (${rawRows.length.toLocaleString('id-ID')} baris) • Data terakhir: ${latestPeriod.year}-${latestPeriod.label}`;
 }
 
 function populateFilters() {
@@ -298,9 +310,7 @@ function populateFilters() {
   if (weeks.includes(prevWeek)) fWeek.value = prevWeek;
 }
 
-function markDirty() {
-  document.getElementById('filterDirtyNotice').textContent = '⚠️ Klik "Terapkan"';
-}
+function markDirty() { document.getElementById('filterDirtyNotice').textContent = '⚠️ Klik "Terapkan"'; }
 
 function applyFilters() {
   document.getElementById('filterDirtyNotice').textContent = '';
@@ -334,6 +344,10 @@ function renderAll() {
   const mhDoneSet = new Set(latestRows.map(r => r.key));
   const mhPending = scopeMh.filter(m => !mhDoneSet.has(m.key));
 
+  const wTag = latestPeriod.week ? `NOC WEEK ${latestPeriod.week}` : 'NOC WEEK -';
+  document.getElementById('kpiDoneLabel').textContent = `${wTag} (Sudah)`;
+  document.getElementById('kpiPendingLabel').textContent = `${wTag} (Belum)`;
+  document.getElementById('pendingTableTitle').textContent = `Rekap MH Belum Ada NOC di ${wTag}`;
   document.getElementById('kpiTotalNoc').textContent = filtered.length.toLocaleString('id-ID');
   document.getElementById('kpiNocSub').textContent = `Status: ${statusFilter}`;
   document.getElementById('kpiStackedNoc').textContent = stacked3w.length.toLocaleString('id-ID');
@@ -341,6 +355,7 @@ function renderAll() {
   document.getElementById('kpiMhDone').textContent = mhDoneSet.size;
   document.getElementById('kpiMhTotal').textContent = `dari ${scopeMh.length} MH`;
   document.getElementById('kpiMhPending').textContent = mhPending.length;
+  document.getElementById('kpiLatestWeekLabel').textContent = mhPending.length ? 'Week ini belum ada NOC' : 'Semua MH sudah NOC';
 
   const stkByMh = new Map();
   stacked3w.forEach(r => stkByMh.set(r.key, (stkByMh.get(r.key) || 0) + 1));
@@ -349,10 +364,22 @@ function renderAll() {
     : 'Tidak ada NOC numpuk di 3 minggu terakhir.';
   document.getElementById('legacyStackedNote').textContent = stackedOlder.length ? `Info: ${stackedOlder.length} titik numpuk lama (>3 minggu) diarahkan ke menu Inactive.` : '';
 
-  document.getElementById('alertPendingList').innerHTML = mhPending.length
-    ? mhPending.slice(0, 30).map(m => `<div>• <b>${m.muhName}</b> (${m.skh.replace('SKH ','')}) — belum tambah customer base</div>`).join('')
-    : 'Semua MH sudah ada NOC di week terakhir.';
+  // Tabel Rekap MH Belum NOC (Clean)
+  document.getElementById('pendingTableCount').textContent = `${mhPending.length} MH`;
+  document.querySelector('#pendingMhTable tbody').innerHTML = mhPending.length
+    ? mhPending.sort((a,b) => a.activeCb - b.activeCb).map(m => {
+        const gap = CB_TARGET - m.activeCb;
+        const isAbove = gap <= 0;
+        return `<tr>
+          <td><b>${m.muhName}</b><br><span style="font-size:10.5px;color:var(--muted);">${m.skh.replace('SKH ','')}</span></td>
+          <td><b>${m.activeCb}</b></td>
+          <td>${isAbove ? '<span class="pill pill-green">≥ 720</span>' : `<span class="pill pill-amber">-${gap}</span>`}</td>
+          <td>${isAbove ? 'Cek validasi outlet' : `Kurang ${gap} ke StandPro (720)`}</td>
+        </tr>`;
+      }).join('')
+    : '<tr><td colspan="4" style="text-align:center;color:var(--green);padding:12px;">Semua MH sudah ada NOC di week terakhir.</td></tr>';
 
+  // Tabel Outlet
   const slice = filtered.slice(0, 250);
   document.getElementById('tableCount').textContent = `${slice.length} dari ${filtered.length} baris`;
   document.querySelector('#nocTable tbody').innerHTML = slice.map(r => `<tr>
@@ -372,49 +399,27 @@ function renderAll() {
     inactiveLayer.clearLayers();
     const bounds = [];
     let actPts = 0, inactPts = 0;
-
     filtered.slice(0, 600).forEach(r => {
       if (r.lat === null || r.lon === null) return;
       const isInact = r.status === 'INACTIVE';
       const isStk = !isInact && r.clusterSize1m >= minCluster;
-      const popup =
-        `<b>${r.name || '-'}</b> (${r.code || '-'})<br/>` +
-        `Status: <b>${r.status}</b> • MH: <b>${r.muhName}</b><br/>` +
-        `Create: <b>${r.date || '-'}</b> (${r.year}-W${r.week})<br/>` +
-        `Omzet YTO: <b>Rp ${r.omzet.toLocaleString('id-ID')}</b>` +
-        (isStk ? `<br/><span style="color:#dc2626;font-weight:700;">Numpuk &lt;1m: ${r.clusterSize1m}</span>` : '');
-
-      if (isInact) {
-        inactPts++;
-        L.circleMarker([r.lat, r.lon], {
-          pane: 'inactivePane', radius: 6.5, fillColor: '#09090b', color: '#f8fafc', weight: 2.2, fillOpacity: 1
-        }).bindPopup(popup).addTo(inactiveLayer);
-      } else {
-        actPts++;
-        L.circleMarker([r.lat, r.lon], {
-          pane: 'activePane', radius: isStk ? 7.5 : 5, fillColor: isStk ? '#ef4444' : '#38bdf8', color: '#fff', weight: 1.3, fillOpacity: 0.9
-        }).bindPopup(popup).addTo(activeLayer);
-      }
+      const popup = `<b>${r.name || '-'}</b> (${r.code || '-'})<br/>Status: <b>${r.status}</b> • MH: <b>${r.muhName}</b><br/>Create: <b>${r.date || '-'}</b> (${r.year}-W${r.week})<br/>Omzet YTO: <b>Rp ${r.omzet.toLocaleString('id-ID')}</b>` + (isStk ? `<br/><span style="color:#dc2626;font-weight:700;">Numpuk &lt;1m: ${r.clusterSize1m}</span>` : '');
+      if (isInact) { inactPts++; L.circleMarker([r.lat, r.lon], { pane: 'inactivePane', radius: 6.5, fillColor: '#09090b', color: '#f8fafc', weight: 2.2, fillOpacity: 1 }).bindPopup(popup).addTo(inactiveLayer); }
+      else { actPts++; L.circleMarker([r.lat, r.lon], { pane: 'activePane', radius: isStk ? 7.5 : 5, fillColor: isStk ? '#ef4444' : '#38bdf8', color: '#fff', weight: 1.3, fillOpacity: 0.9 }).bindPopup(popup).addTo(activeLayer); }
       bounds.push([r.lat, r.lon]);
     });
     document.getElementById('mapInfo').textContent = `Tampil ${bounds.length} titik (ACTIVE: ${actPts} • INACTIVE hitam: ${inactPts}).`;
     if (bounds.length) mapInst.fitBounds(bounds, { padding: [25, 25], maxZoom: 16 });
   }
 
-  // Format WA Ringkas
   const below720 = scopeMh.filter(m => m.activeCb < CB_TARGET).length;
   const above720 = scopeMh.length - below720;
-  const pendingList = mhPending.slice(0, 15).map(m => m.muhName).join(', ');
-  const stackedList = Array.from(stkByMh.entries()).slice(0, 10).map(([k, c]) => `${allMhNames.get(k)?.muhName || k} (${c})`).join(', ');
-
   const waMsg = [
-    `*MONITORING NOC & CB (${latestPeriod.label})*`,
-    `Filter: ${statusFilter} | ${skh} | ${mh === 'ALL' ? 'Semua MH' : (allMhNames.get(mh)?.muhName || mh)} | ${week === 'ALL' ? 'All Wk' : 'W' + week} | ${day}`,
-    `• Total outlet: *${filtered.length}*`,
-    `• Numpuk 3 minggu (<1m ≥${minCluster}): *${stacked3w.length}*${stackedList ? ` — ${stackedList}` : ''}`,
-    `• Belum tambah CB (${latestPeriod.label}): *${mhPending.length}* MH${pendingList ? ` (${pendingList}${mhPending.length > 15 ? ', ...' : ''})` : ''}`,
-    `• Standar CB ${CB_TARGET}: *${above720}* MH fokus audit outlet | *${below720}* MH tambah CB berkualitas (yang beli/pasang barcode, jangan asal aktifkan)`,
-    `• Segera ke lapangan cari customer baru bagi yang belum NOC.`
+    `*${wTag} (${latestPeriod.year})*`,
+    `Filter: ${statusFilter} | ${skh} | ${week === 'ALL' ? 'All Wk' : 'W' + week} | ${day}`,
+    `• MH sudah NOC: *${mhDoneSet.size}* | Belum NOC: *${mhPending.length}* (dari ${scopeMh.length} MH)`,
+    `• Numpuk 3 minggu (<1m ≥${minCluster}): *${stacked3w.length}*`,
+    `• StandPro ${CB_TARGET}: *${above720}* MH (cek validasi outlet) | *${below720}* MH di bawah standar`
   ].join('\n');
   document.getElementById('waText').value = waMsg;
   document.getElementById('btnOpenWa').href = 'https://wa.me/?text=' + encodeURIComponent(waMsg);
