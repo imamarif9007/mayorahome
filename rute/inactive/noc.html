@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Monitoring NOC (New Open Customer) — SS Pansel</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dark: #0284c7;
+    --green: #22c55e;
+    --green-bg: rgba(34,197,94,0.14);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.14);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+    padding-bottom: 48px;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 900;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  h1 { font-size: 15px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge { font-size: 10.5px; padding: 2px 8px; border-radius: 999px; background: var(--green-bg); color: var(--green); border: 1px solid rgba(34,197,94,0.35); font-weight: 700; }
+  .btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+  .btn-wa { background: #15803d; border-color: #22c55e; color: #fff; }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+  select, input[type="number"] {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 7px 9px; font-size: 12px; width: 100%;
+  }
+  .container { max-width: 1280px; margin: 0 auto; padding: 12px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; margin-bottom: 12px;
+  }
+  .card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .card-title { font-size: 13.5px; font-weight: 700; color: #fff; }
+  .card-sub { font-size: 11.5px; color: var(--muted); }
+  .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .kpi-label { font-size: 11px; color: var(--muted); }
+  .kpi-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 9px; }
+  .field-label { font-size: 10.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .alert-box {
+    background: var(--red-bg); border: 1px solid rgba(239,68,68,0.45); border-radius: 9px; padding: 10px 12px;
+    font-size: 12px; color: #fecaca;
+  }
+  .warn-box {
+    background: var(--amber-bg); border: 1px solid rgba(245,158,11,0.45); border-radius: 9px; padding: 10px 12px;
+    font-size: 12px; color: #fde68a;
+  }
+  .table-wrap { overflow-x: auto; max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.data-table th, table.data-table td { border-bottom: 1px solid var(--border); padding: 7px 7px; text-align: left; vertical-align: middle; }
+  table.data-table th { background: var(--bg); color: var(--muted); font-size: 11px; position: sticky; top: 0; z-index: 2; }
+  .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+  .pill-green { background: var(--green-bg); color: var(--green); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber); }
+  .pill-red { background: var(--red-bg); color: var(--red); }
+  #nocMap { height: 340px; width: 100%; border-radius: 9px; border: 1px solid var(--border); z-index: 1; }
+  textarea.wa-box {
+    width: 100%; min-height: 155px; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical;
+  }
+  .toast {
+    position: fixed; bottom: 16px; right: 16px; background: #15803d; color: #fff;
+    padding: 9px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; display: none; z-index: 9999;
+  }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast">✓ Tersalin!</div>
+
+<header>
+  <div class="header-top">
+    <h1>📊 Monitoring NOC (New Open Customer) <span class="badge" id="syncBadge">Menunggu EDI</span></h1>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <a class="btn btn-sm" href="./index.html">↩ Kembali ke Inactive</a>
+      <button type="button" class="btn btn-sm" id="btnSyncRoot">🔄 Sync EDI</button>
+      <button type="button" class="btn btn-primary btn-sm" id="btnPickEdi">📂 Upload EDI</button>
+      <input type="file" id="inputEdi" style="display:none;" />
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- KPI -->
+  <div class="grid-kpi">
+    <div class="kpi">
+      <div class="kpi-label">Total NOC (Filter)</div>
+      <div class="kpi-val" style="color:var(--accent);" id="kpiTotalNoc">0</div>
+      <div class="kpi-sub" id="kpiNocSub">Semua week / hari</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Alert NOC Numpuk (&lt;1m)</div>
+      <div class="kpi-val" style="color:var(--red);" id="kpiStackedNoc">0</div>
+      <div class="kpi-sub" id="kpiStackedSub">0 titik terdeteksi</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">MH Sudah NOC</div>
+      <div class="kpi-val" style="color:var(--green);" id="kpiMhDone">0</div>
+      <div class="kpi-sub" id="kpiMhTotal">dari 0 MH</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">MH Belum NOC</div>
+      <div class="kpi-val" style="color:var(--amber);" id="kpiMhPending">0</div>
+      <div class="kpi-sub">Perlu segera NOC</div>
+    </div>
+  </div>
+
+  <!-- FILTER MINIMALIS -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Filter Monitoring NOC</div>
+        <div class="card-sub" id="sourceInfo">Satu folder dengan index inactive: otomatis coba sinkron <code>./data-edi.csv</code> &amp; <code>../data-edi.csv</code>, atau upload file EDI.</div>
+      </div>
+    </div>
+    <div class="filter-grid">
+      <div>
+        <div class="field-label">1. SKH</div>
+        <select id="filterSkh"><option value="ALL">Semua SKH</option></select>
+      </div>
+      <div>
+        <div class="field-label">2. MH</div>
+        <select id="filterMh"><option value="ALL">Semua MH</option></select>
+      </div>
+      <div>
+        <div class="field-label">3. Week NOC</div>
+        <select id="filterWeek"><option value="ALL">Semua Week</option></select>
+      </div>
+      <div>
+        <div class="field-label">4. Hari Kunjungan / NOC</div>
+        <select id="filterDay">
+          <option value="ALL">Semua Hari</option>
+          <option value="SENIN">Senin</option>
+          <option value="SELASA">Selasa</option>
+          <option value="RABU">Rabu</option>
+          <option value="KAMIS">Kamis</option>
+          <option value="JUMAT">Jumat</option>
+          <option value="SABTU">Sabtu</option>
+          <option value="MINGGU">Minggu</option>
+        </select>
+      </div>
+      <div>
+        <div class="field-label">5. Ambang Numpuk (&lt;1m)</div>
+        <select id="minCluster">
+          <option value="2">≥ 2 outlet</option>
+          <option value="3" selected>≥ 3 outlet</option>
+          <option value="5">≥ 5 outlet</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERT NUMPUK & BELUM NOC -->
+  <div class="two-col">
+    <div class="alert-box">
+      <div style="font-weight:800; margin-bottom:5px;">🚨 Peringatan NOC Numpuk (&lt;1m)</div>
+      <div id="alertStackedList" style="max-height:130px; overflow-y:auto;">Belum ada data NOC numpuk.</div>
+    </div>
+    <div class="warn-box">
+      <div style="font-weight:800; margin-bottom:5px;">⏳ Belum NOC — Segera Lakukan NOC</div>
+      <div id="alertPendingList" style="max-height:130px; overflow-y:auto;">Belum ada data MH.</div>
+    </div>
+  </div>
+
+  <!-- MAPS -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">🗺️ Peta Titik NOC</div>
+        <div class="card-sub" id="mapInfo">Merah = NOC numpuk &lt;1m • Biru = NOC normal</div>
+      </div>
+      <button type="button" class="btn btn-sm" id="btnToggleMap">🗺️ Peta: ON</button>
+    </div>
+    <div id="mapWrap"><div id="nocMap"></div></div>
+  </div>
+
+  <!-- TABEL NOC -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Daftar Outlet NOC</div>
+      <div class="card-sub" id="tableCount">0 baris</div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table" id="nocTable">
+        <thead>
+          <tr>
+            <th>SKH / MH</th>
+            <th>Kode &amp; Nama Outlet</th>
+            <th>Week / Tgl NOC</th>
+            <th>Hari</th>
+            <th>YTO</th>
+            <th>Status Numpuk</th>
+          </tr>
+        </thead>
+        <tbody><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px;">Belum ada data EDI.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FORMAT LEMPAR WA -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">📤 Format Lempar ke WA</div>
+        <div class="card-sub">Siap copy atau buka langsung WhatsApp sesuai filter aktif.</div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" id="btnCopyWa">📋 Copy Teks WA</button>
+        <a class="btn btn-wa btn-sm" id="btnOpenWa" href="#" target="_blank" rel="noopener">💬 Buka WA</a>
+      </div>
+    </div>
+    <textarea class="wa-box" id="waText" readonly></textarea>
+  </div>
+</div>
+
+<script>
+let rawRows = [];
+let allMhNames = new Map(); // key -> { skh, muhName }
+let mapInst = null, mapLayer = null, mapVisible = true;
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = 'none', 2400);
+}
+
+function distMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000, dLat = (lat2-lat1)*Math.PI/180, dLon = (lon2-lon1)*Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function isValidCoord(lat, lon) {
+  return !Number.isNaN(lat) && !Number.isNaN(lon) && Math.abs(lat) > 0.1 && Math.abs(lon) > 0.1;
+}
+
+function expandCompactJSON(obj) {
+  if (Array.isArray(obj)) return obj;
+  if (obj && Array.isArray(obj.h) && Array.isArray(obj.r)) return obj.r.map(row => Object.fromEntries(obj.h.map((h,i)=>[h, row[i]||''])));
+  return [];
+}
+async function gunzipBufferToText(buf) {
+  const ds = new DecompressionStream('gzip'), w = ds.writable.getWriter();
+  w.write(new Uint8Array(buf)); w.close();
+  return await new Response(ds.readable).text();
+}
+function parseDelimitedText(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+  if (!lines.length) return [];
+  const sep = lines[0].includes('|') ? '|' : (lines[0].includes(';') ? ';' : (lines[0].includes('\t') ? '\t' : ','));
+  const parseLine = line => {
+    const res = []; let cur = '', inQ = false;
+    for (let i=0;i<line.length;i++){ const ch=line[i]; if(ch==='"') inQ=!inQ; else if(ch===sep && !inQ){ res.push(cur.trim()); cur=''; } else cur+=ch; }
+    res.push(cur.trim()); return res;
+  };
+  const headers = parseLine(lines[0]).map(h => h.replace(/^"|"$/g,'').trim());
+  return lines.slice(1).map(l => {
+    const cols = parseLine(l); if (cols.length < 3) return null;
+    const o = {}; headers.forEach((h,i) => o[h] = (cols[i]||'').replace(/^"|"$/g,'').trim()); return o;
+  }).filter(Boolean);
+}
+async function parseUploadedFile(file) {
+  const n = file.name.toLowerCase();
+  if (n.endsWith('.gz')) return expandCompactJSON(JSON.parse(await gunzipBufferToText(await file.arrayBuffer())));
+  if (n.endsWith('.json')) return expandCompactJSON(JSON.parse(await file.text()));
+  if (n.endsWith('.xlsx') || n.endsWith('.xls')) {
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+  }
+  return parseDelimitedText(await file.text());
+}
+
+function initMap() {
+  if (mapInst) return;
+  mapInst = L.map('nocMap').setView([-7.668, 109.655], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(mapInst);
+  mapLayer = L.layerGroup().addTo(mapInst);
+}
+
+function loadRows(rows, label) {
+  rawRows = rows.map((r, i) => {
+    const lat = parseFloat(r['LATITUDE'] || r['latitude']);
+    const lon = parseFloat(r['LONGITUDE'] || r['longitude']);
+    const skh = String(r['SKH NAME'] || r['skh_name'] || 'UNKNOWN SKH').trim();
+    const muhName = String(r['MUH NAME'] || r['agent_name'] || 'UNKNOWN').trim();
+    const key = `${skh}||${muhName}`;
+    allMhNames.set(key, { key, skh, muhName });
+    return {
+      idx: i,
+      key,
+      skh,
+      muhName,
+      code: String(r['OUTLET CODE'] || r['kode_outlet'] || '').trim(),
+      name: String(r['OUTLET NAME'] || r['nama_outlet'] || '').trim(),
+      week: String(r['CREATED WEEK'] || r['week_noc'] || '').replace(/[^0-9]/g, ''),
+      date: String(r['CREATED DATE'] || r['date_registered'] || '').trim(),
+      day: String(r['VISIT DAY'] || '').toUpperCase().trim(),
+      omzet: parseFloat(r['OMZET YTD']) || 0,
+      lat: isValidCoord(lat, lon) ? lat : null,
+      lon: isValidCoord(lat, lon) ? lon : null,
+      clusterSize1m: 1
+    };
+  });
+
+  // Hitung tumpuk <1m per MH
+  const byMh = new Map();
+  rawRows.forEach(o => {
+    if (!byMh.has(o.key)) byMh.set(o.key, []);
+    if (o.lat !== null && o.lon !== null) byMh.get(o.key).push(o);
+  });
+  byMh.forEach(arr => {
+    for (let i = 0; i < arr.length; i++) {
+      let cnt = 1;
+      for (let j = 0; j < arr.length; j++) {
+        if (i !== j && distMeters(arr[i].lat, arr[i].lon, arr[j].lat, arr[j].lon) < 1.0) cnt++;
+      }
+      arr[i].clusterSize1m = cnt;
+    }
+  });
+
+  populateFilters();
+  renderAll();
+  document.getElementById('syncBadge').textContent = 'Terhubung';
+  document.getElementById('sourceInfo').textContent = `Sumber: ${label} (${rawRows.length.toLocaleString('id-ID')} baris)`;
+}
+
+function populateFilters() {
+  const fSkh = document.getElementById('filterSkh');
+  const prevSkh = fSkh.value;
+  const skhs = Array.from(new Set(rawRows.map(r => r.skh))).sort();
+  fSkh.innerHTML = '<option value="ALL">Semua SKH</option>' + skhs.map(s => `<option value="${s}">${s}</option>`).join('');
+  if (skhs.includes(prevSkh)) fSkh.value = prevSkh;
+
+  const fMh = document.getElementById('filterMh');
+  const prevMh = fMh.value;
+  const mhs = Array.from(allMhNames.values()).filter(m => fSkh.value === 'ALL' || m.skh === fSkh.value).sort((a,b) => a.muhName.localeCompare(b.muhName));
+  fMh.innerHTML = '<option value="ALL">Semua MH</option>' + mhs.map(m => `<option value="${m.key}">${m.muhName} (${m.skh.replace('SKH ','')})</option>`).join('');
+  if (mhs.some(m => m.key === prevMh)) fMh.value = prevMh;
+
+  const fWeek = document.getElementById('filterWeek');
+  const prevWeek = fWeek.value;
+  const weeks = Array.from(new Set(rawRows.map(r => r.week).filter(Boolean))).sort((a,b) => Number(b) - Number(a));
+  fWeek.innerHTML = '<option value="ALL">Semua Week</option>' + weeks.map(w => `<option value="${w}">Week ${w}</option>`).join('');
+  if (weeks.includes(prevWeek)) fWeek.value = prevWeek;
+}
+
+function renderAll() {
+  const skh = document.getElementById('filterSkh').value;
+  const mh = document.getElementById('filterMh').value;
+  const week = document.getElementById('filterWeek').value;
+  const day = document.getElementById('filterDay').value;
+  const minCluster = parseInt(document.getElementById('minCluster').value, 10) || 3;
+
+  const scopeMh = Array.from(allMhNames.values()).filter(m => (skh === 'ALL' || m.skh === skh) && (mh === 'ALL' || m.key === mh));
+  const filtered = rawRows.filter(r => {
+    if (skh !== 'ALL' && r.skh !== skh) return false;
+    if (mh !== 'ALL' && r.key !== mh) return false;
+    if (week !== 'ALL' && r.week !== week) return false;
+    if (day !== 'ALL' && r.day !== day) return false;
+    return true;
+  });
+
+  const stacked = filtered.filter(r => r.clusterSize1m >= minCluster);
+  const mhWithNoc = new Set(filtered.map(r => r.key));
+  const mhPending = scopeMh.filter(m => !mhWithNoc.has(m.key));
+
+  document.getElementById('kpiTotalNoc').textContent = filtered.length.toLocaleString('id-ID');
+  document.getElementById('kpiNocSub').textContent = `${week === 'ALL' ? 'Semua Week' : 'Week ' + week} • ${day === 'ALL' ? 'Semua Hari' : day}`;
+  document.getElementById('kpiStackedNoc').textContent = stacked.length.toLocaleString('id-ID');
+  document.getElementById('kpiStackedSub').textContent = `Ambang ≥${minCluster} outlet <1m`;
+  document.getElementById('kpiMhDone').textContent = mhWithNoc.size;
+  document.getElementById('kpiMhTotal').textContent = `dari ${scopeMh.length} MH`;
+  document.getElementById('kpiMhPending').textContent = mhPending.length;
+
+  // Alert Numpuk
+  const stackedByMh = new Map();
+  stacked.forEach(r => stackedByMh.set(r.key, (stackedByMh.get(r.key) || 0) + 1));
+  document.getElementById('alertStackedList').innerHTML = stacked.length
+    ? Array.from(stackedByMh.entries()).map(([k, cnt]) => {
+        const m = allMhNames.get(k);
+        return `<div>• <b>${m ? m.muhName : k}</b>: ${cnt} outlet NOC numpuk (&lt;1m)</div>`;
+      }).join('')
+    : 'Tidak ada NOC numpuk pada filter ini.';
+
+  // Alert Belum NOC
+  document.getElementById('alertPendingList').innerHTML = mhPending.length
+    ? mhPending.slice(0, 25).map(m => `<div>• <b>${m.muhName}</b> (${m.skh.replace('SKH ','')}) — segera NOC</div>`).join('')
+    : 'Semua MH pada filter ini sudah ada NOC.';
+
+  // Tabel
+  const slice = filtered.slice(0, 250);
+  document.getElementById('tableCount').textContent = `${slice.length} dari ${filtered.length} baris`;
+  document.querySelector('#nocTable tbody').innerHTML = slice.map(r => `<tr>
+    <td><b>${r.muhName}</b><br><span style="font-size:10.5px;color:var(--muted);">${r.skh.replace('SKH ','')}</span></td>
+    <td><b>${r.name || '-'}</b><br><span style="font-family:monospace;color:var(--accent);">${r.code || '-'}</span></td>
+    <td>W${r.week || '-'}<br><span style="font-size:10.5px;color:var(--muted);">${r.date || '-'}</span></td>
+    <td>${r.day || '-'}</td>
+    <td>${r.omzet > 0 ? 'Rp ' + r.omzet.toLocaleString('id-ID') : '<span class="pill pill-amber">0</span>'}</td>
+    <td>${r.clusterSize1m >= minCluster ? `<span class="pill pill-red">Numpuk ${r.clusterSize1m}</span>` : '<span class="pill pill-green">Aman</span>'}</td>
+  </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px;">Tidak ada data NOC sesuai filter.</td></tr>';
+
+  // Maps
+  if (mapVisible) {
+    initMap();
+    setTimeout(() => mapInst.invalidateSize(), 50);
+    mapLayer.clearLayers();
+    const bounds = [];
+    filtered.slice(0, 400).forEach(r => {
+      if (r.lat === null || r.lon === null) return;
+      const isStk = r.clusterSize1m >= minCluster;
+      L.circleMarker([r.lat, r.lon], {
+        radius: isStk ? 7.5 : 5,
+        fillColor: isStk ? '#ef4444' : '#38bdf8',
+        color: '#fff', weight: 1.3, fillOpacity: 0.9
+      }).bindPopup(`<b>${r.name}</b><br/>${r.code}<br/>MH: ${r.muhName} • W${r.week}<br/>Numpuk &lt;1m: <b>${r.clusterSize1m}</b>`).addTo(mapLayer);
+      bounds.push([r.lat, r.lon]);
+    });
+    if (bounds.length) mapInst.fitBounds(bounds, { padding: [25, 25], maxZoom: 16 });
+  }
+
+  // Format WA
+  const pendingNames = mhPending.slice(0, 12).map(m => m.muhName).join(', ');
+  const waMsg = [
+    `*REKAP MONITORING NOC*`,
+    `Filter: ${skh} | ${mh === 'ALL' ? 'Semua MH' : (allMhNames.get(mh)?.muhName || mh)} | ${week === 'ALL' ? 'All Week' : 'W' + week} | ${day}`,
+    `• Total NOC: *${filtered.length}*`,
+    `• Alert Numpuk (<1m ≥${minCluster}): *${stacked.length}*`,
+    `• MH Sudah NOC: *${mhWithNoc.size}/${scopeMh.length}*`,
+    `• Belum NOC (segera NOC): ${mhPending.length ? pendingNames + (mhPending.length > 12 ? ` (+${mhPending.length - 12} lagi)` : '') : 'NIHIL'}`
+  ].join('\n');
+  document.getElementById('waText').value = waMsg;
+  document.getElementById('btnOpenWa').href = 'https://wa.me/?text=' + encodeURIComponent(waMsg);
+}
+
+async function tryAutoSync() {
+  for (const path of ['./data-edi.csv', '../data-edi.csv']) {
+    try {
+      const res = await fetch(path + '?t=' + Date.now());
+      if (!res.ok) continue;
+      const rows = parseDelimitedText(await res.text());
+      if (rows.length) { loadRows(rows, path); return; }
+    } catch (_) {}
+  }
+}
+
+document.getElementById('btnSyncRoot').addEventListener('click', tryAutoSync);
+document.getElementById('btnPickEdi').addEventListener('click', () => {
+  const inp = document.getElementById('inputEdi'); inp.value = ''; inp.click();
+});
+document.getElementById('inputEdi').addEventListener('change', async e => {
+  const file = e.target.files?.[0]; if (!file) return;
+  const rows = await parseUploadedFile(file);
+  loadRows(rows, file.name);
+});
+document.getElementById('filterSkh').addEventListener('change', () => { populateFilters(); renderAll(); });
+['filterMh', 'filterWeek', 'filterDay', 'minCluster'].forEach(id => document.getElementById(id).addEventListener('change', renderAll));
+document.getElementById('btnToggleMap').addEventListener('click', e => {
+  mapVisible = !mapVisible;
+  document.getElementById('mapWrap').style.display = mapVisible ? 'block' : 'none';
+  e.target.textContent = `🗺️ Peta: ${mapVisible ? 'ON' : 'OFF'}`;
+  if (mapVisible) renderAll();
+});
+document.getElementById('btnCopyWa').addEventListener('click', () => {
+  const txt = document.getElementById('waText').value;
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+  showToast('✓ Format WA disalin!');
+});
+
+initMap();
+tryAutoSync();
+</script>
+</body>
+</html>
