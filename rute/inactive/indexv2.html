@@ -312,9 +312,9 @@
 
     <ol class="guide-list">
       <li><b>Upload EDI Outlet &amp; EDI Customer:</b> muat file EDI Outlet (wajib) dan file EDI Customer / CB-Export (pelengkap agar rute, barcode &amp; status CB terisi).</li>
-      <li><b>Pilih SKH &amp; MH, klik Terapkan:</b> saring area/MH serta prioritas atau ambang numpuk (&lt;1m), lalu klik <b>Terapkan Filter</b>.</li>
+      <li><b>Pilih SKH &amp; MH, klik Terapkan:</b> saring area/MH serta prioritas atau ambang numpuk (&lt;1m atau &lt;3m), lalu klik <b>Terapkan</b>.</li>
       <li><b>Pilih semua atau seleksi:</b> centang semua terdeteksi, centang titik karhutla, atau pilih manual outlet yang akan di-inactive.</li>
-      <li><b>Review di Preview &amp; klik Proses:</b> cek hasil di tabel Preview (<code>status_active</code> otomatis <code>INACTIVE</code>), klik <b>Proses yang Dipilih</b> atau langsung <b>Download Excel (.xlsx)</b>.</li>
+      <li><b>Review di Preview &amp; klik Proses:</b> cek hasil di tabel Preview (<code>status_active</code> otomatis <code>INACTIVE</code>), klik <b>Proses</b> atau langsung <b>Download Excel (.xlsx)</b>.</li>
       <li><b>Import ke RSM:</b> login ke akun RSM, lalu masuk ke menu <b>Customer → Import</b> dan unggah file hasil download.</li>
     </ol>
 
@@ -459,10 +459,10 @@
     <div class="card-header">
       <div>
         <div class="card-title">
-          📡 Radar Titik Karhutla (&lt;1m)
+          <span id="hotspotTitleText">📡 Radar Titik Karhutla (&lt;1m)</span>
           <span class="pill pill-purple" id="hotspotSummaryBadge">0 terdeteksi • 0 customer</span>
         </div>
-        <div class="card-sub">Otomatis mendeteksi titik menumpuk &lt;1m sesuai ambang filter. Centang titik yang ingin dihapus atau pilih semua.</div>
+        <div class="card-sub" id="hotspotSubText">Otomatis mendeteksi titik menumpuk &lt;1m sesuai ambang filter. Centang titik yang ingin dihapus atau pilih semua.</div>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" class="btn btn-karhutla btn-sm" id="btnCheckAllHotspots">☑️ Centang Semua (<span id="hotspotDetectedCount">0</span> titik)</button>
@@ -477,7 +477,7 @@
             <th style="width:36px;"><input type="checkbox" id="chkAllHotspots" title="Centang semua titik karhutla" /></th>
             <th>Rank</th>
             <th>SKH / MH</th>
-            <th>Jml Numpuk (&lt;1m)</th>
+            <th id="hotspotCountColHeader">Jml Numpuk (&lt;1m)</th>
             <th>YTO 0</th>
             <th>Kode Acuan</th>
             <th>Nama Outlet</th>
@@ -550,7 +550,7 @@
             <th>Tgl Create &amp; Umur</th>
             <th>Omzet YTD (YTO)</th>
             <th>Status MSA</th>
-            <th>Jarak</th>
+            <th>Jarak / Radius</th>
             <th>Aksi</th>
           </tr>
         </thead>
@@ -704,6 +704,7 @@ function isEntryActive(entry) {
   return true;
 }
 function isNocWeek52(o) { return String(o.createdWeek || '').replace(/[^0-9]/g, '') === '52'; }
+function is3mModeActive() { return appliedState.priority === 'ALL_STACKED_3M'; }
 function showToast(msg) {
   const toast = document.getElementById('toastCopy');
   toast.textContent = msg; toast.style.display = 'block';
@@ -750,25 +751,77 @@ async function parseUploadedFile(file) {
   return parseDelimitedText(await file.text());
 }
 
+function dedupByOutletUid(list, mhObj) {
+  const map = new Map();
+  list.forEach(item => { const uid = outletUid(mhObj, item); if (!map.has(uid)) map.set(uid, item); });
+  return Array.from(map.values());
+}
+
 function analyzeNeighborsForMh(validOutlets, mhObj) {
   const n = validOutlets.length;
   const parent1m = Array.from({ length: n }, (_, i) => i);
-  const find1m = x => (parent1m[x] === x ? x : (parent1m[x] = find1m(parent1m[x])));
-  const union1m = (a, b) => { const ra = find1m(a), rb = find1m(b); if (ra !== rb) parent1m[rb] = ra; };
-  for (let i = 0; i < n; i++) { validOutlets[i].neighbors1m = [validOutlets[i]]; validOutlets[i].neighbors3m = [validOutlets[i]]; validOutlets[i].minDistToOther = Infinity; }
+  const parent3m = Array.from({ length: n }, (_, i) => i);
+  const find = (arr, x) => (arr[x] === x ? x : (arr[x] = find(arr, arr[x])));
+  const union = (arr, a, b) => { const ra = find(arr, a), rb = find(arr, b); if (ra !== rb) arr[rb] = ra; };
+
+  const adj1m = Array.from({ length: n }, () => new Set());
+  const adj3m = Array.from({ length: n }, () => new Set());
+  for (let i = 0; i < n; i++) {
+    validOutlets[i].neighbors1m = [validOutlets[i]];
+    validOutlets[i].neighbors3m = [validOutlets[i]];
+    validOutlets[i].minDistToOther = Infinity;
+    adj1m[i].add(i);
+    adj3m[i].add(i);
+  }
+
+  // Batas 15m (bukan 5m) agar cluster <3m tidak terpotong di batas latitude
   for (let i = 0; i < n; i++) {
     for (let j = i + 1; j < n; j++) {
-      if ((validOutlets[j].lat - validOutlets[i].lat) * 111320 > 5) break;
+      if ((validOutlets[j].lat - validOutlets[i].lat) * 111320 > 15) break;
       const d = distMeters(validOutlets[i].lat, validOutlets[i].lon, validOutlets[j].lat, validOutlets[j].lon);
       if (d < validOutlets[i].minDistToOther) validOutlets[i].minDistToOther = d;
       if (d < validOutlets[j].minDistToOther) validOutlets[j].minDistToOther = d;
-      if (d < 1.0) { union1m(i, j); validOutlets[i].neighbors1m.push(validOutlets[j]); validOutlets[j].neighbors1m.push(validOutlets[i]); }
-      if (d < 3.0) { validOutlets[i].neighbors3m.push(validOutlets[j]); validOutlets[j].neighbors3m.push(validOutlets[i]); }
+      if (d < 1.0) {
+        union(parent1m, i, j);
+        adj1m[i].add(j); adj1m[j].add(i);
+      }
+      if (d < 3.0) {
+        union(parent3m, i, j);
+        adj3m[i].add(j); adj3m[j].add(i);
+      }
     }
   }
+
   const groups1m = new Map();
-  for (let i = 0; i < n; i++) { const r = find1m(i); if (!groups1m.has(r)) groups1m.set(r, []); groups1m.get(r).push(validOutlets[i]); }
-  groups1m.forEach((grp, r) => { const cKey = `${mhObj.key}||C${r}`; grp.forEach(o => { o.clusterKey1m = cKey; }); });
+  const groups3m = new Map();
+  for (let i = 0; i < n; i++) {
+    const r1 = find(parent1m, i);
+    if (!groups1m.has(r1)) groups1m.set(r1, []);
+    groups1m.get(r1).push(validOutlets[i]);
+
+    const r3 = find(parent3m, i);
+    if (!groups3m.has(r3)) groups3m.set(r3, []);
+    groups3m.get(r3).push(validOutlets[i]);
+  }
+
+  groups1m.forEach((grp, r) => {
+    const dedup = dedupByOutletUid(grp, mhObj);
+    const cKey = `${mhObj.key}||C1_${r}`;
+    dedup.forEach(o => { o.clusterKey1m = cKey; o.cluster1mSize = dedup.length; });
+  });
+
+  groups3m.forEach((grp, r) => {
+    const dedup = dedupByOutletUid(grp, mhObj);
+    const cKey = `${mhObj.key}||C3_${r}`;
+    dedup.forEach(o => { o.clusterKey3m = cKey; o.cluster3mSize = dedup.length; });
+  });
+
+  for (let i = 0; i < n; i++) {
+    const g1 = groups1m.get(find(parent1m, i)) || [validOutlets[i]];
+    const g3 = groups3m.get(find(parent3m, i)) || [validOutlets[i]];
+    validOutlets[i].neighbors1m = dedupByOutletUid(g1, mhObj);
+    validOutlets[i].neighbors3m = dedupByOutletUid(g3, mhObj);
+  }
 }
 
 function processEdiRows(rows) {
@@ -799,7 +852,8 @@ function processEdiRows(rows) {
       gpsAddr: String(r['GPS ADDRESS']||r['alamat_gps']||'').trim(),
       lat: hasCoord?lat:null, lon: hasCoord?lon:null,
       omzet: parseFloat(r['OMZET YTD'])||0,
-      minDistToOther: Infinity, neighbors1m: [], neighbors3m: [], clusterKey1m: ''
+      minDistToOther: Infinity, neighbors1m: [], neighbors3m: [],
+      clusterKey1m: '', cluster1mSize: 1, clusterKey3m: '', cluster3mSize: 1
     };
     byMh[key].outlets.push(o);
     const entry = { uid: outletUid(byMh[key], o), m: byMh[key], o };
@@ -840,24 +894,30 @@ function matchesScope(m) {
   return true;
 }
 
-function computeHotspots1mForScope() {
+function computeHotspotsForScope() {
+  const use3m = is3mModeActive();
+  const minThreshold = use3m ? appliedState.min3m : appliedState.min1m;
   const seenCluster = new Set(), spots = [];
   allEntries.forEach(entry => {
     if (!matchesScope(entry.m) || !isEntryActive(entry)) return;
     const o = entry.o;
-    if ((o.neighbors1m ? o.neighbors1m.length : 1) < appliedState.min1m) return;
-    const key = o.clusterKey1m || entry.uid;
+    const group = use3m ? (o.neighbors3m || [o]) : (o.neighbors1m || [o]);
+    if (group.length < minThreshold) return;
+    const key = use3m ? (o.clusterKey3m || entry.uid) : (o.clusterKey1m || entry.uid);
     if (seenCluster.has(key)) return;
     seenCluster.add(key);
-    const group = o.neighbors1m;
     const anchor = group.slice().sort((a,b) => (b.omzet - a.omzet) || (a.createdDate||'').localeCompare(b.createdDate||''))[0] || o;
+    const inside1mCount = group.filter(x => x.clusterKey1m && x.clusterKey1m === anchor.clusterKey1m).length;
     spots.push({
       anchorUid: outletUid(entry.m, anchor), m: entry.m, anchor,
-      count1m: group.length, yto0Count: group.filter(x => x.omzet <= 0).length,
+      radiusMode: use3m ? '3m' : '1m',
+      count: group.length,
+      inside1mCount,
+      yto0Count: group.filter(x => x.omzet <= 0).length,
       memberUids: group.map(x => outletUid(entry.m, x))
     });
   });
-  spots.sort((a,b) => (b.count1m - a.count1m) || (b.yto0Count - a.yto0Count));
+  spots.sort((a,b) => (b.count - a.count) || (b.yto0Count - a.yto0Count));
   currentHotspots = spots;
   return spots;
 }
@@ -868,23 +928,33 @@ function isHotspotFullyChecked(spot) {
 }
 
 function renderHotspotTable() {
-  const spots = computeHotspots1mForScope();
-  const totalCustInSpots = spots.reduce((sum, s) => sum + s.count1m, 0);
-  document.getElementById('hotspotSummaryBadge').textContent = `${spots.length} terdeteksi • ${totalCustInSpots} customer`;
+  const use3m = is3mModeActive();
+  const radiusLabel = use3m ? '<3m' : '<1m';
+  const minThreshold = use3m ? appliedState.min3m : appliedState.min1m;
+  document.getElementById('hotspotTitleText').textContent = `📡 Radar Titik Karhutla (${radiusLabel})`;
+  document.getElementById('hotspotCountColHeader').textContent = `Jml Numpuk (${radiusLabel})`;
+  document.getElementById('hotspotSubText').textContent = use3m
+    ? 'Mode <3m aktif: otomatis mengikutkan outlet <1m plus tetangga 1–3m dalam cluster yang sama.'
+    : 'Otomatis mendeteksi titik menumpuk <1m sesuai ambang filter. Centang titik yang ingin dihapus atau pilih semua.';
+
+  const spots = computeHotspotsForScope();
+  const totalCustInSpots = spots.reduce((sum, s) => sum + s.count, 0);
+  document.getElementById('hotspotSummaryBadge').textContent = `${spots.length} terdeteksi • ${totalCustInSpots} customer (${radiusLabel})`;
   document.getElementById('hotspotDetectedCount').textContent = spots.length;
   const tbody = document.querySelector('#hotspotTable tbody');
   if (!spots.length) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px;">Tidak ada titik karhutla &lt;1m (minimal ≥${appliedState.min1m} outlet) pada filter ini.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px;">Tidak ada titik karhutla ${radiusLabel} (minimal ≥${minThreshold} outlet) pada filter ini.</td></tr>`;
     return;
   }
   tbody.innerHTML = spots.slice(0, 40).map((h, i) => {
     const isFocusedSpot = appliedState.karhutlaAnchorUid === h.anchorUid;
     const isChecked = isHotspotFullyChecked(h);
+    const subTag = use3m ? `<br><span style="font-size:10px;color:var(--muted);">termasuk ${h.inside1mCount} di &lt;1m</span>` : '';
     return `<tr style="${isFocusedSpot ? 'background:rgba(168,85,247,0.18);' : ''}">
       <td><input type="checkbox" class="hotspot-chk" data-anchor="${h.anchorUid}" ${isChecked ? 'checked' : ''} /></td>
       <td><b>#${i+1}</b></td>
       <td><b>${h.m.muhName}</b><br><span style="font-size:10.5px;color:var(--muted);">${h.m.skh.replace('SKH ','')}</span></td>
-      <td><span class="pill pill-purple">${h.count1m} outlet</span></td>
+      <td><span class="pill pill-purple">${h.count} outlet</span>${subTag}</td>
       <td><span class="pill ${h.yto0Count>0?'pill-red':'pill-green'}">${h.yto0Count}</span></td>
       <td style="font-family:monospace;color:var(--accent);">${h.anchor.code || '-'}</td>
       <td>${h.anchor.name || '-'}</td>
@@ -913,20 +983,23 @@ window.focusSingleHotspot = function(anchorUid) {
 };
 
 function updateSorotanKpis() {
-  let ytoGt2mCount = 0, totalActive = 0, totalStackedActive = 0, totalInactive = 0, totalNocW52 = 0, checkedNocW52 = 0;
+  const use3m = is3mModeActive();
+  let ytoGt2mCount = 0, totalActive = 0, totalStacked = 0, totalInactive = 0, totalNocW52 = 0, checkedNocW52 = 0;
   allEntries.forEach(entry => {
     if (!matchesScope(entry.m)) return;
     const o = entry.o;
     if (isEntryActive(entry)) {
       totalActive++;
-      if ((o.neighbors1m ? o.neighbors1m.length : 1) >= appliedState.min1m) totalStackedActive++;
+      const size = use3m ? (o.cluster3mSize || 1) : (o.cluster1mSize || 1);
+      const minTh = use3m ? appliedState.min3m : appliedState.min1m;
+      if (size >= minTh) totalStacked++;
       if (getMsaDecision(o).action === 'DELETE_MSA') ytoGt2mCount++;
     } else totalInactive++;
     if (isNocWeek52(o)) { totalNocW52++; if (selectedKeys.has(entry.uid)) checkedNocW52++; }
   });
   document.getElementById('kpiYtoStacked').textContent = ytoGt2mCount.toLocaleString('id-ID');
   document.getElementById('kpiTotalActive').textContent = totalActive.toLocaleString('id-ID');
-  document.getElementById('kpiActiveSub').textContent = `${totalStackedActive.toLocaleString('id-ID')} outlet numpuk <1m`;
+  document.getElementById('kpiActiveSub').textContent = `${totalStacked.toLocaleString('id-ID')} outlet numpuk ${use3m ? '<3m (incl. <1m)' : '<1m'}`;
   document.getElementById('kpiTotalInactive').textContent = totalInactive.toLocaleString('id-ID');
   document.getElementById('kpiNocW52').textContent = totalNocW52.toLocaleString('id-ID');
   document.getElementById('kpiNocW52Checked').textContent = `Dicentang W52: ${checkedNocW52.toLocaleString('id-ID')}`;
@@ -950,26 +1023,40 @@ function getAppliedCandidates() {
   if (appliedState.karhutlaAnchorUid) {
     const spot = currentHotspots.find(s => s.anchorUid === appliedState.karhutlaAnchorUid);
     if (spot) {
-      return spot.memberUids.map(uid => allEntriesByUid.get(uid)).filter(Boolean).map(entry => ({
-        uid: entry.uid, m: entry.m, o: entry.o, msa: getMsaDecision(entry.o),
-        distLabel: entry.uid === spot.anchorUid ? 'PUSAT' : `${distMeters(spot.anchor.lat, spot.anchor.lon, entry.o.lat, entry.o.lon).toFixed(2)} m`,
-        isAnchor: entry.uid === spot.anchorUid
-      }));
+      return spot.memberUids.map(uid => allEntriesByUid.get(uid)).filter(Boolean).map(entry => {
+        const d = entry.uid === spot.anchorUid ? 0 : distMeters(spot.anchor.lat, spot.anchor.lon, entry.o.lat, entry.o.lon);
+        const tier = entry.uid === spot.anchorUid ? 'PUSAT' : (d < 1 ? '<1m' : '1-3m');
+        return {
+          uid: entry.uid, m: entry.m, o: entry.o, msa: getMsaDecision(entry.o),
+          distLabel: entry.uid === spot.anchorUid ? 'PUSAT' : `${d.toFixed(2)} m (${tier})`,
+          clusterKey: is3mModeActive() ? (entry.o.clusterKey3m || entry.uid) : (entry.o.clusterKey1m || entry.uid),
+          isAnchor: entry.uid === spot.anchorUid
+        };
+      });
     }
   }
-  const p = appliedState.priority, list = [];
+  const p = appliedState.priority, list = [], seenUid = new Set();
   allEntries.forEach(entry => {
-    if (!matchesScope(entry.m)) return;
+    if (!matchesScope(entry.m) || seenUid.has(entry.uid)) return;
     const { uid, m, o } = entry, act = isEntryActive(entry), msa = getMsaDecision(o);
     if (p === 'ALL_INACTIVE') { if (act) return; }
     else {
       if (!act) return;
       if (p === 'MSA_DELETE_READY' && msa.action !== 'DELETE_MSA') return;
-      if (p === 'ALL_STACKED_1M' && !(o.neighbors1m && o.neighbors1m.length >= appliedState.min1m)) return;
-      if (p === 'ALL_STACKED_3M' && !(o.neighbors3m && o.neighbors3m.length >= appliedState.min3m)) return;
+      if (p === 'ALL_STACKED_1M' && !((o.cluster1mSize || 1) >= appliedState.min1m)) return;
+      if (p === 'ALL_STACKED_3M' && !((o.cluster3mSize || 1) >= appliedState.min3m)) return;
       if (p === 'SELECTED_ONLY' && !selectedKeys.has(uid)) return;
     }
-    list.push({ uid, m, o, msa, distLabel: Number.isFinite(o.minDistToOther) ? `${o.minDistToOther.toFixed(2)} m` : '-', isAnchor: false });
+    seenUid.add(uid);
+    let distLabel = Number.isFinite(o.minDistToOther) ? `${o.minDistToOther.toFixed(2)} m` : '-';
+    if (p === 'ALL_STACKED_3M' && Number.isFinite(o.minDistToOther)) {
+      distLabel = `${o.minDistToOther.toFixed(2)} m (${o.minDistToOther < 1 ? '<1m' : '1-3m'})`;
+    }
+    list.push({
+      uid, m, o, msa, distLabel,
+      clusterKey: p === 'ALL_STACKED_3M' ? (o.clusterKey3m || uid) : (o.clusterKey1m || uid),
+      isAnchor: false
+    });
   });
   return list.sort((a,b) => a.m.muhName.localeCompare(b.m.muhName) || ((a.msa.action==='DELETE_MSA'?0:1)-(b.msa.action==='DELETE_MSA'?0:1)) || (a.o.createdDate||'').localeCompare(b.o.createdDate||''));
 }
@@ -1017,11 +1104,12 @@ function renderSelectedMap(candidates, openPopupUid = '') {
     if (isAnchor || uid === openPopupUid) { color = '#a855f7'; radius = 9.5; }
     else if (isChecked && msa.action === 'DELETE_MSA') { color = '#ef4444'; radius = 7.5; }
     else if (isChecked) { color = '#f59e0b'; radius = 7.5; }
-    const cnt1m = o.neighbors1m ? o.neighbors1m.length : 1;
-    const neighborList = (o.neighbors1m || [o]).slice(0, 8).map(n => `• ${n.code} — ${n.name}`).join('<br/>');
+    const use3m = is3mModeActive();
+    const grp = use3m ? (o.neighbors3m || [o]) : (o.neighbors1m || [o]);
+    const neighborList = grp.slice(0, 8).map(n => `• ${n.code} — ${n.name}`).join('<br/>');
     const safeCode = String(o.code || '').replace(/'/g, "\\'");
     const marker = L.circleMarker([o.lat, o.lon], { radius, fillColor: color, color: '#fff', weight: 1.5, fillOpacity: 0.92 })
-      .bindPopup(`<div style="font-size:12px;max-width:260px;"><b>${o.name}</b><br/><span style="font-family:monospace;color:#0284c7;">${o.code}</span><br/><span style="background:#7e22ce;color:#fff;padding:1px 6px;border-radius:4px;font-size:10.5px;">Titik Numpuk (&lt;1m): ${cnt1m} outlet</span><br/>MH: <b>${m.muhName}</b> • YTO: <b>Rp ${o.omzet.toLocaleString('id-ID')}</b><br/><div style="margin-top:5px;font-size:10.5px;color:#334155;max-height:110px;overflow-y:auto;">${neighborList}</div><button type="button" onclick="copyOutletCode('${safeCode}')" style="margin-top:6px;background:#0284c7;color:#fff;border:none;border-radius:5px;padding:4px 8px;font-size:11px;cursor:pointer;">📋 Copy Kode</button></div>`)
+      .bindPopup(`<div style="font-size:12px;max-width:260px;"><b>${o.name}</b><br/><span style="font-family:monospace;color:#0284c7;">${o.code}</span><br/><span style="background:#7e22ce;color:#fff;padding:1px 6px;border-radius:4px;font-size:10.5px;">Titik Numpuk (${use3m?'&lt;3m':'&lt;1m'}): ${grp.length} outlet</span><br/>MH: <b>${m.muhName}</b> • YTO: <b>Rp ${o.omzet.toLocaleString('id-ID')}</b><br/><div style="margin-top:5px;font-size:10.5px;color:#334155;max-height:110px;overflow-y:auto;">${neighborList}</div><button type="button" onclick="copyOutletCode('${safeCode}')" style="margin-top:6px;background:#0284c7;color:#fff;border:none;border-radius:5px;padding:4px 8px;font-size:11px;cursor:pointer;">📋 Copy Kode</button></div>`)
       .addTo(mapLayer);
     markerByUid.set(uid, marker); bounds.push([o.lat, o.lon]);
   });
@@ -1067,7 +1155,7 @@ function renderAppliedView() {
     document.getElementById('activeFilterBanner').innerHTML = spot ? `Titik acuan <b>${spot.anchor.name}</b> ditandai ungu. <button type="button" class="btn btn-sm" style="margin-left:6px;" onclick="clearHotspotFocus()">✕ Kembali ke Semua Daftar</button>` : '';
   } else {
     document.getElementById('candidateTableTitle').textContent = 'Daftar Outlet Hasil Filter';
-    document.getElementById('activeFilterBanner').textContent = '';
+    document.getElementById('activeFilterBanner').textContent = is3mModeActive() ? `Filter aktif: <b>&lt;3m (incl. &lt;1m)</b> • min ≥${appliedState.min3m} outlet` : '';
   }
   document.getElementById('candidateCountHint').textContent = candidates.length > MAX_RENDER_ROWS ? `${visibleSlice.length} dari ${candidates.length} baris tampil` : `${candidates.length} baris tampil`;
   const tbody = document.querySelector('#inactCandidateTable tbody');
@@ -1185,7 +1273,7 @@ document.getElementById('chkAllInact').addEventListener('change', e => {
 });
 document.getElementById('btnSelectKeepOne').addEventListener('click', () => {
   const seen = new Set();
-  getAppliedCandidates().forEach(({uid, o}) => { const key = o.clusterKey1m || uid; if (!seen.has(key)) { seen.add(key); selectedKeys.delete(uid); } else selectedKeys.add(uid); });
+  getAppliedCandidates().forEach(({uid, clusterKey}) => { const key = clusterKey || uid; if (!seen.has(key)) { seen.add(key); selectedKeys.delete(uid); } else selectedKeys.add(uid); });
   renderHotspotTable(); renderAppliedView();
 });
 document.getElementById('btnClearInactSel').addEventListener('click', () => {
