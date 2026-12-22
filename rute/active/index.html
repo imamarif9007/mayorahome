@@ -88,6 +88,30 @@
     .status-badge.ok { background: #dcfce7; color: #166534; }
     .status-badge.warn { background: #fef3c7; color: #92400e; }
 
+    .progress-wrap {
+      margin-top: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+      display: none;
+    }
+    .progress-wrap.active { display: block; }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0f766e, #16a34a);
+      transition: width 0.2s ease;
+    }
+    .progress-bar.error { background: #dc2626; }
+    .upload-step-msg {
+      margin-top: 4px;
+      font-size: 11px;
+      color: #475569;
+      min-height: 14px;
+    }
+
+
     .controls-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -239,6 +263,8 @@
         <small>Berisi data daftar outlet (kandidat <b>INACTIVE</b> dan/atau outlet <b>ACTIVE</b>). Mendukung CSV koma, titik koma (<code>;</code>), atau pipa (<code>|</code>).</small>
         <input type="file" id="fileEdi" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onclick="this.value=null" />
         <div id="statusEdi" class="status-badge">Belum diupload</div>
+        <div class="progress-wrap" id="progWrapEdi"><div class="progress-bar" id="progBarEdi"></div></div>
+        <div class="upload-step-msg" id="progMsgEdi"></div>
       </div>
 
       <!-- BOX B: CUSTOMER -->
@@ -247,6 +273,8 @@
         <small>Berisi master customer aktif/eksisting sebagai pembanding jarak <b>&gt;3m</b> &amp; pelengkap atribut outlet (alamat, rute, barcode, dll).</small>
         <input type="file" id="fileCustomer" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onclick="this.value=null" />
         <div id="statusCustomer" class="status-badge">Belum diupload (Opsional jika sudah ada di EDI Outlet)</div>
+        <div class="progress-wrap" id="progWrapCustomer"><div class="progress-bar" id="progBarCustomer"></div></div>
+        <div class="upload-step-msg" id="progMsgCustomer"></div>
       </div>
 
       <!-- BOX C: LBP (MULTI FILE 3 BULAN) -->
@@ -255,6 +283,8 @@
         <small>Mendukung delimiter <code>|</code>, <code>,</code>, <code>;</code>, <code>Tab</code> atau Excel. Otomatis membaca <code>OUTLET CODE</code>, <code>DATE FAKTUR</code>, <code>TOTAL NETTO</code>, <code>NO FAKTUR</code>.</small>
         <input type="file" id="fileLbp" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple />
         <div id="statusLbp" class="status-badge">Belum diupload (Opsional jika ingin cek semua INACTIVE)</div>
+        <div class="progress-wrap" id="progWrapLbp"><div class="progress-bar" id="progBarLbp"></div></div>
+        <div class="upload-step-msg" id="progMsgLbp"></div>
       </div>
     </div>
     <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -641,6 +671,18 @@
     });
   }
 
+
+  function setUploadProgress(key, pct, msg, state = 'ok') {
+    const wrap = document.getElementById('progWrap' + key);
+    const bar = document.getElementById('progBar' + key);
+    const txt = document.getElementById('progMsg' + key);
+    if (!wrap || !bar || !txt) return;
+    wrap.classList.add('active');
+    bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    bar.classList.toggle('error', state === 'error');
+    txt.textContent = msg || '';
+  }
+
   function updateProcessButtonState() {
     const hasSource = rawEdiRows.length > 0 || rawCustomerRows.length > 0;
     document.getElementById('btnProcess').disabled = !hasSource;
@@ -664,13 +706,16 @@
     st.className = 'status-badge';
     st.textContent = 'Membaca file EDI Outlet...';
     try {
+      setUploadProgress('Edi', 25, 'Membaca file dari perangkat...');
       rawEdiRows = await readFileAny(file);
+      setUploadProgress('Edi', 70, `Parsing selesai: ${rawEdiRows.length.toLocaleString('id-ID')} baris. Menyimpan...`);
       metaInfo.ediLabel = `✅ ${file.name} (${rawEdiRows.length.toLocaleString('id-ID')} baris)`;
       document.getElementById('boxEdi').classList.add('loaded');
       st.className = 'status-badge ok';
       st.textContent = metaInfo.ediLabel;
       updateProcessButtonState();
       const savedOk = await saveToDB('rawEdiRows', rawEdiRows);
+      setUploadProgress('Edi', 100, savedOk ? 'Selesai & tersimpan di memori sesi' : 'Selesai (aktif di RAM)');
       await saveToDB('metaInfo', metaInfo);
       const badge = document.getElementById('sessionStorageBadge');
       badge.textContent = savedOk ? 'Memori Sesi: Tersimpan' : 'Memori Sesi: Aktif (RAM)';
@@ -678,6 +723,7 @@
     } catch (err) {
       st.className = 'status-badge warn';
       st.textContent = `❌ Gagal baca EDI: ${err.message}`;
+      setUploadProgress('Edi', 100, err.message, 'error');
     }
   });
 
@@ -691,13 +737,16 @@
     st.className = 'status-badge';
     st.textContent = 'Membaca file Customer...';
     try {
+      setUploadProgress('Customer', 25, 'Membaca file dari perangkat...');
       rawCustomerRows = await readFileAny(file);
+      setUploadProgress('Customer', 70, `Parsing selesai: ${rawCustomerRows.length.toLocaleString('id-ID')} baris. Menyimpan...`);
       metaInfo.custLabel = `✅ ${file.name} (${rawCustomerRows.length.toLocaleString('id-ID')} baris)`;
       document.getElementById('boxCustomer').classList.add('loaded');
       st.className = 'status-badge ok';
       st.textContent = metaInfo.custLabel;
       updateProcessButtonState();
       const savedOk = await saveToDB('rawCustomerRows', rawCustomerRows);
+      setUploadProgress('Customer', 100, savedOk ? 'Selesai & tersimpan di memori sesi' : 'Selesai (aktif di RAM)');
       await saveToDB('metaInfo', metaInfo);
       const badge = document.getElementById('sessionStorageBadge');
       badge.textContent = savedOk ? 'Memori Sesi: Tersimpan' : 'Memori Sesi: Aktif (RAM)';
@@ -705,6 +754,7 @@
     } catch (err) {
       st.className = 'status-badge warn';
       st.textContent = `❌ Gagal baca Customer: ${err.message}`;
+      setUploadProgress('Customer', 100, err.message, 'error');
     }
   });
 
@@ -719,16 +769,21 @@
     st.textContent = `Membaca ${files.length} file LBP...`;
     try {
       let combined = [];
-      for (const f of files) {
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        const pct = Math.round(((i + 0.5) / files.length) * 75);
+        setUploadProgress('Lbp', pct, `Membaca file ${i + 1}/${files.length}: ${f.name}...`);
         const rows = await readFileAny(f);
         combined = combined.concat(rows);
       }
       rawLbpRows = combined;
+      setUploadProgress('Lbp', 85, `Gabungan ${rawLbpRows.length.toLocaleString('id-ID')} baris. Menyimpan...`);
       metaInfo.lbpLabel = `✅ ${files.length} file LBP (${rawLbpRows.length.toLocaleString('id-ID')} baris transaksi)`;
       document.getElementById('boxLbp').classList.add('loaded');
       st.className = 'status-badge ok';
       st.textContent = metaInfo.lbpLabel;
       const savedOk = await saveToDB('rawLbpRows', rawLbpRows);
+      setUploadProgress('Lbp', 100, savedOk ? 'Selesai & tersimpan di memori sesi' : 'Selesai (aktif di RAM)');
       await saveToDB('metaInfo', metaInfo);
       const badge = document.getElementById('sessionStorageBadge');
       badge.textContent = savedOk ? 'Memori Sesi: Tersimpan' : 'Memori Sesi: Aktif (RAM)';
@@ -736,6 +791,7 @@
     } catch (err) {
       st.className = 'status-badge warn';
       st.textContent = `❌ Gagal baca LBP: ${err.message}`;
+      setUploadProgress('Lbp', 100, err.message, 'error');
     }
   });
 
