@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reaktivasi Outlet (Inactive → Active) | Mayora Home</title>
+  <!-- SheetJS & PapaParse -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --info: #2563eb;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
+    header {
+      background: linear-gradient(135deg, #0f766e 0%, #065f46 100%);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    header p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
+    .container { max-width: 1440px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .upload-box {
+      border: 2px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 12px;
+      background: #f8fafc;
+      transition: 0.2s;
+    }
+    .upload-box.loaded { border-color: var(--success); background: #f0fdf4; }
+    .upload-box label { display: block; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+    .upload-box small { display: block; color: var(--muted); margin-bottom: 8px; line-height: 1.35; }
+    input[type="file"] { width: 100%; font-size: 12px; }
+    .status-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .status-badge.ok { background: #dcfce7; color: #166534; }
+    .status-badge.warn { background: #fef3c7; color: #92400e; }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12.5px;
+      background: #fff;
+    }
+    .btn {
+      padding: 8px 13px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-info { background: var(--info); color: #fff; }
+    .btn-info:hover { background: #1d4ed8; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      border-left: 4px solid var(--primary);
+    }
+    .stat-card.green { border-left-color: var(--success); }
+    .stat-card.red { border-left-color: var(--danger); }
+    .stat-card.amber { border-left-color: var(--warning); }
+    .stat-card.blue { border-left-color: var(--info); }
+    .stat-card .val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+    .stat-card .lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    #map { height: 420px; width: 100%; border-radius: 8px; border: 1px solid var(--border); z-index: 1; }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; margin-top: 8px; align-items: center;
+    }
+    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+
+    .table-wrap { overflow-x: auto; max-height: 520px; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 7px 9px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
+    th {
+      background: #f8fafc;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      font-weight: 700;
+      color: #334155;
+      border-bottom: 2px solid var(--border);
+    }
+    tr:hover { background: #f8fafc; }
+    tr.selected-row { background: #f0fdf4; }
+
+    .pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .pill-green { background: #dcfce7; color: #166534; }
+    .pill-red { background: #fee2e2; color: #991b1b; }
+    .pill-amber { background: #fef3c7; color: #92400e; }
+    .pill-blue { background: #dbeafe; color: #1e40af; }
+    .pill-gray { background: #e2e8f0; color: #334155; }
+
+    .alert-box {
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
+    .alert-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🔄 Reaktivasi Outlet (INACTIVE → ACTIVE)</h1>
+    <p>Filter kandidat outlet INACTIVE yang pernah transaksi, tidak numpuk (&gt;3m vs Active &amp; sesama kandidat), dan auto-fix Koordinat Lat/Long</p>
+  </div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <button class="btn btn-success" id="btnExportXlsx" disabled>📥 Export Excel Import ACTIVE</button>
+    <button class="btn btn-info" id="btnCopyCodes" disabled>📋 Copy Kode Outlet Terpilih</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- 1. UPLOAD FILES -->
+  <div class="card">
+    <div class="card-title">
+      <span>1. Upload File Master EDI Outlet Customer &amp; File Transaksi LBP (bisa multi-file / 3 bulan)</span>
+      <span id="coordInfoBadge" class="status-badge">Auto-Fix Lat/Long: Aktif</span>
+    </div>
+    <div class="upload-grid">
+      <div class="upload-box" id="boxMaster">
+        <label>📁 File EDI / Master Outlet Customer (.xlsx / .xls / .csv)</label>
+        <small>Harus memuat kolom status outlet (<code>status_active</code> / <code>STATUS</code>) untuk memisahkan <b>INACTIVE</b> (kandidat) vs <b>ACTIVE</b> (pembanding jarak).</small>
+        <input type="file" id="fileMaster" accept=".xlsx,.xls,.csv" />
+        <div id="statusMaster" class="status-badge">Belum diupload</div>
+      </div>
+
+      <div class="upload-box" id="boxLbp">
+        <label>📊 File Transaksi LBP (.csv / .xlsx — bisa pilih 1–3 file sekaligus)</label>
+        <small>Mendukung delimiter <code>|</code>, <code>,</code>, <code>;</code> atau Excel. Otomatis membaca <code>OUTLET CODE</code>, <code>DATE FAKTUR</code>, <code>TOTAL NETTO</code>, <code>NO FAKTUR</code>.</small>
+        <input type="file" id="fileLbp" accept=".csv,.xlsx,.xls" multiple />
+        <div id="statusLbp" class="status-badge">Belum diupload (Opsional jika ingin cek semua INACTIVE)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. FILTER & ATURAN VALIDASI -->
+  <div class="card">
+    <div class="card-title">
+      <span>2. Aturan Reaktivasi &amp; Filter Pencarian</span>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-primary" id="btnProcess" disabled>⚡ Proses &amp; Analisa</button>
+        <button class="btn btn-outline" id="btnSelectLolos" disabled>✅ Centang Semua Lolos (&gt;3m + Ada Tx)</button>
+        <button class="btn btn-outline" id="btnUnselectAll" disabled>✖ Batal Centang</button>
+      </div>
+    </div>
+
+    <div class="alert-box alert-info">
+      <b>Logika Otomatis:</b>
+      (1) Hanya mengambil outlet berstatus awal <b>INACTIVE</b> sebagai kandidat reaktivasi.
+      (2) Mengecek riwayat transaksi dari file LBP (bisa 1–3 bulan) &amp; mencatat <b>Tanggal Transaksi Terakhir</b>.
+      (3) Mengukur jarak Haversine ke seluruh outlet <b>ACTIVE</b> (sebagai titik tetap) serta melakukan <i>greedy clustering</i> antar sesama kandidat INACTIVE agar tidak ada outlet numpuk <b>&le; 3 meter</b>.
+      (4) Otomatis menukar nilai <b>Latitude</b> (lintang Indonesia sekitar <code>-5</code> s/d <code>-11</code>) dan <b>Longitude</b> (bujur Indonesia sekitar <code>95</code> s/d <code>141</code>) jika terdeteksi terbalik pada file sumber, serta mengekspor format 27 kolom standar Import Field dengan <code>status_active = ACTIVE</code>.
+    </div>
+
+    <div class="controls-grid">
+      <div class="field">
+        <label>Syarat Transaksi LBP</label>
+        <select id="fltTxMode">
+          <option value="HAS_TX" selected>Pernah Ada Transaksi (&ge; 1 Faktur)</option>
+          <option value="ALL_INACTIVE">Semua INACTIVE (Termasuk Tanpa Tx)</option>
+          <option value="NO_TX">Hanya Tanpa Transaksi (0 Faktur)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Syarat Jarak Minimal Antar Outlet</label>
+        <select id="fltDistMode">
+          <option value="GT3" selected>Jarak &gt; 3 Meter (Tidak Numpuk)</option>
+          <option value="GT3_ACTIVE_ONLY">Jarak &gt; 3 Meter vs Outlet ACTIVE Saja</option>
+          <option value="ALL">Tampilkan Semua Jarak (Tanpa Filter)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Batas Jarak Numpuk (Meter)</label>
+        <input type="number" id="inpMinDist" value="3" min="0" step="0.5" />
+      </div>
+
+      <div class="field">
+        <label>Filter SKH / Agent / Rute</label>
+        <select id="fltAgent">
+          <option value="">Semua Agent / SKH</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Filter Kabupaten / Kecamatan</label>
+        <select id="fltWilayah">
+          <option value="">Semua Wilayah</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Cari Kode / Nama Outlet</label>
+        <input type="text" id="inpSearch" placeholder="Contoh: MU-JAW atau SOBIRIN..." />
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. STATISTIK RINGKAS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="lbl">Total Outlet INACTIVE Awal</div>
+      <div class="val" id="stTotalInactive">0</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="lbl">Total Outlet ACTIVE (Pembanding)</div>
+      <div class="val" id="stTotalActive">0</div>
+    </div>
+    <div class="stat-card amber">
+      <div class="lbl">INACTIVE Pernah Transaksi (LBP)</div>
+      <div class="val" id="stHasTx">0</div>
+    </div>
+    <div class="stat-card red">
+      <div class="lbl">Ditolak Karena Numpuk (&le; 3m)</div>
+      <div class="val" id="stBlockedDist">0</div>
+    </div>
+    <div class="stat-card green">
+      <div class="lbl">Lolos Syarat Siap ACTIVE</div>
+      <div class="val" id="stReadyActive">0</div>
+    </div>
+    <div class="stat-card green">
+      <div class="lbl">Tercentang untuk Export</div>
+      <div class="val" id="stSelected">0</div>
+    </div>
+  </div>
+
+  <!-- 4. TABS: TABEL & PETA -->
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tabTable">📋 Daftar Kandidat Outlet (<span id="lblCountFiltered">0</span>)</button>
+      <button class="tab-btn" data-tab="tabMap">🗺️ Peta Sebaran &amp; Cek Numpuk (&gt;3m)</button>
+    </div>
+
+    <!-- TAB TABEL -->
+    <div id="tabTable">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="chkAllVisible" title="Centang semua yang tampil" /></th>
+              <th>Status Hasil</th>
+              <th>Kode Outlet</th>
+              <th>Nama Outlet</th>
+              <th>Status Awal</th>
+              <th>Tgl Tx Terakhir</th>
+              <th>Jml Faktur</th>
+              <th>Total Netto (Rp)</th>
+              <th>Jarak Terdekat</th>
+              <th>Bentrok Dengan</th>
+              <th>Lat (Fix)</th>
+              <th>Long (Fix)</th>
+              <th>Rute MD</th>
+              <th>Agent / SKH</th>
+              <th>Kec / Kel</th>
+              <th>Note / MSA</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyOutlets">
+            <tr><td colspan="16" style="text-align:center; padding:24px; color:#64748b;">Silakan upload file EDI Outlet Customer &amp; file LBP, lalu klik <b>Proses &amp; Analisa</b>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB PETA -->
+    <div id="tabMap" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <div class="legend">
+          <span><i class="dot" style="background:#16a34a;"></i>Lolos Siap ACTIVE (Tercentang)</span>
+          <span><i class="dot" style="background:#f59e0b;"></i>Lolos (Belum Tercentang)</span>
+          <span><i class="dot" style="background:#dc2626;"></i>Numpuk &le; 3m (Ditolak)</span>
+          <span><i class="dot" style="background:#2563eb;"></i>Outlet ACTIVE Eksisting (Pembanding)</span>
+        </div>
+        <button class="btn btn-primary" id="btnRefreshMap">🔄 Terapkan ke Peta</button>
+      </div>
+      <div id="map"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // State Global
+  let rawMasterRows = [];
+  let rawLbpRows = [];
+  let processedCandidates = [];
+  let activeOutlets = [];
+  let filteredCandidates = [];
+  let selectedCodes = new Set();
+  let mapInstance = null;
+  let mapLayerGroup = null;
+
+  // Kolom standar 27 kolom Import Field
+  const STANDARD_27_COLS = [
+    'rute_md', 'kode_outlet', 'nama_outlet', 'alamat_gps', 'channel',
+    'longitude', 'latitude', 'note', 'msa_action', 'prop', 'kab', 'kec', 'kel',
+    'rt', 'rw', 'status_active', 'barcode', 'telp',
+    'pola_kunjungan_day', 'pola_kunjungan_week', 'agent_id', 'agent_name',
+    'project', 'year_noc', 'week_noc', 'date_registered', 'last_update_barcode'
+  ];
+
+  // Helper: Normalisasi nama kolom
+  function getVal(row, keys) {
+    const rowKeys = Object.keys(row);
+    for (const k of keys) {
+      if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== '') return row[k];
+      const found = rowKeys.find(rk => rk.trim().toLowerCase() === k.toLowerCase());
+      if (found && row[found] !== undefined && row[found] !== null && String(row[found]).trim() !== '') {
+        return row[found];
+      }
+    }
+    return '';
+  }
+
+  // Helper: Perbaikan Latitude & Longitude Indonesia (Lat: -11 s/d 6, Long: 95 s/d 141)
+  function fixLatLong(rawLat, rawLng) {
+    let lat = parseFloat(String(rawLat).replace(',', '.'));
+    let lng = parseFloat(String(rawLng).replace(',', '.'));
+    let swapped = false;
+
+    if (isNaN(lat) || isNaN(lng)) {
+      return { lat: null, lng: null, swapped: false, valid: false };
+    }
+
+    // Jika kolom lat berisi > 90 (bujur timur) dan kolom lng berisi < 20 (lintang selatan) -> tertukar!
+    if (Math.abs(lat) > 90 && Math.abs(lng) <= 90) {
+      const tmp = lat;
+      lat = lng;
+      lng = tmp;
+      swapped = true;
+    } else if (lat > 20 && lng < 20) {
+      // Misal lat = 109.67, lng = -7.66
+      const tmp = lat;
+      lat = lng;
+      lng = tmp;
+      swapped = true;
+    }
+
+    const valid = (lat >= -15 && lat <= 10 && lng >= 90 && lng <= 145);
+    return { lat, lng, swapped, valid };
+  }
+
+  // Helper: Jarak Haversine dalam meter
+  function haversineMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const toRad = deg => deg * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+
+  // Helper: Format tanggal transaksi ke YYYY-MM-DD
+  function normalizeDateStr(val) {
+    if (!val) return '';
+    if (val instanceof Date && !isNaN(val)) {
+      return val.toISOString().slice(0, 10);
+    }
+    if (typeof val === 'number' && val > 20000 && val < 60000) {
+      // Excel serial date
+      const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+      if (!isNaN(d)) return d.toISOString().slice(0, 10);
+    }
+    const s = String(val).trim();
+    // YYYY-MM-DD
+    const m1 = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+    if (m1) return `${m1[1]}-${m1[2].padStart(2, '0')}-${m1[3].padStart(2, '0')}`;
+    // DD-MM-YYYY or DD/MM/YYYY
+    const m2 = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+    if (m2) return `${m2[3]}-${m2[2].padStart(2, '0')}-${m2[1].padStart(2, '0')}`;
+    return s;
+  }
+
+  // Baca file Excel atau CSV
+  function readFileAny(file) {
+    return new Promise((resolve, reject) => {
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (ext === 'csv' || ext === 'txt') {
+        Papa.parse(file, {
+          header: true,
+          skipEmptyLines: true,
+          complete: res => resolve(res.data),
+          error: err => reject(err)
+        });
+      } else {
+        const reader = new FileReader();
+        reader.onload = e => {
+          try {
+            const wb = XLSX.read(e.target.result, { type: 'array', cellDates: true });
+            const sheet = wb.Sheets[wb.SheetNames[0]];
+            const json = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+            resolve(json);
+          } catch (err) {
+            reject(err);
+          }
+        };
+        reader.onerror = err => reject(err);
+        reader.readAsArrayBuffer(file);
+      }
+    });
+  }
+
+  // Event Upload Master EDI
+  document.getElementById('fileMaster').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const st = document.getElementById('statusMaster');
+    st.textContent = 'Membaca file...';
+    try {
+      rawMasterRows = await readFileAny(file);
+      document.getElementById('boxMaster').classList.add('loaded');
+      st.className = 'status-badge ok';
+      st.textContent = `✅ ${file.name} (${rawMasterRows.length.toLocaleString('id-ID')} baris)`;
+      document.getElementById('btnProcess').disabled = false;
+    } catch (err) {
+      st.className = 'status-badge warn';
+      st.textContent = `❌ Gagal baca file: ${err.message}`;
+    }
+  });
+
+  // Event Upload LBP (Multi-file bisa 3 bulan)
+  document.getElementById('fileLbp').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+    const st = document.getElementById('statusLbp');
+    st.textContent = `Membaca ${files.length} file LBP...`;
+    try {
+      let combined = [];
+      for (const f of files) {
+        const rows = await readFileAny(f);
+        combined = combined.concat(rows);
+      }
+      rawLbpRows = combined;
+      document.getElementById('boxLbp').classList.add('loaded');
+      st.className = 'status-badge ok';
+      st.textContent = `✅ ${files.length} file LBP (${rawLbpRows.length.toLocaleString('id-ID')} baris transaksi)`;
+    } catch (err) {
+      st.className = 'status-badge warn';
+      st.textContent = `❌ Gagal baca LBP: ${err.message}`;
+    }
+  });
+
+  // Proses & Analisa Utama
+  document.getElementById('btnProcess').addEventListener('click', runAnalysis);
+
+  function runAnalysis() {
+    if (!rawMasterRows.length) return;
+
+    const minDist = parseFloat(document.getElementById('inpMinDist').value) || 3;
+
+    // 1. Agregasi Transaksi LBP per OUTLET CODE
+    const txMap = new Map();
+    for (const r of rawLbpRows) {
+      const code = String(getVal(r, ['OUTLET CODE', 'kode_outlet', 'OUTLET_CODE', 'KODE OUTLET'])).trim().toUpperCase();
+      if (!code) continue;
+
+      const tgl = normalizeDateStr(getVal(r, ['DATE FAKTUR', 'DATE_FAKTUR', 'TANGGAL', 'TRANSACTION DATE']));
+      const noFaktur = String(getVal(r, ['NO FAKTUR', 'NO_FAKTUR', 'FAKTUR'])).trim();
+      const netto = parseFloat(String(getVal(r, ['TOTAL NETTO', 'TOTAL_NETTO', 'NETTO', 'AMOUNT'])).replace(/,/g, '')) || 0;
+
+      if (!txMap.has(code)) {
+        txMap.set(code, {
+          lastDate: tgl,
+          firstDate: tgl,
+          fakturs: new Set(),
+          rowCount: 0,
+          totalNetto: 0
+        });
+      }
+      const entry = txMap.get(code);
+      entry.rowCount += 1;
+      entry.totalNetto += netto;
+      if (noFaktur) entry.fakturs.add(noFaktur);
+      if (tgl && (!entry.lastDate || tgl > entry.lastDate)) entry.lastDate = tgl;
+      if (tgl && (!entry.firstDate || tgl < entry.firstDate)) entry.firstDate = tgl;
+    }
+
+    // 2. Pisahkan Outlet ACTIVE vs INACTIVE dari Master EDI
+    activeOutlets = [];
+    const inactiveList = [];
+    let swappedCount = 0;
+
+    const agentSet = new Set();
+    const wilayahSet = new Set();
+
+    for (const r of rawMasterRows) {
+      const code = String(getVal(r, ['kode_outlet', 'OUTLET CODE', 'KODE OUTLET', 'OUTLET_CODE'])).trim().toUpperCase();
+      if (!code) continue;
+
+      const statusRaw = String(getVal(r, ['status_active', 'STATUS_ACTIVE', 'STATUS', 'STATUS OUTLET'])).trim().toUpperCase();
+      const nama = String(getVal(r, ['nama_outlet', 'OUTLET NAME', 'NAMA OUTLET'])).trim();
+      const rute = String(getVal(r, ['rute_md', 'ROUTE ID', 'RUTE', 'ROUTE_ID'])).trim();
+      const agentName = String(getVal(r, ['agent_name', 'MUH NAME', 'AGENT_NAME', 'SKH NAME'])).trim();
+      const kab = String(getVal(r, ['kab', 'KABUPATEN'])).trim();
+      const kec = String(getVal(r, ['kec', 'KECAMATAN'])).trim();
+      const kel = String(getVal(r, ['kel', 'KELURAHAN'])).trim();
+      const note = String(getVal(r, ['note', 'NOTE'])).trim();
+      const msa = String(getVal(r, ['msa_action', 'MSA_ACTION'])).trim();
+
+      // Ambil kolom latitude & longitude dari master
+      const rawLatCol = getVal(r, ['latitude', 'LATITUDE', 'lat', 'LAT']);
+      const rawLngCol = getVal(r, ['longitude', 'LONGITUDE', 'lng', 'lon', 'LONG']);
+      const fixed = fixLatLong(rawLatCol, rawLngCol);
+      if (fixed.swapped) swappedCount++;
+
+      const item = {
+        raw: r,
+        code,
+        nama,
+        statusAwal: statusRaw || 'UNKNOWN',
+        lat: fixed.lat,
+        lng: fixed.lng,
+        coordValid: fixed.valid,
+        coordSwapped: fixed.swapped,
+        rute,
+        agentName,
+        kab,
+        kec,
+        kel,
+        note,
+        msa
+      };
+
+      if (statusRaw === 'ACTIVE') {
+        activeOutlets.push(item);
+      } else if (statusRaw === 'INACTIVE') {
+        const tx = txMap.get(code);
+        item.hasTx = !!tx && (tx.fakturs.size > 0 || tx.rowCount > 0);
+        item.lastTxDate = tx ? tx.lastDate : '';
+        item.fakturCount = tx ? (tx.fakturs.size || tx.rowCount) : 0;
+        item.totalNetto = tx ? tx.totalNetto : 0;
+        inactiveList.push(item);
+
+        if (agentName) agentSet.add(agentName);
+        if (kec || kab) wilayahSet.add(`${kab} - ${kec}`.replace(/^ - | - $/g, ''));
+      }
+    }
+
+    document.getElementById('coordInfoBadge').textContent =
+      swappedCount > 0
+        ? `⚠️ Auto-Fix Lat/Long: ${swappedCount} baris ditukar ke posisi benar`
+        : `✅ Koordinat Lat/Long: Normal`;
+    document.getElementById('coordInfoBadge').className = swappedCount > 0 ? 'status-badge warn' : 'status-badge ok';
+
+    // Isi dropdown filter
+    const selAgent = document.getElementById('fltAgent');
+    selAgent.innerHTML = '<option value="">Semua Agent / SKH</option>' +
+      Array.from(agentSet).sort().map(a => `<option value="${a}">${a}</option>`).join('');
+
+    const selWilayah = document.getElementById('fltWilayah');
+    selWilayah.innerHTML = '<option value="">Semua Wilayah</option>' +
+      Array.from(wilayahSet).sort().map(w => `<option value="${w}">${w}</option>`).join('');
+
+    // 3. Urutkan kandidat INACTIVE: prioritas yang punya transaksi & tanggal transaksi terbaru dulu
+    inactiveList.sort((a, b) => {
+      if (a.hasTx !== b.hasTx) return a.hasTx ? -1 : 1;
+      if (a.lastTxDate !== b.lastTxDate) return b.lastTxDate.localeCompare(a.lastTxDate);
+      return b.totalNetto - a.totalNetto;
+    });
+
+    // 4. Cek Jarak terhadap Outlet ACTIVE (sebagai anchor) dan Greedy Clustering sesama kandidat
+    // Spatial grid bucket (~0.001 derajat ≈ 111 meter) agar pengecekan puluhan ribu titik super cepat
+    const bucketSize = 0.001;
+    const activeGrid = new Map();
+    const acceptedCandidateGrid = new Map();
+
+    function addToGrid(grid, pt) {
+      if (!pt.coordValid) return;
+      const gx = Math.floor(pt.lat / bucketSize);
+      const gy = Math.floor(pt.lng / bucketSize);
+      const key = `${gx},${gy}`;
+      if (!grid.has(key)) grid.set(key, []);
+      grid.get(key).push(pt);
+    }
+
+    function findNearest(grid, lat, lng) {
+      const gx = Math.floor(lat / bucketSize);
+      const gy = Math.floor(lng / bucketSize);
+      let bestDist = Infinity;
+      let bestPeer = null;
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          const arr = grid.get(`${gx + dx},${gy + dy}`);
+          if (!arr) continue;
+          for (const p of arr) {
+            const d = haversineMeters(lat, lng, p.lat, p.lng);
+            if (d < bestDist) {
+              bestDist = d;
+              bestPeer = p;
+            }
+          }
+        }
+      }
+      return { dist: bestDist, peer: bestPeer };
+    }
+
+    for (const act of activeOutlets) {
+      addToGrid(activeGrid, act);
+    }
+
+    for (const cand of inactiveList) {
+      if (!cand.coordValid) {
+        cand.distToActive = Infinity;
+        cand.nearestActive = null;
+        cand.distToPeer = Infinity;
+        cand.nearestPeer = null;
+        cand.minDistOverall = Infinity;
+        cand.conflictWith = '-';
+        cand.isStackedWithActive = false;
+        cand.isStackedOverall = false;
+      } else {
+        const resAct = findNearest(activeGrid, cand.lat, cand.lng);
+        const resCand = findNearest(acceptedCandidateGrid, cand.lat, cand.lng);
+
+        cand.distToActive = resAct.dist;
+        cand.nearestActive = resAct.peer;
+        cand.distToPeer = resCand.dist;
+        cand.nearestPeer = resCand.peer;
+
+        cand.isStackedWithActive = resAct.dist <= minDist;
+        const minOverall = Math.min(resAct.dist, resCand.dist);
+        cand.minDistOverall = minOverall;
+        cand.isStackedOverall = minOverall <= minDist;
+
+        if (resAct.dist <= resCand.dist && resAct.peer) {
+          cand.conflictWith = `[ACTIVE] ${resAct.peer.code} (${resAct.peer.nama})`;
+        } else if (resCand.peer) {
+          cand.conflictWith = `[KANDIDAT] ${resCand.peer.code} (${resCand.peer.nama})`;
+        } else {
+          cand.conflictWith = '-';
+        }
+
+        // Jika kandidat punya transaksi dan tidak numpuk, masukkan ke grid kandidat diterima
+        // supaya kandidat berikutnya di titik yang sama (<=3m) terdeteksi numpuk!
+        if (cand.hasTx && !cand.isStackedOverall) {
+          addToGrid(acceptedCandidateGrid, cand);
+        }
+      }
+    }
+
+    processedCandidates = inactiveList;
+
+    // Auto-centang yang memenuhi syarat utama: statusAwal=INACTIVE + hasTx + jarak > 3m
+    selectedCodes.clear();
+    for (const c of processedCandidates) {
+      if (c.hasTx && !c.isStackedOverall) {
+        selectedCodes.add(c.code);
+      }
+    }
+
+    document.getElementById('btnSelectLolos').disabled = false;
+    document.getElementById('btnUnselectAll').disabled = false;
+    document.getElementById('btnExportXlsx').disabled = false;
+    document.getElementById('btnCopyCodes').disabled = false;
+
+    applyFilters();
+  }
+
+  // Filter & Render Tabel
+  function applyFilters() {
+    const txMode = document.getElementById('fltTxMode').value;
+    const distMode = document.getElementById('fltDistMode').value;
+    const minDist = parseFloat(document.getElementById('inpMinDist').value) || 3;
+    const agentVal = document.getElementById('fltAgent').value;
+    const wilayahVal = document.getElementById('fltWilayah').value;
+    const q = document.getElementById('inpSearch').value.trim().toLowerCase();
+
+    filteredCandidates = processedCandidates.filter(c => {
+      if (txMode === 'HAS_TX' && !c.hasTx) return false;
+      if (txMode === 'NO_TX' && c.hasTx) return false;
+
+      if (distMode === 'GT3' && c.minDistOverall <= minDist) return false;
+      if (distMode === 'GT3_ACTIVE_ONLY' && c.distToActive <= minDist) return false;
+
+      if (agentVal && c.agentName !== agentVal) return false;
+      if (wilayahVal) {
+        const w = `${c.kab} - ${c.kec}`.replace(/^ - | - $/g, '');
+        if (w !== wilayahVal) return false;
+      }
+      if (q) {
+        const hay = `${c.code} ${c.nama} ${c.rute} ${c.kel} ${c.kec}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    updateStats(minDist);
+    renderTable(minDist);
+  }
+
+  function updateStats(minDist) {
+    const totalInactive = processedCandidates.length;
+    const totalActive = activeOutlets.length;
+    const hasTxCount = processedCandidates.filter(c => c.hasTx).length;
+    const blockedDist = processedCandidates.filter(c => c.hasTx && c.minDistOverall <= minDist).length;
+    const readyActive = processedCandidates.filter(c => c.hasTx && c.minDistOverall > minDist).length;
+
+    document.getElementById('stTotalInactive').textContent = totalInactive.toLocaleString('id-ID');
+    document.getElementById('stTotalActive').textContent = totalActive.toLocaleString('id-ID');
+    document.getElementById('stHasTx').textContent = hasTxCount.toLocaleString('id-ID');
+    document.getElementById('stBlockedDist').textContent = blockedDist.toLocaleString('id-ID');
+    document.getElementById('stReadyActive').textContent = readyActive.toLocaleString('id-ID');
+    document.getElementById('stSelected').textContent = selectedCodes.size.toLocaleString('id-ID');
+    document.getElementById('lblCountFiltered').textContent = filteredCandidates.length.toLocaleString('id-ID');
+  }
+
+  function renderTable(minDist) {
+    const tbody = document.getElementById('tbodyOutlets');
+    if (!filteredCandidates.length) {
+      tbody.innerHTML = '<tr><td colspan="16" style="text-align:center; padding:20px; color:#64748b;">Tidak ada outlet yang cocok dengan filter saat ini.</td></tr>';
+      return;
+    }
+
+    // Batasi render DOM maksimal 1000 baris agar tetap ringan di HP/laptop
+    const slice = filteredCandidates.slice(0, 1000);
+    const html = slice.map(c => {
+      const checked = selectedCodes.has(c.code);
+      const lolos = c.hasTx && c.minDistOverall > minDist;
+      let statusBadge = '';
+      if (lolos) {
+        statusBadge = '<span class="pill pill-green">✅ SIAP ACTIVE</span>';
+      } else if (c.hasTx && c.minDistOverall <= minDist) {
+        statusBadge = '<span class="pill pill-red">⛔ NUMPUK &le;3m</span>';
+      } else {
+        statusBadge = '<span class="pill pill-gray">⚪ TANPA TX</span>';
+      }
+
+      const distText = isFinite(c.minDistOverall)
+        ? `${c.minDistOverall.toFixed(1)} m`
+        : 'Tanpa GPS';
+
+      const distClass = isFinite(c.minDistOverall) && c.minDistOverall <= minDist
+        ? 'color:#dc2626; font-weight:700;'
+        : 'color:#16a34a; font-weight:600;';
+
+      return `
+        <tr class="${checked ? 'selected-row' : ''}">
+          <td><input type="checkbox" class="row-chk" data-code="${c.code}" ${checked ? 'checked' : ''} /></td>
+          <td>${statusBadge}</td>
+          <td><b>${c.code}</b></td>
+          <td>${c.nama}</td>
+          <td><span class="pill pill-amber">${c.statusAwal}</span></td>
+          <td><b>${c.lastTxDate || '-'}</b></td>
+          <td>${c.fakturCount}</td>
+          <td>${c.totalNetto ? c.totalNetto.toLocaleString('id-ID') : '0'}</td>
+          <td style="${distClass}">${distText}</td>
+          <td style="font-size:11px; color:#475569;">${c.minDistOverall <= 50 ? c.conflictWith : '-'}</td>
+          <td>${c.lat !== null ? c.lat.toFixed(6) : '-'}</td>
+          <td>${c.lng !== null ? c.lng.toFixed(6) : '-'}</td>
+          <td>${c.rute}</td>
+          <td>${c.agentName}</td>
+          <td>${c.kec} / ${c.kel}</td>
+          <td>${c.note}</td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.innerHTML = html + (filteredCandidates.length > 1000
+      ? `<tr><td colspan="16" style="text-align:center; background:#fffbeb; color:#92400e;">Menampilkan 1.000 dari ${filteredCandidates.length.toLocaleString('id-ID')} baris. Gunakan filter untuk mempersempit tampilan, export tetap memproses semua data tercentang.</td></tr>`
+      : '');
+
+    document.querySelectorAll('.row-chk').forEach(chk => {
+      chk.addEventListener('change', (e) => {
+        const code = e.target.dataset.code;
+        if (e.target.checked) selectedCodes.add(code);
+        else selectedCodes.delete(code);
+        e.target.closest('tr').classList.toggle('selected-row', e.target.checked);
+        document.getElementById('stSelected').textContent = selectedCodes.size.toLocaleString('id-ID');
+      });
+    });
+  }
+
+  // Listener Filter
+  ['fltTxMode', 'fltDistMode', 'fltAgent', 'fltWilayah'].forEach(id => {
+    document.getElementById(id).addEventListener('change', applyFilters);
+  });
+  document.getElementById('inpSearch').addEventListener('input', applyFilters);
+  document.getElementById('inpMinDist').addEventListener('change', () => {
+    if (processedCandidates.length) runAnalysis();
+  });
+
+  // Centang / Batal Centang
+  document.getElementById('chkAllVisible').addEventListener('change', (e) => {
+    const check = e.target.checked;
+    for (const c of filteredCandidates) {
+      if (check) selectedCodes.add(c.code);
+      else selectedCodes.delete(c.code);
+    }
+    applyFilters();
+  });
+
+  document.getElementById('btnSelectLolos').addEventListener('click', () => {
+    const minDist = parseFloat(document.getElementById('inpMinDist').value) || 3;
+    selectedCodes.clear();
+    for (const c of processedCandidates) {
+      if (c.hasTx && c.minDistOverall > minDist) {
+        selectedCodes.add(c.code);
+      }
+    }
+    applyFilters();
+  });
+
+  document.getElementById('btnUnselectAll').addEventListener('click', () => {
+    selectedCodes.clear();
+    applyFilters();
+  });
+
+  // Copy Kode Terpilih
+  document.getElementById('btnCopyCodes').addEventListener('click', () => {
+    if (!selectedCodes.size) return alert('Belum ada outlet yang dicentang.');
+    const text = Array.from(selectedCodes).join('
+');
+    navigator.clipboard.writeText(text).then(() => {
+      alert(`Berhasil copy ${selectedCodes.size} kode outlet ke clipboard!`);
+    });
+  });
+
+  // Export Excel Import ACTIVE (27 Kolom Standar + Sheet Analisa)
+  document.getElementById('btnExportXlsx').addEventListener('click', () => {
+    if (!selectedCodes.size) return alert('Belum ada outlet yang dicentang untuk di-ACTIVE-kan.');
+
+    const selectedItems = processedCandidates.filter(c => selectedCodes.has(c.code));
+
+    // Sheet 1: Import Field (Format 27 kolom standar, Lat/Long sudah diperbaiki, status_active = ACTIVE)
+    const importRows = selectedItems.map(c => {
+      const r = c.raw || {};
+      const out = {};
+      for (const col of STANDARD_27_COLS) {
+        out[col] = r[col] !== undefined ? r[col] : '';
+      }
+      // Pastikan field kunci terisi & sudah diperbaiki
+      out['kode_outlet'] = c.code;
+      out['nama_outlet'] = c.nama;
+      out['rute_md'] = c.rute || out['rute_md'];
+      out['latitude'] = c.lat !== null ? c.lat : out['latitude'];
+      out['longitude'] = c.lng !== null ? c.lng : out['longitude'];
+      out['status_active'] = 'ACTIVE';
+      return out;
+    });
+
+    // Sheet 2: Detail Validasi & Transaksi Terakhir
+    const detailRows = selectedItems.map(c => ({
+      kode_outlet: c.code,
+      nama_outlet: c.nama,
+      status_awal: c.statusAwal,
+      status_baru: 'ACTIVE',
+      tgl_transaksi_terakhir: c.lastTxDate || 'Tidak ada',
+      jumlah_faktur: c.fakturCount,
+      total_netto: c.totalNetto,
+      jarak_terdekat_meter: isFinite(c.minDistOverall) ? Number(c.minDistOverall.toFixed(2)) : '',
+      jarak_ke_active_meter: isFinite(c.distToActive) ? Number(c.distToActive.toFixed(2)) : '',
+      outlet_terdekat: c.conflictWith,
+      latitude_fix: c.lat,
+      longitude_fix: c.lng,
+      rute_md: c.rute,
+      agent_name: c.agentName,
+      kab: c.kab,
+      kec: c.kec,
+      kel: c.kel,
+      note_asal: c.note,
+      msa_action_asal: c.msa
+    }));
+
+    const wb = XLSX.utils.book_new();
+    const wsImport = XLSX.utils.json_to_sheet(importRows, { header: STANDARD_27_COLS });
+    const wsDetail = XLSX.utils.json_to_sheet(detailRows);
+
+    XLSX.utils.book_append_sheet(wb, wsImport, 'Import Field');
+    XLSX.utils.book_append_sheet(wb, wsDetail, 'Validasi Transaksi & Jarak');
+
+    const today = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `import-active-${selectedItems.length}-outlet-${today}.xlsx`);
+  });
+
+  // Tabs & Peta Leaflet
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.tab;
+      document.getElementById('tabTable').style.display = target === 'tabTable' ? 'block' : 'none';
+      document.getElementById('tabMap').style.display = target === 'tabMap' ? 'block' : 'none';
+      if (target === 'tabMap') {
+        initOrRefreshMap();
+      }
+    });
+  });
+
+  document.getElementById('btnRefreshMap').addEventListener('click', initOrRefreshMap);
+
+  function initOrRefreshMap() {
+    if (!mapInstance) {
+      mapInstance = L.map('map').setView([-7.668, 109.652], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(mapInstance);
+      mapLayerGroup = L.layerGroup().addTo(mapInstance);
+    }
+    setTimeout(() => mapInstance.invalidateSize(), 150);
+    mapLayerGroup.clearLayers();
+
+    const minDist = parseFloat(document.getElementById('inpMinDist').value) || 3;
+    const bounds = [];
+
+    // Plot kandidat sesuai filter (maks 1500 titik agar ringan)
+    filteredCandidates.slice(0, 1500).forEach(c => {
+      if (!c.coordValid) return;
+      const isChecked = selectedCodes.has(c.code);
+      const isBlocked = c.minDistOverall <= minDist;
+      const color = isBlocked ? '#dc2626' : (isChecked ? '#16a34a' : '#f59e0b');
+
+      const marker = L.circleMarker([c.lat, c.lng], {
+        radius: 6,
+        fillColor: color,
+        color: '#ffffff',
+        weight: 1.5,
+        fillOpacity: 0.9
+      });
+      marker.bindPopup(`
+        <b>${c.code} - ${c.nama}</b><br/>
+        Status Awal: <b>${c.statusAwal}</b><br/>
+        Tx Terakhir: <b>${c.lastTxDate || 'Tidak ada'}</b> (${c.fakturCount} faktur)<br/>
+        Jarak Terdekat: <b>${isFinite(c.minDistOverall) ? c.minDistOverall.toFixed(1) + ' m' : '-'}</b><br/>
+        Terdekat dgn: ${c.conflictWith}<br/>
+        Koordinat: ${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}
+      `);
+      marker.addTo(mapLayerGroup);
+      bounds.push([c.lat, c.lng]);
+    });
+
+    // Plot outlet ACTIVE pembanding yang berada di sekitar kandidat (maks 1500 titik)
+    activeOutlets.slice(0, 1500).forEach(a => {
+      if (!a.coordValid) return;
+      const marker = L.circleMarker([a.lat, a.lng], {
+        radius: 4,
+        fillColor: '#2563eb',
+        color: '#ffffff',
+        weight: 1,
+        fillOpacity: 0.65
+      });
+      marker.bindPopup(`<b>[ACTIVE] ${a.code} - ${a.nama}</b><br/>Rute: ${a.rute}`);
+      marker.addTo(mapLayerGroup);
+    });
+
+    if (bounds.length) {
+      mapInstance.fitBounds(bounds, { padding: [30, 30] });
+    }
+  }
+</script>
+</body>
+</html>
