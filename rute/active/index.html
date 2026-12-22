@@ -61,7 +61,7 @@
     }
     .upload-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 12px;
     }
     .upload-box {
@@ -121,6 +121,10 @@
     .btn-success:hover { background: #15803d; }
     .btn-info { background: var(--info); color: #fff; }
     .btn-info:hover { background: #1d4ed8; }
+    .btn-warning { background: #f59e0b; color: #fff; }
+    .btn-warning:hover { background: #d97706; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
     .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
     .btn-outline:hover { background: #f1f5f9; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -206,34 +210,50 @@
 <header>
   <div>
     <h1>🔄 Reaktivasi Outlet (INACTIVE → ACTIVE)</h1>
-    <p>Filter kandidat outlet INACTIVE yang pernah transaksi, tidak numpuk (&gt;3m vs Active &amp; sesama kandidat), dan auto-fix Koordinat Lat/Long</p>
+    <p>Upload terpisah EDI Outlet &amp; Customer, multi-file LBP (3 bulan), cek jarak &gt;3m, auto-fix Lat/Long &amp; simpan sesi otomatis</p>
   </div>
   <div style="display:flex; gap:8px; flex-wrap:wrap;">
     <button class="btn btn-success" id="btnExportXlsx" disabled>📥 Export Excel Import ACTIVE</button>
     <button class="btn btn-info" id="btnCopyCodes" disabled>📋 Copy Kode Outlet Terpilih</button>
+    <button class="btn btn-warning" id="btnResetSession" title="Reset pilihan centang & filter tanpa menghapus file yang sudah diupload">🔄 Reset Sesi (Tanpa Hapus Data)</button>
+    <button class="btn btn-danger" id="btnClearStorage" title="Hapus seluruh cache data tersimpan di browser">🗑️ Hapus Data Cache</button>
   </div>
 </header>
 
 <div class="container">
 
-  <!-- 1. UPLOAD FILES -->
+  <!-- 1. UPLOAD FILES TERPISAH -->
   <div class="card">
     <div class="card-title">
-      <span>1. Upload File Master EDI Outlet Customer &amp; File Transaksi LBP (bisa multi-file / 3 bulan)</span>
-      <span id="coordInfoBadge" class="status-badge">Auto-Fix Lat/Long: Aktif</span>
+      <span>1. Upload File Terpisah: EDI Outlet, Master Customer &amp; Transaksi LBP (CSV / Excel)</span>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <span id="sessionStorageBadge" class="status-badge">Memori Sesi: Siap</span>
+        <span id="coordInfoBadge" class="status-badge">Auto-Fix Lat/Long: Aktif</span>
+      </div>
     </div>
+
     <div class="upload-grid">
-      <div class="upload-box" id="boxMaster">
-        <label>📁 File EDI / Master Outlet Customer (.xlsx / .xls / .csv)</label>
-        <small>Harus memuat kolom status outlet (<code>status_active</code> / <code>STATUS</code>) untuk memisahkan <b>INACTIVE</b> (kandidat) vs <b>ACTIVE</b> (pembanding jarak).</small>
-        <input type="file" id="fileMaster" accept=".xlsx,.xls,.csv" />
-        <div id="statusMaster" class="status-badge">Belum diupload</div>
+      <!-- BOX A: EDI OUTLET -->
+      <div class="upload-box" id="boxEdi">
+        <label>1️⃣ File EDI Outlet (.csv / .xlsx / .xls)</label>
+        <small>Berisi data daftar outlet (kandidat <b>INACTIVE</b> dan/atau outlet <b>ACTIVE</b>). Mendukung CSV koma, titik koma (<code>;</code>), atau pipa (<code>|</code>).</small>
+        <input type="file" id="fileEdi" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+        <div id="statusEdi" class="status-badge">Belum diupload</div>
       </div>
 
+      <!-- BOX B: CUSTOMER -->
+      <div class="upload-box" id="boxCustomer">
+        <label>2️⃣ File Customer (.csv / .xlsx / .xls)</label>
+        <small>Berisi master customer aktif/eksisting sebagai pembanding jarak <b>&gt;3m</b> &amp; pelengkap atribut outlet (alamat, rute, barcode, dll).</small>
+        <input type="file" id="fileCustomer" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+        <div id="statusCustomer" class="status-badge">Belum diupload (Opsional jika sudah ada di EDI Outlet)</div>
+      </div>
+
+      <!-- BOX C: LBP (MULTI FILE 3 BULAN) -->
       <div class="upload-box" id="boxLbp">
-        <label>📊 File Transaksi LBP (.csv / .xlsx — bisa pilih 1–3 file sekaligus)</label>
-        <small>Mendukung delimiter <code>|</code>, <code>,</code>, <code>;</code> atau Excel. Otomatis membaca <code>OUTLET CODE</code>, <code>DATE FAKTUR</code>, <code>TOTAL NETTO</code>, <code>NO FAKTUR</code>.</small>
-        <input type="file" id="fileLbp" accept=".csv,.xlsx,.xls" multiple />
+        <label>3️⃣ File Transaksi LBP (.csv / .xlsx — bisa pilih 1–3 file sekaligus)</label>
+        <small>Mendukung delimiter <code>|</code>, <code>,</code>, <code>;</code>, <code>Tab</code> atau Excel. Otomatis membaca <code>OUTLET CODE</code>, <code>DATE FAKTUR</code>, <code>TOTAL NETTO</code>, <code>NO FAKTUR</code>.</small>
+        <input type="file" id="fileLbp" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple />
         <div id="statusLbp" class="status-badge">Belum diupload (Opsional jika ingin cek semua INACTIVE)</div>
       </div>
     </div>
@@ -243,7 +263,7 @@
   <div class="card">
     <div class="card-title">
       <span>2. Aturan Reaktivasi &amp; Filter Pencarian</span>
-      <div style="display:flex; gap:6px;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button class="btn btn-primary" id="btnProcess" disabled>⚡ Proses &amp; Analisa</button>
         <button class="btn btn-outline" id="btnSelectLolos" disabled>✅ Centang Semua Lolos (&gt;3m + Ada Tx)</button>
         <button class="btn btn-outline" id="btnUnselectAll" disabled>✖ Batal Centang</button>
@@ -251,11 +271,11 @@
     </div>
 
     <div class="alert-box alert-info">
-      <b>Logika Otomatis:</b>
-      (1) Hanya mengambil outlet berstatus awal <b>INACTIVE</b> sebagai kandidat reaktivasi.
-      (2) Mengecek riwayat transaksi dari file LBP (bisa 1–3 bulan) &amp; mencatat <b>Tanggal Transaksi Terakhir</b>.
-      (3) Mengukur jarak Haversine ke seluruh outlet <b>ACTIVE</b> (sebagai titik tetap) serta melakukan <i>greedy clustering</i> antar sesama kandidat INACTIVE agar tidak ada outlet numpuk <b>&le; 3 meter</b>.
-      (4) Otomatis menukar nilai <b>Latitude</b> (lintang Indonesia sekitar <code>-5</code> s/d <code>-11</code>) dan <b>Longitude</b> (bujur Indonesia sekitar <code>95</code> s/d <code>141</code>) jika terdeteksi terbalik pada file sumber, serta mengekspor format 27 kolom standar Import Field dengan <code>status_active = ACTIVE</code>.
+      <b>Alur Otomatis:</b>
+      (1) Menggabungkan data <b>EDI Outlet</b> &amp; <b>Customer</b> berdasarkan <code>kode_outlet</code>. Status awal wajib <b>INACTIVE</b> untuk menjadi kandidat reaktivasi, sedangkan yang berstatus <b>ACTIVE</b> otomatis menjadi titik pembanding jarak.
+      (2) Mengecek transaksi LBP (bisa 3 bulan sekaligus) &amp; mencatat <b>Tanggal Transaksi Terakhir</b>.
+      (3) Mengukur jarak Haversine ke outlet <b>ACTIVE</b> serta sesama kandidat <b>INACTIVE</b> agar tidak numpuk <b>&le; 3 meter</b>.
+      (4) Auto-fix posisi <b>Latitude</b> &amp; <b>Longitude</b> jika terbalik, dan menyimpan data di browser (IndexedDB) agar saat klik <b>Reset Sesi</b> pilihan/filter kembali ke awal tanpa menghapus data upload.
     </div>
 
     <div class="controls-grid">
@@ -349,6 +369,7 @@
               <th>Kode Outlet</th>
               <th>Nama Outlet</th>
               <th>Status Awal</th>
+              <th>Sumber Data</th>
               <th>Tgl Tx Terakhir</th>
               <th>Jml Faktur</th>
               <th>Total Netto (Rp)</th>
@@ -363,7 +384,7 @@
             </tr>
           </thead>
           <tbody id="tbodyOutlets">
-            <tr><td colspan="16" style="text-align:center; padding:24px; color:#64748b;">Silakan upload file EDI Outlet Customer &amp; file LBP, lalu klik <b>Proses &amp; Analisa</b>.</td></tr>
+            <tr><td colspan="17" style="text-align:center; padding:24px; color:#64748b;">Silakan upload file <b>EDI Outlet</b>, <b>Customer</b>, &amp; <b>LBP</b>, lalu klik <b>Proses &amp; Analisa</b>.</td></tr>
           </tbody>
         </table>
       </div>
@@ -387,9 +408,74 @@
 </div>
 
 <script>
-  // State Global
-  let rawMasterRows = [];
+  // ==========================================
+  // INDEXEDDB PERSISTENCE (RESET SESI TANPA HAPUS DATA)
+  // ==========================================
+  const DB_NAME = 'MayoraReaktivasiDB_v2';
+  const STORE_NAME = 'datasets';
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveToDB(key, value) {
+    try {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(value, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (e) {
+      console.warn('IndexedDB save skip:', e);
+    }
+  }
+
+  async function loadFromDB(key) {
+    try {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function clearDB() {
+    try {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).clear();
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (e) {}
+  }
+
+  // ==========================================
+  // STATE GLOBAL
+  // ==========================================
+  let rawEdiRows = [];
+  let rawCustomerRows = [];
   let rawLbpRows = [];
+  let metaInfo = { ediLabel: '', custLabel: '', lbpLabel: '' };
+
   let processedCandidates = [];
   let activeOutlets = [];
   let filteredCandidates = [];
@@ -406,8 +492,9 @@
     'project', 'year_noc', 'week_noc', 'date_registered', 'last_update_barcode'
   ];
 
-  // Helper: Normalisasi nama kolom
+  // Helper: Ambil nilai kolom secara fleksibel (case-insensitive & trim)
   function getVal(row, keys) {
+    if (!row) return '';
     const rowKeys = Object.keys(row);
     for (const k of keys) {
       if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== '') return row[k];
@@ -429,14 +516,12 @@
       return { lat: null, lng: null, swapped: false, valid: false };
     }
 
-    // Jika kolom lat berisi > 90 (bujur timur) dan kolom lng berisi < 20 (lintang selatan) -> tertukar!
     if (Math.abs(lat) > 90 && Math.abs(lng) <= 90) {
       const tmp = lat;
       lat = lng;
       lng = tmp;
       swapped = true;
     } else if (lat > 20 && lng < 20) {
-      // Misal lat = 109.67, lng = -7.66
       const tmp = lat;
       lat = lng;
       lng = tmp;
@@ -467,34 +552,74 @@
       return val.toISOString().slice(0, 10);
     }
     if (typeof val === 'number' && val > 20000 && val < 60000) {
-      // Excel serial date
       const d = new Date(Math.round((val - 25569) * 86400 * 1000));
       if (!isNaN(d)) return d.toISOString().slice(0, 10);
     }
     const s = String(val).trim();
-    // YYYY-MM-DD
     const m1 = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
     if (m1) return `${m1[1]}-${m1[2].padStart(2, '0')}-${m1[3].padStart(2, '0')}`;
-    // DD-MM-YYYY or DD/MM/YYYY
     const m2 = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
     if (m2) return `${m2[3]}-${m2[2].padStart(2, '0')}-${m2[1].padStart(2, '0')}`;
     return s;
   }
 
-  // Baca file Excel atau CSV
+  // ==========================================
+  // PARSER CSV & EXCEL ANTI-GAGAL (AUTO DETEKSI DELIMITER)
+  // ==========================================
+  function detectDelimiter(sampleText) {
+    const lines = sampleText.split(/
+?
+/).filter(l => l.trim().length > 0).slice(0, 5);
+    if (!lines.length) return ',';
+    const candidates = ['|', ';', ',', '	'];
+    let bestDelim = ',';
+    let bestScore = -1;
+    for (const d of candidates) {
+      const counts = lines.map(l => l.split(d).length - 1);
+      const minC = Math.min(...counts);
+      const maxC = Math.max(...counts);
+      if (minC > 0 && minC === maxC && minC > bestScore) {
+        bestScore = minC;
+        bestDelim = d;
+      } else if (maxC > bestScore && bestScore <= 0) {
+        bestScore = maxC;
+        bestDelim = d;
+      }
+    }
+    return bestDelim;
+  }
+
   function readFileAny(file) {
     return new Promise((resolve, reject) => {
       const ext = file.name.split('.').pop().toLowerCase();
-      if (ext === 'csv' || ext === 'txt') {
-        Papa.parse(file, {
-          header: true,
-          skipEmptyLines: true,
-          complete: res => resolve(res.data),
-          error: err => reject(err)
-        });
+      if (ext === 'csv' || ext === 'txt' || file.type === 'text/csv') {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            let text = e.target.result || '';
+            // Hapus UTF-8 BOM jika ada
+            if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+            const delim = detectDelimiter(text);
+            const parsed = Papa.parse(text, {
+              header: true,
+              delimiter: delim,
+              skipEmptyLines: 'greedy',
+              transformHeader: h => h.trim()
+            });
+            if (parsed.data && parsed.data.length > 0) {
+              resolve(parsed.data);
+            } else {
+              reject(new Error('File CSV kosong atau header tidak terbaca.'));
+            }
+          } catch (err) {
+            reject(err);
+          }
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file CSV dari perangkat.'));
+        reader.readAsText(file, 'UTF-8');
       } else {
         const reader = new FileReader();
-        reader.onload = e => {
+        reader.onload = (e) => {
           try {
             const wb = XLSX.read(e.target.result, { type: 'array', cellDates: true });
             const sheet = wb.Sheets[wb.SheetNames[0]];
@@ -504,35 +629,77 @@
             reject(err);
           }
         };
-        reader.onerror = err => reject(err);
+        reader.onerror = () => reject(new Error('Gagal membaca file Excel dari perangkat.'));
         reader.readAsArrayBuffer(file);
       }
     });
   }
 
-  // Event Upload Master EDI
-  document.getElementById('fileMaster').addEventListener('change', async (e) => {
+  function updateProcessButtonState() {
+    const hasSource = rawEdiRows.length > 0 || rawCustomerRows.length > 0;
+    document.getElementById('btnProcess').disabled = !hasSource;
+  }
+
+  // ==========================================
+  // EVENT UPLOAD 1: EDI OUTLET
+  // ==========================================
+  document.getElementById('fileEdi').addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    const st = document.getElementById('statusMaster');
-    st.textContent = 'Membaca file...';
+    const st = document.getElementById('statusEdi');
+    st.className = 'status-badge';
+    st.textContent = 'Membaca file EDI Outlet...';
     try {
-      rawMasterRows = await readFileAny(file);
-      document.getElementById('boxMaster').classList.add('loaded');
+      rawEdiRows = await readFileAny(file);
+      metaInfo.ediLabel = `✅ ${file.name} (${rawEdiRows.length.toLocaleString('id-ID')} baris)`;
+      document.getElementById('boxEdi').classList.add('loaded');
       st.className = 'status-badge ok';
-      st.textContent = `✅ ${file.name} (${rawMasterRows.length.toLocaleString('id-ID')} baris)`;
-      document.getElementById('btnProcess').disabled = false;
+      st.textContent = metaInfo.ediLabel;
+      updateProcessButtonState();
+      await saveToDB('rawEdiRows', rawEdiRows);
+      await saveToDB('metaInfo', metaInfo);
+      document.getElementById('sessionStorageBadge').textContent = 'Memori Sesi: Tersimpan';
+      document.getElementById('sessionStorageBadge').className = 'status-badge ok';
     } catch (err) {
       st.className = 'status-badge warn';
-      st.textContent = `❌ Gagal baca file: ${err.message}`;
+      st.textContent = `❌ Gagal baca EDI: ${err.message}`;
     }
   });
 
-  // Event Upload LBP (Multi-file bisa 3 bulan)
+  // ==========================================
+  // EVENT UPLOAD 2: CUSTOMER
+  // ==========================================
+  document.getElementById('fileCustomer').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const st = document.getElementById('statusCustomer');
+    st.className = 'status-badge';
+    st.textContent = 'Membaca file Customer...';
+    try {
+      rawCustomerRows = await readFileAny(file);
+      metaInfo.custLabel = `✅ ${file.name} (${rawCustomerRows.length.toLocaleString('id-ID')} baris)`;
+      document.getElementById('boxCustomer').classList.add('loaded');
+      st.className = 'status-badge ok';
+      st.textContent = metaInfo.custLabel;
+      updateProcessButtonState();
+      await saveToDB('rawCustomerRows', rawCustomerRows);
+      await saveToDB('metaInfo', metaInfo);
+      document.getElementById('sessionStorageBadge').textContent = 'Memori Sesi: Tersimpan';
+      document.getElementById('sessionStorageBadge').className = 'status-badge ok';
+    } catch (err) {
+      st.className = 'status-badge warn';
+      st.textContent = `❌ Gagal baca Customer: ${err.message}`;
+    }
+  });
+
+  // ==========================================
+  // EVENT UPLOAD 3: LBP (MULTI FILE 3 BULAN)
+  // ==========================================
   document.getElementById('fileLbp').addEventListener('change', async (e) => {
     const files = Array.from(e.target.files);
     if (!files.length) return;
     const st = document.getElementById('statusLbp');
+    st.className = 'status-badge';
     st.textContent = `Membaca ${files.length} file LBP...`;
     try {
       let combined = [];
@@ -541,32 +708,110 @@
         combined = combined.concat(rows);
       }
       rawLbpRows = combined;
+      metaInfo.lbpLabel = `✅ ${files.length} file LBP (${rawLbpRows.length.toLocaleString('id-ID')} baris transaksi)`;
       document.getElementById('boxLbp').classList.add('loaded');
       st.className = 'status-badge ok';
-      st.textContent = `✅ ${files.length} file LBP (${rawLbpRows.length.toLocaleString('id-ID')} baris transaksi)`;
+      st.textContent = metaInfo.lbpLabel;
+      await saveToDB('rawLbpRows', rawLbpRows);
+      await saveToDB('metaInfo', metaInfo);
+      document.getElementById('sessionStorageBadge').textContent = 'Memori Sesi: Tersimpan';
+      document.getElementById('sessionStorageBadge').className = 'status-badge ok';
     } catch (err) {
       st.className = 'status-badge warn';
       st.textContent = `❌ Gagal baca LBP: ${err.message}`;
     }
   });
 
-  // Proses & Analisa Utama
-  document.getElementById('btnProcess').addEventListener('click', runAnalysis);
+  // ==========================================
+  // RESTORE DATA DARI INDEXEDDB SAAT HALAMAN DIBUKA
+  // ==========================================
+  window.addEventListener('DOMContentLoaded', async () => {
+    const savedMeta = await loadFromDB('metaInfo');
+    const savedEdi = await loadFromDB('rawEdiRows');
+    const savedCust = await loadFromDB('rawCustomerRows');
+    const savedLbp = await loadFromDB('rawLbpRows');
+    const savedSelected = await loadFromDB('selectedCodes');
 
-  function runAnalysis() {
-    if (!rawMasterRows.length) return;
+    if (savedEdi && savedEdi.length) {
+      rawEdiRows = savedEdi;
+      document.getElementById('boxEdi').classList.add('loaded');
+      const st = document.getElementById('statusEdi');
+      st.className = 'status-badge ok';
+      st.textContent = (savedMeta && savedMeta.ediLabel) || `✅ Tersimpan (${rawEdiRows.length} baris)`;
+    }
+    if (savedCust && savedCust.length) {
+      rawCustomerRows = savedCust;
+      document.getElementById('boxCustomer').classList.add('loaded');
+      const st = document.getElementById('statusCustomer');
+      st.className = 'status-badge ok';
+      st.textContent = (savedMeta && savedMeta.custLabel) || `✅ Tersimpan (${rawCustomerRows.length} baris)`;
+    }
+    if (savedLbp && savedLbp.length) {
+      rawLbpRows = savedLbp;
+      document.getElementById('boxLbp').classList.add('loaded');
+      const st = document.getElementById('statusLbp');
+      st.className = 'status-badge ok';
+      st.textContent = (savedMeta && savedMeta.lbpLabel) || `✅ Tersimpan (${rawLbpRows.length} baris)`;
+    }
+    if (savedMeta) metaInfo = savedMeta;
+
+    if (rawEdiRows.length || rawCustomerRows.length) {
+      document.getElementById('sessionStorageBadge').textContent = 'Memori Sesi: Dipulihkan';
+      document.getElementById('sessionStorageBadge').className = 'status-badge ok';
+      updateProcessButtonState();
+      runAnalysis(savedSelected ? new Set(savedSelected) : null);
+    }
+  });
+
+  // ==========================================
+  // RESET SESI TANPA HAPUS DATA UPLOAD
+  // ==========================================
+  document.getElementById('btnResetSession').addEventListener('click', async () => {
+    if (!rawEdiRows.length && !rawCustomerRows.length) {
+      alert('Belum ada data yang dimuat di sesi ini.');
+      return;
+    }
+    // Kembalikan semua filter & batas jarak ke default tanpa menghapus file EDI, Customer, & LBP
+    document.getElementById('fltTxMode').value = 'HAS_TX';
+    document.getElementById('fltDistMode').value = 'GT3';
+    document.getElementById('inpMinDist').value = '3';
+    document.getElementById('fltAgent').value = '';
+    document.getElementById('fltWilayah').value = '';
+    document.getElementById('inpSearch').value = '';
+    document.getElementById('chkAllVisible').checked = false;
+
+    await saveToDB('selectedCodes', null);
+    runAnalysis(null); // Re-run otomatis dengan pilihan default (semua yang lolos)
+    document.getElementById('sessionStorageBadge').textContent = 'Sesi Direset (Data Tetap Aman)';
+    document.getElementById('sessionStorageBadge').className = 'status-badge ok';
+  });
+
+  // Hapus Cache Total
+  document.getElementById('btnClearStorage').addEventListener('click', async () => {
+    if (!confirm('Hapus seluruh file yang tersimpan di cache browser?')) return;
+    await clearDB();
+    location.reload();
+  });
+
+  // ==========================================
+  // PROSES & ANALISA UTAMA
+  // ==========================================
+  document.getElementById('btnProcess').addEventListener('click', () => runAnalysis(null));
+
+  function runAnalysis(restoredSelectionSet = null) {
+    if (!rawEdiRows.length && !rawCustomerRows.length) return;
 
     const minDist = parseFloat(document.getElementById('inpMinDist').value) || 3;
 
     // 1. Agregasi Transaksi LBP per OUTLET CODE
     const txMap = new Map();
     for (const r of rawLbpRows) {
-      const code = String(getVal(r, ['OUTLET CODE', 'kode_outlet', 'OUTLET_CODE', 'KODE OUTLET'])).trim().toUpperCase();
+      const code = String(getVal(r, ['OUTLET CODE', 'kode_outlet', 'OUTLET_CODE', 'KODE OUTLET', 'CUSTOMER CODE', 'CUST_CODE'])).trim().toUpperCase();
       if (!code) continue;
 
-      const tgl = normalizeDateStr(getVal(r, ['DATE FAKTUR', 'DATE_FAKTUR', 'TANGGAL', 'TRANSACTION DATE']));
-      const noFaktur = String(getVal(r, ['NO FAKTUR', 'NO_FAKTUR', 'FAKTUR'])).trim();
-      const netto = parseFloat(String(getVal(r, ['TOTAL NETTO', 'TOTAL_NETTO', 'NETTO', 'AMOUNT'])).replace(/,/g, '')) || 0;
+      const tgl = normalizeDateStr(getVal(r, ['DATE FAKTUR', 'DATE_FAKTUR', 'TANGGAL', 'TRANSACTION DATE', 'TGL FAKTUR']));
+      const noFaktur = String(getVal(r, ['NO FAKTUR', 'NO_FAKTUR', 'FAKTUR', 'INVOICE'])).trim();
+      const netto = parseFloat(String(getVal(r, ['TOTAL NETTO', 'TOTAL_NETTO', 'NETTO', 'AMOUNT', 'VALUE'])).replace(/,/g, '')) || 0;
 
       if (!txMap.has(code)) {
         txMap.set(code, {
@@ -585,20 +830,15 @@
       if (tgl && (!entry.firstDate || tgl < entry.firstDate)) entry.firstDate = tgl;
     }
 
-    // 2. Pisahkan Outlet ACTIVE vs INACTIVE dari Master EDI
-    activeOutlets = [];
-    const inactiveList = [];
-    let swappedCount = 0;
+    // 2. Gabungkan EDI Outlet + Customer berdasarkan kode_outlet
+    const mergedMap = new Map();
 
-    const agentSet = new Set();
-    const wilayahSet = new Set();
+    function ingestMasterRow(r, sourceLabel) {
+      const code = String(getVal(r, ['kode_outlet', 'OUTLET CODE', 'KODE OUTLET', 'OUTLET_CODE', 'CUSTOMER CODE', 'CUST_CODE', 'kode_customer'])).trim().toUpperCase();
+      if (!code) return;
 
-    for (const r of rawMasterRows) {
-      const code = String(getVal(r, ['kode_outlet', 'OUTLET CODE', 'KODE OUTLET', 'OUTLET_CODE'])).trim().toUpperCase();
-      if (!code) continue;
-
-      const statusRaw = String(getVal(r, ['status_active', 'STATUS_ACTIVE', 'STATUS', 'STATUS OUTLET'])).trim().toUpperCase();
-      const nama = String(getVal(r, ['nama_outlet', 'OUTLET NAME', 'NAMA OUTLET'])).trim();
+      const statusRaw = String(getVal(r, ['status_active', 'STATUS_ACTIVE', 'STATUS', 'STATUS OUTLET', 'STATUS CUSTOMER'])).trim().toUpperCase();
+      const nama = String(getVal(r, ['nama_outlet', 'OUTLET NAME', 'NAMA OUTLET', 'CUSTOMER NAME', 'NAMA CUSTOMER'])).trim();
       const rute = String(getVal(r, ['rute_md', 'ROUTE ID', 'RUTE', 'ROUTE_ID'])).trim();
       const agentName = String(getVal(r, ['agent_name', 'MUH NAME', 'AGENT_NAME', 'SKH NAME'])).trim();
       const kab = String(getVal(r, ['kab', 'KABUPATEN'])).trim();
@@ -607,42 +847,89 @@
       const note = String(getVal(r, ['note', 'NOTE'])).trim();
       const msa = String(getVal(r, ['msa_action', 'MSA_ACTION'])).trim();
 
-      // Ambil kolom latitude & longitude dari master
       const rawLatCol = getVal(r, ['latitude', 'LATITUDE', 'lat', 'LAT']);
       const rawLngCol = getVal(r, ['longitude', 'LONGITUDE', 'lng', 'lon', 'LONG']);
       const fixed = fixLatLong(rawLatCol, rawLngCol);
-      if (fixed.swapped) swappedCount++;
 
-      const item = {
-        raw: r,
-        code,
-        nama,
-        statusAwal: statusRaw || 'UNKNOWN',
-        lat: fixed.lat,
-        lng: fixed.lng,
-        coordValid: fixed.valid,
-        coordSwapped: fixed.swapped,
-        rute,
-        agentName,
-        kab,
-        kec,
-        kel,
-        note,
-        msa
-      };
+      if (!mergedMap.has(code)) {
+        mergedMap.set(code, {
+          raw: { ...r },
+          code,
+          nama,
+          statusAwal: statusRaw || (sourceLabel === 'CUSTOMER' ? 'ACTIVE' : 'UNKNOWN'),
+          sources: new Set([sourceLabel]),
+          lat: fixed.lat,
+          lng: fixed.lng,
+          coordValid: fixed.valid,
+          coordSwapped: fixed.swapped,
+          rute,
+          agentName,
+          kab,
+          kec,
+          kel,
+          note,
+          msa
+        });
+      } else {
+        const existing = mergedMap.get(code);
+        existing.sources.add(sourceLabel);
+        // Lengkapi field yang masih kosong dari file pasangan
+        for (const [k, v] of Object.entries(r)) {
+          if ((existing.raw[k] === undefined || existing.raw[k] === '') && v !== undefined && v !== '') {
+            existing.raw[k] = v;
+          }
+        }
+        if (!existing.nama && nama) existing.nama = nama;
+        if (!existing.rute && rute) existing.rute = rute;
+        if (!existing.agentName && agentName) existing.agentName = agentName;
+        if (!existing.kab && kab) existing.kab = kab;
+        if (!existing.kec && kec) existing.kec = kec;
+        if (!existing.kel && kel) existing.kel = kel;
+        if (!existing.note && note) existing.note = note;
+        if (!existing.msa && msa) existing.msa = msa;
+        if (!existing.coordValid && fixed.valid) {
+          existing.lat = fixed.lat;
+          existing.lng = fixed.lng;
+          existing.coordValid = true;
+          existing.coordSwapped = fixed.swapped;
+        }
+        // Prioritaskan status eksplisit dari EDI Outlet jika tersedia
+        if (sourceLabel === 'EDI' && statusRaw) {
+          existing.statusAwal = statusRaw;
+        } else if (existing.statusAwal === 'UNKNOWN' && statusRaw) {
+          existing.statusAwal = statusRaw;
+        }
+      }
+    }
 
-      if (statusRaw === 'ACTIVE') {
+    // Ingest Customer terlebih dahulu, lalu EDI Outlet agar status INACTIVE di EDI tetap terjaga
+    for (const r of rawCustomerRows) ingestMasterRow(r, 'CUSTOMER');
+    for (const r of rawEdiRows) ingestMasterRow(r, 'EDI');
+
+    // 3. Pisahkan ACTIVE (Pembanding) vs INACTIVE (Kandidat Reaktivasi)
+    activeOutlets = [];
+    const inactiveList = [];
+    let swappedCount = 0;
+
+    const agentSet = new Set();
+    const wilayahSet = new Set();
+
+    for (const item of mergedMap.values()) {
+      if (item.coordSwapped) swappedCount++;
+      item.sourceLabel = Array.from(item.sources).join('+');
+
+      if (item.statusAwal === 'ACTIVE') {
         activeOutlets.push(item);
-      } else if (statusRaw === 'INACTIVE') {
-        const tx = txMap.get(code);
+      } else if (item.statusAwal === 'INACTIVE') {
+        const tx = txMap.get(item.code);
         item.hasTx = !!tx && (tx.fakturs.size > 0 || tx.rowCount > 0);
         item.lastTxDate = tx ? tx.lastDate : '';
         item.fakturCount = tx ? (tx.fakturs.size || tx.rowCount) : 0;
         item.totalNetto = tx ? tx.totalNetto : 0;
         inactiveList.push(item);
 
-        if (agentName) agentSet.add(agentName);
-        if (kec || kab) wilayahSet.add(`${kab} - ${kec}`.replace(/^ - | - $/g, ''));
+        if (item.agentName) agentSet.add(item.agentName);
+        if (item.kec || item.kab) wilayahSet.add(`${item.kab} - ${item.kec}`.replace(/^ - | - $/g, ''));
       }
     }
 
@@ -654,22 +941,25 @@
 
     // Isi dropdown filter
     const selAgent = document.getElementById('fltAgent');
+    const prevAgent = selAgent.value;
     selAgent.innerHTML = '<option value="">Semua Agent / SKH</option>' +
       Array.from(agentSet).sort().map(a => `<option value="${a}">${a}</option>`).join('');
+    if (prevAgent && agentSet.has(prevAgent)) selAgent.value = prevAgent;
 
     const selWilayah = document.getElementById('fltWilayah');
+    const prevWilayah = selWilayah.value;
     selWilayah.innerHTML = '<option value="">Semua Wilayah</option>' +
       Array.from(wilayahSet).sort().map(w => `<option value="${w}">${w}</option>`).join('');
+    if (prevWilayah && wilayahSet.has(prevWilayah)) selWilayah.value = prevWilayah;
 
-    // 3. Urutkan kandidat INACTIVE: prioritas yang punya transaksi & tanggal transaksi terbaru dulu
+    // 4. Urutkan kandidat INACTIVE: prioritas yang punya transaksi & tanggal transaksi terbaru dulu
     inactiveList.sort((a, b) => {
       if (a.hasTx !== b.hasTx) return a.hasTx ? -1 : 1;
       if (a.lastTxDate !== b.lastTxDate) return b.lastTxDate.localeCompare(a.lastTxDate);
       return b.totalNetto - a.totalNetto;
     });
 
-    // 4. Cek Jarak terhadap Outlet ACTIVE (sebagai anchor) dan Greedy Clustering sesama kandidat
-    // Spatial grid bucket (~0.001 derajat ≈ 111 meter) agar pengecekan puluhan ribu titik super cepat
+    // 5. Cek Jarak Haversine terhadap Outlet ACTIVE & Greedy Clustering sesama kandidat
     const bucketSize = 0.001;
     const activeGrid = new Map();
     const acceptedCandidateGrid = new Map();
@@ -740,8 +1030,6 @@
           cand.conflictWith = '-';
         }
 
-        // Jika kandidat punya transaksi dan tidak numpuk, masukkan ke grid kandidat diterima
-        // supaya kandidat berikutnya di titik yang sama (<=3m) terdeteksi numpuk!
         if (cand.hasTx && !cand.isStackedOverall) {
           addToGrid(acceptedCandidateGrid, cand);
         }
@@ -750,12 +1038,16 @@
 
     processedCandidates = inactiveList;
 
-    // Auto-centang yang memenuhi syarat utama: statusAwal=INACTIVE + hasTx + jarak > 3m
-    selectedCodes.clear();
-    for (const c of processedCandidates) {
-      if (c.hasTx && !c.isStackedOverall) {
-        selectedCodes.add(c.code);
+    if (restoredSelectionSet && restoredSelectionSet.size > 0) {
+      selectedCodes = restoredSelectionSet;
+    } else {
+      selectedCodes.clear();
+      for (const c of processedCandidates) {
+        if (c.hasTx && !c.isStackedOverall) {
+          selectedCodes.add(c.code);
+        }
       }
+      saveToDB('selectedCodes', Array.from(selectedCodes));
     }
 
     document.getElementById('btnSelectLolos').disabled = false;
@@ -766,7 +1058,9 @@
     applyFilters();
   }
 
-  // Filter & Render Tabel
+  // ==========================================
+  // FILTER & RENDER TABEL
+  // ==========================================
   function applyFilters() {
     const txMode = document.getElementById('fltTxMode').value;
     const distMode = document.getElementById('fltDistMode').value;
@@ -817,11 +1111,10 @@
   function renderTable(minDist) {
     const tbody = document.getElementById('tbodyOutlets');
     if (!filteredCandidates.length) {
-      tbody.innerHTML = '<tr><td colspan="16" style="text-align:center; padding:20px; color:#64748b;">Tidak ada outlet yang cocok dengan filter saat ini.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="17" style="text-align:center; padding:20px; color:#64748b;">Tidak ada outlet yang cocok dengan filter saat ini.</td></tr>';
       return;
     }
 
-    // Batasi render DOM maksimal 1000 baris agar tetap ringan di HP/laptop
     const slice = filteredCandidates.slice(0, 1000);
     const html = slice.map(c => {
       const checked = selectedCodes.has(c.code);
@@ -850,6 +1143,7 @@
           <td><b>${c.code}</b></td>
           <td>${c.nama}</td>
           <td><span class="pill pill-amber">${c.statusAwal}</span></td>
+          <td><span class="pill pill-blue">${c.sourceLabel}</span></td>
           <td><b>${c.lastTxDate || '-'}</b></td>
           <td>${c.fakturCount}</td>
           <td>${c.totalNetto ? c.totalNetto.toLocaleString('id-ID') : '0'}</td>
@@ -866,7 +1160,7 @@
     }).join('');
 
     tbody.innerHTML = html + (filteredCandidates.length > 1000
-      ? `<tr><td colspan="16" style="text-align:center; background:#fffbeb; color:#92400e;">Menampilkan 1.000 dari ${filteredCandidates.length.toLocaleString('id-ID')} baris. Gunakan filter untuk mempersempit tampilan, export tetap memproses semua data tercentang.</td></tr>`
+      ? `<tr><td colspan="17" style="text-align:center; background:#fffbeb; color:#92400e;">Menampilkan 1.000 dari ${filteredCandidates.length.toLocaleString('id-ID')} baris. Gunakan filter untuk mempersempit tampilan, export tetap memproses semua data tercentang.</td></tr>`
       : '');
 
     document.querySelectorAll('.row-chk').forEach(chk => {
@@ -876,6 +1170,7 @@
         else selectedCodes.delete(code);
         e.target.closest('tr').classList.toggle('selected-row', e.target.checked);
         document.getElementById('stSelected').textContent = selectedCodes.size.toLocaleString('id-ID');
+        saveToDB('selectedCodes', Array.from(selectedCodes));
       });
     });
   }
@@ -886,7 +1181,7 @@
   });
   document.getElementById('inpSearch').addEventListener('input', applyFilters);
   document.getElementById('inpMinDist').addEventListener('change', () => {
-    if (processedCandidates.length) runAnalysis();
+    if (processedCandidates.length) runAnalysis(null);
   });
 
   // Centang / Batal Centang
@@ -896,6 +1191,7 @@
       if (check) selectedCodes.add(c.code);
       else selectedCodes.delete(c.code);
     }
+    saveToDB('selectedCodes', Array.from(selectedCodes));
     applyFilters();
   });
 
@@ -907,11 +1203,13 @@
         selectedCodes.add(c.code);
       }
     }
+    saveToDB('selectedCodes', Array.from(selectedCodes));
     applyFilters();
   });
 
   document.getElementById('btnUnselectAll').addEventListener('click', () => {
     selectedCodes.clear();
+    saveToDB('selectedCodes', Array.from(selectedCodes));
     applyFilters();
   });
 
@@ -931,14 +1229,12 @@
 
     const selectedItems = processedCandidates.filter(c => selectedCodes.has(c.code));
 
-    // Sheet 1: Import Field (Format 27 kolom standar, Lat/Long sudah diperbaiki, status_active = ACTIVE)
     const importRows = selectedItems.map(c => {
       const r = c.raw || {};
       const out = {};
       for (const col of STANDARD_27_COLS) {
         out[col] = r[col] !== undefined ? r[col] : '';
       }
-      // Pastikan field kunci terisi & sudah diperbaiki
       out['kode_outlet'] = c.code;
       out['nama_outlet'] = c.nama;
       out['rute_md'] = c.rute || out['rute_md'];
@@ -948,12 +1244,12 @@
       return out;
     });
 
-    // Sheet 2: Detail Validasi & Transaksi Terakhir
     const detailRows = selectedItems.map(c => ({
       kode_outlet: c.code,
       nama_outlet: c.nama,
       status_awal: c.statusAwal,
       status_baru: 'ACTIVE',
+      sumber_master: c.sourceLabel,
       tgl_transaksi_terakhir: c.lastTxDate || 'Tidak ada',
       jumlah_faktur: c.fakturCount,
       total_netto: c.totalNetto,
@@ -1012,7 +1308,6 @@
     const minDist = parseFloat(document.getElementById('inpMinDist').value) || 3;
     const bounds = [];
 
-    // Plot kandidat sesuai filter (maks 1500 titik agar ringan)
     filteredCandidates.slice(0, 1500).forEach(c => {
       if (!c.coordValid) return;
       const isChecked = selectedCodes.has(c.code);
@@ -1028,7 +1323,7 @@
       });
       marker.bindPopup(`
         <b>${c.code} - ${c.nama}</b><br/>
-        Status Awal: <b>${c.statusAwal}</b><br/>
+        Status Awal: <b>${c.statusAwal}</b> (${c.sourceLabel})<br/>
         Tx Terakhir: <b>${c.lastTxDate || 'Tidak ada'}</b> (${c.fakturCount} faktur)<br/>
         Jarak Terdekat: <b>${isFinite(c.minDistOverall) ? c.minDistOverall.toFixed(1) + ' m' : '-'}</b><br/>
         Terdekat dgn: ${c.conflictWith}<br/>
@@ -1038,7 +1333,6 @@
       bounds.push([c.lat, c.lng]);
     });
 
-    // Plot outlet ACTIVE pembanding yang berada di sekitar kandidat (maks 1500 titik)
     activeOutlets.slice(0, 1500).forEach(a => {
       if (!a.coordValid) return;
       const marker = L.circleMarker([a.lat, a.lng], {
