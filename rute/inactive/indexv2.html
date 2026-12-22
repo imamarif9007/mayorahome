@@ -328,6 +328,7 @@
   <div class="header-top">
     <h1>🚫 Proses Inactive Outlet Karhutla<span class="badge-live" id="pageStatusBadge">Siap Upload</span></h1>
     <div style="display:flex; gap:6px; align-items:center;">
+      <button type="button" class="btn btn-sm" id="btnResetSession" title="Kosongkan data EDI, seleksi & memori sesi">🧹 Reset Sesi</button>
       <button type="button" class="btn btn-sm" id="btnOpenGuideModal">📖 Cara Pakai</button>
     </div>
   </div>
@@ -568,7 +569,10 @@
         <div class="card-title">Preview Data Siap Import (Sheet <code>Import Field</code> — 27 Kolom)</div>
         <div class="card-sub">Import ke akun RSM: <b>Customer → Import</b> • <code>status_active</code> otomatis <b>INACTIVE</b>.</div>
       </div>
-      <span class="pill pill-blue" id="previewCountPill">0 baris</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" class="btn btn-sm" id="btnRefreshPreview">🔄 Muat Preview</button>
+        <span class="pill pill-blue" id="previewCountPill">0 baris</span>
+      </div>
     </div>
 
     <div class="table-wrap" style="max-height:300px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;">
@@ -583,7 +587,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td colspan="27" style="text-align:center;color:var(--muted);padding:16px;">Belum ada outlet yang dicentang.</td></tr>
+          <tr><td colspan="27" style="text-align:center;color:var(--muted);padding:16px;">Klik <b>⚡ Proses</b> atau <b>🔄 Muat Preview</b> untuk melihat data siap import.</td></tr>
         </tbody>
       </table>
     </div>
@@ -644,6 +648,8 @@ let cbEnrichMap = {};
 let mapInst = null, mapLayer = null;
 let markerByUid = new Map();
 let mapVisible = false;
+let previewDirty = false;
+let mapDebounceTimer = null;
 
 let appliedState = {
   skh: 'ALL',
@@ -764,31 +770,20 @@ function analyzeNeighborsForMh(validOutlets, mhObj) {
   const find = (arr, x) => (arr[x] === x ? x : (arr[x] = find(arr, arr[x])));
   const union = (arr, a, b) => { const ra = find(arr, a), rb = find(arr, b); if (ra !== rb) arr[rb] = ra; };
 
-  const adj1m = Array.from({ length: n }, () => new Set());
-  const adj3m = Array.from({ length: n }, () => new Set());
   for (let i = 0; i < n; i++) {
     validOutlets[i].neighbors1m = [validOutlets[i]];
     validOutlets[i].neighbors3m = [validOutlets[i]];
     validOutlets[i].minDistToOther = Infinity;
-    adj1m[i].add(i);
-    adj3m[i].add(i);
   }
 
-  // Batas 15m (bukan 5m) agar cluster <3m tidak terpotong di batas latitude
   for (let i = 0; i < n; i++) {
     for (let j = i + 1; j < n; j++) {
       if ((validOutlets[j].lat - validOutlets[i].lat) * 111320 > 15) break;
       const d = distMeters(validOutlets[i].lat, validOutlets[i].lon, validOutlets[j].lat, validOutlets[j].lon);
       if (d < validOutlets[i].minDistToOther) validOutlets[i].minDistToOther = d;
       if (d < validOutlets[j].minDistToOther) validOutlets[j].minDistToOther = d;
-      if (d < 1.0) {
-        union(parent1m, i, j);
-        adj1m[i].add(j); adj1m[j].add(i);
-      }
-      if (d < 3.0) {
-        union(parent3m, i, j);
-        adj3m[i].add(j); adj3m[j].add(i);
-      }
+      if (d < 1.0) union(parent1m, i, j);
+      if (d < 3.0) union(parent3m, i, j);
     }
   }
 
@@ -1120,31 +1115,49 @@ function renderSelectedMap(candidates, openPopupUid = '') {
   } else if (bounds.length) mapInst.fitBounds(bounds, { padding: [30, 30], maxZoom: 17 });
 }
 
+function scheduleMapUpdate(candidates) {
+  if (!mapVisible) return;
+  clearTimeout(mapDebounceTimer);
+  mapDebounceTimer = setTimeout(() => renderSelectedMap(candidates), 180);
+}
+
 function getSelectedEntriesList() {
   const rows = [];
   selectedKeys.forEach(uid => { const e = allEntriesByUid.get(uid); if (e) rows.push(e); else selectedKeys.delete(uid); });
   return rows;
 }
 
-function renderInactivePreview(candidates = null) {
+function renderInactivePreview(candidates = null, forceRenderTable = false) {
   updateSorotanKpis();
   const selectedPairs = getSelectedEntriesList();
   let msaDelCnt = 0; selectedPairs.forEach(({ o }) => { if (getMsaDecision(o).action==='DELETE_MSA') msaDelCnt++; });
   document.getElementById('inactSelectedCount').textContent = selectedPairs.length;
   document.getElementById('btnProcessCount').textContent = selectedPairs.length;
   document.getElementById('footerExportCount').textContent = selectedPairs.length;
-  document.getElementById('previewCountPill').textContent = selectedPairs.length > MAX_RENDER_ROWS ? `${MAX_RENDER_ROWS} / ${selectedPairs.length} baris` : `${selectedPairs.length} baris`;
   document.getElementById('inactSelectedBreakdown').textContent = selectedPairs.length ? `(Hapus MSA: ${msaDelCnt} • Lainnya: ${selectedPairs.length - msaDelCnt})` : '';
-  const cols = ['rute_md','kode_outlet','nama_outlet','alamat_gps','channel','longitude','latitude','note','msa_action','prop','kab','kec','kel','rt','rw','status_active','barcode','telp','pola_kunjungan_day','pola_kunjungan_week','agent_id','agent_name','project','year_noc','week_noc','date_registered','last_update_barcode'];
-  const rows = selectedPairs.slice(0, MAX_RENDER_ROWS).map(({ m, o }) => buildImportTemplateRow(m, o));
-  document.querySelector('#inactPreviewTable tbody').innerHTML = rows.map(r => `<tr>${cols.map(c => {
-    const v = r[c] ?? '';
-    if (c==='status_active') return `<td><span class="pill pill-red">${v}</span></td>`;
-    if (c==='msa_action') return `<td><span class="pill ${v==='DELETE_MSA'?'pill-red':'pill-amber'}">${v}</span></td>`;
-    if (c==='longitude'||c==='latitude') return `<td style="font-family:monospace;color:var(--accent);">${v}</td>`;
-    return `<td style="white-space:nowrap;">${v}</td>`;
-  }).join('')}</tr>`).join('') || `<tr><td colspan="27" style="text-align:center;color:var(--muted);padding:16px;">Belum ada outlet yang dicentang.</td></tr>`;
-  if (mapVisible) renderSelectedMap(candidates || getAppliedCandidates());
+
+  const tbody = document.querySelector('#inactPreviewTable tbody');
+  if (!selectedPairs.length) {
+    previewDirty = false;
+    document.getElementById('previewCountPill').textContent = '0 baris';
+    tbody.innerHTML = `<tr><td colspan="27" style="text-align:center;color:var(--muted);padding:16px;">Belum ada outlet yang dicentang.</td></tr>`;
+  } else if (forceRenderTable) {
+    previewDirty = false;
+    document.getElementById('previewCountPill').textContent = selectedPairs.length > MAX_RENDER_ROWS ? `${MAX_RENDER_ROWS} / ${selectedPairs.length} baris` : `${selectedPairs.length} baris`;
+    const cols = ['rute_md','kode_outlet','nama_outlet','alamat_gps','channel','longitude','latitude','note','msa_action','prop','kab','kec','kel','rt','rw','status_active','barcode','telp','pola_kunjungan_day','pola_kunjungan_week','agent_id','agent_name','project','year_noc','week_noc','date_registered','last_update_barcode'];
+    const rows = selectedPairs.slice(0, MAX_RENDER_ROWS).map(({ m, o }) => buildImportTemplateRow(m, o));
+    tbody.innerHTML = rows.map(r => `<tr>${cols.map(c => {
+      const v = r[c] ?? '';
+      if (c==='status_active') return `<td><span class="pill pill-red">${v}</span></td>`;
+      if (c==='msa_action') return `<td><span class="pill ${v==='DELETE_MSA'?'pill-red':'pill-amber'}">${v}</span></td>`;
+      if (c==='longitude'||c==='latitude') return `<td style="font-family:monospace;color:var(--accent);">${v}</td>`;
+      return `<td style="white-space:nowrap;">${v}</td>`;
+    }).join('')}</tr>`).join('');
+  } else {
+    previewDirty = true;
+    document.getElementById('previewCountPill').textContent = `${selectedPairs.length} siap (klik Proses)`;
+  }
+  scheduleMapUpdate(candidates || getAppliedCandidates());
 }
 
 function renderAppliedView() {
@@ -1155,13 +1168,13 @@ function renderAppliedView() {
     document.getElementById('activeFilterBanner').innerHTML = spot ? `Titik acuan <b>${spot.anchor.name}</b> ditandai ungu. <button type="button" class="btn btn-sm" style="margin-left:6px;" onclick="clearHotspotFocus()">✕ Kembali ke Semua Daftar</button>` : '';
   } else {
     document.getElementById('candidateTableTitle').textContent = 'Daftar Outlet Hasil Filter';
-    document.getElementById('activeFilterBanner').textContent = is3mModeActive() ? `Filter aktif: <b>&lt;3m (incl. &lt;1m)</b> • min ≥${appliedState.min3m} outlet` : '';
+    document.getElementById('activeFilterBanner').innerHTML = is3mModeActive() ? `Filter aktif: <b>&lt;3m (incl. &lt;1m)</b> • min ≥${appliedState.min3m} outlet` : '';
   }
   document.getElementById('candidateCountHint').textContent = candidates.length > MAX_RENDER_ROWS ? `${visibleSlice.length} dari ${candidates.length} baris tampil` : `${candidates.length} baris tampil`;
   const tbody = document.querySelector('#inactCandidateTable tbody');
   if (!mhMetrics.length) {
     tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:18px;">Upload <b>File EDI Outlet</b> lalu klik <b>Terapkan</b>.</td></tr>`;
-    renderInactivePreview(candidates); return;
+    renderInactivePreview(candidates, true); return;
   }
   tbody.innerHTML = visibleSlice.map(({ uid, m, o, msa, distLabel, isAnchor }) => {
     const checked = selectedKeys.has(uid) ? 'checked' : '', act = isEntryActive({ m, o }), isDel = msa.action === 'DELETE_MSA';
@@ -1184,12 +1197,52 @@ function renderAppliedView() {
   document.querySelectorAll('.inact-chk').forEach(chk => chk.addEventListener('change', e => {
     const uid = e.target.dataset.uid;
     if (e.target.checked) selectedKeys.add(uid); else selectedKeys.delete(uid);
-    renderHotspotTable(); renderInactivePreview(getAppliedCandidates());
+    renderHotspotTable(); renderInactivePreview(getAppliedCandidates(), false);
   }));
-  renderInactivePreview(candidates);
+  renderInactivePreview(candidates, false);
 }
 
 window.clearHotspotFocus = function() { appliedState.karhutlaAnchorUid = ''; renderHotspotTable(); renderAppliedView(); };
+
+function resetSessionMemory(confirmFirst = true) {
+  if (confirmFirst && (allEntries.length || selectedKeys.size || Object.keys(cbEnrichMap).length)) {
+    if (!confirm('Reset sesi akan menghapus data EDI, seleksi centang, dan memori aktif di halaman ini. Lanjutkan?')) return;
+  }
+  clearTimeout(mapDebounceTimer);
+  mhMetrics = [];
+  allEntries = [];
+  allEntriesByUid.clear();
+  skhList = [];
+  selectedKeys.clear();
+  cbEnrichMap = {};
+  currentHotspots = [];
+  previewDirty = false;
+  appliedState = { skh: 'ALL', mh: 'ALL', priority: 'ALL_STACKED_1M', min1m: 5, min3m: 10, karhutlaAnchorUid: '' };
+
+  if (mapLayer) { mapLayer.clearLayers(); markerByUid.clear(); }
+  document.getElementById('inputEdiFile').value = '';
+  document.getElementById('inputCustFile').value = '';
+  document.getElementById('ediStatusText').textContent = 'Belum ada file EDI Outlet dimuat.';
+  document.getElementById('ediStatusText').className = 'upload-status';
+  document.getElementById('custStatusText').textContent = 'Pelengkap — melengkapi rute, barcode & validasi CB.';
+  document.getElementById('custStatusText').className = 'upload-status';
+  document.getElementById('boxEdiUpload').classList.remove('ready');
+  document.getElementById('boxCustUpload').classList.remove('ready');
+  document.getElementById('pageStatusBadge').textContent = 'Siap Upload';
+  document.getElementById('filterSkh').innerHTML = '<option value="ALL">Semua SKH</option>';
+  document.getElementById('filterMhSelect').innerHTML = '<option value="ALL">Semua MH</option><option value="FOCUS_ONLY">Hanya MH Fokus Terkunci</option>';
+  document.getElementById('filterPriority').value = 'ALL_STACKED_1M';
+  document.getElementById('minCluster1m').value = '5';
+  document.getElementById('minCluster3m').value = '10';
+  document.getElementById('filterDirtyNotice').textContent = '';
+  document.getElementById('downloadSuccessBanner').style.display = 'none';
+  document.querySelector('#hotspotTable tbody').innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px;">Belum ada data EDI.</td></tr>';
+  document.getElementById('hotspotSummaryBadge').textContent = '0 terdeteksi • 0 customer';
+  document.getElementById('hotspotDetectedCount').textContent = '0';
+  syncThresholdLocks();
+  renderAppliedView();
+  showToast('🧹 Sesi & memori dibersihkan!');
+}
 
 const inputEdi = document.getElementById('inputEdiFile'), inputCust = document.getElementById('inputCustFile');
 document.getElementById('btnUploadEdi').addEventListener('click', e => { e.preventDefault(); inputEdi.value=''; inputEdi.click(); });
@@ -1200,7 +1253,8 @@ inputEdi.addEventListener('change', async e => {
   const st = document.getElementById('ediStatusText'); st.textContent = `Membaca ${file.name}...`;
   try {
     const parsed = await parseUploadedFile(file); if (!parsed.length) throw new Error('File kosong.');
-    selectedKeys.clear(); processEdiRows(parsed);
+    selectedKeys.clear(); mhMetrics = []; allEntries = []; allEntriesByUid.clear();
+    processEdiRows(parsed);
     st.textContent = `✓ ${file.name} (${parsed.length.toLocaleString('id-ID')} baris)`; st.className = 'upload-status ok';
     document.getElementById('boxEdiUpload').classList.add('ready'); document.getElementById('pageStatusBadge').textContent = 'EDI Aktif';
     applyCurrentFilters();
@@ -1212,6 +1266,7 @@ inputCust.addEventListener('change', async e => {
   const st = document.getElementById('custStatusText'); st.textContent = `Membaca ${file.name}...`;
   try {
     const parsed = await parseUploadedFile(file); if (!parsed.length) throw new Error('File kosong.');
+    cbEnrichMap = {};
     let count = 0;
     parsed.forEach(r => { const code = String(r['kode_outlet']||r['OUTLET CODE']||r['Kode Outlet']||'').trim(); if (code){ cbEnrichMap[code.toUpperCase()]=r; count++; } });
     if (!count) throw new Error('Kolom kode_outlet tidak ditemukan.');
@@ -1221,7 +1276,8 @@ inputCust.addEventListener('change', async e => {
   } catch (err) { st.textContent = `Gagal: ${err.message}`; alert('Gagal membaca File EDI Customer: ' + err.message); }
 });
 
-// Modal Cara Pakai
+// Reset Sesi & Modal Cara Pakai
+document.getElementById('btnResetSession').addEventListener('click', () => resetSessionMemory(true));
 document.getElementById('btnOpenGuideModal').addEventListener('click', () => { document.getElementById('guideModal').style.display = 'flex'; });
 document.getElementById('btnCloseGuideModal').addEventListener('click', () => { document.getElementById('guideModal').style.display = 'none'; });
 document.getElementById('btnOkGuideModal').addEventListener('click', () => { document.getElementById('guideModal').style.display = 'none'; });
@@ -1248,9 +1304,13 @@ document.getElementById('btnCheckAllList').addEventListener('click', () => {
 document.getElementById('btnProcessSelected').addEventListener('click', () => {
   const count = getSelectedEntriesList().length;
   if (!count) return alert('Centang minimal 1 outlet terlebih dahulu.');
-  renderInactivePreview(getAppliedCandidates());
+  renderInactivePreview(getAppliedCandidates(), true);
   document.getElementById('secPreview').scrollIntoView({ behavior: 'smooth', block: 'start' });
   showToast(`⚡ ${count} outlet siap di-review & download!`);
+});
+document.getElementById('btnRefreshPreview').addEventListener('click', () => {
+  renderInactivePreview(getAppliedCandidates(), true);
+  showToast('🔄 Preview diperbarui');
 });
 document.getElementById('btnToggleMapPanel').addEventListener('click', e => {
   mapVisible = !mapVisible; document.getElementById('mapWrapper').style.display = mapVisible ? 'block' : 'none';
@@ -1262,7 +1322,7 @@ document.getElementById('filterSkh').addEventListener('change', () => { populate
 document.getElementById('filterPriority').addEventListener('change', () => { syncThresholdLocks(); markFilterDirty(); });
 ['filterMhSelect','minCluster1m','minCluster3m'].forEach(id => document.getElementById(id).addEventListener('change', markFilterDirty));
 document.getElementById('btnApplyFilter').addEventListener('click', applyCurrentFilters);
-document.getElementById('inactCoordRule').addEventListener('change', () => renderInactivePreview());
+document.getElementById('inactCoordRule').addEventListener('change', () => renderInactivePreview(null, !previewDirty));
 document.getElementById('btnSelectMsaDelete').addEventListener('click', () => {
   getAppliedCandidates().forEach(({uid,o}) => { if (getMsaDecision(o).action==='DELETE_MSA') selectedKeys.add(uid); });
   renderHotspotTable(); renderAppliedView();
