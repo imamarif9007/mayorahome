@@ -93,13 +93,17 @@
   .btn-danger { background: #991b1b; border-color: #ef4444; color: #fff; }
   .btn-karhutla { background: #7e22ce; border-color: #c084fc; color: #fff; }
   .btn-sm { padding: 5px 9px; font-size: 11.5px; }
-  select, input[type="text"], input[type="number"] {
+  select, input[type="text"] {
     background: var(--surface-2);
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 7px;
     padding: 7px 9px;
     font-size: 12px;
+  }
+  select:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
   }
   .container { max-width: 1320px; margin: 0 auto; padding: 12px; }
 
@@ -350,7 +354,7 @@
     </div>
   </div>
 
-  <!-- 3. FILTER & AMBANG (DI ATAS RADAR) -->
+  <!-- 3. FILTER & AMBANG -->
   <div class="card" id="secFilter">
     <div class="card-header">
       <div>
@@ -378,9 +382,9 @@
       <div>
         <div class="field-label">3. Prioritas Tampil &amp; Dipilih</div>
         <select id="filterPriority" style="width:100%;">
-          <option value="MSA_DELETE_READY">🔥 YTO 0 &amp; &gt;2 Bln (Hapus MSA)</option>
-          <option value="ALL_STACKED_1M">Semua ACTIVE Numpuk &lt;1m</option>
-          <option value="ALL_STACKED_3M">Semua ACTIVE Numpuk &lt;3m</option>
+          <option value="ALL_STACKED_1M" selected>🔥 Semua ACTIVE Numpuk &lt;1m</option>
+          <option value="MSA_DELETE_READY">YTO 0 &amp; &gt;2 Bln (Hapus MSA)</option>
+          <option value="ALL_STACKED_3M">Opsi: Semua ACTIVE Numpuk &lt;3m</option>
           <option value="ALL_ACTIVE">Semua yang ACTIVE</option>
           <option value="ALL_INACTIVE">Semua yang INACTIVE</option>
           <option value="SELECTED_ONLY">Hanya yang Dicentang</option>
@@ -397,8 +401,8 @@
         </select>
       </div>
       <div>
-        <div class="field-label">5. Min. Outlet Numpuk (&lt;3m)</div>
-        <select id="minCluster3m" style="width:100%;">
+        <div class="field-label" id="lblMin3m">5. Min. Outlet Numpuk (&lt;3m) [Nonaktif]</div>
+        <select id="minCluster3m" style="width:100%;" disabled>
           <option value="3">≥ 3 outlet</option>
           <option value="5">≥ 5 outlet</option>
           <option value="10" selected>≥ 10 outlet (Default)</option>
@@ -416,31 +420,34 @@
     </div>
   </div>
 
-  <!-- 4. RADAR TITIK KARHUTLA -->
+  <!-- 4. RADAR TITIK KARHUTLA (OTOMATIS <1M, MODEL CENTANG) -->
   <div class="card" id="secHotspot" style="border-color: rgba(168,85,247,0.45);">
     <div class="card-header">
       <div>
-        <div class="card-title">📡 Radar Titik Karhutla <span class="pill pill-purple" id="hotspotScopeBadge">Semua Area</span></div>
-        <div class="card-sub" id="hotspotRuleSub">Menampilkan titik tumpukan sesuai ambang min. outlet &amp; MH terpilih.</div>
+        <div class="card-title">
+          📡 Radar Titik Karhutla (&lt;1m)
+          <span class="pill pill-purple" id="hotspotSummaryBadge">0 terdeteksi • 0 customer</span>
+        </div>
+        <div class="card-sub" id="hotspotRuleSub">Otomatis mendeteksi titik menumpuk &lt;1m sesuai ambang filter. Centang titik yang ingin dihapus atau pilih semua.</div>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-karhutla btn-sm" id="btnSelectAllHotspots">🔥 Pilih Semua Terdeteksi (<span id="hotspotDetectedCount">0</span>)</button>
-        <button type="button" class="btn btn-danger btn-sm" id="btnDeleteAllHotspots">🗑️ Centang Hapus Semua Karhutla</button>
+        <button type="button" class="btn btn-karhutla btn-sm" id="btnCheckAllHotspots">☑️ Centang Semua (<span id="hotspotDetectedCount">0</span> titik)</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnShowCheckedHotspots">👁️ Tampilkan yang Dicentang</button>
       </div>
     </div>
 
-    <div class="table-wrap" style="max-height:210px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;">
+    <div class="table-wrap" style="max-height:220px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;">
       <table class="data-table" id="hotspotTable">
         <thead>
           <tr>
+            <th style="width:36px;"><input type="checkbox" id="chkAllHotspots" title="Centang semua titik karhutla" /></th>
             <th>Rank</th>
             <th>SKH / MH</th>
-            <th>Titik &lt;1m</th>
-            <th>Titik &lt;3m</th>
+            <th>Jml Numpuk (&lt;1m)</th>
             <th>YTO 0</th>
             <th>Kode Acuan</th>
             <th>Nama Outlet</th>
-            <th>Aksi Hapus Karhutla</th>
+            <th>Peta</th>
           </tr>
         </thead>
         <tbody>
@@ -450,8 +457,8 @@
     </div>
   </div>
 
-  <!-- 5. DAFTAR OUTLET, CENTANG CEPAT & TOGGLE PETA -->
-  <div class="card">
+  <!-- 5. DAFTAR OUTLET, CENTANG & PETA POPUP -->
+  <div class="card" id="secOutletList">
     <div class="card-header" style="margin-bottom:6px;">
       <div>
         <div class="card-title" id="candidateTableTitle">Daftar Outlet Hasil Filter</div>
@@ -463,14 +470,14 @@
       </div>
     </div>
 
-    <!-- Bar Centang Cepat -->
+    <!-- Bar Aksi Centang & Proses -->
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-bottom:10px;">
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-        <button type="button" class="btn btn-karhutla btn-sm" id="btnCheckAllDetected">☑️ Centang Semua Terdeteksi</button>
-        <button type="button" class="btn btn-primary btn-sm" id="btnShowCheckedOnly">👁️ Tampilkan yang Tercentang</button>
-        <button type="button" class="btn btn-danger btn-sm" id="btnSelectMsaDelete">🗑️ Centang YTO 0 &gt;2 Bln</button>
+        <button type="button" class="btn btn-sm" id="btnCheckAllList">☑️ Centang Semua</button>
         <button type="button" class="btn btn-sm" id="btnSelectKeepOne">✨ Sisakan 1/Titik</button>
-        <button type="button" class="btn btn-sm" id="btnClearInactSel">Reset Centang</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btnSelectMsaDelete">🗑️ Centang YTO 0 &gt;2 Bln</button>
+        <button type="button" class="btn btn-sm" id="btnClearInactSel">Reset</button>
+        <button type="button" class="btn btn-wa btn-sm" id="btnProcessSelected">⚡ Proses yang Dipilih (<span id="btnProcessCount">0</span>)</button>
       </div>
       <div style="font-size:12px;">
         Dicentang: <b style="color:var(--accent); font-size:14px;" id="inactSelectedCount">0</b> outlet
@@ -478,10 +485,10 @@
       </div>
     </div>
 
-    <!-- Panel Peta + Filter Centang vs Semua -->
+    <!-- Panel Peta -->
     <div id="mapWrapper" style="display:none; margin-bottom:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-        <div class="card-sub" id="mapSelectedSummary">Klik titik untuk melihat jumlah numpuk &amp; detail.</div>
+        <div class="card-sub" id="mapSelectedSummary">Klik titik di peta untuk melihat detail outlet menumpuk.</div>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
           <select id="mapFilterMode">
             <option value="ALL">Peta: Semua Outlet Area</option>
@@ -522,7 +529,7 @@
     </div>
   </div>
 
-  <!-- 6. PREVIEW & DOWNLOAD DI BAWAH PREVIEW -->
+  <!-- 6. PREVIEW & DOWNLOAD -->
   <div class="card" id="secPreview">
     <div class="card-header" style="margin-bottom:6px;">
       <div>
@@ -616,12 +623,13 @@ let skhList = [];
 let selectedKeys = new Set();
 let cbEnrichMap = {};
 let mapInst = null, mapLayer = null;
+let markerByUid = new Map();
 let mapVisible = false;
 
 let appliedState = {
   skh: 'ALL',
   mh: 'ALL',
-  priority: 'MSA_DELETE_READY',
+  priority: 'ALL_STACKED_1M',
   min1m: 5,
   min3m: 10,
   karhutlaAnchorUid: ''
@@ -857,6 +865,23 @@ function populateSkhAndMhDropdowns() {
   if (Array.from(fMh.options).some(opt=>opt.value===prevMh)) fMh.value = prevMh;
 }
 
+function syncThresholdLocks() {
+  const p = document.getElementById('filterPriority').value;
+  const sel1m = document.getElementById('minCluster1m');
+  const sel3m = document.getElementById('minCluster3m');
+  const lbl3m = document.getElementById('lblMin3m');
+
+  if (p === 'ALL_STACKED_3M') {
+    sel3m.disabled = false;
+    lbl3m.textContent = '5. Min. Outlet Numpuk (<3m)';
+    sel1m.disabled = true;
+  } else {
+    sel1m.disabled = false;
+    sel3m.disabled = true;
+    lbl3m.textContent = '5. Min. Outlet Numpuk (<3m) [Nonaktif]';
+  }
+}
+
 function matchesScope(m) {
   if (appliedState.skh !== 'ALL' && m.skh !== appliedState.skh) return false;
   if (appliedState.mh === 'FOCUS_ONLY' && !isMhFocus(m)) return false;
@@ -864,28 +889,21 @@ function matchesScope(m) {
   return true;
 }
 
-function isStackedByRule(o) {
-  return (o.neighbors1m && o.neighbors1m.length >= appliedState.min1m) ||
-         (o.neighbors3m && o.neighbors3m.length >= appliedState.min3m);
-}
-
-function computeHotspotsForScope() {
+function computeHotspots1mForScope() {
   const seenCluster = new Set();
   const spots = [];
 
   allEntries.forEach(entry => {
     if (!matchesScope(entry.m) || !isEntryActive(entry)) return;
     const o = entry.o;
-    if (!isStackedByRule(o)) return;
+    const cnt1m = o.neighbors1m ? o.neighbors1m.length : 1;
+    if (cnt1m < appliedState.min1m) return;
 
     const key = o.clusterKey1m || entry.uid;
     if (seenCluster.has(key)) return;
     seenCluster.add(key);
 
-    const group = (o.neighbors3m && o.neighbors3m.length >= appliedState.min3m && o.neighbors1m.length < appliedState.min1m)
-      ? o.neighbors3m
-      : o.neighbors1m;
-
+    const group = o.neighbors1m;
     const anchor = group.slice().sort((a,b) => (b.omzet - a.omzet) || (a.createdDate||'').localeCompare(b.createdDate||''))[0] || o;
     const anchorUid = outletUid(entry.m, anchor);
 
@@ -893,69 +911,82 @@ function computeHotspotsForScope() {
       anchorUid,
       m: entry.m,
       anchor,
-      count1m: anchor.neighbors1m ? anchor.neighbors1m.length : 1,
-      count3m: anchor.neighbors3m ? anchor.neighbors3m.length : 1,
+      count1m: group.length,
       yto0Count: group.filter(x => x.omzet <= 0).length,
       memberUids: group.map(x => outletUid(entry.m, x))
     });
   });
 
-  spots.sort((a,b) => (b.count1m - a.count1m) || (b.count3m - a.count3m) || (b.yto0Count - a.yto0Count));
+  spots.sort((a,b) => (b.count1m - a.count1m) || (b.yto0Count - a.yto0Count));
   currentHotspots = spots;
   return spots;
 }
 
-function renderHotspotTable() {
-  const spots = computeHotspotsForScope();
-  const scopeLabel = appliedState.mh !== 'ALL'
-    ? (appliedState.mh === 'FOCUS_ONLY' ? 'MH Fokus Terkunci' : (mhMetrics.find(x=>x.key===appliedState.mh)?.muhName || 'MH Terpilih'))
-    : (appliedState.skh !== 'ALL' ? appliedState.skh : 'Semua Area');
+function isHotspotFullyChecked(spot) {
+  const removable = spot.memberUids.filter(uid => uid !== spot.anchorUid);
+  if (!removable.length) return false;
+  return removable.every(uid => selectedKeys.has(uid));
+}
 
-  document.getElementById('hotspotScopeBadge').textContent = scopeLabel;
-  document.getElementById('hotspotRuleSub').innerHTML = `Terdeteksi jika <b>≥${appliedState.min1m} outlet</b> (&lt;1m) atau <b>≥${appliedState.min3m} outlet</b> (&lt;3m) pada <b>${scopeLabel}</b>.`;
+function renderHotspotTable() {
+  const spots = computeHotspots1mForScope();
+  const totalCustInSpots = spots.reduce((sum, s) => sum + s.count1m, 0);
+
+  document.getElementById('hotspotSummaryBadge').textContent = `${spots.length} terdeteksi • ${totalCustInSpots} customer`;
   document.getElementById('hotspotDetectedCount').textContent = spots.length;
 
   const tbody = document.querySelector('#hotspotTable tbody');
   if (!spots.length) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px;">Tidak ada titik karhutla yang memenuhi ambang pada filter ini.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px;">Tidak ada titik karhutla &lt;1m (minimal ≥${appliedState.min1m} outlet) pada filter ini.</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = spots.slice(0, 30).map((h, i) => {
+  tbody.innerHTML = spots.slice(0, 40).map((h, i) => {
     const isFocusedSpot = appliedState.karhutlaAnchorUid === h.anchorUid;
-    return `<tr style="${isFocusedSpot ? 'background:rgba(168,85,247,0.16);' : ''}">
+    const isChecked = isHotspotFullyChecked(h);
+    return `<tr style="${isFocusedSpot ? 'background:rgba(168,85,247,0.18);' : ''}">
+      <td><input type="checkbox" class="hotspot-chk" data-anchor="${h.anchorUid}" ${isChecked ? 'checked' : ''} /></td>
       <td><b>#${i+1}</b></td>
       <td><b>${h.m.muhName}</b><br><span style="font-size:10.5px;color:var(--muted);">${h.m.skh.replace('SKH ','')}</span></td>
-      <td><span class="pill pill-purple">${h.count1m} titik</span></td>
-      <td><span class="pill pill-blue">${h.count3m} titik</span></td>
+      <td><span class="pill pill-purple">${h.count1m} outlet</span></td>
       <td><span class="pill ${h.yto0Count>0?'pill-red':'pill-green'}">${h.yto0Count}</span></td>
       <td style="font-family:monospace;color:var(--accent);">${h.anchor.code || '-'}</td>
       <td>${h.anchor.name || '-'}</td>
       <td>
-        <div style="display:flex;gap:4px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" onclick="focusSingleHotspot('${h.anchorUid}', false)">👁️ Lihat Titik Ini</button>
-          <button type="button" class="btn btn-danger btn-sm" onclick="focusSingleHotspot('${h.anchorUid}', true)">🗑️ Hapus Titik Ini</button>
-        </div>
+        <button type="button" class="btn btn-sm" onclick="focusSingleHotspot('${h.anchorUid}')">📍 Lihat Titik Ini</button>
       </td>
     </tr>`;
   }).join('');
+
+  document.querySelectorAll('.hotspot-chk').forEach(chk => {
+    chk.addEventListener('change', e => {
+      const anchorUid = e.target.dataset.anchor;
+      const spot = currentHotspots.find(s => s.anchorUid === anchorUid);
+      if (!spot) return;
+      spot.memberUids.forEach(uid => {
+        if (uid === spot.anchorUid) return;
+        if (e.target.checked && isEntryActive(allEntriesByUid.get(uid))) selectedKeys.add(uid);
+        else selectedKeys.delete(uid);
+      });
+      renderAppliedView();
+    });
+  });
 }
 
-window.focusSingleHotspot = function(anchorUid, autoCheckMembers) {
+window.focusSingleHotspot = function(anchorUid) {
   const spot = currentHotspots.find(s => s.anchorUid === anchorUid);
   if (!spot) return;
   appliedState.karhutlaAnchorUid = anchorUid;
-  if (autoCheckMembers) {
-    spot.memberUids.forEach(uid => {
-      if (uid !== anchorUid) {
-        const e = allEntriesByUid.get(uid);
-        if (isEntryActive(e)) selectedKeys.add(uid);
-      }
-    });
-    showToast(`✓ Titik karhutla ${spot.anchor.name} dipilih (${spot.memberUids.length - 1} outlet tetangga dicentang)`);
-  }
   renderAppliedView();
-  document.getElementById('candidateTableTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Otomatis buka Peta & munculkan popup titik tersebut
+  if (!mapVisible) {
+    mapVisible = true;
+    document.getElementById('mapWrapper').style.display = 'block';
+    document.getElementById('btnToggleMapPanel').textContent = '🗺️ Peta: ON';
+  }
+  renderSelectedMap(getAppliedCandidates(), anchorUid);
+  document.getElementById('secOutletList').scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
 function updateSorotanKpis() {
@@ -965,7 +996,7 @@ function updateSorotanKpis() {
     const o = entry.o;
     if (isEntryActive(entry)) {
       totalActive++;
-      if (isStackedByRule(o)) totalStackedActive++;
+      if ((o.neighbors1m ? o.neighbors1m.length : 1) >= appliedState.min1m) totalStackedActive++;
       if (getMsaDecision(o).action === 'DELETE_MSA') ytoGt2mCount++;
     } else {
       totalInactive++;
@@ -977,7 +1008,7 @@ function updateSorotanKpis() {
   });
   document.getElementById('kpiYtoStacked').textContent = ytoGt2mCount.toLocaleString('id-ID');
   document.getElementById('kpiTotalActive').textContent = totalActive.toLocaleString('id-ID');
-  document.getElementById('kpiActiveSub').textContent = `${totalStackedActive.toLocaleString('id-ID')} titik menumpuk`;
+  document.getElementById('kpiActiveSub').textContent = `${totalStackedActive.toLocaleString('id-ID')} outlet numpuk <1m`;
   document.getElementById('kpiTotalInactive').textContent = totalInactive.toLocaleString('id-ID');
   document.getElementById('kpiNocW52').textContent = totalNocW52.toLocaleString('id-ID');
   document.getElementById('kpiNocW52Checked').textContent = `Dicentang W52: ${checkedNocW52.toLocaleString('id-ID')}`;
@@ -1059,11 +1090,12 @@ function initInactiveMap() {
   mapLayer = L.layerGroup().addTo(mapInst);
 }
 
-function renderSelectedMap(candidates) {
+function renderSelectedMap(candidates, openPopupUid = '') {
   if (!mapVisible) return;
   initInactiveMap();
   setTimeout(() => mapInst.invalidateSize(), 60);
   mapLayer.clearLayers();
+  markerByUid.clear();
 
   const mapMode = document.getElementById('mapFilterMode').value;
   const bounds = [];
@@ -1080,30 +1112,39 @@ function renderSelectedMap(candidates) {
   sourceList.slice(0, 400).forEach(({ uid, m, o, msa, isAnchor }) => {
     if (o.lat === null || o.lon === null) return;
     const isChecked = selectedKeys.has(uid);
-    let color = '#38bdf8', radius = 5;
-    if (isAnchor) { color = '#a855f7'; radius = 9; }
+    let color = '#38bdf8', radius = 5.5;
+    if (isAnchor || uid === openPopupUid) { color = '#a855f7'; radius = 9.5; }
     else if (isChecked && msa.action === 'DELETE_MSA') { color = '#ef4444'; radius = 7.5; }
     else if (isChecked) { color = '#f59e0b'; radius = 7.5; }
 
     const cnt1m = o.neighbors1m ? o.neighbors1m.length : 1;
-    const cnt3m = o.neighbors3m ? o.neighbors3m.length : 1;
-    const neighborList = (o.neighbors3m || [o]).slice(0, 6).map(n => `• ${n.code} (${n.name})`).join('<br/>');
+    const neighborList = (o.neighbors1m || [o]).slice(0, 8).map(n => `• ${n.code} — ${n.name}`).join('<br/>');
     const safeCode = String(o.code || '').replace(/'/g, "\\'");
 
-    L.circleMarker([o.lat, o.lon], { radius, fillColor: color, color: '#fff', weight: 1.5, fillOpacity: 0.92 })
-      .bindPopup(`<div style="font-size:12px;max-width:250px;">
+    const marker = L.circleMarker([o.lat, o.lon], { radius, fillColor: color, color: '#fff', weight: 1.5, fillOpacity: 0.92 })
+      .bindPopup(`<div style="font-size:12px;max-width:260px;">
         <b>${o.name}</b><br/><span style="font-family:monospace;color:#0284c7;">${o.code}</span><br/>
-        <span style="background:#7e22ce;color:#fff;padding:1px 6px;border-radius:4px;font-size:10.5px;">Numpuk: ${cnt1m} (&lt;1m) • ${cnt3m} (&lt;3m)</span><br/>
+        <span style="background:#7e22ce;color:#fff;padding:1px 6px;border-radius:4px;font-size:10.5px;">Titik Numpuk (&lt;1m): ${cnt1m} outlet</span><br/>
         MH: <b>${m.muhName}</b> • YTO: <b>Rp ${o.omzet.toLocaleString('id-ID')}</b><br/>
-        <div style="margin-top:5px;font-size:10.5px;color:#334155;">${neighborList}</div>
+        <div style="margin-top:5px;font-size:10.5px;color:#334155;max-height:110px;overflow-y:auto;">${neighborList}</div>
         <button type="button" onclick="copyOutletCode('${safeCode}')" style="margin-top:6px;background:#0284c7;color:#fff;border:none;border-radius:5px;padding:4px 8px;font-size:11px;cursor:pointer;">📋 Copy Kode</button>
       </div>`)
       .addTo(mapLayer);
+
+    markerByUid.set(uid, marker);
     bounds.push([o.lat, o.lon]);
   });
 
   document.getElementById('mapSelectedSummary').textContent = `Menampilkan ${bounds.length} titik (${mapMode === 'CHECKED_ONLY' ? 'Hanya yang Dicentang' : 'Semua Outlet Area'}).`;
-  if (bounds.length) mapInst.fitBounds(bounds, { padding: [30, 30], maxZoom: 17 });
+  if (openPopupUid && markerByUid.has(openPopupUid)) {
+    const mkr = markerByUid.get(openPopupUid);
+    setTimeout(() => {
+      mapInst.setView(mkr.getLatLng(), 18);
+      mkr.openPopup();
+    }, 100);
+  } else if (bounds.length) {
+    mapInst.fitBounds(bounds, { padding: [30, 30], maxZoom: 17 });
+  }
 }
 
 function getSelectedEntriesList() {
@@ -1119,6 +1160,7 @@ function renderInactivePreview(candidates = null) {
   selectedPairs.forEach(({ o }) => { if (getMsaDecision(o).action==='DELETE_MSA') msaDelCnt++; });
 
   document.getElementById('inactSelectedCount').textContent = selectedPairs.length;
+  document.getElementById('btnProcessCount').textContent = selectedPairs.length;
   document.getElementById('footerExportCount').textContent = selectedPairs.length;
   document.getElementById('previewCountPill').textContent = selectedPairs.length > MAX_RENDER_ROWS
     ? `${MAX_RENDER_ROWS} / ${selectedPairs.length} baris` : `${selectedPairs.length} baris`;
@@ -1186,6 +1228,7 @@ function renderAppliedView() {
   document.querySelectorAll('.inact-chk').forEach(chk => chk.addEventListener('change', e => {
     const uid = e.target.dataset.uid;
     if (e.target.checked) selectedKeys.add(uid); else selectedKeys.delete(uid);
+    renderHotspotTable();
     renderInactivePreview(getAppliedCandidates());
   }));
   renderInactivePreview(candidates);
@@ -1227,16 +1270,8 @@ inputCust.addEventListener('change', async e => {
   } catch (err) { st.textContent = `Gagal: ${err.message}`; alert('Gagal membaca File Customer: ' + err.message); }
 });
 
-document.getElementById('btnSelectAllHotspots').addEventListener('click', () => {
-  if (!currentHotspots.length) return alert('Belum ada titik karhutla terdeteksi pada filter ini.');
-  appliedState.karhutlaAnchorUid = '';
-  document.getElementById('filterPriority').value = 'ALL_STACKED_3M';
-  appliedState.priority = 'ALL_STACKED_3M';
-  renderAppliedView();
-  showToast(`✓ Menampilkan ${currentHotspots.length} titik karhutla terdeteksi`);
-});
-
-document.getElementById('btnDeleteAllHotspots').addEventListener('click', () => {
+// Radar Hotspot Actions
+document.getElementById('btnCheckAllHotspots').addEventListener('click', () => {
   if (!currentHotspots.length) return alert('Belum ada titik karhutla terdeteksi pada filter ini.');
   let added = 0;
   currentHotspots.forEach(spot => {
@@ -1246,24 +1281,48 @@ document.getElementById('btnDeleteAllHotspots').addEventListener('click', () => 
       }
     });
   });
+  renderHotspotTable();
   renderAppliedView();
-  showToast(`✓ ${added} outlet tetangga dari semua karhutla dicentang!`);
+  showToast(`✓ ${added} customer dari ${currentHotspots.length} titik karhutla dicentang!`);
 });
 
-document.getElementById('btnCheckAllDetected').addEventListener('click', () => {
+document.getElementById('chkAllHotspots').addEventListener('change', e => {
+  currentHotspots.forEach(spot => {
+    spot.memberUids.forEach(uid => {
+      if (uid === spot.anchorUid) return;
+      if (e.target.checked && isEntryActive(allEntriesByUid.get(uid))) selectedKeys.add(uid);
+      else selectedKeys.delete(uid);
+    });
+  });
+  renderHotspotTable();
+  renderAppliedView();
+});
+
+document.getElementById('btnShowCheckedHotspots').addEventListener('click', () => {
+  appliedState.karhutlaAnchorUid = '';
+  document.getElementById('filterPriority').value = 'SELECTED_ONLY';
+  appliedState.priority = 'SELECTED_ONLY';
+  renderAppliedView();
+  document.getElementById('secOutletList').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+// Daftar Outlet Actions
+document.getElementById('btnCheckAllList').addEventListener('click', () => {
   let added = 0;
   getAppliedCandidates().forEach(({ uid, isAnchor }) => {
     if (!isAnchor && !selectedKeys.has(uid)) { selectedKeys.add(uid); added++; }
   });
+  renderHotspotTable();
   renderAppliedView();
-  showToast(`✓ ${added} outlet terdeteksi dicentang`);
+  showToast(`✓ ${added} outlet dicentang`);
 });
 
-document.getElementById('btnShowCheckedOnly').addEventListener('click', () => {
-  document.getElementById('filterPriority').value = 'SELECTED_ONLY';
-  appliedState.karhutlaAnchorUid = '';
-  appliedState.priority = 'SELECTED_ONLY';
-  renderAppliedView();
+document.getElementById('btnProcessSelected').addEventListener('click', () => {
+  const count = getSelectedEntriesList().length;
+  if (!count) return alert('Centang minimal 1 outlet terlebih dahulu.');
+  renderInactivePreview(getAppliedCandidates());
+  document.getElementById('secPreview').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showToast(`⚡ ${count} outlet siap di-review & download!`);
 });
 
 document.getElementById('btnToggleMapPanel').addEventListener('click', e => {
@@ -1293,17 +1352,18 @@ document.getElementById('btnSaveFocusModal').addEventListener('click', () => {
 });
 
 document.getElementById('filterSkh').addEventListener('change', () => { populateSkhAndMhDropdowns(); markFilterDirty(); });
-['filterMhSelect','filterPriority','minCluster1m','minCluster3m'].forEach(id => document.getElementById(id).addEventListener('change', markFilterDirty));
+document.getElementById('filterPriority').addEventListener('change', () => { syncThresholdLocks(); markFilterDirty(); });
+['filterMhSelect','minCluster1m','minCluster3m'].forEach(id => document.getElementById(id).addEventListener('change', markFilterDirty));
 document.getElementById('btnApplyFilter').addEventListener('click', applyCurrentFilters);
 document.getElementById('inactCoordRule').addEventListener('change', () => renderInactivePreview());
 
 document.getElementById('btnSelectMsaDelete').addEventListener('click', () => {
   getAppliedCandidates().forEach(({uid,o}) => { if (getMsaDecision(o).action==='DELETE_MSA') selectedKeys.add(uid); });
-  renderAppliedView();
+  renderHotspotTable(); renderAppliedView();
 });
 document.getElementById('chkAllInact').addEventListener('change', e => {
   getAppliedCandidates().forEach(({uid, isAnchor}) => { if (!isAnchor) e.target.checked ? selectedKeys.add(uid) : selectedKeys.delete(uid); });
-  renderAppliedView();
+  renderHotspotTable(); renderAppliedView();
 });
 document.getElementById('btnSelectKeepOne').addEventListener('click', () => {
   const seen = new Set();
@@ -1311,10 +1371,13 @@ document.getElementById('btnSelectKeepOne').addEventListener('click', () => {
     const key = o.clusterKey1m || uid;
     if (!seen.has(key)) { seen.add(key); selectedKeys.delete(uid); } else selectedKeys.add(uid);
   });
-  renderAppliedView();
+  renderHotspotTable(); renderAppliedView();
 });
 document.getElementById('btnClearInactSel').addEventListener('click', () => {
-  selectedKeys.clear(); document.getElementById('chkAllInact').checked = false; renderAppliedView();
+  selectedKeys.clear();
+  document.getElementById('chkAllInact').checked = false;
+  document.getElementById('chkAllHotspots').checked = false;
+  renderHotspotTable(); renderAppliedView();
 });
 
 document.getElementById('btnDownloadInactXlsx').addEventListener('click', () => {
@@ -1343,6 +1406,7 @@ async function tryAutoLoadRootEdi() {
   } catch (_) {}
 }
 document.getElementById('btnSyncRootEdi').addEventListener('click', tryAutoLoadRootEdi);
+syncThresholdLocks();
 updateFocusBadgeCount();
 tryAutoLoadRootEdi();
 </script>
