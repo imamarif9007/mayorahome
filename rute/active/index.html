@@ -237,7 +237,7 @@
       <div class="upload-box" id="boxEdi">
         <label>1️⃣ File EDI Outlet (.csv / .xlsx / .xls)</label>
         <small>Berisi data daftar outlet (kandidat <b>INACTIVE</b> dan/atau outlet <b>ACTIVE</b>). Mendukung CSV koma, titik koma (<code>;</code>), atau pipa (<code>|</code>).</small>
-        <input type="file" id="fileEdi" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+        <input type="file" id="fileEdi" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onclick="this.value=null" />
         <div id="statusEdi" class="status-badge">Belum diupload</div>
       </div>
 
@@ -245,7 +245,7 @@
       <div class="upload-box" id="boxCustomer">
         <label>2️⃣ File Customer (.csv / .xlsx / .xls)</label>
         <small>Berisi master customer aktif/eksisting sebagai pembanding jarak <b>&gt;3m</b> &amp; pelengkap atribut outlet (alamat, rute, barcode, dll).</small>
-        <input type="file" id="fileCustomer" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+        <input type="file" id="fileCustomer" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onclick="this.value=null" />
         <div id="statusCustomer" class="status-badge">Belum diupload (Opsional jika sudah ada di EDI Outlet)</div>
       </div>
 
@@ -256,6 +256,10 @@
         <input type="file" id="fileLbp" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple />
         <div id="statusLbp" class="status-badge">Belum diupload (Opsional jika ingin cek semua INACTIVE)</div>
       </div>
+    </div>
+    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <button class="btn btn-primary" id="btnProcessTop" disabled>⚡ Proses &amp; Analisa Sekarang</button>
+      <span id="uploadSummaryText" style="font-size:12px; color:#475569;">Menunggu file EDI Outlet / Customer...</span>
     </div>
   </div>
 
@@ -436,9 +440,11 @@
         tx.objectStore(STORE_NAME).put(value, key);
         tx.oncomplete = () => resolve(true);
         tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
       });
     } catch (e) {
       console.warn('IndexedDB save skip:', e);
+      return false;
     }
   }
 
@@ -638,6 +644,14 @@
   function updateProcessButtonState() {
     const hasSource = rawEdiRows.length > 0 || rawCustomerRows.length > 0;
     document.getElementById('btnProcess').disabled = !hasSource;
+    const topBtn = document.getElementById('btnProcessTop');
+    if (topBtn) topBtn.disabled = !hasSource;
+    const sum = document.getElementById('uploadSummaryText');
+    if (sum) {
+      sum.textContent = hasSource
+        ? `Siap diproses: EDI=${rawEdiRows.length.toLocaleString('id-ID')} baris, Customer=${rawCustomerRows.length.toLocaleString('id-ID')} baris, LBP=${rawLbpRows.length.toLocaleString('id-ID')} baris`
+        : 'Menunggu file EDI Outlet / Customer...';
+    }
   }
 
   // ==========================================
@@ -656,10 +670,11 @@
       st.className = 'status-badge ok';
       st.textContent = metaInfo.ediLabel;
       updateProcessButtonState();
-      await saveToDB('rawEdiRows', rawEdiRows);
+      const savedOk = await saveToDB('rawEdiRows', rawEdiRows);
       await saveToDB('metaInfo', metaInfo);
-      document.getElementById('sessionStorageBadge').textContent = 'Memori Sesi: Tersimpan';
-      document.getElementById('sessionStorageBadge').className = 'status-badge ok';
+      const badge = document.getElementById('sessionStorageBadge');
+      badge.textContent = savedOk ? 'Memori Sesi: Tersimpan' : 'Memori Sesi: Aktif (RAM)';
+      badge.className = 'status-badge ok';
     } catch (err) {
       st.className = 'status-badge warn';
       st.textContent = `❌ Gagal baca EDI: ${err.message}`;
@@ -682,10 +697,11 @@
       st.className = 'status-badge ok';
       st.textContent = metaInfo.custLabel;
       updateProcessButtonState();
-      await saveToDB('rawCustomerRows', rawCustomerRows);
+      const savedOk = await saveToDB('rawCustomerRows', rawCustomerRows);
       await saveToDB('metaInfo', metaInfo);
-      document.getElementById('sessionStorageBadge').textContent = 'Memori Sesi: Tersimpan';
-      document.getElementById('sessionStorageBadge').className = 'status-badge ok';
+      const badge = document.getElementById('sessionStorageBadge');
+      badge.textContent = savedOk ? 'Memori Sesi: Tersimpan' : 'Memori Sesi: Aktif (RAM)';
+      badge.className = 'status-badge ok';
     } catch (err) {
       st.className = 'status-badge warn';
       st.textContent = `❌ Gagal baca Customer: ${err.message}`;
@@ -712,10 +728,11 @@
       document.getElementById('boxLbp').classList.add('loaded');
       st.className = 'status-badge ok';
       st.textContent = metaInfo.lbpLabel;
-      await saveToDB('rawLbpRows', rawLbpRows);
+      const savedOk = await saveToDB('rawLbpRows', rawLbpRows);
       await saveToDB('metaInfo', metaInfo);
-      document.getElementById('sessionStorageBadge').textContent = 'Memori Sesi: Tersimpan';
-      document.getElementById('sessionStorageBadge').className = 'status-badge ok';
+      const badge = document.getElementById('sessionStorageBadge');
+      badge.textContent = savedOk ? 'Memori Sesi: Tersimpan' : 'Memori Sesi: Aktif (RAM)';
+      badge.className = 'status-badge ok';
     } catch (err) {
       st.className = 'status-badge warn';
       st.textContent = `❌ Gagal baca LBP: ${err.message}`;
@@ -725,7 +742,17 @@
   // ==========================================
   // RESTORE DATA DARI INDEXEDDB SAAT HALAMAN DIBUKA
   // ==========================================
+  // Error catcher agar error JS tidak membungkam event upload
+  window.addEventListener('error', (ev) => {
+    const b = document.getElementById('sessionStorageBadge');
+    if (b) {
+      b.className = 'status-badge warn';
+      b.textContent = 'JS Error: ' + (ev.message || 'unknown');
+    }
+  });
+
   window.addEventListener('DOMContentLoaded', async () => {
+    try {
     const savedMeta = await loadFromDB('metaInfo');
     const savedEdi = await loadFromDB('rawEdiRows');
     const savedCust = await loadFromDB('rawCustomerRows');
@@ -761,6 +788,7 @@
       updateProcessButtonState();
       runAnalysis(savedSelected ? new Set(savedSelected) : null);
     }
+    } catch (e) { console.warn('Restore skip:', e); }
   });
 
   // ==========================================
@@ -797,6 +825,8 @@
   // PROSES & ANALISA UTAMA
   // ==========================================
   document.getElementById('btnProcess').addEventListener('click', () => runAnalysis(null));
+  const topProc = document.getElementById('btnProcessTop');
+  if (topProc) topProc.addEventListener('click', () => runAnalysis(null));
 
   function runAnalysis(restoredSelectionSet = null) {
     if (!rawEdiRows.length && !rawCustomerRows.length) return;
