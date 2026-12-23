@@ -1,20 +1,27 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Monitoring Productivity</title>
-<style>body{margin:0;background:#111827;color:#f1f5f9;font:13px system-ui,sans-serif;padding:12px}.c{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;margin-bottom:10px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.v{font-size:19px;font-weight:800}small,.mu{color:#94a3b8}select,button{background:#273549;color:#fff;border:1px solid #475569;border-radius:7px;padding:7px 10px}button.on{background:#0284c7}.t{overflow:auto;max-height:70vh}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:6px 8px;border-bottom:1px solid #334155;text-align:right}td:first-child,th:first-child{text-align:left}th{position:sticky;top:0;background:#0b1220}tr[data-k]{cursor:pointer}.wk td{background:#0b1220;color:#60a5fa;font-weight:700;text-align:left}.r{color:#f87171}.y{color:#fbbf24}.h{color:#34d399}label{display:block}</style></head><body>
-<h2>📊 Monitoring Productivity</h2>
-<div class="c g">
-<label>1. LBP Agenin (.csv) wajib<input type="file" id="fL"></label>
-<label>2. EDI Outlet (.csv) wajib<input type="file" id="fE"></label>
-<label>EPR (.csv) untuk Call Scan<input type="file" id="fP"></label>
-<label>LBP Matrix Kebumen + Banjarnegara (opsional)<input type="file" id="fM" multiple></label>
-</div>
-<div class="c"><select id="skh"></select> <select id="mh"></select> <button id="set" title="Jadikan MH terpilih sebagai fokus SKH-nya">📌 Jadikan fokus</button>
-<p><button data-t="ec" class="on">EC KPL</button> <button data-t="mx">Matrix vs Agenin</button> <button data-t="epr">Ringkasan EPR</button></p></div>
+<style>*{box-sizing:border-box}body{margin:0 auto;max-width:900px;background:#0f172a;color:#f1f5f9;font:13px/1.45 system-ui,sans-serif;padding:10px}
+h2{font-size:18px;margin:4px 0 10px;display:flex;justify-content:space-between;align-items:center}h3{font-size:14px;margin:12px 0 8px}
+.c{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:10px;margin-bottom:10px}small,.mu{color:#94a3b8}
+summary{font-weight:700;cursor:pointer}.up{display:grid;gap:8px;margin-top:8px;grid-template-columns:1fr 1fr}.up label{display:block;border:1px dashed #475569;border-radius:10px;padding:10px;cursor:pointer;min-width:0;overflow-wrap:anywhere}.up label.ok{border:1px solid #22c55e;background:#14532d44}.up b{display:block;font-size:12.5px}.up input{display:none}
+select,button,input{font:inherit;background:#273549;color:#fff;border:1px solid #475569;border-radius:10px;padding:10px;min-width:0}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#0f172a;border-radius:12px;padding:4px;margin-top:8px}.tabs button{border:0;background:none;padding:9px 4px;font-weight:700;color:#94a3b8}.tabs button.on{background:#0284c7;color:#fff}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px}.k{background:#0f172a;border-radius:10px;padding:8px 10px}.k small{display:block;font-size:11px}.v{font-size:18px;font-weight:800}
+.t{overflow:auto;max-height:70vh;border:1px solid #334155;border-radius:10px;margin-top:8px}table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:8px 6px;border-bottom:1px solid #334155;text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left;white-space:normal;min-width:92px;position:sticky;left:0;background:#1e293b}th{position:sticky;top:0;background:#0b1220;color:#94a3b8;font-size:11px}th:first-child{z-index:1;background:#0b1220}tr:nth-child(even) td{background:#243044}tr[data-k]{cursor:pointer}tr[data-k] td:first-child{color:#7dd3fc;font-weight:700}.wk td,.wk td:first-child{background:#172554;color:#93c5fd;font-weight:700;text-align:left;white-space:normal}
+.r{color:#f87171}.y{color:#fbbf24}.h{color:#34d399}.sh{display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px}.sh button{padding:7px 12px;font-weight:700}.wa{background:#15803d;border-color:#22c55e}
+.shot{position:fixed;left:-9999px;top:0;width:max-content;min-width:560px;background:#1e293b;padding:16px}.shot .t{overflow:visible;max-height:none}.shot th,.shot td:first-child{position:static;white-space:nowrap}.shot .g{width:100%}
+dialog{background:#1e293b;color:#fff;border:1px solid #475569;border-radius:14px;width:min(420px,94vw)}dialog label{display:block;margin:8px 0}dialog select{width:100%}</style></head><body>
+<h2>📊 Monitoring Productivity<button id="adm">⚙️ Admin</button></h2>
+<details class="c" id="box" open><summary>📂 File data</summary><div class="up"><label><b>LBP Agenin (wajib)</b><input type="file" id="fL"><small>Ketuk untuk pilih</small></label><label><b>EDI Outlet (wajib)</b><input type="file" id="fE"><small>Ketuk untuk pilih</small></label><label><b>EPR (Call Scan)</b><input type="file" id="fP"><small>Ketuk untuk pilih</small></label><label><b>LBP Matrix KBM + BJN</b><input type="file" id="fM" multiple><small>Ketuk untuk pilih</small></label></div></details>
+<div class="c"><div class="row"><select id="skh"></select><select id="mh"></select></div>
+<div class="tabs"><button data-t="ec" class="on">EC KPL</button><button data-t="mx">Matrix vs Agenin</button><button data-t="epr">EPR</button></div></div>
 <div id="out" class="c mu">Upload LBP Agenin dan EDI Outlet.</div><div id="det"></div>
 <small>Mayora Home 2026 @cekersemut</small>
+<dialog id="dlg"><h3>⚙️ Admin MH Fokus</h3><div id="slots"></div><label>PIN baru (opsional)<br><input id="pin" type="password" inputmode="numeric"></label><div class="row"><button id="tutup">Batal</button><button id="simpan" class="wa">Simpan & kunci</button></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 const $=i=>document.getElementById(i),R=n=>Math.round(n).toLocaleString('id-ID'),pc=(a,b)=>b?(a/b*100).toFixed(1)+'%':'-',sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const HARI=['MINGGU','SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'],utc=d=>new Date(d+'T00:00:00Z'),nm=d=>HARI[utc(d).getUTCDay()]+' '+d.slice(8)+'/'+d.slice(5,7);
+const HARI=['MINGGU','SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'],utc=d=>new Date(d+'T00:00:00Z'),nm=d=>HARI[utc(d).getUTCDay()].slice(0,3)+' '+d.slice(8)+'/'+d.slice(5,7);
 function week(d){const t=utc(d);t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)}
 const iso=s=>{const m=s.match(/^(\d\d)\/(\d\d)\/(\d{4})/);return m?`${m[3]}-${m[2]}-${m[1]}`:s.slice(0,10)};
 async function read(f){const l=(await f.text()).replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim()),h=l[0].split('|').map(x=>x.trim());return l.slice(1).map(x=>{const c=x.split('|');return Object.fromEntries(h.map((k,i)=>[k,(c[i]||'').trim().replace(/^"|"$/g,'')]))})}
@@ -22,7 +29,9 @@ let L=[],E=[],P=[],MX=[],tab='ec',M={},un=[],outlet=new Map();
 let fokus={'SKH GOMBONG':'SITI MURTOFINGAH','SKH KEBUMEN KOTA':'ISNARNI','SKH PEJAGOAN':'EFI','SKH KUTOWINANGUN':'UMI','SKH PREMBUN':'NOVI ARI','SKH PURWONEGORO':'SRI'};
 try{Object.assign(fokus,JSON.parse(localStorage.getItem('mp_fokus'))||{})}catch(e){}
 const skhOf=(s,m)=>!s||/NGIRFAN|FAJAR SUTRISNO/.test(m)?'SKH PURWONEGORO':s.toUpperCase();
-const isFokus=m=>fokus[m.skh]&&(' '+m.n).includes(' '+fokus[m.skh]);
+const has=(m,h)=>h&&(' '+m.n).includes(' '+h);
+let extra=['VICKY','TUTI'];try{extra=JSON.parse(localStorage.getItem('mp_extra'))||extra}catch(e){}
+const isFokus=m=>has(m,fokus[m.skh])||extra.some(x=>has(m,x));
 const AREA={KBM:'SKH KEBUMEN KOTA',PJG:'SKH PEJAGOAN',PGJ:'SKH PEJAGOAN',KTW:'SKH KUTOWINANGUN',KUTO:'SKH KUTOWINANGUN',PRM:'SKH PREMBUN',PRB:'SKH PREMBUN',GMB:'SKH GOMBONG',PWN:'SKH PURWONEGORO',BJN:'SKH PURWONEGORO'};
 const DEFMAP=`1090037031=ANGGUN PURNOMO
 1090037032=ANGGI PRASETYO
@@ -95,7 +104,7 @@ function options(){const s=$('skh').value,v=$('mh').value;$('skh').innerHTML='<o
  $('mh').innerHTML='<option value="FOKUS">📌 MH Fokus</option><option value="">Semua MH</option>'+Object.values(M).filter(m=>!s||m.skh===s).map(m=>m.n).sort().map(x=>`<option>${esc(x)}</option>`).join('');$('mh').value=seen?v:'FOKUS';seen=true;if($('mh').selectedIndex<0)$('mh').value=''}
 const table=(h,rows)=>`<div class="t"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}</table></div>`;
 const tr=(c,k)=>`<tr ${k?`data-k="${esc(k)}"`:''}>${c.map(x=>`<td>${x}</td>`).join('')}</tr>`;
-const card=(a,b,c)=>`<div class="c"><small>${a}</small><div class="v">${b}</div><small>${c||''}</small></div>`;
+const card=(a,b,c)=>`<div class="k"><small>${a}</small><div class="v">${b}</div><small>${c||''}</small></div>`;
 const stat=a=>{const k=a.filter(x=>x.plan).length;return[a.length,k,a.length-k,pc(k,a.length)]};
 // Aturan sama dgn index monitoring: Pcode sama, nama identik (beda Pcode), lalu paket/bundle
 function overlap(a,x){let ov=0;const lx=[],la=Object.keys(a).filter(k=>!x[k]).map(k=>a[k]),bun=p=>/^PAKET|BUNDLE/i.test(p.n),ex=[];
@@ -105,16 +114,17 @@ function overlap(a,x){let ov=0;const lx=[],la=Object.keys(a).filter(k=>!x[k]).ma
  la.forEach((q,j)=>{if(!ua.has(j)&&bun(q))ex.push(q.v)});
  return ov+Math.min(sum(ex,v=>v),sum(lx.filter((p,i)=>!ux.has(i)),p=>p.v))}
 function cmp(m,d){const a=m.A[d]||{},x=m.X[d]||{},sa=sum(Object.values(a),p=>p.v),sx=sum(Object.values(x),p=>p.v),ov=overlap(a,x);return{d,sa,sx,ov,max:Math.max(sa,sx),ok:Math.abs(sa-sx)<=.005*sx}}
-function render(){$('det').innerHTML='';const o=$('out');o.className='c';if(!L.length||!E.length){o.textContent='Upload LBP Agenin dan EDI Outlet.';return}
+function render(){draw();addBar($('out'))}
+function draw(){$('det').innerHTML='';const o=$('out');o.className='c';if(!L.length||!E.length){o.textContent='Upload LBP Agenin dan EDI Outlet.';return}
  const ms=list();if(!ms.length){o.textContent='MH tidak ditemukan.';return}const one=ms.length===1&&ms[0];
  if(tab==='ec'){const all=ms.flatMap(m=>[...m.ec.values()]),s=stat(all);
   let h=`<div class="g">${card('Total EC',R(s[0]),'outlet per hari')}${card('EC KPL',R(s[1]),'sesuai rute, '+s[3])}${card('EC Non KPL',R(s[2]),'di luar rute')}</div>`;
   if(!one){const w=[...new Set(all.map(x=>week(x.d)))].sort((a,b)=>a-b);
-   h+='<p class="mu">Angka per minggu: EC KPL / Total EC. Ketuk MH untuk rincian harian.</p>'+table(['SKH / MH','Total EC','EC KPL','Non KPL','% KPL',...w.map(x=>'W'+x)],ms.map(m=>{const a=[...m.ec.values()];return tr([esc(m.skh.replace('SKH ',''))+' · '+esc(m.n),...stat(a),...w.map(n=>{const t=stat(a.filter(x=>week(x.d)===n));return t[1]+' / '+t[0]})],m.n)}))}
+   h+='<p class="mu">Angka per minggu: EC KPL / Total EC. Ketuk MH untuk rincian harian.</p>'+table(['MH','EC','KPL','Non','%',...w.map(x=>'W'+x)],ms.map(m=>{const a=[...m.ec.values()];return tr([esc(m.skh.replace('SKH ',''))+' · '+esc(m.n),...stat(a),...w.map(n=>{const t=stat(a.filter(x=>week(x.d)===n));return t[1]+' / '+t[0]})],m.n)}))}
   else{const dates=[...new Set(all.map(x=>x.d))].sort(),rows=[];let last;
    dates.forEach(d=>{const w=week(d);if(w!==last){last=w;const t=stat(all.filter(x=>week(x.d)===w));rows.push(`<tr class="wk"><td colspan="6">Week ${w} · EC ${t[0]} · KPL ${t[1]} · Non ${t[2]} · ${t[3]}</td></tr>`)}
     rows.push(tr([nm(d),one.edi.filter(x=>onPlan(x,d)).length,...stat(all.filter(x=>x.d===d))],d))});
-   h+=`<h3>${esc(one.n)}</h3>`+table(['Hari','Outlet di rute','Total EC','EC KPL','Non KPL','% KPL'],rows)}
+   h+=`<h3>${esc(one.n)}</h3>`+table(['Hari','Rute','EC','KPL','Non','%'],rows)}
   o.innerHTML=h}
  else if(tab==='mx'){if(!MX.length){o.textContent='Upload LBP Matrix Kebumen/Banjarnegara dulu.';return}
   const ds=MX.map(r=>r.d).sort(),min=ds[0],max=ds.at(-1);
@@ -128,19 +138,41 @@ function render(){$('det').innerHTML='';const o=$('out');o.className='c';if(!L.l
   o.innerHTML=`<h3>📌 ${esc(one.n)} · ${esc(one.skh)}</h3><div class="g">${card('Omset Matrix',R(s.sx),s.r.length+' hari')}${card('Omset Agenin',R(s.sa),'Selisih '+R(s.sa-s.sx))}${card('OA aktif / EDI',oa+'/'+one.edi.length,pc(oa,one.edi.length))}${card('Skor input',s.skor,`Hari sesuai ${s.ok}/${s.r.length}, produk cocok ${pc(s.cocok,1)}`)}</div>`+(s.skor<70?'<p class="r">🚨 Training call URGENT: inputan Agenin harus disamakan dengan Matrix.</p>':'')+table(['Hari','Matrix','Agenin','Selisih','Keterangan','Produk cocok'],rows)}
  else{if(!P.length){o.textContent='Upload file EPR dulu.';return}const names=new Set(ms.map(m=>m.n)),q=P.filter(r=>names.has(r['MUH NAME'].toUpperCase())),n=k=>sum(q,r=>+r[k]||0);
   o.innerHTML=`<div class="g">${card('Call Scan',R(n('CALL SCAN')),'dari EPR')}${card('Total Call',R(n('TOTAL CALL')))}${card('EC KPL (EPR)',R(n('EC KPL')),'Target KPL '+R(n('TARGET KPL')))}${card('EC Scan',R(n('EC TOTAL SCAN')),pc(n('EC TOTAL SCAN'),n('TOTAL EC'))+' dari EC')}</div><p class="mu">Silang cek: hitungan LBP+EDI dikurangi EPR (0 = cocok).</p>`+
-  table(['MH','Call Scan','Total EC EPR','Selisih EC','EC KPL EPR','EC KPL hitung','Selisih KPL'],q.map(r=>{const s=stat([...M[r['MUH NAME'].toUpperCase()].ec.values()]),d=v=>`<span class="${v?'r':'h'}">${v}</span>`;return tr([esc(r['MUH NAME']),R(+r['CALL SCAN']),r['TOTAL EC'],d(s[0]-r['TOTAL EC']),r['EC KPL'],s[1],d(s[1]-r['EC KPL'])])}))}}
+  table(['MH','Call Scan','EC EPR','±EC','KPL EPR','KPL hitung','±KPL'],q.map(r=>{const s=stat([...M[r['MUH NAME'].toUpperCase()].ec.values()]),d=v=>`<span class="${v?'r':'h'}">${v}</span>`;return tr([esc(r['MUH NAME']),R(+r['CALL SCAN']),r['TOTAL EC'],d(s[0]-r['TOTAL EC']),r['EC KPL'],s[1],d(s[1]-r['EC KPL'])])}))}}
 function detail(k){const m=list()[0];if(tab==='ec'){const b=[...m.ec.values()].filter(x=>x.d===k),done=new Set(b.map(x=>x.c));
   $('det').innerHTML=`<div class="c"><h3>${nm(k)}</h3>`+table(['Outlet','Status','Bruto'],[...b.map(x=>tr([esc(x.c+' '+x.n),x.plan?'<span class="h">EC KPL</span>':'<span class="y">Non KPL</span>',R(x.v)])),...m.edi.filter(o=>onPlan(o,k)&&!done.has(o['OUTLET CODE'])).map(o=>tr([esc(o['OUTLET CODE']+' '+o['OUTLET NAME']),'<span class="r">Di rute, belum EC</span>','-']))])+'</div>'}
  else{const a=m.A[k]||{},x=m.X[k]||{};$('det').innerHTML=`<div class="c"><h3>Beda produk ${nm(k)}</h3>`+table(['Pcode / produk','Matrix','Agenin'],[...new Set([...Object.keys(a),...Object.keys(x)])].filter(p=>(a[p]?.v||0)!==(x[p]?.v||0)).map(p=>tr([esc(p+' '+(x[p]||a[p]).n),R(x[p]?.v||0),R(a[p]?.v||0)])))+'</div>'}
- $('det').scrollIntoView()}
+ addBar($('det').firstElementChild);$('det').scrollIntoView()}
 $('out').onclick=e=>{const k=e.target.closest('tr[data-k]')?.dataset.k;if(!k)return;if(M[k]){$('mh').value=k;render()}else detail(k)};
-function on(id,fn){$(id).onchange=async()=>{const f=[...$(id).files];if(!f.length)return;try{await fn(f);build();options();render()}catch(e){alert('Gagal membaca file: '+e.message)}}}
+function on(id,fn){$(id).onchange=async()=>{const f=[...$(id).files];if(!f.length)return;const lb=$(id).parentNode;try{await fn(f);lb.className='ok';lb.querySelector('small').textContent='✓ '+(f.length>1?f.length+' file':f[0].name.slice(0,26));build();options();render();if(L.length&&E.length&&(id==='fL'||id==='fE'))$('box').open=false}catch(e){alert('Gagal membaca file: '+e.message)}}}
 const need=(a,k)=>{if(!a.length||!(k in a[0]))throw Error('kolom '+k+' tidak ada, cek file');return a};
 on('fL',async([f])=>L=need(await read(f),'DATE FAKTUR'));on('fE',async([f])=>E=need(await read(f),'VISIT DAY'));on('fP',async([f])=>P=need(await read(f),'CALL SCAN'));
 on('fM',async fs=>{MX=[];for(const f of fs){const bjn=/SF ?116|BANJAR/i.test(f.name);need(await read(f),'Tanggal Faktur').forEach(r=>{const sm=r.Salesman.toUpperCase(),n=r['Nama Outlet'].toUpperCase();
  if(bjn?!r.Salesforce.includes('116'):!/MUH/.test(r.Salesforce.toUpperCase()+sm)&&!/^MUH-/.test(n))return;
  MX.push({key:!bjn&&/^MUH-/.test(n)?n:sm,d:iso(r['Tanggal Faktur']),v:+r['Harga Bruto']||0,p:r.Pcode,pn:r['Nama Produk']})})}});
 $('skh').onchange=()=>{options();render()};$('mh').onchange=render;
-$('set').onclick=()=>{const m=M[$('mh').value];if(!m)return alert('Pilih nama MH dulu.');fokus[m.skh]=m.n;try{localStorage.setItem('mp_fokus',JSON.stringify(fokus))}catch(e){}alert(m.n+' jadi fokus '+m.skh)};
+const SKHS=Object.keys(fokus);
+$('adm').onclick=()=>{if(!Object.keys(M).length)return alert('Upload LBP dan EDI dulu.');let pin='1234';try{pin=localStorage.getItem('mp_pin')||pin}catch(e){}
+ const x=prompt('PIN admin:');if(x===null)return;if(x!==pin)return alert('PIN salah');
+ const all=Object.values(M).sort((a,b)=>a.n.localeCompare(b.n));
+ const sel=(label,list,cur)=>`<label>${esc(label)}<select><option value="">- kosong -</option>${list.map(m=>`<option${has(m,cur)&&m.n.indexOf(cur)===0?' selected':''}>${esc(m.n)}</option>`).join('')}</select></label>`;
+ $('slots').innerHTML=SKHS.map(k=>sel(k,all.filter(m=>m.skh===k),fokus[k])).join('')+[0,1].map(i=>sel('Fokus SS '+(i+1),all,extra[i])).join('');$('pin').value='';$('dlg').showModal()};
+$('tutup').onclick=()=>$('dlg').close();
+$('simpan').onclick=()=>{const v=[...$('slots').querySelectorAll('select')].map(e=>e.value);SKHS.forEach((k,i)=>fokus[k]=v[i]);extra=v.slice(SKHS.length);
+ try{localStorage.setItem('mp_fokus',JSON.stringify(fokus));localStorage.setItem('mp_extra',JSON.stringify(extra));if($('pin').value)localStorage.setItem('mp_pin',$('pin').value)}catch(e){alert('Browser tidak bisa menyimpan setelan.')}
+ $('dlg').close();$('mh').value='FOKUS';render()};
+// Share WA: kartu difoto jadi PNG, lalu menu bagikan HP
+const bar='<div class="sh"><button data-sh="png">🖼️ PNG</button><button data-sh="wa" class="wa">📤 Share WA</button></div>';
+function addBar(el){if(el.querySelector('table,.g'))el.insertAdjacentHTML('afterbegin',bar)}
+async function share(btn){if(!window.html2canvas)return alert('Butuh internet untuk membuat gambar.');
+ const src=btn.closest('.sh').parentNode,box=document.createElement('div');box.className='shot';
+ const title=`Productivity ${tab==='ec'?'EC KPL':tab==='mx'?'Matrix vs Agenin':'EPR'} - ${$('mh').selectedOptions[0].text}${$('skh').value?' - '+$('skh').value:''}`;
+ box.innerHTML=`<h3>${esc(title)}</h3>`+src.innerHTML+`<small>Dibuat ${new Date().toLocaleString('id-ID')} · @cekersemut</small>`;box.querySelector('.sh')?.remove();document.body.appendChild(box);btn.disabled=true;
+ try{const cv=await html2canvas(box,{scale:Math.min(2,14000/box.scrollHeight),backgroundColor:'#1e293b',windowWidth:box.scrollWidth+40}),blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  const name=title.replace(/[^\w-]+/g,'_')+'.png',file=new File([blob],name,{type:'image/png'});
+  if(btn.dataset.sh==='wa'&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],text:'📊 '+title,title});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();if(btn.dataset.sh==='wa')alert('Gambar diunduh. Lampirkan di chat WhatsApp.')}
+ catch(e){alert('Gagal membuat gambar: '+e.message)}finally{box.remove();btn.disabled=false}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(b)share(b)});
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));render()});
 </script></body></html>
