@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reaktivasi Outlet Menyebar — SS Pansel</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dark: #0284c7;
+    --green: #22c55e;
+    --green-bg: rgba(34,197,94,0.14);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.14);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.14);
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+    padding-bottom: 56px;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 900;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  h1 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .badge-live {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--green-bg);
+    color: var(--green);
+    border: 1px solid rgba(34,197,94,0.35);
+    font-weight: 600;
+  }
+  .btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+  .btn-apply {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: #60a5fa;
+    color: #fff;
+    padding: 8px 16px;
+    font-size: 13px;
+    box-shadow: 0 2px 10px rgba(37,99,235,0.35);
+  }
+  .btn-wa { background: #15803d; border-color: #22c55e; color: #fff; }
+  .btn-danger { background: #991b1b; border-color: #ef4444; color: #fff; }
+  .btn-karhutla { background: #7e22ce; border-color: #c084fc; color: #fff; }
+  .btn-amber { background: #b45309; border-color: #f59e0b; color: #fff; }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+  select, input[type="text"] {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  select:disabled { opacity: 0.42; cursor: not-allowed; }
+  .container { max-width: 1320px; margin: 0 auto; padding: 12px; }
+
+  .upload-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .upload-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .upload-box.ready { border-color: rgba(34,197,94,0.55); }
+  .upload-box-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .upload-title { font-size: 13px; font-weight: 700; color: #fff; }
+  .upload-status { font-size: 11px; color: var(--muted); }
+  .upload-status.ok { color: var(--green); font-weight: 600; }
+
+  .grid-kpi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .kpi-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .kpi-link {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .kpi-link:hover { text-decoration: underline; }
+  .kpi-label { font-size: 11px; color: var(--muted); }
+  .kpi-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .card-title { font-size: 13.5px; font-weight: 700; color: #fff; }
+  .card-sub { font-size: 11.5px; color: var(--muted); }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 9px;
+  }
+  .field-label { font-size: 10.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+  .table-wrap { overflow-x: auto; }
+  table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.data-table th, table.data-table td {
+    border-bottom: 1px solid var(--border);
+    padding: 7px 7px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  table.data-table th {
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  table.data-table tr:hover td { background: rgba(255,255,255,0.03); }
+
+  .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+  .pill-green { background: var(--green-bg); color: var(--green); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber); }
+  .pill-red { background: var(--red-bg); color: var(--red); }
+  .pill-blue { background: rgba(56,189,248,0.14); color: var(--accent); }
+  .pill-purple { background: rgba(168,85,247,0.18); color: #d8b4fe; }
+
+  #inactiveMap {
+    height: 360px;
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    z-index: 1;
+  }
+  .map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+  .toast-copy {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: #15803d;
+    color: #fff;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    z-index: 9999;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    display: none;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    z-index: 1200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 520px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 16px;
+  }
+  .guide-list {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--text);
+  }
+  .guide-list li b { color: #fff; }
+  .success-banner {
+    background: var(--green-bg);
+    border: 1px solid rgba(34,197,94,0.45);
+    color: #bbf7d0;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 10px;
+    display: none;
+  }
+  footer.app-footer {
+    text-align: center;
+    padding: 18px 12px 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .watermark-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(56,189,248,0.1);
+    border: 1px solid rgba(56,189,248,0.28);
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+</style>
+<style>.btn:disabled{opacity:.4;cursor:not-allowed}#map{height:340px;display:none;margin-bottom:10px;border-radius:8px}td{white-space:nowrap}</style></head><body>
+<header><h1>♻️ Reaktivasi Outlet: Inactive → Active</h1></header>
+<div class="container">
+<div class="upload-grid">
+<label class="upload-box"><span class="upload-title">1. EDI Outlet (wajib)</span><input type="file" id="fEdi"><span class="upload-status" id="sEdi">Belum dimuat</span></label>
+<label class="upload-box"><span class="upload-title">2. EDI Customer / CB (wajib)</span><input type="file" id="fCb"><span class="upload-status" id="sCb">Belum dimuat</span></label>
+<label class="upload-box"><span class="upload-title">3. LBP (wajib, bisa banyak file)</span><input type="file" id="fLbp" multiple><span class="upload-status" id="sLbp">Pilih mis. 3 file untuk 3 bulan</span></label>
+</div>
+<div class="card"><div class="filter-grid">
+<div><div class="field-label">SKH</div><select id="skh"></select></div>
+<div><div class="field-label">MH</div><select id="mh"></select></div>
+<div><div class="field-label">Jarak menyebar</div><select id="jarak"><option value="3">&gt; 3 meter</option><option value="5">&gt; 5 meter</option></select></div>
+<div style="align-self:end;display:flex;gap:6px"><button class="btn btn-apply" id="go" disabled>🚀 Proses</button><button class="btn" id="reset">Reset</button></div>
+</div></div>
+<div class="grid-kpi" id="kpi"></div>
+<div class="card"><div class="card-header"><div><div class="card-title">Daftar Outlet Hasil Filter</div><div class="card-sub" id="info">Upload 3 file lalu klik Proses.</div></div><button class="btn btn-sm" id="peta">🗺️ Peta</button></div>
+<div id="map"></div>
+<div class="table-wrap" style="max-height:360px;overflow:auto"><table class="data-table"><thead><tr><th><input type="checkbox" id="all" checked></th><th>SKH / MH</th><th>Kode & Nama</th><th>Transaksi terakhir</th><th>Netto LBP</th><th>Active terdekat</th><th>Titik</th></tr></thead><tbody id="list"></tbody></table></div></div>
+<div class="card"><div class="card-header"><div class="card-title">Preview Import (status_active = ACTIVE)</div><span class="pill pill-blue" id="n">0 baris</span></div>
+<div class="table-wrap" style="max-height:300px;overflow:auto"><table class="data-table" id="prev"></table></div>
+<p style="margin-top:10px"><button class="btn btn-wa" id="dl" disabled>📥 Download Excel (.xlsx)</button></p></div>
+<footer class="app-footer"><span class="watermark-tag">Mayora Home 2026 @cekersemut</span></footer></div>
+<script>
+function isValidCoord(lat, lon) { return !Number.isNaN(lat) && !Number.isNaN(lon) && Math.abs(lat) > 0.1 && Math.abs(lon) > 0.1; }
+function distMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000, dLat = (lat2-lat1)*Math.PI/180, dLon = (lon2-lon1)*Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+function parseCreatedDate(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim();
+  const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+  const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+  if (dmy) return new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
+  const parsed = new Date(s);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+function expandCompactJSON(obj) {
+  if (Array.isArray(obj)) return obj;
+  if (obj && Array.isArray(obj.h) && Array.isArray(obj.r)) return obj.r.map(row => Object.fromEntries(obj.h.map((h,i)=>[h, row[i]||''])));
+  return [];
+}
+async function gunzipBufferToText(buf) {
+  const ds = new DecompressionStream('gzip'), w = ds.writable.getWriter();
+  w.write(new Uint8Array(buf)); w.close();
+  return await new Response(ds.readable).text();
+}
+function parseDelimitedText(text) {
+  const cleanText = text.replace(/^\uFEFF/, '');
+  const lines = cleanText.split(/\r?\n/).filter(l => l.trim().length > 0);
+  if (!lines.length) return [];
+  const sep = lines[0].includes('|') ? '|' : (lines[0].includes(';') ? ';' : (lines[0].includes('\t') ? '\t' : ','));
+  const parseLine = line => {
+    const res = []; let cur = '', inQ = false;
+    for (let i=0;i<line.length;i++){ const ch=line[i]; if(ch==='"') inQ=!inQ; else if(ch===sep && !inQ){ res.push(cur.trim()); cur=''; } else cur+=ch; }
+    res.push(cur.trim()); return res;
+  };
+  const headers = parseLine(lines[0]).map(h => h.replace(/^"|"$/g,'').trim());
+  return lines.slice(1).map(l => {
+    const cols = parseLine(l); if (cols.length < 3) return null;
+    const o = {}; headers.forEach((h,i) => o[h] = (cols[i]||'').replace(/^"|"$/g,'').trim()); return o;
+  }).filter(Boolean);
+}
+async function parseUploadedFile(file) {
+  const n = file.name.toLowerCase();
+  if (n.endsWith('.gz')) return expandCompactJSON(JSON.parse(await gunzipBufferToText(await file.arrayBuffer())));
+  if (n.endsWith('.json')) return expandCompactJSON(JSON.parse(await file.text()));
+  if (n.endsWith('.xlsx') || n.endsWith('.xls')) {
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+  }
+  return parseDelimitedText(await file.text());
+}
+
+
+const $=id=>document.getElementById(id), fmt=n=>Math.round(n).toLocaleString('id-ID');
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pick=(r,...k)=>{for(const x of k){if(r[x]!==undefined&&r[x]!=='')return String(r[x]).trim()}return''};
+const isOn=v=>['ACTIVE','AKTIF','1','TRUE','Y'].includes(String(v).toUpperCase().trim());
+const isOff=v=>['INACTIVE','NONACTIVE','NON-ACTIVE','NON ACTIVE','TIDAK AKTIF','0','FALSE','N'].includes(String(v).toUpperCase().trim());
+const DAY={SENIN:'YNNNNNN',SELASA:'NYNNNNN',RABU:'NNYNNNN',KAMIS:'NNNYNNN',JUMAT:'NNNNYNN',SABTU:'NNNNNYN',MINGGU:'NNNNNNY'};
+const COLS='rute_md,kode_outlet,nama_outlet,alamat_gps,channel,longitude,latitude,note,msa_action,prop,kab,kec,kel,rt,rw,status_active,barcode,telp,pola_kunjungan_day,pola_kunjungan_week,agent_id,agent_name,project,year_noc,week_noc,date_registered,last_update_barcode'.split(',');
+let edi=[],cb=new Map(),lbp=new Map(),files=new Map(),cand=[],sel=new Set(),map,layer;
+
+// Perbaiki long/lat terbalik: Indonesia lat -11..6, lon 95..141
+function coord(a,b){const num=v=>parseFloat(String(v??'').replace(/'/g,'').replace(',','.'));let la=num(a),lo=num(b);
+ if(!isValidCoord(la,lo))return null; let swap=false;
+ if(Math.abs(la)>20&&Math.abs(lo)<=20){[la,lo]=[lo,la];swap=true}
+ return la>=-11&&la<=6&&lo>=95&&lo<=141?{lat:la,lon:lo,swap}:null}
+function toDate(v){const s=String(v).trim();let m;
+ if(/^\d{5}(\.\d+)?$/.test(s)){const d=new Date((Math.floor(+s)-25569)*864e5);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())}
+ if(m=s.match(/^(\d{4})(\d{2})(\d{2})$/))return new Date(+m[1],m[2]-1,+m[3]);
+ return parseCreatedDate(s)}
+const tgl=d=>d?d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'tgl tdk terbaca';
+function range(){const a=[...lbp.values()].flatMap(x=>[x.first,x.last]).filter(Boolean);if(!a.length)return'-';
+ const t=a.reduce((p,d)=>[d<p[0]?d:p[0],d>p[1]?d:p[1]],[a[0],a[0]]),f=d=>d.toLocaleDateString('id-ID',{month:'short',year:'numeric'});return f(t[0])+' – '+f(t[1])}
+
+async function load(input,status,fn){input.onchange=async()=>{if(!input.files.length)return;$(status).textContent='Membaca...';
+ try{await fn([...input.files]);$(status).className='upload-status ok'}catch(e){$(status).textContent='Gagal: '+e.message;$(status).className='upload-status'}
+ input.value='';cand=[];sel.clear();draw();$('go').disabled=!(edi.length&&cb.size&&lbp.size)}}
+load($('fEdi'),'sEdi',async([f])=>{const rows=await parseUploadedFile(f);edi=rows.map(r=>({
+ code:pick(r,'OUTLET CODE','kode_outlet').toUpperCase(),name:pick(r,'OUTLET NAME','nama_outlet'),
+ skh:pick(r,'SKH NAME','skh_name')||'UNKNOWN',muh:pick(r,'MUH NAME','agent_name')||'UNKNOWN',muhId:pick(r,'MUH ID','agent_id'),
+ status:pick(r,'CUSTOMER STATUS','status_active')||'ACTIVE',pos:coord(pick(r,'LATITUDE','latitude'),pick(r,'LONGITUDE','longitude')),r})).filter(o=>o.code);
+ if(!edi.length)throw Error('Kolom OUTLET CODE tidak ada');$('sEdi').textContent=`✓ ${f.name} (${fmt(edi.length)} outlet)`;
+ const skh=[...new Set(edi.map(o=>o.skh))].sort();$('skh').innerHTML=opts('Semua SKH',skh);fillMh()});
+load($('fCb'),'sCb',async([f])=>{const m=new Map();(await parseUploadedFile(f)).forEach(r=>{const c=pick(r,'kode_outlet','OUTLET CODE','Kode Outlet').toUpperCase();if(c)m.set(c,r)});
+ if(!m.size)throw Error('Kolom kode_outlet tidak ada');cb=m;$('sCb').textContent=`✓ ${f.name} (${fmt(m.size)} outlet)`});
+load($('fLbp'),'sLbp',async list=>{for(const f of list){const k=f.name+f.size;if(files.has(k))continue;
+ const rows=(await parseUploadedFile(f)).filter(r=>pick(r,'OUTLET CODE','kode_outlet','Kode Outlet'));
+ if(!rows.length)throw Error(f.name+': kolom OUTLET CODE tidak ada');files.set(k,rows)}
+ lbp=new Map();files.forEach(rows=>rows.forEach(r=>{const c=pick(r,'OUTLET CODE','kode_outlet','Kode Outlet').toUpperCase();
+ const v=parseFloat(pick(r,'TOTAL NETTO','TOTAL BRUTO','NETTO'))||0;if(v<0)return;
+ const d=toDate(pick(r,'DATE FAKTUR')),x=lbp.get(c)||{netto:0,first:null,last:null};x.netto+=v;
+ if(d){if(!x.first||d<x.first)x.first=d;if(!x.last||d>x.last)x.last=d}lbp.set(c,x)}));
+ $('sLbp').textContent=`✓ ${files.size} file, ${fmt(lbp.size)} outlet transaksi, ${range()}`});
+
+const opts=(all,a)=>`<option value="">${all}</option>`+a.map(x=>`<option>${esc(x)}</option>`).join('');
+function fillMh(){$('mh').innerHTML=opts('Semua MH',[...new Set(edi.filter(o=>!$('skh').value||o.skh===$('skh').value).map(o=>o.muh))].sort())}
+const active=o=>isOn(o.status)&&!isOff(cb.get(o.code)?.status_active??'');
+function posOf(o){if(o.pos)return o.pos;const c=cb.get(o.code);return c?coord(c.latitude,c.longitude):null}
+// Grid ~22 m supaya cari tetangga cepat
+function grid(){const g=new Map(),S=.0002,key=(a,b)=>a+':'+b;return{
+ add(o){const k=key(Math.floor(o.p.lat/S),Math.floor(o.p.lon/S));(g.get(k)||g.set(k,[]).get(k)).push(o)},
+ near(p){let best=null,bd=Infinity;const i=Math.floor(p.lat/S),j=Math.floor(p.lon/S);
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const o of g.get(key(i+a,j+b))||[]){const d=distMeters(p.lat,p.lon,o.p.lat,o.p.lon);if(d<bd){bd=d;best=o}}
+  return{o:best,d:bd}}}}
+
+function proses(){const T=+$('jarak').value,act=grid(),on=new Set(),seen=new Set(),inact=[],actives=[];
+ const inScope=o=>(!$('skh').value||o.skh===$('skh').value)&&(!$('mh').value||o.muh===$('mh').value);
+ edi.forEach(o=>{o.p=posOf(o);if(active(o)){on.add(o.code);actives.push(o);if(o.p)act.add(o)}});
+ edi.forEach(o=>{if(!active(o)&&!on.has(o.code)&&!seen.has(o.code)){seen.add(o.code);o.tx=lbp.get(o.code);inact.push(o)}});
+ inact.sort((a,b)=>(b.tx?.last||0)-(a.tx?.last||0)||(b.tx?.netto||0)-(a.tx?.netto||0)||a.code.localeCompare(b.code));
+ // Satu titik satu outlet: jauh dari active DAN dari kandidat yang sudah terpilih
+ const spread=list=>{const chosen=grid(),out=[],st={dekat:0,dobel:0,noCoord:0};list.forEach(o=>{
+  if(!o.p){st.noCoord++;return}const a=act.near(o.p);o.near=a;
+  if(a.d<=T){st.dekat++;return}if(chosen.near(o.p).d<=T){st.dobel++;return}chosen.add(o);out.push(o)});return{out,st}};
+ const semua=spread(inact.filter(inScope)),trx=spread(inact.filter(o=>o.tx&&inScope(o)));
+ cand=trx.out;sel=new Set(cand.map(o=>o.code));
+ const k=[['Total Active',actives.filter(inScope).length,'--green'],['Total Inactive',inact.filter(inScope).length,'--muted'],
+  ['Inactive menyebar',semua.out.length,'--accent'],['Menyebar + ada LBP',cand.length,'--amber']];
+ $('kpi').innerHTML=k.map((x,i)=>`<div class="kpi"><div class="kpi-label">${x[0]}</div><div class="kpi-val" style="color:var(${x[2]})">${fmt(x[1])}</div><div class="kpi-sub">${i==3?'LBP '+range():'&gt; '+T+' m, sesuai filter'}</div></div>`).join('');
+ const swapped=edi.filter(o=>o.pos?.swap).length;
+ $('info').textContent=`Ada LBP tapi gugur: ${trx.st.dekat} dekat outlet active, ${trx.st.dobel} dobel titik, ${trx.st.noCoord} tanpa koordinat. Long/lat terbalik diperbaiki: ${fmt(swapped)}.`;
+ draw()}
+
+function row(o){const c=cb.get(o.code)||{},r=o.r,q=v=>String(v||'').replace(/^'+/,''),w=String(c.pola_kunjungan_week||pick(r,'CYCLE')).toUpperCase();
+ const v={...Object.fromEntries(COLS.map(k=>[k,c[k]??''])),
+ kode_outlet:o.code,nama_outlet:c.nama_outlet||o.name,alamat_gps:c.alamat_gps||pick(r,'GPS ADDRESS','alamat_gps'),
+ longitude:String(o.p.lon),latitude:String(o.p.lat),note:c.note||'REAKTIVASI_ADA_LBP',msa_action:'KEEP_MSA',prop:c.prop||'JAWA TENGAH',
+ kec:c.kec||pick(r,'SUBDISTRICT'),kel:c.kel||pick(r,'URBANVILLAGE'),status_active:'ACTIVE',barcode:q(c.barcode),telp:q(c.telp),
+ pola_kunjungan_day:c.pola_kunjungan_day||DAY[pick(r,'VISIT DAY').toUpperCase()]||'',
+ pola_kunjungan_week:/GENAP|NYNY/.test(w)?'NYNY':'YNYN',agent_id:c.agent_id||o.muhId,agent_name:c.agent_name||o.muh,project:c.project||'MUH',
+ year_noc:c.year_noc||pick(r,'CREATED DATE YEAR','year_noc'),week_noc:c.week_noc||pick(r,'CREATED WEEK','week_noc'),date_registered:c.date_registered||pick(r,'CREATED DATE','date_registered')};
+ return v}
+const chosen=()=>cand.filter(o=>sel.has(o.code));
+function draw(){
+ $('list').innerHTML=cand.slice(0,500).map(o=>`<tr><td><input type="checkbox" data-c="${esc(o.code)}" ${sel.has(o.code)?'checked':''}></td><td>${esc(o.skh)}<br>${esc(o.muh)}</td><td><b>${esc(o.code)}</b><br>${esc(o.name)}</td><td>${tgl(o.tx.last)}</td><td>${fmt(o.tx.netto)}</td><td>${o.near.o?o.near.d.toFixed(1)+' m':'&gt; 20 m'}</td><td><a class="kpi-link" target="_blank" href="https://maps.google.com/?q=${o.p.lat},${o.p.lon}">Peta</a></td></tr>`).join('')||'<tr><td colspan="7">Belum ada kandidat.</td></tr>';
+ preview();drawMap()}
+function preview(){const s=chosen();$('n').textContent=`${fmt(s.length)} baris`+(s.length>250?' (tampil 250)':'');$('dl').disabled=!s.length;
+ $('prev').innerHTML='<tr>'+COLS.map(c=>`<th>${c}</th>`).join('')+'</tr>'+s.slice(0,250).map(o=>{const v=row(o);return'<tr>'+COLS.map(c=>`<td>${esc(v[c])}</td>`).join('')+'</tr>'}).join('')}
+function drawMap(){if($('map').style.display!=='block'||!window.L)return;
+ if(!map){map=L.map('map',{preferCanvas:true});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:22,maxNativeZoom:19}).addTo(map);layer=L.layerGroup().addTo(map);map.setView([-7.67,109.65],11)}
+ layer.clearLayers();map.invalidateSize();const pts=[];
+ const dot=(o,color,label)=>L.circleMarker([o.p.lat,o.p.lon],{radius:5,color}).bindPopup(label+': '+esc(o.code+' '+o.name)).addTo(layer);
+ chosen().forEach(o=>{dot(o,'#f59e0b','Akan diaktifkan');pts.push([o.p.lat,o.p.lon]);if(o.near.o)dot(o.near.o,'#22c55e','Active')});
+ if(pts.length)map.fitBounds(pts)}
+$('list').onchange=e=>{const c=e.target.dataset.c;e.target.checked?sel.add(c):sel.delete(c);preview();drawMap()};
+$('all').onchange=e=>{sel=new Set(e.target.checked?cand.map(o=>o.code):[]);draw()};
+$('skh').onchange=fillMh;
+['skh','mh','jarak'].forEach(i=>$(i).addEventListener('change',()=>{cand=[];sel.clear();$('kpi').innerHTML='';$('info').textContent='Filter berubah, klik Proses.';draw()}));
+$('go').onclick=proses;
+$('reset').onclick=()=>location.reload();
+$('peta').onclick=()=>{$('map').style.display=$('map').style.display==='block'?'none':'block';drawMap()};
+$('dl').onclick=()=>{const s=chosen(),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(s.map(row),{header:COLS}),'Import Field');
+ XLSX.writeFile(wb,`import-active-${s.length}-outlet-${new Date().toLocaleDateString('en-CA')}.xlsx`)};
+draw();
+</script></body></html>
