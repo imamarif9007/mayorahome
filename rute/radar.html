@@ -198,50 +198,57 @@
       cursor: pointer;
     }
 
-    .route-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+    /* Biweekly Ganjil-Genap Matrix (Senin - Sabtu) */
+    .bw-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
       margin-top: 10px;
     }
 
-    .route-parity-box {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      background: var(--surface-alt);
-    }
-
-    .route-parity-title {
+    .bw-table {
+      width: 100%;
+      border-collapse: collapse;
       font-size: 12px;
-      font-weight: 900;
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      background: var(--surface);
     }
 
-    .route-chip-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+    .bw-table th, .bw-table td {
+      padding: 8px 6px;
+      border: 1px solid #e2e8f0;
+      text-align: center;
+      white-space: nowrap;
     }
 
-    .route-chip {
-      padding: 6px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
+    .bw-table th {
+      background: #0f172a;
+      color: #f8fafc;
       font-size: 11px;
+    }
+
+    .bw-cell-btn {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 5px 4px;
       font-weight: 800;
+      font-size: 12px;
       cursor: pointer;
     }
 
-    .route-chip.active {
-      background: var(--primary);
-      border-color: var(--primary);
+    .bw-cell-btn.active {
+      background: #2563eb;
+      border-color: #1d4ed8;
       color: #fff;
+    }
+
+    .bw-cell-btn small {
+      display: block;
+      font-size: 9px;
+      font-weight: 600;
+      opacity: 0.85;
     }
 
     .density-banner {
@@ -428,6 +435,19 @@
       font-weight: 900;
     }
 
+    .route-seq-badge {
+      background: #0f172a;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
     .filter-row {
       display: flex;
       flex-wrap: wrap;
@@ -505,7 +525,7 @@
     .tag-active { background: #dcfce7; color: #166534; }
     .tag-inactive { background: #fee2e2; color: #991b1b; }
 
-    .dist-badge { text-align: right; min-width: 78px; flex-shrink: 0; }
+    .dist-badge { text-align: right; min-width: 82px; flex-shrink: 0; }
     .dist-num { font-size: 15px; font-weight: 900; color: var(--primary); }
     .dist-num.in-range { color: var(--success); }
 
@@ -680,10 +700,6 @@
         background: #fff !important;
       }
     }
-
-    @media (max-width: 640px) {
-      .route-grid-2 { grid-template-columns: 1fr; }
-    }
   </style>
 </head>
 <body>
@@ -742,11 +758,11 @@
       <div id="upload-error-box" class="alert-box alert-error" style="display:none; margin-top:10px; margin-bottom:0;"></div>
     </div>
 
-    <!-- ANALISA RUTE SKH / MH & GANJIL-GENAP (SENIN - SABTU) -->
+    <!-- ANALISA RUTE SKH / MH (BIWEEKLY GANJIL-GENAP SENIN-SABTU) -->
     <div class="card">
       <div class="card-title">
-        <span>🧭 Analisa Rute SKH / MH (Ganjil-Genap Senin–Sabtu)</span>
-        <span id="route-analysis-badge" style="font-size:11px; color:var(--text-muted); font-weight:800;">Semua Rute</span>
+        <span>🧭 Analisa Rute SKH / MH (Biweekly Ganjil-Genap)</span>
+        <span id="route-analysis-badge" style="font-size:11px; color:var(--text-muted); font-weight:800;">Mode Radar GPS</span>
       </div>
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -758,33 +774,35 @@
         </select>
       </div>
 
-      <div id="route-parity-panel" style="display:none;">
-        <div class="route-grid-2">
-          <div class="route-parity-box">
-            <div class="route-parity-title">
-              <span>GANJIL (Sen / Rab / Jum)</span>
-              <span id="count-rute-ganjil" class="tag tag-active">0 rute</span>
-            </div>
-            <div id="chips-rute-ganjil" class="route-chip-list"></div>
-          </div>
-          <div class="route-parity-box">
-            <div class="route-parity-title">
-              <span>GENAP (Sel / Kam / Sab)</span>
-              <span id="count-rute-genap" class="tag tag-warung">0 rute</span>
-            </div>
-            <div id="chips-rute-genap" class="route-chip-list"></div>
-          </div>
+      <div id="route-matrix-panel" style="display:none;">
+        <div class="bw-table-wrap">
+          <table class="bw-table">
+            <thead>
+              <tr>
+                <th>Pola</th>
+                <th>SEN</th>
+                <th>SEL</th>
+                <th>RAB</th>
+                <th>KAM</th>
+                <th>JUM</th>
+                <th>SAB</th>
+              </tr>
+            </thead>
+            <tbody id="bw-matrix-body"></tbody>
+          </table>
         </div>
 
-        <div class="input-group" style="margin-top:10px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" onclick="clearRouteSelection()">
-            ↩️ Reset Filter Rute
-          </button>
-          <button type="button" class="btn btn-sm btn-primary" onclick="focusSelectedRouteOnMap()">
-            📍 Cek Titik Rute di Peta
+        <div id="route-best-info" class="alert-box alert-info" style="margin-top:8px; margin-bottom:8px; display:none;"></div>
+
+        <div class="input-group" style="flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-primary" onclick="showSelectedRouteOnMap()">
+            🗺️ Tampilkan Peta Rute
           </button>
           <button type="button" class="btn btn-sm btn-success" onclick="openRouteBarcodeModal()">
-            🔒 Download / Cetak Barcode Rute (Kasir/BT)
+            🔒 Download Barcode Rute (Kasir/BT)
+          </button>
+          <button type="button" class="btn btn-sm" onclick="clearRouteSelection()">
+            ↩️ Kembali ke Radar GPS
           </button>
         </div>
       </div>
@@ -792,51 +810,53 @@
 
     <!-- PETA ASLI & CEK KERAPATAN TITIK -->
     <div class="card">
-      <div class="mode-switch">
-        <button type="button" id="btn-mode-live" class="btn" onclick="setOperationMode('LIVE')">
-          🛰️ GPS Asli HP (Live)
-        </button>
-        <button type="button" id="btn-mode-pin" class="btn btn-primary" onclick="setOperationMode('PIN')">
-          🧍 Geser Titik Cek
-        </button>
-      </div>
-
-      <div id="gps-alert-area"></div>
-
-      <div class="input-group" style="margin-top:0; margin-bottom:6px;">
-        <input type="text" id="place-search-input" class="input" placeholder="Cari lokasi (misal: Puskesmas Pejagoan) atau Lat, Lng..." onkeydown="if(event.key==='Enter') searchLocationOrCoord()" />
-        <button type="button" class="btn btn-primary" onclick="searchLocationOrCoord()">Cari</button>
-      </div>
-
-      <div class="preset-scroll">
-        <button type="button" class="preset-chip" onclick="jumpToPreset(-7.67465, 109.64785, 'Puskesmas Pejagoan')">🏥 Puskesmas Pejagoan</button>
-        <button type="button" class="preset-chip" onclick="jumpToPreset(-7.67420, 109.65120, 'Pasar Pejagoan')">🏪 Pasar Pejagoan</button>
-        <button type="button" class="preset-chip" onclick="jumpToPreset(-7.66890, 109.66210, 'Alun-Alun / Bumirejo Kebumen')">🌳 Bumirejo Kebumen</button>
-        <button type="button" class="preset-chip" onclick="jumpToPreset(-7.60850, 109.51420, 'Patemon Gombong')">📍 Patemon Gombong</button>
-      </div>
-
-      <div id="density-banner" class="density-banner density-empty" style="margin-top:10px;">
-        <div class="density-head">
-          <span id="density-title">✅ AREA KOSONG / POTENSIAL (0 Outlet)</span>
-          <span id="density-rad-tag">Radius 24m</span>
+      <div id="gps-radar-controls">
+        <div class="mode-switch">
+          <button type="button" id="btn-mode-live" class="btn" onclick="setOperationMode('LIVE')">
+            🛰️ GPS Asli HP (Live)
+          </button>
+          <button type="button" id="btn-mode-pin" class="btn btn-primary" onclick="setOperationMode('PIN')">
+            🧍 Geser Titik Cek
+          </button>
         </div>
-        <div id="density-desc" style="font-size:12px;">
-          Belum ada outlet aktif dalam radius 24m di titik ini.
-        </div>
-      </div>
 
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div id="stat-rumah-barcode" class="stat-val green">0</div>
-          <div class="stat-lbl">Rumah Aktif QR</div>
+        <div id="gps-alert-area"></div>
+
+        <div class="input-group" style="margin-top:0; margin-bottom:6px;">
+          <input type="text" id="place-search-input" class="input" placeholder="Cari lokasi (misal: Puskesmas Pejagoan) atau Lat, Lng..." onkeydown="if(event.key==='Enter') searchLocationOrCoord()" />
+          <button type="button" class="btn btn-primary" onclick="searchLocationOrCoord()">Cari</button>
         </div>
-        <div class="stat-box">
-          <div id="stat-total-active" class="stat-val">0</div>
-          <div class="stat-lbl">Total Aktif (24m)</div>
+
+        <div class="preset-scroll">
+          <button type="button" class="preset-chip" onclick="jumpToPreset(-7.67465, 109.64785, 'Puskesmas Pejagoan')">🏥 Puskesmas Pejagoan</button>
+          <button type="button" class="preset-chip" onclick="jumpToPreset(-7.67420, 109.65120, 'Pasar Pejagoan')">🏪 Pasar Pejagoan</button>
+          <button type="button" class="preset-chip" onclick="jumpToPreset(-7.66890, 109.66210, 'Alun-Alun / Bumirejo Kebumen')">🌳 Bumirejo Kebumen</button>
+          <button type="button" class="preset-chip" onclick="jumpToPreset(-7.60850, 109.51420, 'Patemon Gombong')">📍 Patemon Gombong</button>
         </div>
-        <div class="stat-box">
-          <div id="stat-nearest-dist" class="stat-val amber">-</div>
-          <div class="stat-lbl">Outlet Terdekat</div>
+
+        <div id="density-banner" class="density-banner density-empty" style="margin-top:10px;">
+          <div class="density-head">
+            <span id="density-title">✅ AREA KOSONG / POTENSIAL (0 Outlet)</span>
+            <span id="density-rad-tag">Radius 24m</span>
+          </div>
+          <div id="density-desc" style="font-size:12px;">
+            Belum ada outlet aktif dalam radius 24m di titik ini.
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div id="stat-rumah-barcode" class="stat-val green">0</div>
+            <div class="stat-lbl">Rumah Aktif QR</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-total-active" class="stat-val">0</div>
+            <div class="stat-lbl">Total Aktif (24m)</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-nearest-dist" class="stat-val amber">-</div>
+            <div class="stat-lbl">Outlet Terdekat</div>
+          </div>
         </div>
       </div>
 
@@ -863,15 +883,20 @@
         </div>
       </div>
 
-      <div class="radar-legend">
+      <div id="radar-legend-gps" class="radar-legend">
         <span><i class="dot" style="background:#2563eb;"></i>Posisi Anda / Orang Cek (Bisa Digeser)</span>
         <span><i class="dot" style="background:#059669;"></i>Rumah Aktif QR (Terkunci)</span>
         <span><i class="dot" style="background:#d97706;"></i>Warung/UMKM Aktif (Terkunci)</span>
         <span><i class="dot" style="background:#dc2626;"></i>Inactive / Belum QR (Terkunci)</span>
       </div>
+
+      <div id="radar-legend-route" class="radar-legend" style="display:none;">
+        <span><i class="dot" style="background:#0f172a;"></i>Nomor Urut Rute Terbaik (1 → N)</span>
+        <span><i class="dot" style="background:#7c3aed;"></i>Garis Rute Awal → Akhir</span>
+      </div>
     </div>
 
-    <!-- LIST NAMA DI BAWAH PETA (UMUM: HANYA NAMA & JARAK; USER: DETAIL + MH/SKH + QR BARCODE) -->
+    <!-- LIST NAMA DI BAWAH PETA -->
     <div class="card">
       <div class="card-title">
         <span id="list-card-heading">📋 List Nama Outlet di Sekitar</span>
@@ -893,7 +918,7 @@
         <button type="button" class="chip" data-filter="ALL_SEARCH" onclick="setListFilter('ALL_SEARCH', this)">
           🔍 Cari Semua DB
         </button>
-        <button type="button" class="chip" data-filter="ROUTE_SELECTED" onclick="setListFilter('ROUTE_SELECTED', this)">
+        <button type="button" class="chip" data-filter="ROUTE_SLOT" onclick="setListFilter('ROUTE_SLOT', this)">
           🛣️ Rute Terpilih
         </button>
       </div>
@@ -983,7 +1008,7 @@
 
       <div style="margin-bottom:10px;">
         <button type="button" class="btn btn-success btn-block" onclick="downloadQRStickerPNG()">
-          ⬇️ Download Sticker QR Siap Tempel (PNG)
+          ⬇️ Download Barcode Outlet (PNG)
         </button>
       </div>
 
@@ -1054,14 +1079,16 @@
       DEFAULT_LNG: 109.64785
     };
 
+    const DAYS = ["SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"];
+
     const SAMPLE_OUTLETS = [
-      { code: "MU-JAW-0102931", name: "TOKO BERKAH PUSKESMAS", status: "ACTIVE", channel: "RUMAH", barcode: "5100137100674901", lat: -7.67462, lng: 109.64792, addr: "DEPAN PUSKESMAS PEJAGOAN", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "002", rw: "001", muh: "ANDI PRASETYO", muhId: "MH-KBM-01", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-01", day: "SENIN", phone: "081234567801" },
-      { code: "MU-JAW-0102932", name: "WARUNG BU SITI PEJAGOAN", status: "ACTIVE", channel: "WARUNG", barcode: "5100137100674902", lat: -7.67474, lng: 109.64778, addr: "JL RAYA PEJAGOAN BARAT PUSKESMAS", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "002", rw: "001", muh: "ANDI PRASETYO", muhId: "MH-KBM-01", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-01", day: "SENIN", phone: "081234567802" },
-      { code: "MU-JAW-0102933", name: "RUMAH PAK SLAMET RIYADI", status: "ACTIVE", channel: "RUMAH", barcode: "5100137100674903", lat: -7.67456, lng: 109.64780, addr: "GG MELATI UTARA PUSKESMAS", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "003", rw: "001", muh: "ANDI PRASETYO", muhId: "MH-KBM-01", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-01", day: "SENIN", phone: "081234567803" },
-      { code: "MU-JAW-0102934", name: "IBU NURJANAH SNACK", status: "INACTIVE", channel: "RUMAH", barcode: "", lat: -7.67480, lng: 109.64798, addr: "SELATAN PUSKESMAS PEJAGOAN", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "004", rw: "002", muh: "BUDI SANTOSO", muhId: "MH-KBM-02", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-02", day: "SELASA", phone: "081234567804" },
-      { code: "MU-JAW-0102935", name: "TOKO MAKMUR PASAR PEJAGOAN", status: "ACTIVE", channel: "RUMAH", barcode: "5100137100674905", lat: -7.67420, lng: 109.65120, addr: "JL RAYA PASAR PEJAGOAN", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "001", rw: "003", muh: "BUDI SANTOSO", muhId: "MH-KBM-02", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-02", day: "SELASA", phone: "081234567805" },
-      { code: "MU-JAW-0204411", name: "RUMAH BU HENDRA PATEMON", status: "ACTIVE", channel: "RUMAH", barcode: "5100137100674911", lat: -7.60850, lng: 109.51420, addr: "PATEMON GOMBONG", sub: "GOMBONG", vil: "PATEMON", rt: "001", rw: "002", muh: "DEDI KURNIAWAN", muhId: "MH-GMB-01", skh: "AGUS SALIM", skhId: "SKH-GMB-01", route: "R-GMB-01", day: "RABU", phone: "081234567806" },
-      { code: "MU-JAW-0305510", name: "RUMAH IBU SRI BUMIREJO", status: "ACTIVE", channel: "RUMAH", barcode: "5100137100674920", lat: -7.66890, lng: 109.66210, addr: "BUMIREJO KEBUMEN", sub: "KEBUMEN", vil: "BUMIREJO", rt: "005", rw: "004", muh: "EKO PRASETYO", muhId: "MH-KBM-04", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-KBM-03", day: "KAMIS", phone: "081234567808" }
+      { code: "MU-JAW-0102931", name: "TOKO BERKAH PUSKESMAS", status: "ACTIVE", channel: "RUMAH", barcode: "5100137100674901", lat: -7.67462, lng: 109.64792, addr: "DEPAN PUSKESMAS PEJAGOAN", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "002", rw: "001", muh: "ANDI PRASETYO", muhId: "MH-KBM-01", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-01", cycle: "GANJIL", day: "SENIN", phone: "081234567801" },
+      { code: "MU-JAW-0102932", name: "WARUNG BU SITI PEJAGOAN", status: "ACTIVE", channel: "WARUNG", barcode: "5100137100674902", lat: -7.67474, lng: 109.64778, addr: "JL RAYA PEJAGOAN BARAT PUSKESMAS", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "002", rw: "001", muh: "ANDI PRASETYO", muhId: "MH-KBM-01", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-01", cycle: "GANJIL", day: "SENIN", phone: "081234567802" },
+      { code: "MU-JAW-0102933", name: "RUMAH PAK SLAMET RIYADI", status: "ACTIVE", channel: "RUMAH", barcode: "5100137100674903", lat: -7.67456, lng: 109.64780, addr: "GG MELATI UTARA PUSKESMAS", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "003", rw: "001", muh: "ANDI PRASETYO", muhId: "MH-KBM-01", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-01", cycle: "GANJIL", day: "SENIN", phone: "081234567803" },
+      { code: "MU-JAW-0102934", name: "IBU NURJANAH SNACK", status: "INACTIVE", channel: "RUMAH", barcode: "", lat: -7.67480, lng: 109.64798, addr: "SELATAN PUSKESMAS PEJAGOAN", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "004", rw: "002", muh: "BUDI SANTOSO", muhId: "MH-KBM-02", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-02", cycle: "GENAP", day: "SELASA", phone: "081234567804" },
+      { code: "MU-JAW-0102935", name: "TOKO MAKMUR PASAR PEJAGOAN", status: "ACTIVE", channel: "RUMAH", barcode: "5100137100674905", lat: -7.67420, lng: 109.65120, addr: "JL RAYA PASAR PEJAGOAN", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "001", rw: "003", muh: "BUDI SANTOSO", muhId: "MH-KBM-02", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-02", cycle: "GENAP", day: "SELASA", phone: "081234567805" },
+      { code: "MU-JAW-0204411", name: "RUMAH BU HENDRA PATEMON", status: "ACTIVE", channel: "RUMAH", barcode: "5100137100674911", lat: -7.60850, lng: 109.51420, addr: "PATEMON GOMBONG", sub: "GOMBONG", vil: "PATEMON", rt: "001", rw: "002", muh: "DEDI KURNIAWAN", muhId: "MH-GMB-01", skh: "AGUS SALIM", skhId: "SKH-GMB-01", route: "R-GMB-01", cycle: "GANJIL", day: "RABU", phone: "081234567806" },
+      { code: "MU-JAW-0305510", name: "RUMAH IBU SRI BUMIREJO", status: "ACTIVE", channel: "RUMAH", barcode: "5100137100674920", lat: -7.66890, lng: 109.66210, addr: "BUMIREJO KEBUMEN", sub: "KEBUMEN", vil: "BUMIREJO", rt: "005", rw: "004", muh: "EKO PRASETYO", muhId: "MH-KBM-04", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-KBM-03", cycle: "GENAP", day: "KAMIS", phone: "081234567808" }
     ];
 
     let allOutlets = [];
@@ -1076,9 +1103,13 @@
     let isUserLoggedIn = sessionStorage.getItem("cekcb_user_auth") === "1";
     let pendingActionAfterLogin = null;
 
+    // Mode SKH/Rute aktif (ketika SKH dipilih, GPS & titik radar disembunyikan sampai klik peta rute)
     let selectedSkh = "";
     let selectedMh = "";
-    let selectedRoute = "";
+    let selectedCycle = "";
+    let selectedDay = "";
+    let routeMapActive = false;
+    let orderedRouteOutlets = [];
 
     let map = null;
     let streetLayer = null;
@@ -1354,7 +1385,7 @@
     }
 
     /* ==========================================================================
-       2B. ANALISA RUTE SKH / MH & GANJIL-GENAP (SENIN - SABTU)
+       2B. ANALISA SKH / MH BIWEEKLY GANJIL-GENAP + RUTE TERBAIK (TSP NEAREST)
        ========================================================================== */
     function populateSkhMhDropdowns() {
       const skhSelect = document.getElementById("select-skh");
@@ -1396,15 +1427,20 @@
         mhSelect.value = selectedMh;
       } else {
         selectedMh = "";
-        selectedRoute = "";
+        selectedCycle = "";
+        selectedDay = "";
+        routeMapActive = false;
       }
-      renderRouteParityPanel();
+      renderBiweeklyMatrix();
+      syncRadarVisibility();
     }
 
     function onSkhChange() {
       selectedSkh = document.getElementById("select-skh").value || "";
       selectedMh = "";
-      selectedRoute = "";
+      selectedCycle = "";
+      selectedDay = "";
+      routeMapActive = false;
       populateMhDropdown();
       renderRouteOverlayOnMap();
       renderOutletList();
@@ -1412,168 +1448,235 @@
 
     function onMhChange() {
       selectedMh = document.getElementById("select-mh").value || "";
-      selectedRoute = "";
-      renderRouteParityPanel();
+      selectedCycle = "";
+      selectedDay = "";
+      routeMapActive = false;
+      renderBiweeklyMatrix();
+      syncRadarVisibility();
       renderRouteOverlayOnMap();
       renderOutletList();
     }
 
-    function getDayParity(dayStr) {
-      const d = String(dayStr || "").toUpperCase();
-      if (d.includes("SEN") || d.includes("RAB") || d.includes("JUM") || d.includes("GANJIL")) return "GANJIL";
-      if (d.includes("SEL") || d.includes("KAM") || d.includes("SAB") || d.includes("GENAP")) return "GENAP";
-      const numMatch = d.match(/(\d+)/);
-      if (numMatch) {
-        return parseInt(numMatch[1], 10) % 2 === 1 ? "GANJIL" : "GENAP";
-      }
+    function normalizeCycle(o) {
+      const c = String(o.cycle || o.route || "").toUpperCase();
+      if (c.includes("GENAP") || c.endsWith("R2")) return "GENAP";
+      if (c.includes("GANJIL") || c.endsWith("R1")) return "GANJIL";
+      const d = String(o.day || "").toUpperCase();
+      if (d.includes("SEL") || d.includes("KAM") || d.includes("SAB")) return "GENAP";
       return "GANJIL";
     }
 
-    function renderRouteParityPanel() {
-      const panel = document.getElementById("route-parity-panel");
+    function normalizeDay(o) {
+      const d = String(o.day || "").toUpperCase();
+      for (const day of DAYS) {
+        if (d.includes(day.slice(0, 3))) return day;
+      }
+      return "SENIN";
+    }
+
+    function getSlotOutlets(cycle, day) {
+      return allOutlets.filter(o => {
+        if (selectedSkh && o.skh.trim() !== selectedSkh) return false;
+        if (selectedMh && o.muh.trim() !== selectedMh) return false;
+        const cMatch = !cycle || normalizeCycle(o) === cycle || String(o.cycle || "").toUpperCase() === "WEEKLY";
+        const dMatch = !day || normalizeDay(o) === day;
+        return cMatch && dMatch;
+      });
+    }
+
+    function renderBiweeklyMatrix() {
+      const panel = document.getElementById("route-matrix-panel");
       const badge = document.getElementById("route-analysis-badge");
       if (!selectedSkh && !selectedMh) {
         panel.style.display = "none";
-        badge.textContent = "Semua Rute";
+        badge.textContent = "Mode Radar GPS";
         return;
       }
 
       panel.style.display = "block";
-      const filtered = allOutlets.filter(o => {
-        if (selectedSkh && o.skh.trim() !== selectedSkh) return false;
-        if (selectedMh && o.muh.trim() !== selectedMh) return false;
-        return true;
-      });
+      badge.textContent = `${selectedMh || selectedSkh} (GPS & Titik Radar Disembunyikan)`;
 
-      const routeMap = new Map();
-      for (const o of filtered) {
-        const r = (o.route && o.route !== "-") ? o.route.trim() : "TANPA-RUTE";
-        if (!routeMap.has(r)) {
-          routeMap.set(r, { route: r, count: 0, days: new Set() });
-        }
-        const entry = routeMap.get(r);
-        entry.count++;
-        if (o.day && o.day !== "-") entry.days.add(o.day.trim().toUpperCase());
+      const cycles = ["GANJIL", "GENAP"];
+      const tbody = document.getElementById("bw-matrix-body");
+      tbody.innerHTML = cycles.map(cyc => {
+        const cells = DAYS.map(day => {
+          const pts = getSlotOutlets(cyc, day);
+          const isSel = selectedCycle === cyc && selectedDay === day;
+          return `
+            <td>
+              <button type="button" class="bw-cell-btn ${isSel ? "active" : ""}" onclick="selectBiweeklySlot('${cyc}','${day}')">
+                ${pts.length}
+                <small>titik</small>
+              </button>
+            </td>
+          `;
+        }).join("");
+        return `<tr><td style="font-weight:900;background:#f8fafc;">${cyc === "GANJIL" ? "Ganjil" : "Genap"}</td>${cells}</tr>`;
+      }).join("");
+
+      const infoBox = document.getElementById("route-best-info");
+      if (selectedCycle && selectedDay) {
+        const pts = getSlotOutlets(selectedCycle, selectedDay);
+        const ordered = optimizeRouteOrder(pts);
+        const totalKm = calcTotalRouteKm(ordered);
+        infoBox.style.display = "block";
+        infoBox.textContent = `Rute ${selectedDay} ${selectedCycle}: ${ordered.length} titik • Urutan terbaik ~${totalKm.toFixed(2)} km (awal: ${ordered[0]?.name || "-"} → akhir: ${ordered[ordered.length - 1]?.name || "-"}). Klik "Tampilkan Peta Rute".`;
+      } else {
+        infoBox.style.display = "none";
       }
-
-      const ganjil = [];
-      const genap = [];
-      for (const entry of routeMap.values()) {
-        const daysArr = Array.from(entry.days);
-        const dayText = daysArr.length ? daysArr.join("/") : "-";
-        const parity = getDayParity(dayText || entry.route);
-        const item = { ...entry, dayText, parity };
-        if (parity === "GENAP") genap.push(item);
-        else ganjil.push(item);
-      }
-
-      ganjil.sort((a, b) => a.route.localeCompare(b.route));
-      genap.sort((a, b) => a.route.localeCompare(b.route));
-
-      document.getElementById("count-rute-ganjil").textContent = `${ganjil.length} rute`;
-      document.getElementById("count-rute-genap").textContent = `${genap.length} rute`;
-
-      const renderChips = (arr) => arr.length
-        ? arr.map(it => {
-            const active = selectedRoute === it.route ? "active" : "";
-            return `<button type="button" class="route-chip ${active}" onclick="selectRoute('${escapeHTML(it.route)}')">${escapeHTML(it.route)} (${escapeHTML(it.dayText)} • ${it.count})</button>`;
-          }).join("")
-        : `<span style="font-size:11px;color:var(--text-muted);">Tidak ada rute</span>`;
-
-      document.getElementById("chips-rute-ganjil").innerHTML = renderChips(ganjil);
-      document.getElementById("chips-rute-genap").innerHTML = renderChips(genap);
-
-      badge.textContent = selectedRoute
-        ? `${selectedMh || selectedSkh} • ${selectedRoute}`
-        : `${selectedMh || selectedSkh} (${routeMap.size} rute)`;
     }
 
-    function selectRoute(routeName) {
-      selectedRoute = routeName;
-      renderRouteParityPanel();
-      currentListFilter = "ROUTE_SELECTED";
+    function selectBiweeklySlot(cyc, day) {
+      selectedCycle = cyc;
+      selectedDay = day;
+      routeMapActive = false;
+      renderBiweeklyMatrix();
+      currentListFilter = "ROUTE_SLOT";
       document.querySelectorAll(".chip").forEach(c => {
-        c.classList.toggle("active", c.dataset.filter === "ROUTE_SELECTED");
+        c.classList.toggle("active", c.dataset.filter === "ROUTE_SLOT");
       });
-      focusSelectedRouteOnMap();
       renderOutletList();
+      showToast(`Dipilih ${day} ${cyc}. Klik "Tampilkan Peta Rute" untuk melihat jalur bernomor.`);
     }
 
     function clearRouteSelection() {
       selectedSkh = "";
       selectedMh = "";
-      selectedRoute = "";
+      selectedCycle = "";
+      selectedDay = "";
+      routeMapActive = false;
+      orderedRouteOutlets = [];
       document.getElementById("select-skh").value = "";
       populateMhDropdown();
       if (routeOverlayGroup) routeOverlayGroup.clearLayers();
-      if (currentListFilter === "ROUTE_SELECTED") {
+      if (currentListFilter === "ROUTE_SLOT") {
         currentListFilter = "RADIUS";
         document.querySelectorAll(".chip").forEach(c => {
           c.classList.toggle("active", c.dataset.filter === "RADIUS");
         });
       }
-      renderOutletList();
-      showToast("Filter rute direset.");
+      syncRadarVisibility();
+      recalculateAll();
+      showToast("Kembali ke Mode Radar GPS.");
     }
 
-    function getRouteOutlets() {
-      return allOutlets.filter(o => {
-        if (selectedSkh && o.skh.trim() !== selectedSkh) return false;
-        if (selectedMh && o.muh.trim() !== selectedMh) return false;
-        if (selectedRoute && (o.route || "TANPA-RUTE").trim() !== selectedRoute) return false;
-        return true;
-      });
+    function syncRadarVisibility() {
+      const inSkhMode = Boolean(selectedSkh || selectedMh);
+      const gpsControls = document.getElementById("gps-radar-controls");
+      const legGps = document.getElementById("radar-legend-gps");
+      const legRoute = document.getElementById("radar-legend-route");
+      const hint = document.getElementById("map-interaction-hint");
+
+      if (inSkhMode && !routeMapActive) {
+        gpsControls.style.display = "none";
+        legGps.style.display = "none";
+        legRoute.style.display = "none";
+        hint.textContent = "🧭 Mode SKH aktif: GPS & titik radar disembunyikan. Pilih slot Ganjil/Genap lalu klik Tampilkan Peta Rute.";
+      } else if (routeMapActive) {
+        gpsControls.style.display = "none";
+        legGps.style.display = "none";
+        legRoute.style.display = "flex";
+        hint.textContent = `🛣️ Rute ${selectedDay} ${selectedCycle} • Garis awal → akhir bernomor`;
+      } else {
+        gpsControls.style.display = "block";
+        legGps.style.display = "flex";
+        legRoute.style.display = "none";
+        hint.textContent = "🔒 Pin outlet terkunci • Geser pin biru / klik peta untuk pindah titik cek";
+      }
     }
 
-    function focusSelectedRouteOnMap() {
-      const pts = getRouteOutlets();
+    // Nearest-neighbor TSP untuk urutan kunjungan paling efisien
+    function optimizeRouteOrder(points) {
+      if (!points || points.length <= 1) return points.slice();
+      const remaining = points.slice();
+      // Mulai dari titik paling barat-utara (atau terdekat dengan titik cek jika ada)
+      remaining.sort((a, b) => (a.lat - b.lat) || (a.lng - b.lng));
+      const ordered = [remaining.shift()];
+      while (remaining.length > 0) {
+        const last = ordered[ordered.length - 1];
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < remaining.length; i++) {
+          const d = calcDistanceMeters(last.lat, last.lng, remaining[i].lat, remaining[i].lng);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        }
+        ordered.push(remaining.splice(bestIdx, 1)[0]);
+      }
+      return ordered;
+    }
+
+    function calcTotalRouteKm(ordered) {
+      let total = 0;
+      for (let i = 1; i < ordered.length; i++) {
+        total += calcDistanceMeters(ordered[i - 1].lat, ordered[i - 1].lng, ordered[i].lat, ordered[i].lng);
+      }
+      return total / 1000;
+    }
+
+    function showSelectedRouteOnMap() {
+      const pts = getSlotOutlets(selectedCycle, selectedDay);
       if (!pts.length) {
-        showToast("Pilih SKH / MH / Rute terlebih dahulu.");
+        showToast("Tidak ada outlet pada slot rute ini.");
         return;
       }
+      orderedRouteOutlets = optimizeRouteOrder(pts);
+      routeMapActive = true;
+      syncRadarVisibility();
       renderRouteOverlayOnMap();
+      currentListFilter = "ROUTE_SLOT";
+      document.querySelectorAll(".chip").forEach(c => {
+        c.classList.toggle("active", c.dataset.filter === "ROUTE_SLOT");
+      });
+      renderOutletList();
       if (map) {
-        const bounds = L.latLngBounds(pts.map(p => [p.lat, p.lng]));
-        map.fitBounds(bounds, { padding: [36, 36], maxZoom: 19 });
+        const bounds = L.latLngBounds(orderedRouteOutlets.map(p => [p.lat, p.lng]));
+        map.fitBounds(bounds, { padding: [36, 36], maxZoom: 18 });
       }
-      showToast(`Menampilkan ${pts.length} titik outlet rute ${selectedRoute || "terpilih"}.`);
     }
 
     function renderRouteOverlayOnMap() {
       if (!map || !routeOverlayGroup) return;
       routeOverlayGroup.clearLayers();
-      const pts = getRouteOutlets();
-      if (!pts.length || (!selectedSkh && !selectedMh && !selectedRoute)) return;
+      if (!routeMapActive || !orderedRouteOutlets.length) return;
 
-      const latlngs = pts.map(p => [p.lat, p.lng]);
+      const latlngs = orderedRouteOutlets.map(p => [p.lat, p.lng]);
       if (latlngs.length > 1) {
         L.polyline(latlngs, {
           color: "#7c3aed",
-          weight: 3,
-          opacity: 0.75
+          weight: 4,
+          opacity: 0.85
         }).addTo(routeOverlayGroup);
       }
 
-      pts.forEach((p, idx) => {
-        const m = L.circleMarker([p.lat, p.lng], {
-          radius: 7,
-          color: "#ffffff",
-          weight: 2,
-          fillColor: "#7c3aed",
-          fillOpacity: 0.95
-        }).addTo(routeOverlayGroup);
-        m.bindTooltip(`${idx + 1}. ${escapeHTML(p.name)} (${escapeHTML(p.route || "-")})`, { direction: "top" });
+      orderedRouteOutlets.forEach((p, idx) => {
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="route-seq-badge" style="width:24px;height:24px;">${idx + 1}</div>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
+        });
+        const m = L.marker([p.lat, p.lng], { icon, draggable: false }).addTo(routeOverlayGroup);
+        m.bindTooltip(`#${idx + 1} • ${escapeHTML(p.name)}`, { direction: "top" });
+        m.on("click", () => {
+          if (isUserLoggedIn) openOutletModal(p);
+          else showToast(`#${idx + 1} ${p.name} • Login User untuk barcode`);
+        });
       });
     }
 
     function openRouteBarcodeModal() {
       requirePasswordForBarcode(() => {
-        const list = getRouteOutlets();
+        const list = orderedRouteOutlets.length
+          ? orderedRouteOutlets
+          : optimizeRouteOrder(getSlotOutlets(selectedCycle, selectedDay));
         if (!list.length) {
-          showToast("Pilih SKH / MH / Rute yang memiliki outlet terlebih dahulu.");
+          showToast("Pilih SKH / MH / Slot Rute yang memiliki outlet terlebih dahulu.");
           return;
         }
-        const title = `${selectedSkh || "SEMUA SKH"} • ${selectedMh || "SEMUA MH"} • ${selectedRoute || "SEMUA RUTE"} (${list.length} outlet)`;
+        const title = `${selectedSkh || "SEMUA SKH"} • ${selectedMh || "SEMUA MH"} • ${selectedDay || "SEMUA HARI"} ${selectedCycle || ""} (${list.length} outlet)`;
         document.getElementById("route-barcode-subtitle").textContent = title;
         document.getElementById("print-route-area").innerHTML = buildThermalReceiptHTML(list, title);
         document.getElementById("route-barcode-modal").classList.add("open");
@@ -1592,7 +1695,7 @@
           : `<div style="font-size:10px;color:#dc2626;font-weight:700;padding:8px;">BELUM ADA BARCODE</div>`;
         return `
           <div class="thermal-item">
-            <div style="font-size:10px;font-weight:800;color:#475569;">#${i + 1} • RUTE: ${escapeHTML(o.route || "-")} (${escapeHTML(o.day || "-")})</div>
+            <div style="font-size:10px;font-weight:800;color:#475569;">#${i + 1} • RUTE: ${escapeHTML(o.route || "-")} (${escapeHTML(o.day || "-")} ${escapeHTML(o.cycle || "")})</div>
             <div style="font-size:13px;font-weight:900;color:#0f172a;text-transform:uppercase;margin:2px 0 4px;">${escapeHTML(o.name)}</div>
             <div style="display:flex;justify-content:center;">${qrSvg}</div>
             <div style="font-family:'Courier New',monospace;font-size:12px;font-weight:900;margin-top:4px;word-break:break-all;">${escapeHTML(bc || "-")}</div>
@@ -1612,16 +1715,18 @@
 
     function downloadRouteBarcodeHTML() {
       requirePasswordForBarcode(() => {
-        const list = getRouteOutlets();
+        const list = orderedRouteOutlets.length
+          ? orderedRouteOutlets
+          : optimizeRouteOrder(getSlotOutlets(selectedCycle, selectedDay));
         if (!list.length) return showToast("Tidak ada outlet rute untuk diunduh.");
-        const title = `${selectedSkh || "SEMUA SKH"} • ${selectedMh || "SEMUA MH"} • ${selectedRoute || "SEMUA RUTE"} (${list.length} outlet)`;
+        const title = `${selectedSkh || "SEMUA SKH"} • ${selectedMh || "SEMUA MH"} • ${selectedDay || "SEMUA HARI"} ${selectedCycle || ""} (${list.length} outlet)`;
         const htmlDoc = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Barcode Rute</title><style>body{font-family:Arial,sans-serif;width:58mm;margin:0 auto;padding:6px}.thermal-item{border-bottom:1px dashed #000;padding:8px 0;text-align:center;page-break-inside:avoid}</style></head><body>${buildThermalReceiptHTML(list, title)}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`;
         const blob = new Blob([htmlDoc], { type: "text/html;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        const safeRoute = (selectedRoute || selectedMh || "RUTE").replace(/[^A-Za-z0-9_-]+/g, "_");
+        const safeRoute = (selectedMh || selectedSkh || "RUTE").replace(/[^A-Za-z0-9_-]+/g, "_");
         a.href = url;
-        a.download = `BARCODE_${safeRoute}.html`;
+        a.download = `BARCODE_${safeRoute}_${selectedDay || "ALL"}_${selectedCycle || "ALL"}.html`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -1705,6 +1810,7 @@
       });
 
       map.on("click", (e) => {
+        if (selectedSkh || selectedMh || routeMapActive) return;
         if (operationMode === "LIVE") {
           showToast("Sedang mode GPS Asli HP. Pindah ke 'Geser Titik Cek' untuk klik titik manual.");
           return;
@@ -1738,7 +1844,12 @@
     }
 
     function recenterMapToChecker() {
-      if (map) map.setView([checkerLat, checkerLng], Math.max(map.getZoom(), 19));
+      if (!map) return;
+      if (routeMapActive && orderedRouteOutlets.length) {
+        map.fitBounds(L.latLngBounds(orderedRouteOutlets.map(p => [p.lat, p.lng])), { padding: [36, 36], maxZoom: 18 });
+      } else {
+        map.setView([checkerLat, checkerLng], Math.max(map.getZoom(), 19));
+      }
     }
 
     /* ==========================================================================
@@ -1947,6 +2058,7 @@
           skh: findCol(["SKH NAME", "SKH"]),
           skhId: findCol(["SKH ID"]),
           route: findCol(["ROUTE ID", "ROUTE", "RUTE"]),
+          cycle: findCol(["CYCLE", "SIKLUS", "GANJIL", "GENAP"]),
           day: findCol(["VISIT DAY", "HARI"]),
           phone: findCol(["PHONE NUMBER", "PHONE", "TELP", "HP"])
         };
@@ -2002,6 +2114,7 @@
               skh: (idx.skh >= 0 ? cols[idx.skh] : "") || "-",
               skhId: (idx.skhId >= 0 ? cols[idx.skhId] : "") || "",
               route: (idx.route >= 0 ? cols[idx.route] : "") || "-",
+              cycle: (idx.cycle >= 0 ? cols[idx.cycle] : "") || "",
               day: (idx.day >= 0 ? cols[idx.day] : "") || "-",
               phone: (idx.phone >= 0 ? cols[idx.phone] : "") || "-"
             });
@@ -2053,6 +2166,7 @@
           skh: String(r.skh ?? r.skh_name ?? "-").trim() || "-",
           skhId: String(r.skhId ?? r.skh_id ?? "").trim(),
           route: String(r.route ?? r.route_id ?? r.rute ?? "-").trim() || "-",
+          cycle: String(r.cycle ?? r.siklus ?? "").trim(),
           day: String(r.day ?? r.visit_day ?? r.hari ?? "-").trim() || "-",
           phone: String(r.phone ?? r.phone_number ?? "-").trim() || "-"
         });
@@ -2254,6 +2368,7 @@
         dDesc.textContent = `Sudah padat (${cnt} outlet aktif dalam ${radiusMeters}m).`;
       }
 
+      syncRadarVisibility();
       renderOutletsOnMap();
       renderRouteOverlayOnMap();
       renderOutletList();
@@ -2263,6 +2378,18 @@
       if (!map || !outletsLayerGroup || !connectionLinesGroup) return;
       outletsLayerGroup.clearLayers();
       connectionLinesGroup.clearLayers();
+
+      const inSkhMode = Boolean(selectedSkh || selectedMh);
+
+      // Saat menu SKH dipakai, sembunyikan GPS marker, circle & titik radar sampai klik Tampilkan Peta Rute
+      if (inSkhMode) {
+        if (checkerMarker && map.hasLayer(checkerMarker)) map.removeLayer(checkerMarker);
+        if (radiusCircle && map.hasLayer(radiusCircle)) map.removeLayer(radiusCircle);
+        return;
+      }
+
+      if (checkerMarker && !map.hasLayer(checkerMarker)) checkerMarker.addTo(map);
+      if (radiusCircle && !map.hasLayer(radiusCircle)) radiusCircle.addTo(map);
 
       const bounds = map.getBounds().pad(0.25);
       let drawn = 0;
@@ -2327,9 +2454,13 @@
       const query = (document.getElementById("search-input").value || "").trim().toLowerCase();
 
       let baseList = [];
-      if (currentListFilter === "ROUTE_SELECTED") {
-        baseList = getRouteOutlets().map(o => ({
+      if (currentListFilter === "ROUTE_SLOT") {
+        const src = orderedRouteOutlets.length
+          ? orderedRouteOutlets
+          : optimizeRouteOrder(getSlotOutlets(selectedCycle, selectedDay));
+        baseList = src.map((o, idx) => ({
           ...o,
+          routeSeq: idx + 1,
           dist: calcDistanceMeters(checkerLat, checkerLng, o.lat, o.lng)
         }));
       } else if (currentListFilter === "ALL_SEARCH") {
@@ -2392,12 +2523,13 @@
 
     function buildOutletListItemHTML(o) {
       const isInRange = o.dist <= radiusMeters;
+      const seqLabel = o.routeSeq ? `#${o.routeSeq} • ` : "";
 
       if (!isUserLoggedIn) {
         return `
           <div class="outlet-item" onclick="focusOutletOnMapOnly('${escapeHTML(o.code)}')">
             <div style="min-width:0;flex:1;">
-              <div class="outlet-name">${escapeHTML(o.name)}</div>
+              <div class="outlet-name">${seqLabel}${escapeHTML(o.name)}</div>
               <div class="lock-note-box">🔒 Detail, MH/SKH & QR Barcode terkunci (Login User)</div>
             </div>
             <div class="dist-badge">
@@ -2422,7 +2554,7 @@
               <span class="tag ${stClass}">${escapeHTML(o.status)}</span>
               <span style="font-size:11px;color:var(--text-muted);font-weight:700;">${escapeHTML(o.code)}</span>
             </div>
-            <div class="outlet-name">${escapeHTML(o.name)}</div>
+            <div class="outlet-name">${seqLabel}${escapeHTML(o.name)}</div>
             <div class="outlet-meta">${barkotInfo} • ${escapeHTML(o.vil || o.sub || "-")}</div>
             <div class="mh-skh-box">
               <span>👤 <b>MH:</b> ${escapeHTML(o.muh || "-")}</span>
@@ -2513,7 +2645,7 @@
       document.getElementById("modal-detail-grid").innerHTML = `
         <div class="detail-k">MH (Sales)</div><div class="detail-v">${escapeHTML(outlet.muh || "-")} ${outlet.muhId ? `(${escapeHTML(outlet.muhId)})` : ""}</div>
         <div class="detail-k">SKH</div><div class="detail-v">${escapeHTML(outlet.skh || "-")} ${outlet.skhId ? `(${escapeHTML(outlet.skhId)})` : ""}</div>
-        <div class="detail-k">Rute / Hari</div><div class="detail-v">${escapeHTML(outlet.route || "-")} / ${escapeHTML(outlet.day || "-")}</div>
+        <div class="detail-k">Rute / Hari</div><div class="detail-v">${escapeHTML(outlet.route || "-")} / ${escapeHTML(outlet.day || "-")} ${escapeHTML(outlet.cycle || "")}</div>
         <div class="detail-k">No. Telepon</div><div class="detail-v">${escapeHTML(outlet.phone || "-")}</div>
         <div class="detail-k">Desa / Kec</div><div class="detail-v">${escapeHTML(outlet.vil || "-")}, ${escapeHTML(outlet.sub || "-")} (RT ${escapeHTML(outlet.rt || "-")}/RW ${escapeHTML(outlet.rw || "-")})</div>
         <div class="detail-k">Alamat GPS</div><div class="detail-v">${escapeHTML(outlet.addr || "-")}</div>
@@ -2564,6 +2696,7 @@
 
     function moveCheckerToThisOutlet() {
       if (!currentModalOutlet) return;
+      clearRouteSelection();
       setOperationMode("PIN");
       checkerLat = currentModalOutlet.lat;
       checkerLng = currentModalOutlet.lng;
@@ -2602,7 +2735,7 @@
 
         const outletTitle = String(currentModalOutlet.name || "OUTLET").toUpperCase();
         const mhSkhText = formatStickerMhSkh(currentModalOutlet).toUpperCase();
-        const codeSubText = `${currentModalOutlet.code || ""}${currentModalOutlet.vil ? " • " + currentModalOutlet.vil : ""}`;
+        const codeSubText = `${currentModalOutlet.code || ""} • RUTE: ${currentModalOutlet.route || "-"}`;
 
         const grid = QRCodeEngine.buildMatrix(barcodeVal);
         const N = grid.length;
@@ -2720,7 +2853,7 @@
           a.click();
           document.body.removeChild(a);
           setTimeout(() => URL.revokeObjectURL(url), 2000);
-          showToast(`Sticker QR diunduh: ${filename}`);
+          showToast(`Barcode outlet diunduh: ${filename}`);
         }, "image/png");
       });
     }
