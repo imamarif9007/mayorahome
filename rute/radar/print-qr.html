@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Print QR Thermal 58mm (Thermer & Kasir)</title>
+  <title>Print QR Thermal 58mm & A4 Rapat</title>
   <style>
     :root { --paper-w: 58mm; }
     * { box-sizing: border-box; }
@@ -12,7 +12,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: #0f172a;
       color: #f8fafc;
-      padding-bottom: 24px;
+      padding-bottom: 28px;
     }
     .topbar {
       position: sticky; top: 0; z-index: 20;
@@ -27,20 +27,22 @@
     }
     button.primary, a.primary { background: #2563eb; border-color: #2563eb; }
     button.success, label.success { background: #059669; border-color: #059669; }
+    button.warn { background: #d97706; border-color: #d97706; }
     .status-bar {
       padding: 8px 12px; font-size: 11.5px; background: #111827; color: #cbd5e1;
       border-bottom: 1px solid #1f2937;
     }
     .info-guide {
-      max-width: 560px; margin: 10px auto 0; padding: 10px 12px;
+      max-width: 780px; margin: 10px auto 0; padding: 10px 12px;
       background: #1e293b; border: 1px solid #334155; border-radius: 10px;
-      font-size: 11.5px; line-height: 1.45; color: #e2e8f0;
+      font-size: 11.5px; line-height: 1.5; color: #e2e8f0;
     }
     .preview-wrap {
       padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
 
-    .label-card {
+    /* Mode 58mm Roll */
+    body.mode-58 .label-card {
       width: var(--paper-w);
       padding: 3mm 3mm 4mm;
       background: #ffffff;
@@ -50,6 +52,39 @@
       page-break-inside: avoid;
       break-inside: avoid;
     }
+
+    /* Mode A4 Rapat (18 label / lembar) */
+    body.mode-a4 .preview-wrap {
+      display: block;
+      max-width: 210mm;
+      margin: 0 auto;
+      padding: 8mm;
+      background: #ffffff;
+    }
+    .a4-sheet {
+      width: 194mm;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.5mm;
+      page-break-after: always;
+      break-after: page;
+    }
+    .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
+    body.mode-a4 .label-card {
+      width: 100%;
+      padding: 2mm 2mm 2.5mm;
+      background: #ffffff;
+      color: #000000;
+      text-align: center;
+      border: 1px dashed #334155;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    body.mode-a4 .l-code { font-size: 7pt; }
+    body.mode-a4 .l-meta { font-size: 6pt; }
+    body.mode-a4 .l-name { font-size: 7.5pt; margin: 1mm 0; }
+    body.mode-a4 .l-cut { display: none; }
+
     .l-code { font-family: "Courier New", monospace; font-size: 8.5pt; font-weight: 900; word-break: break-all; }
     .l-meta { font-size: 7pt; font-weight: 700; line-height: 1.25; margin-top: 1mm; }
     .l-name { font-size: 9pt; font-weight: 900; margin: 1.5mm 0 2mm; text-transform: uppercase; line-height: 1.2; }
@@ -59,23 +94,25 @@
     .l-actions button { padding: 4px 8px; font-size: 11px; background: #2563eb; border-color: #2563eb; }
     .l-actions button.png-btn { background: #059669; border-color: #059669; }
 
-    @page { size: 58mm auto; margin: 0; }
     @media print {
       body { background: #fff !important; padding: 0 !important; }
       .topbar, .status-bar, .info-guide, .l-actions { display: none !important; }
-      .preview-wrap { padding: 0 !important; gap: 0 !important; align-items: flex-start !important; }
-      .label-card {
+      body.mode-58 .preview-wrap { padding: 0 !important; gap: 0 !important; align-items: flex-start !important; }
+      body.mode-58 .label-card {
         width: 58mm !important;
         border-bottom: none !important;
         padding: 2mm 3mm 6mm !important;
         page-break-after: always;
         break-after: page;
       }
-      .label-card:last-child { page-break-after: auto; break-after: auto; }
+      body.mode-58 .label-card:last-child { page-break-after: auto; break-after: auto; }
+      body.mode-a4 .preview-wrap { padding: 6mm !important; max-width: none !important; }
+      body.mode-a4 .label-card { border: 1px dashed #666 !important; }
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 </head>
-<body>
+<body class="mode-58">
 
   <div class="topbar">
     <div class="row">
@@ -84,10 +121,19 @@
         📁 Upload CSV EDI
         <input id="csvInput" type="file" accept=".csv,.txt,.tsv,.json" style="display:none;" />
       </label>
-      <button class="success" type="button" onclick="downloadPngStrip384()">🖼️ Download PNG Strip (384px)</button>
-      <button class="primary" type="button" onclick="window.print()">🖨️ Print Semua (58mm)</button>
-      <button type="button" onclick="downloadEscPosTxt()">📲 Download ESC/POS (.txt Thermer)</button>
-      <button type="button" onclick="downloadFullJson()">⬇️ Download Full JSON</button>
+      <select id="batchSize" title="Ukuran batch PNG 384px">
+        <option value="5" selected>Batch PNG: 5 Label</option>
+        <option value="10">Batch PNG: 10 Label</option>
+      </select>
+      <button class="success" type="button" onclick="downloadPngBatches384()">🖼️ Download PNG Batch (384px)</button>
+      <button class="warn" type="button" onclick="downloadPdfA4Rapat()">📄 Download PDF A4 (Rapat)</button>
+      <button class="primary" type="button" onclick="printCurrentMode()">🖨️ Print Mode Aktif</button>
+      <select id="viewMode" onchange="setViewMode(this.value)">
+        <option value="58" selected>Preview 58mm</option>
+        <option value="a4">Preview A4 Rapat (18/lmbr)</option>
+      </select>
+      <button type="button" onclick="downloadEscPosTxt()">📲 ESC/POS (.txt)</button>
+      <button type="button" onclick="downloadFullJson()">⬇️ JSON</button>
     </div>
     <div class="row">
       <select id="fSkh"><option value="">Semua SKH</option></select>
@@ -113,10 +159,9 @@
   <div class="status-bar" id="statusBar">Memuat data dari Radar atau siap upload CSV EDI...</div>
 
   <div class="info-guide">
-    <b>Cara Cepat ke Thermer (Tanpa Edit Ukuran):</b><br>
-    1. Tekan <b>Download PNG Strip (384px)</b> untuk 1 gambar roll panjang pas 58 mm (203 DPI), atau <b>PNG Ini</b> per outlet.<br>
-    2. Buka file PNG dari Galeri/Download lalu <b>Share</b> ke <b>Thermer</b>.<br>
-    3. Jika rute sangat panjang (>40–50 outlet), cetak per hari agar memori HP tetap ringan.
+    <b>Panduan Cepat:</b><br>
+    • <b>Thermal 58mm (Thermer):</b> Pilih <b>Batch PNG: 5 Label</b> atau <b>10 Label</b> lalu tekan <b>Download PNG Batch (384px)</b> (lebar 384 px murni, tanpa crop manual).<br>
+    • <b>Fotokopi / Hemat Kertas:</b> Tekan <b>Download PDF A4 (Rapat)</b> (3×6 = 18 label/lembar A4 portrait) atau ganti ke <b>Preview A4 Rapat</b> lalu <b>Print Mode Aktif</b>.
   </div>
 
   <div class="preview-wrap" id="labelsContainer"></div>
@@ -125,14 +170,36 @@
     const DB_NAME = "CekOutletQRMapDB_v5";
     const STORE_NAME = "outlets";
     const DAYS = ["SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"];
+    const THERMAL_WIDTH_PX = 384;
 
     let allOutlets = [];
     let filteredOutlets = [];
+    let currentMode = "58";
 
     const qs = new URLSearchParams(location.search);
     const presetCode = qs.get("code") || "";
 
     const isActiveOutlet = (o) => String(o?.status || "").trim().toUpperCase() === "ACTIVE";
+
+    function setViewMode(mode) {
+      currentMode = mode === "a4" ? "a4" : "58";
+      document.body.classList.toggle("mode-a4", currentMode === "a4");
+      document.body.classList.toggle("mode-58", currentMode === "58");
+      renderLabels();
+    }
+
+    function printCurrentMode() {
+      const styleEl = document.getElementById("dynPageStyle") || (() => {
+        const s = document.createElement("style");
+        s.id = "dynPageStyle";
+        document.head.appendChild(s);
+        return s;
+      })();
+      styleEl.textContent = currentMode === "a4"
+        ? "@page { size: A4 portrait; margin: 6mm; }"
+        : "@page { size: 58mm auto; margin: 0; }";
+      window.print();
+    }
 
     function normalizeCycle(o) {
       const c = String(o.cycle || o.route || "").toUpperCase();
@@ -297,8 +364,31 @@
       });
 
       filteredOutlets = optimizeRouteOrder(list);
-      document.getElementById("statusBar").textContent = `${prefixMsg ? prefixMsg + " • " : ""}Menampilkan ${filteredOutlets.length} label siap cetak 58mm.`;
+      const a4Pages = Math.max(1, Math.ceil(filteredOutlets.length / 18));
+      document.getElementById("statusBar").textContent =
+        `${prefixMsg ? prefixMsg + " • " : ""}${filteredOutlets.length} label ACTIVE (${a4Pages} lembar A4 rapat).`;
       renderLabels();
+    }
+
+    function cardHTML(o, idx) {
+      const bc = (o.barcode || o.code || "").trim();
+      const mhSkh = `MH ${o.muh || "-"} - ${String(o.skh || "-").toUpperCase().startsWith("SKH") ? o.skh : `SKH ${o.skh || "-"}`}`;
+      const qrPx = currentMode === "a4" ? 96 : 136;
+      const qrSvg = bc ? buildQRCodeSVGString(bc, qrPx) : `<div style="padding:10px;color:#dc2626;font-size:10px;font-weight:700;">TANPA BARCODE</div>`;
+      return `
+        <div class="label-card">
+          <div class="l-code">${escapeHTML(bc)}</div>
+          <div class="l-meta">${escapeHTML(mhSkh)}</div>
+          <div class="l-meta">#${idx + 1} - ${escapeHTML(o.route || "-")} (${escapeHTML(o.day || "-")} ${escapeHTML(o.cycle || "")})</div>
+          <div class="l-name">${escapeHTML(o.name)}</div>
+          <div class="l-qr">${qrSvg}</div>
+          <div class="l-cut">--- POTONG ---</div>
+          <div class="l-actions">
+            <button type="button" onclick="printSingle(${idx})">Print Ini</button>
+            <button type="button" class="png-btn" onclick="downloadSinglePng384(${idx})">PNG Ini</button>
+          </div>
+        </div>
+      `;
     }
 
     function renderLabels() {
@@ -307,25 +397,16 @@
         wrap.innerHTML = `<div style="padding:24px;color:#cbd5e1;font-size:13px;text-align:center;">Tidak ada data outlet ACTIVE. Upload CSV EDI di atas atau buka lewat halaman Radar terlebih dahulu.</div>`;
         return;
       }
-      wrap.innerHTML = filteredOutlets.map((o, idx) => {
-        const bc = (o.barcode || o.code || "").trim();
-        const mhSkh = `MH ${o.muh || "-"} - ${String(o.skh || "-").toUpperCase().startsWith("SKH") ? o.skh : `SKH ${o.skh || "-"}`}`;
-        const qrSvg = bc ? buildQRCodeSVGString(bc, 136) : `<div style="padding:12px;color:#dc2626;font-size:11px;font-weight:700;">TANPA BARCODE</div>`;
-        return `
-          <div class="label-card">
-            <div class="l-code">${escapeHTML(bc)}</div>
-            <div class="l-meta">${escapeHTML(mhSkh)}</div>
-            <div class="l-meta">#${idx + 1} - ${escapeHTML(o.route || "-")} (${escapeHTML(o.day || "-")} ${escapeHTML(o.cycle || "")})</div>
-            <div class="l-name">${escapeHTML(o.name)}</div>
-            <div class="l-qr">${qrSvg}</div>
-            <div class="l-cut">--- POTONG ---</div>
-            <div class="l-actions">
-              <button type="button" onclick="printSingle(${idx})">Print Ini</button>
-              <button type="button" class="png-btn" onclick="downloadSinglePng384(${idx})">PNG Ini</button>
-            </div>
-          </div>
-        `;
-      }).join("");
+      if (currentMode === "a4") {
+        const sheets = [];
+        for (let i = 0; i < filteredOutlets.length; i += 18) {
+          const slice = filteredOutlets.slice(i, i + 18);
+          sheets.push(`<div class="a4-sheet">${slice.map((o, j) => cardHTML(o, i + j)).join("")}</div>`);
+        }
+        wrap.innerHTML = sheets.join("");
+      } else {
+        wrap.innerHTML = filteredOutlets.map((o, idx) => cardHTML(o, idx)).join("");
+      }
     }
 
     function printSingle(idx) {
@@ -341,55 +422,37 @@
       let cur = "";
       for (const w of words) {
         const test = cur ? `${cur} ${w}` : w;
-        if (ctx.measureText(test).width <= maxWidth) {
-          cur = test;
-        } else {
-          if (cur) lines.push(cur);
-          cur = w;
-        }
+        if (ctx.measureText(test).width <= maxWidth) cur = test;
+        else { if (cur) lines.push(cur); cur = w; }
       }
       if (cur) lines.push(cur);
       return lines.length ? lines : [""];
     }
 
     function renderLabelToCanvas384(o, idx) {
-      const W = 384;
-      const padX = 16;
+      const W = THERMAL_WIDTH_PX;
+      const padX = 14;
       const innerW = W - padX * 2;
       const bc = String((o.barcode || o.code || "").trim());
       const mhSkh = `MH ${o.muh || "-"} - ${String(o.skh || "-").toUpperCase().startsWith("SKH") ? o.skh : `SKH ${o.skh || "-"}`}`;
       const routeLine = `#${idx + 1} - ${o.route || "-"} (${o.day || "-"} ${o.cycle || ""})`;
 
-      const measureCtx = document.createElement("canvas").getContext("2d");
-      measureCtx.font = "900 20px monospace";
-      const codeLines = wrapCanvasText(measureCtx, bc, innerW);
-
-      measureCtx.font = "700 16px Arial, sans-serif";
-      const mhLines = wrapCanvasText(measureCtx, mhSkh, innerW);
-      const routeLines = wrapCanvasText(measureCtx, routeLine, innerW);
-
-      measureCtx.font = "900 24px Arial, sans-serif";
-      const nameLines = wrapCanvasText(measureCtx, String(o.name || "").toUpperCase(), innerW);
+      const mCtx = document.createElement("canvas").getContext("2d");
+      mCtx.font = "900 20px monospace";
+      const codeLines = wrapCanvasText(mCtx, bc, innerW);
+      mCtx.font = "700 16px Arial, sans-serif";
+      const mhLines = wrapCanvasText(mCtx, mhSkh, innerW);
+      const routeLines = wrapCanvasText(mCtx, routeLine, innerW);
+      mCtx.font = "900 24px Arial, sans-serif";
+      const nameLines = wrapCanvasText(mCtx, String(o.name || "").toUpperCase(), innerW);
 
       const qrSize = bc ? 236 : 0;
-      const totalH =
-        14 +
-        codeLines.length * 24 +
-        6 +
-        mhLines.length * 20 +
-        routeLines.length * 20 +
-        8 +
-        nameLines.length * 28 +
-        10 +
-        (bc ? qrSize + 14 : 36) +
-        28 +
-        18;
+      const totalH = 14 + codeLines.length * 24 + 6 + (mhLines.length + routeLines.length) * 20 + 8 + nameLines.length * 28 + 10 + (bc ? qrSize + 14 : 36) + 38;
 
       const canvas = document.createElement("canvas");
       canvas.width = W;
       canvas.height = totalH;
       const ctx = canvas.getContext("2d");
-
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, W, totalH);
       ctx.fillStyle = "#000000";
@@ -397,24 +460,20 @@
       ctx.textBaseline = "top";
 
       let y = 14;
-
       ctx.font = "900 20px monospace";
       for (const l of codeLines) { ctx.fillText(l, W / 2, y); y += 24; }
-
       y += 6;
       ctx.font = "700 16px Arial, sans-serif";
       for (const l of mhLines) { ctx.fillText(l, W / 2, y); y += 20; }
       for (const l of routeLines) { ctx.fillText(l, W / 2, y); y += 20; }
-
       y += 8;
       ctx.font = "900 24px Arial, sans-serif";
       for (const l of nameLines) { ctx.fillText(l, W / 2, y); y += 28; }
-
       y += 10;
+
       if (bc) {
         const grid = QRCodeEngine.buildMatrix(bc);
-        const N = grid.length;
-        const quiet = 3;
+        const N = grid.length, quiet = 3;
         const cell = Math.floor(qrSize / (N + quiet * 2));
         const drawSize = cell * (N + quiet * 2);
         const qx = Math.floor((W - drawSize) / 2);
@@ -422,13 +481,7 @@
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(qx + cell, y + cell, drawSize - cell * 2, drawSize - cell * 2);
         ctx.fillStyle = "#000000";
-        for (let r = 0; r < N; r++) {
-          for (let c = 0; c < N; c++) {
-            if (grid[r][c] === 1) {
-              ctx.fillRect(qx + (c + quiet) * cell, y + (r + quiet) * cell, cell, cell);
-            }
-          }
-        }
+        for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (grid[r][c] === 1) ctx.fillRect(qx + (c + quiet) * cell, y + (r + quiet) * cell, cell, cell);
         y += drawSize + 14;
       } else {
         ctx.font = "700 16px Arial, sans-serif";
@@ -438,7 +491,6 @@
 
       ctx.font = "700 14px monospace";
       ctx.fillText("--- POTONG ---", W / 2, y);
-
       ctx.setLineDash([6, 5]);
       ctx.strokeStyle = "#000000";
       ctx.lineWidth = 1.5;
@@ -447,7 +499,6 @@
       ctx.lineTo(W - 8, totalH - 2);
       ctx.stroke();
       ctx.setLineDash([]);
-
       return canvas;
     }
 
@@ -473,28 +524,73 @@
       triggerCanvasDownload(canvas, `THERMER_384_${idx + 1}_${safeCode}.png`);
     }
 
-    function downloadPngStrip384() {
+    function downloadPngBatches384() {
       if (!filteredOutlets.length) return;
-      const canvases = filteredOutlets.map((o, idx) => renderLabelToCanvas384(o, idx));
-      const totalH = canvases.reduce((sum, c) => sum + c.height, 0);
-      const strip = document.createElement("canvas");
-      strip.width = 384;
-      strip.height = totalH;
-      const ctx = strip.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, 384, totalH);
-
-      let y = 0;
-      for (const c of canvases) {
-        ctx.drawImage(c, 0, y);
-        y += c.height;
+      const batchSize = Math.max(1, parseInt(document.getElementById("batchSize")?.value || "5", 10));
+      const totalParts = Math.ceil(filteredOutlets.length / batchSize);
+      for (let start = 0, part = 1; start < filteredOutlets.length; start += batchSize, part++) {
+        const slice = filteredOutlets.slice(start, start + batchSize);
+        const canvases = slice.map((o, i) => renderLabelToCanvas384(o, start + i));
+        const totalH = canvases.reduce((sum, c) => sum + c.height, 0);
+        const strip = document.createElement("canvas");
+        strip.width = THERMAL_WIDTH_PX;
+        strip.height = totalH;
+        const ctx = strip.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, THERMAL_WIDTH_PX, totalH);
+        let y = 0;
+        for (const c of canvases) { ctx.drawImage(c, 0, y); y += c.height; }
+        setTimeout(() => {
+          triggerCanvasDownload(strip, `THERMER_384_PART_${part}of${totalParts}_${slice.length}lbl.png`);
+        }, (part - 1) * 400);
       }
+    }
+
+    function downloadPdfA4Rapat() {
+      if (!filteredOutlets.length) return;
+      const jsPDF = window.jspdf?.jsPDF;
+      if (!jsPDF) {
+        setViewMode("a4");
+        printCurrentMode();
+        return;
+      }
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const marginX = 6, marginY = 6, gap = 2.5;
+      const cols = 3, rows = 6;
+      const cellW = (210 - marginX * 2 - gap * (cols - 1)) / cols;
+      const cellH = (297 - marginY * 2 - gap * (rows - 1)) / rows;
+
+      filteredOutlets.forEach((o, idx) => {
+        const perPage = cols * rows;
+        const pageIdx = Math.floor(idx / perPage);
+        if (idx > 0 && idx % perPage === 0) doc.addPage();
+        const pos = idx % perPage;
+        const r = Math.floor(pos / cols);
+        const c = pos % cols;
+        const x = marginX + c * (cellW + gap);
+        const y = marginY + r * (cellH + gap);
+
+        const canvas = renderLabelToCanvas384(o, idx);
+        const imgData = canvas.toDataURL("image/png");
+        doc.setDrawColor(140);
+        doc.setLineDashPattern([1, 1], 0);
+        doc.rect(x, y, cellW, cellH);
+
+        const ratio = canvas.height / canvas.width;
+        let drawW = cellW - 3;
+        let drawH = drawW * ratio;
+        if (drawH > cellH - 3) {
+          drawH = cellH - 3;
+          drawW = drawH / ratio;
+        }
+        const ix = x + (cellW - drawW) / 2;
+        const iy = y + (cellH - drawH) / 2;
+        doc.addImage(imgData, "PNG", ix, iy, drawW, drawH);
+      });
 
       const skh = (document.getElementById("fSkh")?.value || "ALL").replace(/[^A-Za-z0-9_-]+/g, "_");
       const mh = (document.getElementById("fMh")?.value || "ALL").replace(/[^A-Za-z0-9_-]+/g, "_");
-      const day = document.getElementById("fDay")?.value || "ALL";
-      const cyc = document.getElementById("fCycle")?.value || "ALL";
-      triggerCanvasDownload(strip, `THERMER_STRIP_384_${skh}_${mh}_${day}_${cyc}_${filteredOutlets.length}.png`);
+      doc.save(`QR_A4_RAPAT_${skh}_${mh}_${filteredOutlets.length}lbl.pdf`);
     }
 
     function downloadFullJson() {
