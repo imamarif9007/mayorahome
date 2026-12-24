@@ -3,250 +3,222 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Print QR Thermal 58mm & A4 Rapat</title>
+  <title>Print QR Mandiri (58mm / Thermer)</title>
   <style>
-    :root { --paper-w: 58mm; }
-    * { box-sizing: border-box; }
+    :root {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-alt: #f8fafc;
+      --text: #0f172a; --muted: #475569; --border: #cbd5e1;
+      --primary: #2563eb; --success: #059669; --danger: #dc2626;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      padding-bottom: 28px;
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg); color: var(--text); padding-bottom: 36px;
     }
     .topbar {
-      position: sticky; top: 0; z-index: 20;
-      background: #1e293b; border-bottom: 1px solid #334155;
-      padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+      position: sticky; top: 0; z-index: 50;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
-    .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    select, input[type="text"], button, a.btn, label.btn {
-      padding: 8px 10px; border-radius: 9px; border: 1px solid #475569;
-      background: #0f172a; color: #f8fafc; font-size: 12px; font-weight: 700;
-      text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    .topbar h1 { margin: 0; font-size: 15px; font-weight: 800; }
+    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; width: 100%; margin-top: 6px; font-size: 11px; }
+    .pill { background: rgba(255,255,255,0.14); padding: 3px 9px; border-radius: 999px; font-weight: 700; }
+    .container { max-width: 980px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.06);
     }
-    button.primary, a.primary { background: #2563eb; border-color: #2563eb; }
-    button.success, label.success { background: #059669; border-color: #059669; }
-    button.warn { background: #d97706; border-color: #d97706; }
-    .status-bar {
-      padding: 8px 12px; font-size: 11.5px; background: #111827; color: #cbd5e1;
-      border-bottom: 1px solid #1f2937;
+    .card-title { font-size: 14px; font-weight: 800; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 680px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } }
+    .input, select {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 13px; background: var(--surface); color: var(--text);
     }
-    .info-guide {
-      max-width: 780px; margin: 10px auto 0; padding: 10px 12px;
-      background: #1e293b; border: 1px solid #334155; border-radius: 10px;
-      font-size: 11.5px; line-height: 1.5; color: #e2e8f0;
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-weight: 700; font-size: 12px; padding: 9px 12px; border-radius: 10px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .preview-wrap {
-      padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .progress-wrap { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; display: none; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--success)); transition: width 0.12s; }
+    .list-wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
+    .qr-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      background: var(--surface-alt); display: flex; flex-direction: column; align-items: center; text-align: center;
     }
-
-    body.mode-58 .label-card {
-      width: var(--paper-w);
-      padding: 3mm 3mm 4mm;
-      background: #ffffff;
-      color: #000000;
-      text-align: center;
-      border-bottom: 1px dashed #000;
-      page-break-inside: avoid;
-      break-inside: avoid;
+    .qr-seq { font-size: 11px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+    .qr-name { font-size: 13px; font-weight: 900; text-transform: uppercase; word-break: break-word; }
+    .qr-box { margin: 8px 0; background: #fff; padding: 6px; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .qr-code-num { font-family: Consolas, monospace; font-size: 12px; font-weight: 900; word-break: break-all; }
+    .qr-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 99;
+      background: #0f172a; color: #fff; padding: 9px 15px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s;
     }
-
-    body.mode-a4 .preview-wrap {
-      display: block;
-      max-width: 210mm;
-      margin: 0 auto;
-      padding: 8mm;
-      background: #ffffff;
-    }
-    .a4-sheet {
-      width: 194mm;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 2.5mm;
-      page-break-after: always;
-      break-after: page;
-    }
-    .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
-    body.mode-a4 .label-card {
-      width: 100%;
-      padding: 2mm 2mm 2.5mm;
-      background: #ffffff;
-      color: #000000;
-      text-align: center;
-      border: 1px dashed #334155;
-      page-break-inside: avoid;
-      break-inside: avoid;
-    }
-    body.mode-a4 .l-code { font-size: 7pt; }
-    body.mode-a4 .l-meta { font-size: 6pt; }
-    body.mode-a4 .l-name { font-size: 7.5pt; margin: 1mm 0; }
-    body.mode-a4 .l-cut { display: none; }
-
-    .l-code { font-family: "Courier New", monospace; font-size: 8.5pt; font-weight: 900; word-break: break-all; }
-    .l-meta { font-size: 7pt; font-weight: 700; line-height: 1.25; margin-top: 1mm; }
-    .l-name { font-size: 9pt; font-weight: 900; margin: 1.5mm 0 2mm; text-transform: uppercase; line-height: 1.2; }
-    .l-qr { display: flex; justify-content: center; margin: 1mm auto 2mm; }
-    .l-cut { font-size: 6.5pt; color: #333; margin-top: 1mm; }
-    .l-actions { margin-top: 6px; display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
-    .l-actions button { padding: 4px 8px; font-size: 11px; background: #2563eb; border-color: #2563eb; }
-    .l-actions button.png-btn { background: #059669; border-color: #059669; }
-
+    .toast.show { opacity: 1; }
     @media print {
-      body { background: #fff !important; padding: 0 !important; }
-      .topbar, .status-bar, .info-guide, .l-actions { display: none !important; }
-      body.mode-58 .preview-wrap { padding: 0 !important; gap: 0 !important; align-items: flex-start !important; }
-      body.mode-58 .label-card {
-        width: 58mm !important;
-        border-bottom: none !important;
-        padding: 2mm 3mm 6mm !important;
-        page-break-after: always;
-        break-after: page;
-      }
-      body.mode-58 .label-card:last-child { page-break-after: auto; break-after: auto; }
-      body.mode-a4 .preview-wrap { padding: 6mm !important; max-width: none !important; }
-      body.mode-a4 .label-card { border: 1px dashed #666 !important; }
+      .topbar, .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .list-wrap { grid-template-columns: 1fr; gap: 6px; }
+      .qr-card { page-break-inside: avoid; border: 1px solid #000; background: #fff; width: 58mm; margin: 0 auto 6mm; }
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 </head>
-<body class="mode-58">
+<body>
+  <div id="toast" class="toast">Siap</div>
 
-  <div class="topbar">
-    <div class="row">
-      <a class="btn" href="./index.html">← Kembali Radar</a>
-      <label class="btn success">
-        📁 Upload CSV EDI
-        <input id="csvInput" type="file" accept=".csv,.txt,.tsv,.json" style="display:none;" />
-      </label>
-      <select id="batchSize" title="Ukuran batch PNG 384px">
-        <option value="5" selected>Batch PNG: 5 Label</option>
-        <option value="10">Batch PNG: 10 Label</option>
-      </select>
-      <button class="success" type="button" onclick="downloadPngBatches384()">🖼️ Download PNG Batch (384px)</button>
-      <button class="warn" type="button" onclick="downloadPdfA4Rapat()">📄 Download PDF A4 (Rapat)</button>
-      <button class="primary" type="button" onclick="printCurrentMode()">🖨️ Print Mode Aktif</button>
-      <select id="viewMode" onchange="setViewMode(this.value)">
-        <option value="58" selected>Preview 58mm</option>
-        <option value="a4">Preview A4 Rapat (18/lmbr)</option>
-      </select>
-      <button type="button" onclick="downloadEscPosTxt()">📲 ESC/POS (.txt)</button>
-      <button type="button" onclick="downloadFullJson()">⬇️ JSON</button>
+  <header class="topbar">
+    <h1>🖨️ Print QR Mandiri (58mm)</h1>
+    <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak</button>
+      <button type="button" class="btn btn-success" onclick="downloadBatchPNG()">⬇️ Download PNG Rute</button>
+      <button type="button" class="btn btn-danger" onclick="clearSessionData()">🧹 Clear Sesi</button>
     </div>
-    <div class="row">
-      <select id="fSkh"><option value="">Semua SKH</option></select>
-      <select id="fMh"><option value="">Semua MH</option></select>
-      <select id="fCycle">
-        <option value="">Ganjil & Genap</option>
-        <option value="GANJIL">Ganjil</option>
-        <option value="GENAP">Genap</option>
-      </select>
-      <select id="fDay">
-        <option value="">Semua Hari</option>
-        <option value="SENIN">SENIN</option>
-        <option value="SELASA">SELASA</option>
-        <option value="RABU">RABU</option>
-        <option value="KAMIS">KAMIS</option>
-        <option value="JUMAT">JUMAT</option>
-        <option value="SABTU">SABTU</option>
-      </select>
-      <input id="fSearch" type="text" placeholder="Cari nama / barcode..." style="min-width:150px;" />
+    <div class="pill-row">
+      <span id="pill-count" class="pill">DB: 0 ACTIVE</span>
+      <span id="pill-view" class="pill">Tampil: 0 QR</span>
+      <span id="pill-file" class="pill">Sumber: Belum Upload</span>
     </div>
-  </div>
+  </header>
 
-  <div class="status-bar" id="statusBar">Memuat data dari Radar atau siap upload CSV EDI...</div>
+  <main class="container">
+    <section class="card no-print">
+      <div class="card-title">
+        <span>📂 Upload CSV Mandiri (Tanpa Kaitan Radar)</span>
+        <span style="font-size:11px;color:var(--primary);font-weight:800;">Filter: ACTIVE</span>
+      </div>
+      <input type="file" id="csv-input" accept=".csv,.txt,.tsv,text/csv,text/plain" style="display:none;" onchange="handleCSVUpload(event)" />
+      <div class="actions" style="margin-top:0;">
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('csv-input').value='';document.getElementById('csv-input').click()">📁 Pilih File CSV</button>
+        <input type="text" id="search-input" class="input" style="flex:1;min-width:190px;" placeholder="Cari nama outlet / kode / 16 digit barcode..." oninput="renderList()" />
+      </div>
+      <div id="prog-wrap" class="progress-wrap"><div id="prog-bar" class="progress-bar"></div></div>
+    </section>
 
-  <div class="info-guide">
-    <b>Checklist Eksekusi Cetak:</b><br>
-    • <b>Fotokopi / Printer Terdekat:</b> Tekan <b>Download PDF A4 (Rapat)</b> (3×6 = 18 label/lembar) atau pilih <b>Preview A4 Rapat</b> lalu <b>Print Mode Aktif</b>.<br>
-    • <b>Thermal 58mm (Thermer):</b> Pakai <b>Batch PNG: 5 Label</b> atau <b>10 Label</b> (384 px murni), setel density ke Normal/Medium agar tidak mbayang.<br>
-    • <b>Wajib Tes Scan:</b> Scan 1 lembar hasil cetak sebelum cetak massal.
-  </div>
+    <section class="card no-print">
+      <div class="card-title"><span>🧭 Filter Rute</span></div>
+      <div class="grid-4">
+        <select id="sel-skh" onchange="onFilterChange('SKH')"><option value="">-- Semua SKH --</option></select>
+        <select id="sel-mh" onchange="onFilterChange('MH')"><option value="">-- Semua MH --</option></select>
+        <select id="sel-cycle" onchange="renderList()">
+          <option value="">-- Pola Ganjil/Genap --</option>
+          <option value="GANJIL">GANJIL</option>
+          <option value="GENAP">GENAP</option>
+        </select>
+        <select id="sel-day" onchange="renderList()">
+          <option value="">-- Semua Hari --</option>
+          <option value="SENIN">SENIN</option>
+          <option value="SELASA">SELASA</option>
+          <option value="RABU">RABU</option>
+          <option value="KAMIS">KAMIS</option>
+          <option value="JUMAT">JUMAT</option>
+          <option value="SABTU">SABTU</option>
+        </select>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <select id="sel-route" onchange="renderList()"><option value="">-- Semua Rute ID --</option></select>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;">
+          <input type="checkbox" id="chk-only-barcode" checked onchange="renderList()" />
+          Hanya outlet yang punya barcode
+        </label>
+      </div>
+    </section>
 
-  <div class="preview-wrap" id="labelsContainer"></div>
+    <section class="card">
+      <div class="card-title">
+        <span>📋 Daftar Barcode Sesuai Rute</span>
+        <span id="batch-status" style="font-size:12px;color:var(--muted);"></span>
+      </div>
+      <div id="qr-list" class="list-wrap"></div>
+    </section>
+  </main>
 
   <script>
-    const DB_NAME = "CekOutletQRMapDB_v5";
+    const DB_NAME = "PrintQRStandaloneDB_v1";
     const STORE_NAME = "outlets";
-    const DAYS = ["SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"];
-    const THERMAL_WIDTH_PX = 384;
+    const DAYS = ["SENIN","SELASA","RABU","KAMIS","JUMAT","SABTU"];
+    let outlets = [];
+    let currentView = [];
+    let sourceLabel = "Belum Upload";
 
-    let allOutlets = [];
-    let filteredOutlets = [];
-    let currentMode = "58";
+    const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const isActive = o => String(o?.status || "").trim().toUpperCase() === "ACTIVE";
 
-    const qs = new URLSearchParams(location.search);
-    const presetCode = qs.get("code") || "";
-
-    const isActiveOutlet = (o) => String(o?.status || "").trim().toUpperCase() === "ACTIVE";
-
-    function setViewMode(mode) {
-      currentMode = mode === "a4" ? "a4" : "58";
-      document.body.classList.toggle("mode-a4", currentMode === "a4");
-      document.body.classList.toggle("mode-58", currentMode === "58");
-      renderLabels();
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
-    function printCurrentMode() {
-      const styleEl = document.getElementById("dynPageStyle") || (() => {
-        const s = document.createElement("style");
-        s.id = "dynPageStyle";
-        document.head.appendChild(s);
-        return s;
-      })();
-      styleEl.textContent = currentMode === "a4"
-        ? "@page { size: A4 portrait; margin: 6mm; }"
-        : "@page { size: 58mm auto; margin: 0; }";
-      window.print();
+    function openDB() {
+      return new Promise((res, rej) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          if (!e.target.result.objectStoreNames.contains(STORE_NAME)) {
+            e.target.result.createObjectStore(STORE_NAME, { keyPath: "code" });
+          }
+        };
+        req.onsuccess = e => res(e.target.result);
+        req.onerror = e => rej(e.target.error);
+      });
     }
 
-    function normalizeCycle(o) {
-      const c = String(o.cycle || o.route || "").toUpperCase();
-      if (c.includes("GENAP") || c.endsWith("R2")) return "GENAP";
-      if (c.includes("GANJIL") || c.endsWith("R1")) return "GANJIL";
-      const d = String(o.day || "").toUpperCase();
-      return (d.includes("SEL") || d.includes("KAM") || d.includes("SAB")) ? "GENAP" : "GANJIL";
-    }
-    function normalizeDay(o) {
-      const d = String(o.day || "").toUpperCase();
-      for (const day of DAYS) if (d.includes(day.slice(0, 3))) return day;
-      return "SENIN";
-    }
-    function optimizeRouteOrder(points) {
-      if (!points || points.length <= 1) return points.slice();
-      const rem = points.slice().sort((a, b) => (a.lat - b.lat) || (a.lng - b.lng));
-      const ord = [rem.shift()];
-      while (rem.length) {
-        const last = ord[ord.length - 1];
-        let bi = 0, bd = Infinity;
-        for (let i = 0; i < rem.length; i++) {
-          const d = Math.hypot((rem[i].lat || 0) - (last.lat || 0), (rem[i].lng || 0) - (last.lng || 0));
-          if (d < bd) { bd = d; bi = i; }
-        }
-        ord.push(rem.splice(bi, 1)[0]);
-      }
-      return ord;
-    }
-
-    async function loadFromIndexedDB() {
+    async function loadDB() {
       try {
-        const db = await new Promise((res, rej) => {
-          const req = indexedDB.open(DB_NAME, 1);
-          req.onupgradeneeded = (e) => {
-            if (!e.target.result.objectStoreNames.contains(STORE_NAME)) {
-              e.target.result.createObjectStore(STORE_NAME, { keyPath: "code" });
-            }
-          };
-          req.onsuccess = (e) => res(e.target.result);
-          req.onerror = (e) => rej(e.target.error);
-        });
+        const db = await openDB();
         return await new Promise((res, rej) => {
           const r = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).getAll();
           r.onsuccess = () => res(r.result || []);
           r.onerror = () => rej(r.error);
         });
-      } catch (e) { return []; }
+      } catch { return []; }
+    }
+
+    async function saveDB(arr) {
+      const db = await openDB();
+      await new Promise((res, rej) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).clear();
+        tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+      });
+      for (let i = 0; i < arr.length; i += 2500) {
+        const slice = arr.slice(i, i + 2500);
+        await new Promise((res, rej) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          slice.forEach(o => tx.objectStore(STORE_NAME).put(o));
+          tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+        });
+      }
+    }
+
+    async function clearSessionData() {
+      if (!confirm("Hapus seluruh data sesi & DB mandiri Print QR?")) return;
+      outlets = []; currentView = []; sourceLabel = "Sesi Dibersihkan";
+      try {
+        const db = await openDB();
+        await new Promise((res, rej) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).clear();
+          tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+        });
+      } catch {}
+      sessionStorage.removeItem("printqr_source");
+      document.getElementById("search-input").value = "";
+      populateFilters();
+      renderList();
+      toast("Sesi & DB Print QR dibersihkan.");
     }
 
     function splitCSVLine(line, delim) {
@@ -256,428 +228,279 @@
         else if (ch === delim && !q) { out.push(cur); cur = ""; }
         else cur += ch;
       }
-      out.push(cur);
-      return out;
+      out.push(cur); return out;
     }
 
-    function parseEDIContent(text) {
-      const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim());
-      if (lines.length < 2) return [];
-      const hLine = lines[0];
-      const delim = (hLine.match(/\|/g)?.length || 0) > (hLine.match(/,/g)?.length || 0) ? "|" : (hLine.includes(";") ? ";" : ",");
-      const headers = splitCSVLine(hLine, delim).map(h => h.replace(/^["']|["']$/g, "").trim().toUpperCase());
-      const findCol = (cands) => {
-        for (const c of cands) { const i = headers.indexOf(c); if (i !== -1) return i; }
-        for (const c of cands) { const i = headers.findIndex(h => h.includes(c)); if (i !== -1) return i; }
-        return -1;
-      };
-      const idx = {
-        code: findCol(["OUTLET CODE", "OUTLET_CODE", "KODE", "CODE", "ID"]),
-        name: findCol(["OUTLET NAME", "OUTLET_NAME", "NAMA", "NAME"]),
-        status: findCol(["CUSTOMER STATUS", "STATUS"]),
-        barcode: findCol(["BARCODE", "BARKOT", "QR"]),
-        lat: findCol(["LATITUDE", "LAT"]),
-        lng: findCol(["LONGITUDE", "LON", "LNG"]),
-        muh: findCol(["MUH NAME", "MH NAME", "MH", "SALESMAN"]),
-        skh: findCol(["SKH NAME", "SKH"]),
-        route: findCol(["ROUTE ID", "ROUTE", "RUTE"]),
-        cycle: findCol(["CYCLE", "SIKLUS"]),
-        day: findCol(["VISIT DAY", "HARI"])
-      };
-      const res = [];
-      for (let i = 1; i < lines.length; i++) {
-        const cols = splitCSVLine(lines[i], delim).map(c => c.replace(/^["']|["']$/g, "").trim());
-        const status = ((idx.status >= 0 ? cols[idx.status] : "ACTIVE") || "ACTIVE").toUpperCase();
-        if (status !== "ACTIVE") continue;
-        res.push({
-          code: (idx.code >= 0 ? cols[idx.code] : "") || `OUT-${i}`,
-          name: (idx.name >= 0 ? cols[idx.name] : "TANPA NAMA") || "TANPA NAMA",
-          status,
-          barcode: idx.barcode >= 0 ? (cols[idx.barcode] || "") : "",
-          lat: parseFloat((cols[idx.lat] || "0").replace(",", ".")) || 0,
-          lng: parseFloat((cols[idx.lng] || "0").replace(",", ".")) || 0,
-          muh: (idx.muh >= 0 ? cols[idx.muh] : "-") || "-",
-          skh: (idx.skh >= 0 ? cols[idx.skh] : "-") || "-",
-          route: (idx.route >= 0 ? cols[idx.route] : "-") || "-",
-          cycle: idx.cycle >= 0 ? (cols[idx.cycle] || "") : "",
-          day: (idx.day >= 0 ? cols[idx.day] : "-") || "-"
-        });
-      }
-      return res;
+    function parseCSV(text) {
+      return new Promise(resolve => {
+        const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+        if (lines.length < 2) return resolve([]);
+        const hLine = lines[0];
+        const delim = (hLine.match(/\|/g)?.length||0) > (hLine.match(/,/g)?.length||0) ? "|" : (hLine.includes(";") ? ";" : ",");
+        const headers = splitCSVLine(hLine, delim).map(h => h.replace(/^["']|["']$/g,"").trim().toUpperCase());
+        const find = cands => {
+          for (const c of cands) { const i = headers.indexOf(c); if (i !== -1) return i; }
+          for (const c of cands) { const i = headers.findIndex(h => h.includes(c)); if (i !== -1) return i; }
+          return -1;
+        };
+        const idx = {
+          code: find(["OUTLET CODE","OUTLET_CODE","KODE","CODE","ID"]),
+          name: find(["OUTLET NAME","OUTLET_NAME","NAMA","NAME"]),
+          status: find(["CUSTOMER STATUS","STATUS"]),
+          barcode: find(["BARCODE","BARKOT","QR"]),
+          muh: find(["MUH NAME","MH NAME","MH","SALESMAN"]),
+          skh: find(["SKH NAME","SKH"]),
+          route: find(["ROUTE ID","ROUTE","RUTE"]),
+          cycle: find(["CYCLE","SIKLUS"]),
+          day: find(["VISIT DAY","HARI"]),
+          lat: find(["LATITUDE","LAT"]),
+          lng: find(["LONGITUDE","LON","LNG"])
+        };
+        const out = [], seen = new Set();
+        let i = 1;
+        const pw = document.getElementById("prog-wrap"), pb = document.getElementById("prog-bar");
+        pw.style.display = "block";
+        function step() {
+          const end = Math.min(i + 4000, lines.length);
+          for (; i < end; i++) {
+            const line = lines[i]; if (!line?.trim()) continue;
+            const cols = splitCSVLine(line, delim).map(c => c.replace(/^["']|["']$/g,"").trim());
+            const status = ((idx.status >= 0 ? cols[idx.status] : "ACTIVE") || "ACTIVE").toUpperCase();
+            if (status !== "ACTIVE") continue;
+            let code = (idx.code >= 0 ? cols[idx.code] : "") || `OUT-${i}`;
+            if (seen.has(code)) code = `${code}_${i}`;
+            seen.add(code);
+            out.push({
+              code,
+              name: (idx.name >= 0 ? cols[idx.name] : "TANPA NAMA") || "TANPA NAMA",
+              status,
+              barcode: idx.barcode >= 0 ? (cols[idx.barcode] || "") : "",
+              muh: (idx.muh >= 0 ? cols[idx.muh] : "-") || "-",
+              skh: (idx.skh >= 0 ? cols[idx.skh] : "-") || "-",
+              route: (idx.route >= 0 ? cols[idx.route] : "-") || "-",
+              cycle: idx.cycle >= 0 ? (cols[idx.cycle] || "") : "",
+              day: (idx.day >= 0 ? cols[idx.day] : "-") || "-",
+              lat: parseFloat((cols[idx.lat] || "0").replace(",",".")) || 0,
+              lng: parseFloat((cols[idx.lng] || "0").replace(",",".")) || 0
+            });
+          }
+          pb.style.width = `${Math.round((i / lines.length) * 100)}%`;
+          if (i < lines.length) requestAnimationFrame(step);
+          else { pw.style.display = "none"; resolve(out); }
+        }
+        requestAnimationFrame(step);
+      });
     }
 
-    document.getElementById("csvInput").addEventListener("change", async (e) => {
+    async function handleCSVUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const text = await file.text();
-      if (file.name.toLowerCase().endsWith(".json")) {
-        const raw = JSON.parse(text);
-        allOutlets = (Array.isArray(raw) ? raw : (raw.data || raw.outlets || [])).filter(isActiveOutlet);
-      } else {
-        allOutlets = parseEDIContent(text);
-      }
+      const parsed = await parseCSV(text);
+      if (!parsed.length) return toast("Tidak ada outlet ACTIVE di CSV.");
+      outlets = parsed;
+      sourceLabel = file.name;
+      sessionStorage.setItem("printqr_source", sourceLabel);
+      await saveDB(outlets);
       populateFilters();
-      applyFiltersAndRender(`File "${file.name}" dimuat (${allOutlets.length} ACTIVE).`);
-    });
+      renderList();
+      toast(`Dimuat: ${outlets.length.toLocaleString("id-ID")} ACTIVE`);
+    }
+
+    function normCycle(o) {
+      const c = String(o.cycle || o.route || "").toUpperCase();
+      if (c.includes("GENAP") || c.endsWith("R2")) return "GENAP";
+      if (c.includes("GANJIL") || c.endsWith("R1")) return "GANJIL";
+      const d = String(o.day || "").toUpperCase();
+      return (d.includes("SEL") || d.includes("KAM") || d.includes("SAB")) ? "GENAP" : "GANJIL";
+    }
+    function normDay(o) {
+      const d = String(o.day || "").toUpperCase();
+      for (const day of DAYS) if (d.includes(day.slice(0,3))) return day;
+      return "SENIN";
+    }
 
     function populateFilters() {
-      const skhEl = document.getElementById("fSkh");
-      const mhEl = document.getElementById("fMh");
-      const skhs = [...new Set(allOutlets.map(o => (o.skh || "").trim()).filter(s => s && s !== "-"))].sort();
-      skhEl.innerHTML = `<option value="">Semua SKH (${skhs.length})</option>` + skhs.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join("");
-      if (qs.get("skh") && skhs.includes(qs.get("skh"))) skhEl.value = qs.get("skh");
+      const skhVal = document.getElementById("sel-skh").value;
+      const skhs = [...new Set(outlets.map(o => o.skh).filter(s => s && s !== "-"))].sort();
+      document.getElementById("sel-skh").innerHTML = `<option value="">-- Semua SKH (${skhs.length}) --</option>` + skhs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+      if (skhs.includes(skhVal)) document.getElementById("sel-skh").value = skhVal;
 
-      const updateMh = () => {
-        const curSkh = skhEl.value;
-        const mhs = [...new Set(allOutlets.filter(o => !curSkh || o.skh.trim() === curSkh).map(o => (o.muh || "").trim()).filter(m => m && m !== "-"))].sort();
-        mhEl.innerHTML = `<option value="">Semua MH (${mhs.length})</option>` + mhs.map(m => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join("");
-        if (qs.get("mh") && mhs.includes(qs.get("mh"))) mhEl.value = qs.get("mh");
-      };
-      updateMh();
+      const curSkh = document.getElementById("sel-skh").value;
+      const mhVal = document.getElementById("sel-mh").value;
+      const mhs = [...new Set(outlets.filter(o => !curSkh || o.skh === curSkh).map(o => o.muh).filter(m => m && m !== "-"))].sort();
+      document.getElementById("sel-mh").innerHTML = `<option value="">-- Semua MH (${mhs.length}) --</option>` + mhs.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+      if (mhs.includes(mhVal)) document.getElementById("sel-mh").value = mhVal;
 
-      if (qs.get("cycle")) document.getElementById("fCycle").value = qs.get("cycle");
-      if (qs.get("day")) document.getElementById("fDay").value = qs.get("day");
-
-      skhEl.onchange = () => { updateMh(); applyFiltersAndRender(); };
-      mhEl.onchange = () => applyFiltersAndRender();
-      document.getElementById("fCycle").onchange = () => applyFiltersAndRender();
-      document.getElementById("fDay").onchange = () => applyFiltersAndRender();
-      document.getElementById("fSearch").oninput = () => applyFiltersAndRender();
+      const routes = [...new Set(outlets.map(o => o.route).filter(r => r && r !== "-"))].sort();
+      document.getElementById("sel-route").innerHTML = `<option value="">-- Semua Rute ID (${routes.length}) --</option>` + routes.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("");
     }
 
-    function applyFiltersAndRender(prefixMsg = "") {
-      const skh = document.getElementById("fSkh").value;
-      const mh = document.getElementById("fMh").value;
-      const cyc = document.getElementById("fCycle").value;
-      const day = document.getElementById("fDay").value;
-      const q = (document.getElementById("fSearch").value || "").trim().toLowerCase();
-
-      const list = allOutlets.filter(o => {
-        if (!isActiveOutlet(o)) return false;
-        if (presetCode && o.code !== presetCode) return false;
-        if (skh && o.skh.trim() !== skh) return false;
-        if (mh && o.muh.trim() !== mh) return false;
-        if (cyc && normalizeCycle(o) !== cyc && String(o.cycle || "").toUpperCase() !== "WEEKLY") return false;
-        if (day && normalizeDay(o) !== day) return false;
-        if (q && !o.name.toLowerCase().includes(q) && !String(o.barcode).toLowerCase().includes(q) && !String(o.code).toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      filteredOutlets = optimizeRouteOrder(list);
-      const a4Pages = Math.max(1, Math.ceil(filteredOutlets.length / 18));
-      const qrReady = typeof window.qrcode === "function" ? "QR ISO Standar (M)" : "QR Fallback (perlu online)";
-      document.getElementById("statusBar").textContent =
-        `${prefixMsg ? prefixMsg + " • " : ""}${filteredOutlets.length} label ACTIVE (${a4Pages} lembar A4 rapat) • ${qrReady}.`;
-      renderLabels();
+    function onFilterChange(type) {
+      if (type === "SKH") document.getElementById("sel-mh").value = "";
+      populateFilters();
+      renderList();
     }
 
-    function buildQRCodeMatrixStandard(text, typeNumber = 0, errorCorrection = "M") {
-      if (typeof window.qrcode !== "function") return null;
-      const qr = window.qrcode(typeNumber, errorCorrection);
-      qr.addData(String(text));
-      qr.make();
-      const count = qr.getModuleCount();
-      const matrix = [];
-      for (let r = 0; r < count; r++) {
-        const row = [];
-        for (let c = 0; c < count; c++) row.push(qr.isDark(r, c) ? 1 : 0);
-        matrix.push(row);
+    const QRCodeEngine = (() => {
+      const EXP = new Uint8Array(256), LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+      const gfMul = (a, b) => (!a || !b) ? 0 : EXP[(LOG[a] + LOG[b]) % 255];
+      function rsCompute(data, ecLen) {
+        let poly = [1];
+        for (let i = 0; i < ecLen; i++) { const next = new Array(poly.length + 1).fill(0); for (let j = 0; j < poly.length; j++) { next[j] ^= poly[j]; next[j + 1] ^= gfMul(poly[j], EXP[i]); } poly = next; }
+        const res = new Uint8Array(data.length + ecLen); res.set(data);
+        for (let i = 0; i < data.length; i++) { const coef = res[i]; if (coef) for (let j = 0; j < poly.length; j++) res[i + j] ^= gfMul(poly[j], coef); }
+        return res.slice(data.length);
       }
-      return matrix;
-    }
-
-    function buildQRCodeSVGString(text, px = 136) {
-      const grid = buildQRCodeMatrixStandard(String(text), 0, "M");
-      if (!grid) {
-        return `<div style="padding:10px;color:#dc2626;font-size:10px;font-weight:700;">QR LIB BELUM TERMUAT</div>`;
+      const VERS = [null, { ver: 1, size: 21, dataBytes: 16, ecBytes: 10, align: [] }, { ver: 2, size: 25, dataBytes: 28, ecBytes: 16, align: [6, 18] }, { ver: 3, size: 29, dataBytes: 44, ecBytes: 26, align: [6, 22] }, { ver: 4, size: 33, dataBytes: 64, ecBytes: 36, align: [6, 26] }];
+      function buildMatrix(text) {
+        const bytes = new TextEncoder().encode(text);
+        const spec = VERS.find(v => v && v.dataBytes >= bytes.length + 2) || VERS[4];
+        const payload = bytes.slice(0, spec.dataBytes - 2), bits = [];
+        const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+        push(4, 4); push(payload.length, 8); payload.forEach(b => push(b, 8));
+        push(0, Math.min(4, spec.dataBytes * 8 - bits.length));
+        while (bits.length % 8) bits.push(0);
+        const cw = new Uint8Array(spec.dataBytes);
+        for (let i = 0; i < bits.length / 8; i++) for (let b = 0; b < 8; b++) cw[i] = (cw[i] << 1) | bits[i * 8 + b];
+        for (let i = bits.length / 8, p = 0; i < spec.dataBytes; i++, p++) cw[i] = p % 2 ? 0x11 : 0xec;
+        const stream = spec.ver === 4 ? (() => { const b1 = cw.slice(0, 32), b2 = cw.slice(32), e1 = rsCompute(b1, 18), e2 = rsCompute(b2, 18), o = []; for (let i = 0; i < 32; i++) o.push(b1[i], b2[i]); for (let i = 0; i < 18; i++) o.push(e1[i], e2[i]); return o; })() : [...cw, ...rsCompute(cw, spec.ecBytes)];
+        const N = spec.size, grid = Array.from({ length: N }, () => new Int8Array(N).fill(-1)), func = Array.from({ length: N }, () => new Uint8Array(N));
+        const setF = (r, c, v) => { if (r >= 0 && r < N && c >= 0 && c < N) { grid[r][c] = v ? 1 : 0; func[r][c] = 1; } };
+        const finder = (r0, c0) => { for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) setF(r0 + dr, c0 + dc, dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4))); };
+        finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+        if (spec.align.length === 2) { const ct = spec.align[1]; for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) setF(ct + dr, ct + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (!dr && !dc)); }
+        for (let i = 8; i < N - 8; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+        setF(N - 8, 8, 1);
+        const allBits = []; stream.forEach(c => { for (let b = 7; b >= 0; b--) allBits.push((c >>> b) & 1); });
+        let bi = 0, up = true;
+        for (let col = N - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (let s = 0; s < N; s++) {
+            const row = up ? N - 1 - s : s;
+            for (let dx = 0; dx < 2; dx++) { const c = col - dx; if (!func[row][c]) grid[row][c] = (bi < allBits.length ? allBits[bi++] : 0) ^ ((row + c) % 2 === 0 ? 1 : 0); }
+          }
+          up = !up;
+        }
+        const fmt = [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0];
+        const a = [[8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8], [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]];
+        const b = [[N - 1, 8], [N - 2, 8], [N - 3, 8], [N - 4, 8], [N - 5, 8], [N - 6, 8], [N - 7, 8], [8, N - 8], [8, N - 7], [8, N - 6], [8, N - 5], [8, N - 4], [8, N - 3], [8, N - 2], [8, N - 1]];
+        for (let i = 0; i < 15; i++) { grid[a[i][0]][a[i][1]] = fmt[i]; grid[b[i][0]][b[i][1]] = fmt[i]; }
+        return grid;
       }
-      const N = grid.length;
-      const quiet = 4;
-      const tot = N + quiet * 2;
+      return { buildMatrix };
+    })();
+
+    function svgQR(text, px = 148) {
+      const grid = QRCodeEngine.buildMatrix(String(text)), N = grid.length, tot = N + 6;
       let rects = "";
-      for (let r = 0; r < N; r++) {
-        for (let c = 0; c < N; c++) {
-          if (grid[r][c] === 1) {
-            rects += `<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1" fill="#000"/>`;
-          }
-        }
-      }
-      return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${tot} ${tot}" shape-rendering="crispEdges" style="background:#fff;"><rect width="${tot}" height="${tot}" fill="#fff"/>${rects}</svg>`;
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (grid[r][c] === 1) rects += `<rect x="${c + 3}" y="${r + 3}" width="1" height="1" fill="#000"/>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${tot} ${tot}" shape-rendering="crispEdges"><rect width="${tot}" height="${tot}" fill="#fff"/>${rects}</svg>`;
     }
 
-    function cardHTML(o, idx) {
-      const bc = (o.barcode || o.code || "").trim();
-      const mhSkh = `MH ${o.muh || "-"} - ${String(o.skh || "-").toUpperCase().startsWith("SKH") ? o.skh : `SKH ${o.skh || "-"}`}`;
-      const qrPx = currentMode === "a4" ? 96 : 136;
-      const qrSvg = bc ? buildQRCodeSVGString(bc, qrPx) : `<div style="padding:10px;color:#dc2626;font-size:10px;font-weight:700;">TANPA BARCODE</div>`;
-      return `
-        <div class="label-card">
-          <div class="l-code">${escapeHTML(bc)}</div>
-          <div class="l-meta">${escapeHTML(mhSkh)}</div>
-          <div class="l-meta">#${idx + 1} - ${escapeHTML(o.route || "-")} (${escapeHTML(o.day || "-")} ${escapeHTML(o.cycle || "")})</div>
-          <div class="l-name">${escapeHTML(o.name)}</div>
-          <div class="l-qr">${qrSvg}</div>
-          <div class="l-cut">--- POTONG ---</div>
-          <div class="l-actions">
-            <button type="button" onclick="printSingle(${idx})">Print Ini</button>
-            <button type="button" class="png-btn" onclick="downloadSinglePng384(${idx})">PNG Ini</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderLabels() {
-      const wrap = document.getElementById("labelsContainer");
-      if (!filteredOutlets.length) {
-        wrap.innerHTML = `<div style="padding:24px;color:#cbd5e1;font-size:13px;text-align:center;">Tidak ada data outlet ACTIVE. Upload CSV EDI di atas atau buka lewat halaman Radar terlebih dahulu.</div>`;
-        return;
-      }
-      if (currentMode === "a4") {
-        const sheets = [];
-        for (let i = 0; i < filteredOutlets.length; i += 18) {
-          const slice = filteredOutlets.slice(i, i + 18);
-          sheets.push(`<div class="a4-sheet">${slice.map((o, j) => cardHTML(o, i + j)).join("")}</div>`);
-        }
-        wrap.innerHTML = sheets.join("");
-      } else {
-        wrap.innerHTML = filteredOutlets.map((o, idx) => cardHTML(o, idx)).join("");
-      }
-    }
-
-    function printSingle(idx) {
-      const cards = [...document.querySelectorAll(".label-card")];
-      cards.forEach((el, i) => { el.style.display = i === idx ? "block" : "none"; });
-      window.print();
-      setTimeout(() => { cards.forEach(el => { el.style.display = "block"; }); }, 400);
-    }
-
-    function wrapCanvasText(ctx, text, maxWidth) {
-      const words = String(text || "").split(/\s+/).filter(Boolean);
-      const lines = [];
-      let cur = "";
-      for (const w of words) {
-        const test = cur ? `${cur} ${w}` : w;
-        if (ctx.measureText(test).width <= maxWidth) cur = test;
-        else { if (cur) lines.push(cur); cur = w; }
-      }
-      if (cur) lines.push(cur);
-      return lines.length ? lines : [""];
-    }
-
-    function renderLabelToCanvas384(o, idx) {
-      const W = THERMAL_WIDTH_PX;
-      const padX = 14;
-      const innerW = W - padX * 2;
-      const bc = String((o.barcode || o.code || "").trim());
-      const mhSkh = `MH ${o.muh || "-"} - ${String(o.skh || "-").toUpperCase().startsWith("SKH") ? o.skh : `SKH ${o.skh || "-"}`}`;
-      const routeLine = `#${idx + 1} - ${o.route || "-"} (${o.day || "-"} ${o.cycle || ""})`;
-
-      const mCtx = document.createElement("canvas").getContext("2d");
-      mCtx.font = "900 20px monospace";
-      const codeLines = wrapCanvasText(mCtx, bc, innerW);
-      mCtx.font = "700 16px Arial, sans-serif";
-      const mhLines = wrapCanvasText(mCtx, mhSkh, innerW);
-      const routeLines = wrapCanvasText(mCtx, routeLine, innerW);
-      mCtx.font = "900 24px Arial, sans-serif";
-      const nameLines = wrapCanvasText(mCtx, String(o.name || "").toUpperCase(), innerW);
-
-      const qrSize = bc ? 256 : 0;
-      const totalH = 14 + codeLines.length * 24 + 6 + (mhLines.length + routeLines.length) * 20 + 8 + nameLines.length * 28 + 10 + (bc ? qrSize + 14 : 36) + 38;
-
+    function stickerCanvas(o) {
+      const bc = String(o.barcode || "").trim();
+      const grid = QRCodeEngine.buildMatrix(bc), N = grid.length;
       const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = totalH;
+      canvas.width = 640; canvas.height = 560;
       const ctx = canvas.getContext("2d");
-      ctx.imageSmoothingEnabled = false;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, totalH);
-      ctx.fillStyle = "#000000";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-
-      let y = 14;
-      ctx.font = "900 20px monospace";
-      for (const l of codeLines) { ctx.fillText(l, W / 2, y); y += 24; }
-      y += 6;
-      ctx.font = "700 16px Arial, sans-serif";
-      for (const l of mhLines) { ctx.fillText(l, W / 2, y); y += 20; }
-      for (const l of routeLines) { ctx.fillText(l, W / 2, y); y += 20; }
-      y += 8;
-      ctx.font = "900 24px Arial, sans-serif";
-      for (const l of nameLines) { ctx.fillText(l, W / 2, y); y += 28; }
-      y += 10;
-
-      const grid = bc ? buildQRCodeMatrixStandard(bc, 0, "M") : null;
-      if (bc && grid) {
-        const N = grid.length;
-        const quiet = 4;
-        const cell = Math.max(2, Math.floor(qrSize / (N + quiet * 2)));
-        const drawSize = cell * (N + quiet * 2);
-        const qx = Math.floor((W - drawSize) / 2);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(qx, y, drawSize, drawSize);
-        ctx.fillStyle = "#000000";
-        for (let r = 0; r < N; r++) {
-          for (let c = 0; c < N; c++) {
-            if (grid[r][c] === 1) {
-              ctx.fillRect(qx + (c + quiet) * cell, y + (r + quiet) * cell, cell, cell);
-            }
-          }
-        }
-        y += drawSize + 14;
-      } else {
-        ctx.font = "700 16px Arial, sans-serif";
-        ctx.fillText(bc ? "QR LIB BELUM TERMUAT" : "TANPA BARCODE", W / 2, y + 6);
-        y += 36;
-      }
-
-      ctx.font = "700 14px monospace";
-      ctx.fillText("--- POTONG ---", W / 2, y);
-      ctx.setLineDash([6, 5]);
-      ctx.strokeStyle = "#000000";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(8, totalH - 2);
-      ctx.lineTo(W - 8, totalH - 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 640, 560);
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 4; ctx.strokeRect(10, 10, 620, 540);
+      ctx.fillStyle = "#0f172a"; ctx.textAlign = "center"; ctx.font = "900 30px Arial";
+      ctx.fillText(String(o.name).toUpperCase().slice(0, 34), 320, 54);
+      const cell = Math.floor(340 / (N + 4)), qx = Math.floor((640 - cell * (N + 4)) / 2);
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (grid[r][c] === 1) ctx.fillRect(qx + (c + 2) * cell, 92 + (r + 2) * cell, cell, cell);
+      ctx.font = "900 26px monospace"; ctx.fillText(bc, 320, 474);
+      ctx.font = "800 19px Arial";
+      ctx.fillText(`MH ${o.muh || "-"} - ${String(o.skh || "-").toUpperCase().startsWith("SKH") ? o.skh : `SKH ${o.skh || "-"}`}`.toUpperCase(), 320, 512);
       return canvas;
     }
 
-    function triggerCanvasDownload(canvas, filename) {
-      canvas.toBlob((blob) => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
+    function downloadSingle(code) {
+      const o = currentView.find(x => x.code === code) || outlets.find(x => x.code === code);
+      if (!o || !o.barcode) return toast("Barcode kosong.");
+      stickerCanvas(o).toBlob(b => {
+        if (!b) return;
         const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-      }, "image/png");
+        a.href = URL.createObjectURL(b);
+        a.download = `QR_${o.code}_${o.barcode}.png`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      });
     }
 
-    function downloadSinglePng384(idx) {
-      const o = filteredOutlets[idx];
-      if (!o) return;
-      const canvas = renderLabelToCanvas384(o, idx);
-      const safeCode = String(o.code || idx + 1).replace(/[^A-Za-z0-9_-]+/g, "_");
-      triggerCanvasDownload(canvas, `THERMER_384_${idx + 1}_${safeCode}.png`);
-    }
-
-    function downloadPngBatches384() {
-      if (!filteredOutlets.length) return;
-      const batchSize = Math.max(1, parseInt(document.getElementById("batchSize")?.value || "5", 10));
-      const totalParts = Math.ceil(filteredOutlets.length / batchSize);
-      for (let start = 0, part = 1; start < filteredOutlets.length; start += batchSize, part++) {
-        const slice = filteredOutlets.slice(start, start + batchSize);
-        const canvases = slice.map((o, i) => renderLabelToCanvas384(o, start + i));
-        const totalH = canvases.reduce((sum, c) => sum + c.height, 0);
-        const strip = document.createElement("canvas");
-        strip.width = THERMAL_WIDTH_PX;
-        strip.height = totalH;
-        const ctx = strip.getContext("2d");
-        ctx.imageSmoothingEnabled = false;
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, THERMAL_WIDTH_PX, totalH);
-        let y = 0;
-        for (const c of canvases) { ctx.drawImage(c, 0, y); y += c.height; }
-        setTimeout(() => {
-          triggerCanvasDownload(strip, `THERMER_384_PART_${part}of${totalParts}_${slice.length}lbl.png`);
-        }, (part - 1) * 400);
+    async function downloadBatchPNG() {
+      const items = currentView.filter(o => o.barcode);
+      if (!items.length) return toast("Tidak ada QR pada rute terpilih.");
+      const maxBatch = Math.min(items.length, 60);
+      toast(`Mengunduh ${maxBatch} PNG...`);
+      for (let i = 0; i < maxBatch; i++) {
+        downloadSingle(items[i].code);
+        await new Promise(r => setTimeout(r, 140));
       }
+      if (items.length > maxBatch) toast(`Dibatasi ${maxBatch} file/batch agar HP tidak hang.`);
     }
 
-    function downloadPdfA4Rapat() {
-      if (!filteredOutlets.length) return;
-      const jsPDF = window.jspdf?.jsPDF;
-      if (!jsPDF) {
-        setViewMode("a4");
-        printCurrentMode();
+    function renderList() {
+      const skh = document.getElementById("sel-skh").value;
+      const mh = document.getElementById("sel-mh").value;
+      const cyc = document.getElementById("sel-cycle").value;
+      const day = document.getElementById("sel-day").value;
+      const route = document.getElementById("sel-route").value;
+      const onlyBc = document.getElementById("chk-only-barcode").checked;
+      const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
+
+      currentView = outlets.filter(o => {
+        if (!isActive(o)) return false;
+        if (skh && o.skh !== skh) return false;
+        if (mh && o.muh !== mh) return false;
+        if (cyc && normCycle(o) !== cyc && String(o.cycle||"").toUpperCase() !== "WEEKLY") return false;
+        if (day && normDay(o) !== day) return false;
+        if (route && o.route !== route) return false;
+        if (onlyBc && !String(o.barcode || "").trim()) return false;
+        if (q) {
+          const hay = `${o.name} ${o.code} ${o.barcode} ${o.muh} ${o.skh}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("pill-count").textContent = `DB: ${outlets.length.toLocaleString("id-ID")} ACTIVE`;
+      document.getElementById("pill-view").textContent = `Tampil: ${currentView.length.toLocaleString("id-ID")} QR`;
+      document.getElementById("pill-file").textContent = `Sumber: ${sourceLabel}`;
+      document.getElementById("batch-status").textContent = currentView.length > 200 ? "Menampilkan 200 teratas (persempit filter)" : `${currentView.length} label`;
+
+      const wrap = document.getElementById("qr-list");
+      if (!currentView.length) {
+        wrap.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px;">Upload CSV atau ubah filter rute untuk melihat daftar barcode.</div>`;
         return;
       }
-      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-      const marginX = 6, marginY = 6, gap = 2.5;
-      const cols = 3, rows = 6;
-      const cellW = (210 - marginX * 2 - gap * (cols - 1)) / cols;
-      const cellH = (297 - marginY * 2 - gap * (rows - 1)) / rows;
 
-      filteredOutlets.forEach((o, idx) => {
-        const perPage = cols * rows;
-        if (idx > 0 && idx % perPage === 0) doc.addPage();
-        const pos = idx % perPage;
-        const r = Math.floor(pos / cols);
-        const c = pos % cols;
-        const x = marginX + c * (cellW + gap);
-        const y = marginY + r * (cellH + gap);
-
-        const canvas = renderLabelToCanvas384(o, idx);
-        const imgData = canvas.toDataURL("image/png");
-        doc.setDrawColor(140);
-        doc.setLineDashPattern([1, 1], 0);
-        doc.rect(x, y, cellW, cellH);
-
-        const ratio = canvas.height / canvas.width;
-        let drawW = cellW - 3;
-        let drawH = drawW * ratio;
-        if (drawH > cellH - 3) {
-          drawH = cellH - 3;
-          drawW = drawH / ratio;
-        }
-        const ix = x + (cellW - drawW) / 2;
-        const iy = y + (cellH - drawH) / 2;
-        doc.addImage(imgData, "PNG", ix, iy, drawW, drawH, undefined, "FAST");
-      });
-
-      const skh = (document.getElementById("fSkh")?.value || "ALL").replace(/[^A-Za-z0-9_-]+/g, "_");
-      const mh = (document.getElementById("fMh")?.value || "ALL").replace(/[^A-Za-z0-9_-]+/g, "_");
-      doc.save(`QR_A4_RAPAT_${skh}_${mh}_${filteredOutlets.length}lbl.pdf`);
+      wrap.innerHTML = currentView.slice(0, 200).map((o, idx) => `
+        <div class="qr-card">
+          <div class="qr-seq">#${idx + 1} • ${esc(o.code)}</div>
+          <div class="qr-name">${esc(o.name)}</div>
+          <div class="qr-box">${o.barcode ? svgQR(o.barcode, 148) : `<div style="padding:36px 10px;font-size:11px;color:var(--danger);font-weight:800;">TANPA BARCODE</div>`}</div>
+          <div class="qr-code-num">${esc(o.barcode || "-")}</div>
+          <div class="qr-meta">MH: ${esc(o.muh)} • SKH: ${esc(o.skh)}<br>${esc(o.route)} (${esc(normDay(o))} ${esc(normCycle(o))})</div>
+          <div class="actions no-print" style="margin-top:8px;">
+            <button type="button" class="btn btn-success" ${o.barcode ? "" : "disabled"} onclick="downloadSingle('${esc(o.code)}')">⬇️ PNG</button>
+          </div>
+        </div>
+      `).join("");
     }
 
-    function downloadFullJson() {
-      if (!filteredOutlets.length) return;
-      const blob = new Blob([JSON.stringify(filteredOutlets, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `QR_OUTLET_FULL_${filteredOutlets.length}.json`;
-      a.click();
-    }
-
-    function downloadEscPosTxt() {
-      if (!filteredOutlets.length) return;
-      const ESC = "\x1B", GS = "\x1D";
-      let out = "";
-      filteredOutlets.forEach((o, idx) => {
-        const data = String((o.barcode || o.code || "").trim());
-        if (!data) return;
-        const len = data.length + 3;
-        const pL = String.fromCharCode(len % 256);
-        const pH = String.fromCharCode(Math.floor(len / 256));
-        const mhSkh = `MH ${o.muh || "-"} - ${String(o.skh || "-").toUpperCase().startsWith("SKH") ? o.skh : `SKH ${o.skh || "-"}`}`;
-        out += ESC + "@" + ESC + "a\x01";
-        out += `${data}\n${mhSkh}\n#${idx + 1} - ${o.route || "-"} (${o.day || "-"} ${o.cycle || ""})\n${o.name}\n`;
-        out += GS + "(k\x04\x001A2\x00";
-        out += GS + "(k\x03\x001C\x06";
-        out += GS + "(k\x03\x001E0";
-        out += GS + "(k" + pL + pH + "1P0" + data;
-        out += GS + "(k\x03\x001Q0\n\n\n";
-      });
-      const blob = new Blob([out], { type: "text/plain;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `THERMER_QR_58MM_${filteredOutlets.length}.txt`;
-      a.click();
-    }
-
-    const escapeHTML = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-    (async () => {
-      const saved = await loadFromIndexedDB();
-      allOutlets = saved.filter(isActiveOutlet);
+    window.addEventListener("DOMContentLoaded", async () => {
+      const saved = await loadDB();
+      if (saved.length) {
+        outlets = saved.filter(isActive);
+        sourceLabel = sessionStorage.getItem("printqr_source") || "DB Mandiri";
+      }
       populateFilters();
-      applyFiltersAndRender(allOutlets.length ? `Sinkron dari DB Radar (${allOutlets.length} ACTIVE)` : "DB Radar kosong");
-    })();
+      renderList();
+    });
   </script>
 </body>
 </html>
