@@ -46,29 +46,21 @@
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
     .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .progress-wrap { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; display: none; }
     .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--success)); transition: width 0.12s; }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 8px; word-break: break-word; }
 
-    /* Halaman A4 = 12 label (3x4) */
     .a4-sheet {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 14px;
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; margin-bottom: 14px;
     }
     .sheet-label {
       font-size: 11px; font-weight: 800; color: var(--muted);
       margin-bottom: 8px; display: flex; justify-content: space-between;
     }
-    .a4-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
+    .a4-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     @media (max-width: 680px) { .a4-grid { grid-template-columns: repeat(2, 1fr); } }
 
     .qr-card {
@@ -89,6 +81,7 @@
       position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 99;
       background: #0f172a; color: #fff; padding: 9px 15px; border-radius: 999px;
       font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+      max-width: 92vw; text-align: center;
     }
     .toast.show { opacity: 1; }
 
@@ -98,19 +91,10 @@
       body { background: #fff; padding: 0; margin: 0; }
       .container { max-width: none; padding: 0; margin: 0; }
       .card { border: none; box-shadow: none; padding: 0; margin: 0; }
-      .a4-sheet {
-        border: none; border-radius: 0; padding: 0; margin: 0;
-        page-break-after: always; break-after: page;
-      }
+      .a4-sheet { border: none; border-radius: 0; padding: 0; margin: 0; page-break-after: always; break-after: page; }
       .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
-      .a4-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 4mm;
-      }
-      .qr-card {
-        border: 1px solid #000; border-radius: 2mm;
-        padding: 2mm 1.5mm; min-height: 64mm;
-      }
+      .a4-grid { grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+      .qr-card { border: 1px solid #000; border-radius: 2mm; padding: 2mm 1.5mm; min-height: 64mm; }
       .qr-name { font-size: 8.5pt; max-height: 2.3em; }
       .qr-code-num { font-size: 8.5pt; }
       .qr-meta { font-size: 7pt; }
@@ -138,7 +122,7 @@
     <section class="card no-print">
       <div class="card-title">
         <span>📂 Upload CSV Mandiri</span>
-        <span style="font-size:11px;color:var(--primary);font-weight:800;">QR Asli • Siap Scan</span>
+        <span style="font-size:11px;color:var(--primary);font-weight:800;">Auto-Header &amp; Delimiter</span>
       </div>
       <input type="file" id="csv-input" accept=".csv,.txt,.tsv,text/csv,text/plain" style="display:none;" onchange="handleCSVUpload(event)" />
       <div class="actions" style="margin-top:0;">
@@ -146,6 +130,7 @@
         <input type="text" id="search-input" class="input" style="flex:1;min-width:190px;" placeholder="Cari nama outlet / kode / 16 digit barcode..." oninput="renderSheets()" />
       </div>
       <div id="prog-wrap" class="progress-wrap"><div id="prog-bar" class="progress-bar"></div></div>
+      <div id="header-info" class="hint">Header terdeteksi: -</div>
     </section>
 
     <section class="card no-print">
@@ -176,7 +161,7 @@
           <option value="INACTIVE">Status: INACTIVE Saja</option>
         </select>
         <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;">
-          <input type="checkbox" id="chk-only-barcode" checked onchange="renderSheets()" />
+          <input type="checkbox" id="chk-only-barcode" onchange="renderSheets()" />
           Hanya outlet yang punya barcode
         </label>
       </div>
@@ -206,7 +191,7 @@
     function toast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg; el.classList.add("show");
-      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
     function openDB() {
@@ -264,62 +249,121 @@
       sessionStorage.removeItem("printqr_source");
       document.getElementById("search-input").value = "";
       document.getElementById("sel-status").value = "ACTIVE";
+      document.getElementById("header-info").textContent = "Header terdeteksi: -";
       populateFilters();
       renderSheets();
       toast("Sesi & DB Print QR dibersihkan.");
     }
 
+    function detectDelim(line) {
+      const counts = {
+        ",": (line.match(/,/g) || []).length,
+        ";": (line.match(/;/g) || []).length,
+        "|": (line.match(/\|/g) || []).length,
+        "\t": (line.match(/\t/g) || []).length
+      };
+      let best = ",", max = -1;
+      for (const [k, v] of Object.entries(counts)) {
+        if (v > max) { max = v; best = k; }
+      }
+      return best;
+    }
+
     function splitCSVLine(line, delim) {
       const out = []; let cur = "", q = false;
-      for (const ch of line) {
-        if (ch === '"') q = !q;
-        else if (ch === delim && !q) { out.push(cur); cur = ""; }
-        else cur += ch;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (q && line[i + 1] === '"') { cur += '"'; i++; }
+          else q = !q;
+        } else if (ch === delim && !q) {
+          out.push(cur); cur = "";
+        } else {
+          cur += ch;
+        }
       }
       out.push(cur); return out;
     }
 
+    function findHeaderRowIndex(lines) {
+      const keys = ["OUTLET", "BARCODE", "BARKOT", "QR", "CUSTOMER", "STATUS", "ROUTE", "RUTE", "MH", "MUH", "SKH", "NAMA", "CODE", "KODE"];
+      const limit = Math.min(lines.length, 15);
+      let bestIdx = 0, bestScore = -1;
+      for (let i = 0; i < limit; i++) {
+        const l = lines[i];
+        if (!l || !l.trim()) continue;
+        const delim = detectDelim(l);
+        const cols = splitCSVLine(l, delim).map(c => c.replace(/^["']|["']$/g, "").trim().toUpperCase());
+        if (cols.length < 2) continue;
+        let score = 0;
+        for (const c of cols) {
+          if (keys.some(k => c === k || c.includes(k))) score += 2;
+        }
+        if (score > bestScore) { bestScore = score; bestIdx = i; }
+      }
+      return bestIdx;
+    }
+
     function parseCSV(text) {
       return new Promise(resolve => {
-        const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
-        if (lines.length < 2) return resolve([]);
-        const hLine = lines[0];
-        const delim = (hLine.match(/\|/g)?.length||0) > (hLine.match(/,/g)?.length||0) ? "|" : (hLine.includes(";") ? ";" : ",");
-        const headers = splitCSVLine(hLine, delim).map(h => h.replace(/^["']|["']$/g,"").trim().toUpperCase());
+        const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length < 2) return resolve({ rows: [], headers: [] });
+
+        const hIdx = findHeaderRowIndex(lines);
+        const hLine = lines[hIdx];
+        const delim = detectDelim(hLine);
+        const rawHeaders = splitCSVLine(hLine, delim).map(h => h.replace(/^["']|["']$/g, "").trim());
+        const headers = rawHeaders.map(h => h.toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim());
+
         const find = cands => {
           for (const c of cands) { const i = headers.indexOf(c); if (i !== -1) return i; }
           for (const c of cands) { const i = headers.findIndex(h => h.includes(c)); if (i !== -1) return i; }
           return -1;
         };
+
         const idx = {
-          code: find(["OUTLET CODE","OUTLET_CODE","KODE","CODE","ID"]),
-          name: find(["OUTLET NAME","OUTLET_NAME","NAMA","NAME"]),
-          status: find(["CUSTOMER STATUS","STATUS"]),
-          barcode: find(["BARCODE","BARKOT","QR"]),
-          muh: find(["MUH NAME","MH NAME","MH","SALESMAN"]),
-          skh: find(["SKH NAME","SKH"]),
-          route: find(["ROUTE ID","ROUTE","RUTE"]),
-          cycle: find(["CYCLE","SIKLUS"]),
-          day: find(["VISIT DAY","HARI"])
+          code: find(["OUTLET CODE","OUTLET ID","KODE OUTLET","KODE","CODE","ID"]),
+          name: find(["OUTLET NAME","NAMA OUTLET","NAMA","NAME","TOKO"]),
+          status: find(["CUSTOMER STATUS","STATUS TOKO","STATUS"]),
+          barcode: find(["BARCODE","BARKOT","QR CODE","QR"]),
+          muh: find(["MUH NAME","MH NAME","NAMA MH","MH","SALESMAN"]),
+          skh: find(["SKH NAME","NAMA SKH","SKH"]),
+          route: find(["ROUTE ID","RUTE ID","ROUTE","RUTE"]),
+          cycle: find(["CYCLE","SIKLUS","POLA"]),
+          day: find(["VISIT DAY","HARI KUNJUNGAN","HARI"])
         };
+
+        document.getElementById("header-info").textContent =
+          `Header baris #${hIdx + 1} (delim "${delim === "\t" ? "TAB" : delim}"): ${rawHeaders.join(" | ")}`;
+
         const out = [], seen = new Set();
-        let i = 1;
+        let i = hIdx + 1;
         const pw = document.getElementById("prog-wrap"), pb = document.getElementById("prog-bar");
         pw.style.display = "block";
+
         function step() {
           const end = Math.min(i + 4000, lines.length);
           for (; i < end; i++) {
-            const line = lines[i]; if (!line?.trim()) continue;
-            const cols = splitCSVLine(line, delim).map(c => c.replace(/^["']|["']$/g,"").trim());
-            const status = ((idx.status >= 0 ? cols[idx.status] : "ACTIVE") || "ACTIVE").toUpperCase();
-            let code = (idx.code >= 0 ? cols[idx.code] : "") || `OUT-${i}`;
-            if (seen.has(code)) code = `${code}_${i}`;
+            const cols = splitCSVLine(lines[i], delim).map(c => c.replace(/^["']|["']$/g, "").trim());
+            if (cols.every(c => !c)) continue;
+
+            const rawStatus = (idx.status >= 0 ? cols[idx.status] : "ACTIVE") || "ACTIVE";
+            const stUp = rawStatus.toUpperCase();
+            const status = (stUp.includes("INACT") || stUp.includes("NON") || stUp === "0" || stUp === "N") ? "INACTIVE" : "ACTIVE";
+
+            let code = (idx.code >= 0 ? cols[idx.code] : "") || "";
+            if (!code) code = `OUT-${i + 1}`;
+            if (seen.has(code)) code = `${code}_${i + 1}`;
             seen.add(code);
+
+            const name = (idx.name >= 0 ? cols[idx.name] : "") || code;
+            const barcode = idx.barcode >= 0 ? (cols[idx.barcode] || "").replace(/\s+/g, "") : "";
+
             out.push({
               code,
-              name: (idx.name >= 0 ? cols[idx.name] : "TANPA NAMA") || "TANPA NAMA",
+              name,
               status,
-              barcode: idx.barcode >= 0 ? (cols[idx.barcode] || "") : "",
+              barcode,
               muh: (idx.muh >= 0 ? cols[idx.muh] : "-") || "-",
               skh: (idx.skh >= 0 ? cols[idx.skh] : "-") || "-",
               route: (idx.route >= 0 ? cols[idx.route] : "-") || "-",
@@ -329,7 +373,7 @@
           }
           pb.style.width = `${Math.round((i / lines.length) * 100)}%`;
           if (i < lines.length) requestAnimationFrame(step);
-          else { pw.style.display = "none"; resolve(out); }
+          else { pw.style.display = "none"; resolve({ rows: out, headers: rawHeaders }); }
         }
         requestAnimationFrame(step);
       });
@@ -338,16 +382,20 @@
     async function handleCSVUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
-      const parsed = await parseCSV(await file.text());
-      if (!parsed.length) return toast("Tidak ada data valid di CSV.");
-      outlets = parsed;
+      const text = await file.text();
+      const { rows } = await parseCSV(text);
+      if (!rows.length) {
+        return toast("File kosong atau tidak ada baris data.");
+      }
+      outlets = rows;
       sourceLabel = file.name;
       sessionStorage.setItem("printqr_source", sourceLabel);
       await saveDB(outlets);
       populateFilters();
       renderSheets();
       const actCount = outlets.filter(o => o.status === "ACTIVE").length;
-      toast(`Dimuat: ${outlets.length.toLocaleString("id-ID")} (${actCount.toLocaleString("id-ID")} ACTIVE)`);
+      const bcCount = outlets.filter(o => o.barcode).length;
+      toast(`Dimuat: ${outlets.length.toLocaleString("id-ID")} (${actCount} ACTIVE, ${bcCount} ber-barcode)`);
     }
 
     function normCycle(o) {
@@ -479,19 +527,18 @@
 
       const wrap = document.getElementById("sheets-wrap");
       if (!currentView.length) {
-        wrap.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px;">Upload CSV atau ubah filter untuk menampilkan 12 QR/A4.</div>`;
+        wrap.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px;">Upload CSV atau ubah filter/status untuk menampilkan 12 QR/A4.</div>`;
         return;
       }
 
       const chunks = [];
-      for (let i = 0; i < currentView.length; i += PER_SHEET) {
-        chunks.push(currentView.slice(i, i + PER_SHEET));
-      }
+      for (let i = 0; i < currentView.length; i += PER_SHEET) chunks.push(currentView.slice(i, i + PER_SHEET));
 
       wrap.innerHTML = chunks.map((slice, sIdx) => {
         const cards = slice.map((o, idx) => {
           const num = sIdx * PER_SHEET + idx + 1;
           const isAct = o.status === "ACTIVE";
+          const qrValue = o.barcode || o.code;
           return `
             <div class="qr-card">
               <div class="qr-seq">
@@ -499,8 +546,8 @@
                 <span class="st-badge ${isAct ? "st-active" : "st-inactive"}">${esc(o.status)}</span>
               </div>
               <div class="qr-name">${esc(o.name)}</div>
-              <div class="qr-box">${o.barcode ? svgQR(o.barcode, 126) : `<div style="padding:32px 6px;font-size:10px;color:var(--danger);font-weight:800;">TANPA BARCODE</div>`}</div>
-              <div class="qr-code-num">${esc(o.barcode || "-")}</div>
+              <div class="qr-box">${svgQR(qrValue, 126)}</div>
+              <div class="qr-code-num">${esc(o.barcode || `CODE: ${o.code}`)}</div>
               <div class="qr-meta">MH: ${esc(o.muh)} • SKH: ${esc(o.skh)}<br>${esc(o.route)} (${esc(normDay(o))} ${esc(normCycle(o))})</div>
             </div>
           `;
