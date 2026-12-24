@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar Outlet MUH (View Only)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; }
+    .bar {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 10px;
+      background: #1e293b; border-bottom: 1px solid #334155; align-items: center;
+    }
+    select, button, a.btn {
+      padding: 8px 10px; border-radius: 6px; border: 1px solid #475569;
+      background: #0f172a; color: #fff; font-size: 13px; text-decoration: none; cursor: pointer;
+    }
+    a.btn.primary { background: #2563eb; border-color: #2563eb; font-weight: 700; }
+    #map { height: calc(100vh - 106px); width: 100%; }
+    .info { padding: 8px 12px; font-size: 12px; color: #cbd5e1; background: #111827; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <select id="skhSelect">
+      <option value="PEJAGOAN">SKH Pejagoan</option>
+      <option value="GOMBONG">SKH Gombong</option>
+      <option value="KEBUMEN">SKH Kebumen Kota</option>
+      <option value="KUTOWINANGUN">SKH Kutowinangun</option>
+      <option value="PREMBUN">SKH Prembun</option>
+      <option value="PURWONEGORO">SKH Purwonegoro</option>
+    </select>
+    <input id="mhInput" type="text" placeholder="Filter MH (opsional)" style="padding:8px 10px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px;" />
+    <select id="paritySelect">
+      <option value="ALL">Ganjil & Genap</option>
+      <option value="GANJIL">Ganjil</option>
+      <option value="GENAP">Genap</option>
+    </select>
+    <button id="applyBtn">Terapkan</button>
+    <a id="openPrintBtn" class="btn primary" href="./print-qr.html">Buka Print QR</a>
+  </div>
+  <div class="info" id="summaryText">Mode lihat saja — pilih SKH/MH lalu klik Buka Print QR untuk upload EDI & cetak 58mm.</div>
+  <div id="map"></div>
+
+  <script>
+    const map = L.map("map").setView([-7.67, 109.65], 11);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OSM"
+    }).addTo(map);
+
+    const skhEl = document.getElementById("skhSelect");
+    const mhEl = document.getElementById("mhInput");
+    const parityEl = document.getElementById("paritySelect");
+    const summaryEl = document.getElementById("summaryText");
+    const openPrintBtn = document.getElementById("openPrintBtn");
+
+    function syncPrintLink() {
+      const state = {
+        skh: skhEl.value,
+        mh: mhEl.value.trim(),
+        parity: parityEl.value
+      };
+      localStorage.setItem("muh_radar_filter", JSON.stringify(state));
+      const qs = new URLSearchParams(state).toString();
+      openPrintBtn.href = `./print-qr.html?${qs}`;
+      summaryEl.textContent = `SKH: ${state.skh} | MH: ${state.mh || "Semua"} | Rute: ${state.parity} (Upload EDI dilakukan di halaman Print QR).`;
+    }
+
+    document.getElementById("applyBtn").addEventListener("click", syncPrintLink);
+    skhEl.addEventListener("change", syncPrintLink);
+    parityEl.addEventListener("change", syncPrintLink);
+    syncPrintLink();
+  </script>
+</body>
+</html>
