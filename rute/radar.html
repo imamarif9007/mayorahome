@@ -2,1269 +2,252 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Cek Outlet & QR Radar (Peta Asli & 16 Digit Barcode)</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Template QR Thermal 58mm</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --text: #0f172a;
-      --text-muted: #475569;
-      --border: #cbd5e1;
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --success: #059669;
-      --success-bg: #ecfdf5;
-      --warning: #d97706;
-      --warning-bg: #fffbeb;
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
-      --radius: 14px;
-      --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --paper-w: 58mm;
+      --content-w: 52mm;
     }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 32px;
-      line-height: 1.4;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #14171c;
+      color: #f3f4f6;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px;
+      background: #1f242d;
+      border-bottom: 1px solid #303846;
+    }
+    select, button {
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #444e60;
+      font-size: 13px;
+    }
+    select { background: #12151a; color: #fff; }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+    button.secondary { background: #334155; border-color: #475569; }
+
+    .preview-wrap {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
     }
 
-    .app-header {
-      position: sticky; top: 0; z-index: 1000;
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #fff; padding: 12px 14px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    /* Label Thermal 58mm */
+    .label {
+      width: var(--paper-w);
+      padding: 3mm 3mm 4mm 3mm;
+      background: #fff;
+      color: #000;
+      border-bottom: 1px dashed #000;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      text-align: center;
     }
-    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .app-title { font-size: 15px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 6px; }
-    .header-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .status-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 11px; font-weight: 600; }
-    .pill { padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #f8fafc; display: inline-flex; align-items: center; gap: 5px; }
-    .pill.pin { background: #2563eb; color: #fff; }
-    .pill.unlocked { background: #16a34a; color: #fff; }
-    .pill.locked { background: #d97706; color: #fff; }
-
-    .container { max-width: 960px; margin: 0 auto; padding: 12px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
-      box-shadow: var(--shadow);
+    .code {
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      word-break: break-all;
     }
-    .card-title { font-size: 14px; font-weight: 800; margin: 0 0 10px 0; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-
-    .btn {
-      appearance: none; border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      font-weight: 700; font-size: 13px; padding: 10px 13px; border-radius: 12px; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: transform 0.08s ease, background 0.15s ease; text-decoration: none;
+    .meta {
+      font-size: 7.2pt;
+      line-height: 1.25;
+      margin-top: 1mm;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
-    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
-    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
-    .btn-block { width: 100%; }
+    .outlet-name {
+      font-size: 9pt;
+      font-weight: 800;
+      margin: 1.5mm 0 2mm 0;
+      text-transform: uppercase;
+    }
+    .qr-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 1mm auto 2mm auto;
+    }
+    .qr-box canvas, .qr-box img {
+      width: 34mm !important;
+      height: 34mm !important;
+    }
+    .cut-note {
+      font-size: 6.5pt;
+      color: #333;
+      margin-top: 1mm;
+    }
+    .label-actions {
+      margin-top: 6px;
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+    .label-actions button {
+      font-size: 11px;
+      padding: 4px 8px;
+    }
 
-    .input-group { display: flex; gap: 8px; margin-top: 8px; }
-    .input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 11px; font-size: 13px; background: var(--surface); color: var(--text); }
-    .input:focus { outline: 2px solid var(--primary); border-color: transparent; }
-
-    .preset-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-top: 8px; }
-    .preset-chip { white-space: nowrap; padding: 6px 10px; border-radius: 999px; border: 1px solid #bfdbfe; background: #eff6ff; color: #1e40af; font-size: 11px; font-weight: 700; cursor: pointer; }
-
-    .bw-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin-top: 10px; }
-    .bw-table { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--surface); }
-    .bw-table th, .bw-table td { padding: 8px 6px; border: 1px solid #e2e8f0; text-align: center; white-space: nowrap; }
-    .bw-table th { background: #0f172a; color: #f8fafc; font-size: 11px; }
-    .bw-cell-btn { width: 100%; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 8px; padding: 5px 4px; font-weight: 800; font-size: 12px; cursor: pointer; }
-    .bw-cell-btn.active { background: #2563eb; border-color: #1d4ed8; color: #fff; }
-    .bw-cell-btn small { display: block; font-size: 9px; font-weight: 600; opacity: 0.85; }
-
-    .density-banner { border-radius: 12px; padding: 12px; margin-bottom: 12px; border: 1.5px solid; display: flex; flex-direction: column; gap: 4px; }
-    .density-empty { background: var(--success-bg); border-color: #34d399; color: #065f46; }
-    .density-medium { background: var(--warning-bg); border-color: #fbbf24; color: #92400e; }
-    .density-dense { background: var(--danger-bg); border-color: #f87171; color: #991b1b; }
-    .density-head { font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .stat-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; }
-    .stat-val { font-size: 20px; font-weight: 900; color: var(--primary); line-height: 1.1; }
-    .stat-val.green { color: var(--success); }
-    .stat-val.amber { color: var(--warning); }
-    .stat-lbl { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-top: 3px; }
-
-    .map-wrapper { position: relative; width: 100%; height: 410px; border-radius: 14px; overflow: hidden; border: 2px solid #94a3b8; background: #e2e8f0; z-index: 1; }
-    #real-map { width: 100%; height: 100%; }
-
-    .map-top-bar { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 800; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 6px; flex-wrap: wrap; }
-    .map-pill { pointer-events: auto; background: rgba(15, 23, 42, 0.88); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.25); padding: 6px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; backdrop-filter: blur(4px); }
-    .map-layer-switch { pointer-events: auto; display: flex; gap: 4px; background: rgba(15, 23, 42, 0.88); padding: 4px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.25); }
-    .layer-btn { border: none; background: transparent; color: #cbd5e1; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 7px; cursor: pointer; }
-    .layer-btn.active { background: #2563eb; color: #ffffff; }
-
-    .map-bottom-bar { position: absolute; bottom: 12px; left: 10px; right: 10px; z-index: 800; display: flex; justify-content: space-between; align-items: center; pointer-events: none; gap: 8px; }
-    .map-hint { pointer-events: auto; background: rgba(255, 255, 255, 0.94); color: #0f172a; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
-
-    .radar-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--text-muted); margin-top: 8px; font-weight: 600; }
-    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
-
-    .checker-pin-icon { display: flex; align-items: center; justify-content: center; }
-    .checker-pulse { width: 22px; height: 22px; border-radius: 50%; background: #2563eb; border: 3px solid #ffffff; box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.35), 0 3px 8px rgba(0, 0, 0, 0.4); }
-    .outlet-dot-marker { border-radius: 50%; border: 2.5px solid #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 10px; font-weight: 900; }
-    .route-seq-badge { background: #0f172a; color: #ffffff; border: 2px solid #ffffff; border-radius: 999px; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); }
-
-    .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .chip { padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-muted); cursor: pointer; }
-    .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-
-    .outlet-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 9px; background: var(--surface); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; cursor: pointer; }
-    .outlet-item:active { background: #eff6ff; }
-    .outlet-name { font-weight: 800; font-size: 14px; color: var(--text); margin-top: 3px; }
-    .outlet-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
-    .mh-skh-box { margin-top: 6px; padding: 6px 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 11px; color: #1e293b; display: flex; flex-wrap: wrap; gap: 6px 12px; }
-    .lock-note-box { margin-top: 6px; padding: 6px 8px; background: #fffbeb; border: 1px dashed #f59e0b; border-radius: 8px; font-size: 11px; color: #92400e; font-weight: 700; }
-
-    .tag { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; text-transform: uppercase; margin-right: 4px; }
-    .tag-rumah { background: #d1fae5; color: #065f46; }
-    .tag-warung { background: #dbeafe; color: #1e40af; }
-    .tag-other { background: #f1f5f9; color: #334155; }
-    .tag-active { background: #dcfce7; color: #166534; }
-    .tag-inactive { background: #fee2e2; color: #991b1b; }
-
-    .dist-badge { text-align: right; min-width: 82px; flex-shrink: 0; }
-    .dist-num { font-size: 15px; font-weight: 900; color: var(--primary); }
-    .dist-num.in-range { color: var(--success); }
-
-    .progress-wrap { width: 100%; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
-    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #2563eb, #10b981); transition: width 0.15s ease; }
-
-    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(15, 23, 42, 0.75); padding: 12px; overflow-y: auto; align-items: center; justify-content: center; }
-    .modal-backdrop.open { display: flex; }
-    .modal-box { background: #ffffff; width: 100%; max-width: 480px; border-radius: 18px; padding: 16px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35); max-height: 92vh; overflow-y: auto; }
-    .modal-box.bright-scan { background: #ffffff !important; box-shadow: 0 0 0 100vmax rgba(255, 255, 255, 0.99) !important; }
-
-    .qr-stage { background: #ffffff; border: 2px dashed #94a3b8; border-radius: 14px; padding: 16px 12px; text-align: center; margin: 10px 0; overflow: hidden; }
-    .qr-outlet-title { font-size: 18px; font-weight: 900; color: #0f172a; text-transform: uppercase; margin: 0 0 8px 0; line-height: 1.25; word-break: break-word; }
-    .qr-barcode-number { font-family: "Courier New", Consolas, monospace; font-size: 15px; font-weight: 900; letter-spacing: 1px; margin-top: 8px; color: #0f172a; word-break: break-all; }
-    .qr-mh-skh-info { font-size: 12px; font-weight: 800; color: #1e293b; margin-top: 5px; padding: 5px 8px; background: #f1f5f9; border-radius: 8px; display: inline-block; max-width: 100%; word-break: break-word; }
-
-    .detail-grid { display: grid; grid-template-columns: 115px 1fr; gap: 6px 8px; font-size: 12px; background: var(--surface-alt); padding: 10px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px; }
-    .detail-k { color: var(--text-muted); font-weight: 600; }
-    .detail-v { color: var(--text); font-weight: 700; word-break: break-word; }
-
-    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 3000; background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; max-width: 92vw; text-align: center; }
-    .toast.show { opacity: 1; }
-
-    .alert-box { padding: 10px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 10px; font-weight: 600; }
-    .alert-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
-    .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
-
-    .thermal-sheet { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; max-height: 58vh; overflow-y: auto; }
-    .thermal-item { border-bottom: 1px dashed #334155; padding: 10px 4px; text-align: center; page-break-inside: avoid; break-inside: avoid; }
-    .thermal-item:last-child { border-bottom: none; }
+    @page {
+      size: 58mm auto;
+      margin: 0;
+    }
 
     @media print {
-      body * { visibility: hidden !important; }
-      #print-route-area, #print-route-area * { visibility: visible !important; }
-      #print-route-area { position: static !important; width: 58mm !important; max-width: 58mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+      body { background: #fff; }
+      .toolbar, .label-actions { display: none !important; }
+      .preview-wrap {
+        padding: 0;
+        gap: 0;
+        align-items: flex-start;
+      }
+      .label {
+        border-bottom: none;
+        padding: 2mm 3mm 6mm 3mm;
+        page-break-after: always;
+        break-after: page;
+      }
+      .label:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
     }
   </style>
 </head>
 <body>
-
-  <div id="toast" class="toast">Siap digunakan</div>
-
-  <header class="app-header">
-    <div class="header-top">
-      <h1 class="app-title">🗺️ Cek Outlet & QR 16-Digit</h1>
-      <div class="header-actions">
-        <button type="button" id="btn-login-user" class="btn btn-sm btn-success" onclick="openLoginModal()">🔑 Login User</button>
-        <button type="button" id="btn-logout-user" class="btn btn-sm btn-danger" style="display:none;" onclick="logoutUser()">🚪 Keluar User</button>
-      </div>
-    </div>
-    <div class="status-pills">
-      <span id="pill-access" class="pill locked">🔒 UMUM (Peta & List Nama)</span>
-      <span id="pill-source" class="pill">⚡ Cek Offline...</span>
-      <span id="pill-db" class="pill">🗄️ DB: 0 Active</span>
-      <span id="pill-radius" class="pill">⭕ Radius: 24m</span>
-    </div>
-  </header>
-
-  <main class="container">
-
-    <div class="card">
-      <div class="card-title">
-        <span>📂 Upload CSV Outlet (Offline / Cepat)</span>
-        <span style="font-size:11px; color:var(--primary); font-weight:800;">Filter Otomatis: ACTIVE</span>
-      </div>
-      <input type="file" id="csv-file-input" accept=".csv,.txt,.tsv,text/csv,text/plain" style="display:none;" onchange="handleFileSelect(event)" />
-      <div style="display:grid; grid-template-columns:1fr auto; gap:8px;">
-        <button type="button" class="btn btn-primary" onclick="triggerFilePicker()">📁 Pilih & Upload File CSV</button>
-        <button type="button" class="btn btn-sm" onclick="retryOnlineDirectory()">🌐 Cek Directory</button>
-      </div>
-      <div id="import-progress-box" style="display:none; margin-top:10px;">
-        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
-          <span id="import-status-text">Membaca file...</span>
-          <span id="import-percent-text">0%</span>
-        </div>
-        <div class="progress-wrap"><div id="import-progress-bar" class="progress-bar"></div></div>
-      </div>
-      <div id="upload-error-box" class="alert-box alert-error" style="display:none; margin-top:10px; margin-bottom:0;"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>🧭 Analisa Rute SKH / MH (Biweekly Ganjil-Genap • ACTIVE)</span>
-        <span id="route-analysis-badge" style="font-size:11px; color:var(--text-muted); font-weight:800;">Mode Radar GPS</span>
-      </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <select id="select-skh" class="input" onchange="onSkhChange()"><option value="">-- Pilih SKH --</option></select>
-        <select id="select-mh" class="input" onchange="onMhChange()"><option value="">-- Pilih MH --</option></select>
-      </div>
-
-      <div id="route-matrix-panel" style="display:none;">
-        <div class="bw-table-wrap">
-          <table class="bw-table">
-            <thead>
-              <tr><th>Pola</th><th>SEN</th><th>SEL</th><th>RAB</th><th>KAM</th><th>JUM</th><th>SAB</th></tr>
-            </thead>
-            <tbody id="bw-matrix-body"></tbody>
-          </table>
-        </div>
-        <div id="route-best-info" class="alert-box alert-info" style="margin-top:8px; margin-bottom:8px; display:none;"></div>
-        <div class="input-group" style="flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm btn-primary" onclick="showSelectedRouteOnMap()">🗺️ Tampilkan Peta Rute</button>
-          <button type="button" class="btn btn-sm btn-success" onclick="openRouteBarcodeModal()">🔒 Download Barcode Rute (Kasir/BT)</button>
-          <button type="button" class="btn btn-sm" onclick="clearRouteSelection()">↩️ Kembali ke Radar GPS</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div id="gps-radar-controls">
-        <div class="mode-switch">
-          <button type="button" id="btn-mode-live" class="btn" onclick="setOperationMode('LIVE')">🛰️ GPS Asli HP (Live)</button>
-          <button type="button" id="btn-mode-pin" class="btn btn-primary" onclick="setOperationMode('PIN')">🧍 Geser Titik Cek</button>
-        </div>
-        <div id="gps-alert-area"></div>
-        <div class="input-group" style="margin-top:0; margin-bottom:6px;">
-          <input type="text" id="place-search-input" class="input" placeholder="Cari lokasi (misal: Puskesmas Pejagoan) atau Lat, Lng..." onkeydown="if(event.key==='Enter') searchLocationOrCoord()" />
-          <button type="button" class="btn btn-primary" onclick="searchLocationOrCoord()">Cari</button>
-        </div>
-        <div class="preset-scroll">
-          <button type="button" class="preset-chip" onclick="jumpToPreset(-7.67465, 109.64785, 'Puskesmas Pejagoan')">🏥 Puskesmas Pejagoan</button>
-          <button type="button" class="preset-chip" onclick="jumpToPreset(-7.67420, 109.65120, 'Pasar Pejagoan')">🏪 Pasar Pejagoan</button>
-          <button type="button" class="preset-chip" onclick="jumpToPreset(-7.66890, 109.66210, 'Bumirejo Kebumen')">🌳 Bumirejo Kebumen</button>
-          <button type="button" class="preset-chip" onclick="jumpToPreset(-7.60850, 109.51420, 'Patemon Gombong')">📍 Patemon Gombong</button>
-        </div>
-
-        <div id="density-banner" class="density-banner density-empty" style="margin-top:10px;">
-          <div class="density-head">
-            <span id="density-title">✅ AREA KOSONG / POTENSIAL (0 Active)</span>
-            <span id="density-rad-tag">Radius 24m</span>
-          </div>
-          <div id="density-desc" style="font-size:12px;">Belum ada outlet ACTIVE dalam radius 24m di titik ini.</div>
-        </div>
-
-        <div class="stats-grid">
-          <div class="stat-box"><div id="stat-rumah-barcode" class="stat-val green">0</div><div class="stat-lbl">Rumah Active QR</div></div>
-          <div class="stat-box"><div id="stat-total-active" class="stat-val">0</div><div class="stat-lbl">Total Active (24m)</div></div>
-          <div class="stat-box"><div id="stat-nearest-dist" class="stat-val amber">-</div><div class="stat-lbl">Terdekat</div></div>
-        </div>
-      </div>
-
-      <div class="map-wrapper">
-        <div id="real-map"></div>
-        <div class="map-top-bar">
-          <div class="map-pill" id="map-coord-label">Titik Cek: -7.67465, 109.64785</div>
-          <div class="map-layer-switch">
-            <button type="button" id="btn-layer-street" class="layer-btn active" onclick="switchMapLayer('street')">Peta Jalan</button>
-            <button type="button" id="btn-layer-sat" class="layer-btn" onclick="switchMapLayer('satellite')">Satelit</button>
-          </div>
-        </div>
-        <div class="map-bottom-bar">
-          <div class="map-hint" id="map-interaction-hint">🔒 Pin outlet terkunci • Geser pin biru / klik peta</div>
-          <button type="button" class="btn btn-sm btn-primary" style="pointer-events:auto;" onclick="recenterMapToChecker()">◎ Fokus</button>
-        </div>
-      </div>
-
-      <div id="radar-legend-gps" class="radar-legend">
-        <span><i class="dot" style="background:#2563eb;"></i>Posisi Cek</span>
-        <span><i class="dot" style="background:#059669;"></i>Rumah ACTIVE QR</span>
-        <span><i class="dot" style="background:#d97706;"></i>Warung/UMKM ACTIVE</span>
-      </div>
-      <div id="radar-legend-route" class="radar-legend" style="display:none;">
-        <span><i class="dot" style="background:#0f172a;"></i>Nomor Urut Rute (1 → N)</span>
-        <span><i class="dot" style="background:#7c3aed;"></i>Garis Rute Awal → Akhir</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span id="list-card-heading">📋 List Nama Outlet ACTIVE di Sekitar</span>
-        <span id="list-count-badge" style="font-size:12px; color:var(--primary);">0 outlet</span>
-      </div>
-      <input type="text" id="search-input" class="input" placeholder="Cari nama outlet..." oninput="renderOutletList()" />
-      <div class="filter-row" style="margin-top:10px;">
-        <button type="button" class="chip active" data-filter="RADIUS" onclick="setListFilter('RADIUS', this)">⭕ Dalam Radius (<span id="chip-rad-num">24</span>m)</button>
-        <button type="button" class="chip" data-filter="NEAREST_100" onclick="setListFilter('NEAREST_100', this)">🧭 100 Terdekat</button>
-        <button type="button" class="chip" data-filter="ALL_SEARCH" onclick="setListFilter('ALL_SEARCH', this)">🔍 Cari Semua DB</button>
-        <button type="button" class="chip" data-filter="ROUTE_SLOT" onclick="setListFilter('ROUTE_SLOT', this)">🛣️ Rute Terpilih</button>
-      </div>
-      <div id="outlet-list-container"></div>
-    </div>
-
-    <div id="user-tools-card" class="card" style="display:none;">
-      <div class="card-title"><span>🛠️ Pengaturan User</span><span class="tag tag-active">USER AKTIF</span></div>
-      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
-        <button type="button" class="btn btn-sm" onclick="setRadius(20)">20m</button>
-        <button type="button" class="btn btn-sm btn-primary" onclick="setRadius(24)">24m</button>
-        <button type="button" class="btn btn-sm" onclick="setRadius(25)">25m</button>
-        <button type="button" class="btn btn-sm" onclick="setRadius(50)">50m</button>
-      </div>
-      <div class="input-group">
-        <input type="number" id="user-radius-input" class="input" min="5" max="5000" value="24" />
-        <button type="button" class="btn btn-success" onclick="applyCustomRadius()">Simpan Radius</button>
-      </div>
-      <div class="input-group">
-        <select id="subdistrict-select" class="input" onchange="jumpToSubdistrict(this.value)"><option value="">-- Pilih Kecamatan --</option></select>
-        <button type="button" class="btn btn-danger btn-sm" onclick="confirmResetDatabase()">🗑️ Reset DB</button>
-      </div>
-    </div>
-
-  </main>
-
-  <div id="login-modal" class="modal-backdrop" onclick="if(event.target===this) closeLoginModal()">
-    <div class="modal-box" style="max-width:380px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h3 style="margin:0; font-size:16px; font-weight:900;">🔑 Login Mode User Detail</h3>
-        <button type="button" class="btn btn-sm" onclick="closeLoginModal()">✕</button>
-      </div>
-      <input type="password" id="user-password-input" class="input" placeholder="Masukkan password user..." onkeydown="if(event.key==='Enter') submitUserLogin()" />
-      <div id="login-error-msg" style="color:var(--danger); font-size:12px; font-weight:700; margin-top:6px; display:none;">Password user salah!</div>
-      <div class="input-group" style="margin-top:12px;">
-        <button type="button" class="btn" style="flex:1;" onclick="closeLoginModal()">Batal</button>
-        <button type="button" class="btn btn-success" style="flex:1;" onclick="submitUserLogin()">Masuk Detail</button>
-      </div>
-    </div>
+  <div class="toolbar">
+    <select id="ruteFilter">
+      <option value="ALL">Semua Rute</option>
+      <option value="KAMIS_B1_GENAP">KAMIS B1 (WEEKLY_GENAP)</option>
+    </select>
+    <button onclick="window.print()">Print Semua (58mm)</button>
+    <button class="secondary" onclick="downloadEscPos()">Unduh ESC/POS (.txt)</button>
   </div>
 
-  <div id="outlet-modal" class="modal-backdrop" onclick="if(event.target===this) closeOutletModal()">
-    <div id="modal-box" class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px;">
-        <div>
-          <span id="modal-channel-tag" class="tag tag-rumah">RUMAH</span>
-          <span id="modal-status-tag" class="tag tag-active">ACTIVE</span>
-          <h2 id="modal-outlet-name" style="margin:6px 0 2px; font-size:17px; font-weight:900;">NAMA OUTLET</h2>
-          <div id="modal-outlet-code" style="font-size:12px; font-weight:700; color:var(--primary);">KODE</div>
-        </div>
-        <button type="button" class="btn btn-sm" onclick="closeOutletModal()">✕ Tutup</button>
-      </div>
+  <div class="preview-wrap" id="labelsContainer"></div>
 
-      <div class="qr-stage">
-        <div id="qr-stage-outlet-name" class="qr-outlet-title">NAMA OUTLET</div>
-        <div id="qr-svg-container" style="display:flex; justify-content:center; align-items:center; min-height:190px;"></div>
-        <div id="modal-barcode-text" class="qr-barcode-number">-</div>
-        <div id="qr-stage-mh-skh" class="qr-mh-skh-info">MH - • SKH -</div>
-        <div id="modal-barcode-note" style="font-size:10px; color:var(--text-muted); margin-top:6px;">Sumber: BARCODE EDI</div>
-      </div>
-
-      <button type="button" class="btn btn-success btn-block" style="margin-bottom:10px;" onclick="downloadQRStickerPNG()">⬇️ Download Barcode Outlet (PNG)</button>
-
-      <div class="input-group" style="margin-bottom:10px;">
-        <input type="text" id="edit-barcode-input" class="input" maxlength="32" inputmode="numeric" placeholder="Edit 16 angka barcode..." />
-        <button type="button" class="btn btn-primary btn-sm" onclick="saveCustom16DigitBarcode()">Simpan QR</button>
-      </div>
-
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-        <button type="button" class="btn btn-sm" onclick="generateNew16DigitQR()">🔄 Generate 16 Angka</button>
-        <button type="button" class="btn btn-sm" onclick="toggleBrightMode()">☀️ Layar Terang</button>
-        <button type="button" class="btn btn-sm" onclick="copyTextToClipboard(currentModalOutlet?.barcode || '')">📋 Copy Barcode</button>
-        <button type="button" class="btn btn-sm" onclick="moveCheckerToThisOutlet()">🧍 Cek Di Depan Outlet</button>
-      </div>
-
-      <div class="detail-grid" id="modal-detail-grid"></div>
-      <a id="modal-gmaps-link" href="#" target="_blank" rel="noopener" class="btn btn-success btn-block">🗺️ Buka Google Maps</a>
-    </div>
-  </div>
-
-  <div id="route-barcode-modal" class="modal-backdrop" onclick="if(event.target===this) closeRouteBarcodeModal()">
-    <div class="modal-box" style="max-width:540px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <div>
-          <h3 style="margin:0; font-size:16px; font-weight:900;">🖨️ Daftar Barcode Rute (Kasir / Bluetooth)</h3>
-          <div id="route-barcode-subtitle" style="font-size:12px; color:var(--text-muted); font-weight:700;">-</div>
-        </div>
-        <button type="button" class="btn btn-sm" onclick="closeRouteBarcodeModal()">✕</button>
-      </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-        <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Print Bluetooth / Kasir</button>
-        <button type="button" class="btn btn-success btn-sm" onclick="downloadRouteBarcodeHTML()">⬇️ Download File Cetak (.HTML)</button>
-      </div>
-      <div id="print-route-area" class="thermal-sheet"></div>
-    </div>
-  </div>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
-    const CONFIG = {
-      USER_PASSWORD_HASH: "91a7166a0f151e8249b1cd966fc2f9e284233273a2eaaf637522ed0277b485f4",
-      ONLINE_CSV_FILES: ["edi_outlet.csv", "data_outlet.csv", "outlet.csv"],
-      ONLINE_JSON_FILES: ["edi_data.json", "data_outlet.json"],
-      DEFAULT_RADIUS: 24,
-      DEFAULT_LAT: -7.67465,
-      DEFAULT_LNG: 109.64785
-    };
-    const DAYS = ["SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"];
-    const SAMPLE_OUTLETS = [
-      { code: "MU-JAW-0102931", name: "TOKO BERKAH PUSKESMAS", status: "ACTIVE", channel: "RUMAH", barcode: "5100137100674901", lat: -7.67462, lng: 109.64792, addr: "DEPAN PUSKESMAS PEJAGOAN", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "002", rw: "001", muh: "ANDI PRASETYO", muhId: "MH-KBM-01", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-01", cycle: "GANJIL", day: "SENIN", phone: "081234567801" },
-      { code: "MU-JAW-0102932", name: "WARUNG BU SITI PEJAGOAN", status: "ACTIVE", channel: "WARUNG", barcode: "5100137100674902", lat: -7.67474, lng: 109.64778, addr: "JL RAYA PEJAGOAN", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "002", rw: "001", muh: "ANDI PRASETYO", muhId: "MH-KBM-01", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-01", cycle: "GANJIL", day: "SENIN", phone: "081234567802" },
-      { code: "MU-JAW-0102935", name: "TOKO MAKMUR PASAR PEJAGOAN", status: "ACTIVE", channel: "RUMAH", barcode: "5100137100674905", lat: -7.67420, lng: 109.65120, addr: "PASAR PEJAGOAN", sub: "PEJAGOAN", vil: "PEJAGOAN", rt: "001", rw: "003", muh: "BUDI SANTOSO", muhId: "MH-KBM-02", skh: "HENDRA WIJAYA", skhId: "SKH-KBM-01", route: "R-PJG-02", cycle: "GENAP", day: "KAMIS", phone: "081234567805" }
+    const OUTLETS = [
+      {
+        seq: 44,
+        code: "5100136180111835",
+        sales: "MH VICKY ARISTA - SKH PEJAGOAN",
+        ruteKey: "KAMIS_B1_GENAP",
+        ruteLabel: "MUKH496 (KAMIS B1, WEEKLY_GENAP)",
+        name: "SILMI"
+      },
+      {
+        seq: 45,
+        code: "5100136180171830",
+        sales: "MH VICKY ARISTA - SKH PEJAGOAN",
+        ruteKey: "KAMIS_B1_GENAP",
+        ruteLabel: "MUKH496 (KAMIS B1, WEEKLY_GENAP)",
+        name: "EGA"
+      },
+      {
+        seq: 46,
+        code: "5100136180151828",
+        sales: "MH VICKY ARISTA - SKH PEJAGOAN",
+        ruteKey: "KAMIS_B1_GENAP",
+        ruteLabel: "MUKH496 (KAMIS B1, WEEKLY_GENAP)",
+        name: "HASANAH"
+      }
     ];
 
-    let allOutlets = [];
-    let computedOutlets = [];
-    let operationMode = "PIN";
-    let checkerLat = CONFIG.DEFAULT_LAT;
-    let checkerLng = CONFIG.DEFAULT_LNG;
-    let gpsWatchId = null;
-    let radiusMeters = CONFIG.DEFAULT_RADIUS;
-    let currentListFilter = "RADIUS";
-    let currentModalOutlet = null;
-    let isUserLoggedIn = sessionStorage.getItem("cekcb_user_auth") === "1";
-    let pendingActionAfterLogin = null;
+    const container = document.getElementById("labelsContainer");
+    const filterEl = document.getElementById("ruteFilter");
 
-    let selectedSkh = "", selectedMh = "", selectedCycle = "", selectedDay = "";
-    let routeMapActive = false;
-    let orderedRouteOutlets = [];
-
-    let map = null, streetLayer = null, satLayer = null, checkerMarker = null, radiusCircle = null;
-    let outletsLayerGroup = null, connectionLinesGroup = null, routeOverlayGroup = null;
-
-    const DB_NAME = "CekOutletQRMapDB_v5";
-    const STORE_NAME = "outlets";
-
-    const isActiveOutlet = (o) => String(o?.status || "").trim().toUpperCase() === "ACTIVE";
-
-    window.addEventListener("DOMContentLoaded", async () => {
-      updateUserAuthUI();
-      initLeafletMap();
-      await bootOfflineFirstThenOnline();
-      populateSubdistrictDropdown();
-      populateSkhMhDropdowns();
-      recalculateAll();
-    });
-
-    function triggerFilePicker() {
-      document.getElementById("upload-error-box").style.display = "none";
-      const input = document.getElementById("csv-file-input");
-      input.value = "";
-      input.click();
+    function getFiltered() {
+      const val = filterEl.value;
+      return val === "ALL" ? OUTLETS : OUTLETS.filter(o => o.ruteKey === val);
     }
 
-    function showUploadError(msg) {
-      const box = document.getElementById("upload-error-box");
-      box.textContent = msg;
-      box.style.display = "block";
-    }
+    function render() {
+      container.innerHTML = "";
+      const list = getFiltered();
 
-    function sha256Fallback(ascii) {
-      const rightRotate = (v, a) => (v >>> a) | (v << (32 - a));
-      const maxWord = Math.pow(2, 32);
-      const words = [];
-      const asciiBitLength = ascii.length * 8;
-      let hash = sha256Fallback.h = sha256Fallback.h || [];
-      const k = sha256Fallback.k = sha256Fallback.k || [];
-      let pc = k.length;
-      const isComp = {};
-      for (let c = 2; pc < 64; c++) {
-        if (!isComp[c]) {
-          for (let i = 0; i < 313; i += c) isComp[i] = c;
-          hash[pc] = (Math.pow(c, 0.5) * maxWord) | 0;
-          k[pc++] = (Math.pow(c, 1 / 3) * maxWord) | 0;
-        }
-      }
-      ascii += "\x80";
-      while (ascii.length % 64 - 56) ascii += "\x00";
-      for (let i = 0; i < ascii.length; i++) words[i >> 2] |= ascii.charCodeAt(i) << ((3 - i) % 4) * 8;
-      words[words.length] = (asciiBitLength / maxWord) | 0;
-      words[words.length] = asciiBitLength;
-      for (let j = 0; j < words.length;) {
-        const w = words.slice(j, j += 16);
-        const oldHash = hash.slice(0);
-        for (let i = 0; i < 64; i++) {
-          const w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
-          const t1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] +
-            (w[i] = i < 16 ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
-          const t2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
-          hash = [(t1 + t2) | 0].concat(hash); hash[4] = (hash[4] + t1) | 0; hash.pop();
-        }
-        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
-      }
-      let res = "";
-      for (let i = 0; i < 8; i++) for (let j = 3; j + 1; j--) res += ((hash[i] >> (j * 8)) & 255).toString(16).padStart(2, "0");
-      return res;
-    }
+      list.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "label";
+        card.innerHTML = `
+          <div class="code">${item.code}</div>
+          <div class="meta">${item.sales}</div>
+          <div class="meta">#${item.seq}-${item.ruteLabel}</div>
+          <div class="outlet-name">${item.name}</div>
+          <div class="qr-box" id="qr-${idx}"></div>
+          <div class="cut-note">--- POTONG ---</div>
+          <div class="label-actions">
+            <button onclick="printSingle(${idx})">Print Ini</button>
+          </div>
+        `;
+        container.appendChild(card);
 
-    async function hashPasswordSHA256(str) {
-      if (window.crypto?.subtle && window.isSecureContext) {
-        const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-      }
-      return sha256Fallback(unescape(encodeURIComponent(str)));
-    }
-
-    async function bootOfflineFirstThenOnline() {
-      setSourcePill("⚡ Cek Offline...");
-      const saved = await loadOutletsFromIndexedDB();
-      if (saved && saved.length > 0) {
-        allOutlets = saved.filter(isActiveOutlet);
-        setSourcePill("⚡ Data Offline");
-        showToast(`Memuat ${allOutlets.length.toLocaleString("id-ID")} outlet ACTIVE`);
-        return;
-      }
-      const ok = await tryLoadFromOnlineDirectory(false);
-      if (!ok) {
-        allOutlets = SAMPLE_OUTLETS.filter(isActiveOutlet).map(o => ({ ...o }));
-        setSourcePill("🧪 Sampel (Upload CSV)");
-      }
-    }
-
-    async function retryOnlineDirectory() {
-      document.getElementById("upload-error-box").style.display = "none";
-      const ok = await tryLoadFromOnlineDirectory(true);
-      if (ok) { populateSubdistrictDropdown(); populateSkhMhDropdowns(); recalculateAll(); }
-      else showToast("File CSV/JSON di directory tidak ditemukan.");
-    }
-
-    async function tryLoadFromOnlineDirectory(showFeedback) {
-      for (const file of CONFIG.ONLINE_CSV_FILES) {
-        try {
-          const res = await fetch(`${file}?t=${Date.now()}`, { cache: "no-store" });
-          if (res.ok) {
-            const parsed = await parseCSVTextAsync(await res.text(), file, false);
-            if (parsed.length > 0) {
-              allOutlets = parsed;
-              await saveOutletsToIndexedDB(allOutlets);
-              setSourcePill(`🌐 CSV: ${file}`);
-              if (showFeedback) showToast(`Dimuat: ${parsed.length.toLocaleString("id-ID")} ACTIVE`);
-              return true;
-            }
-          }
-        } catch (e) {}
-      }
-      for (const file of CONFIG.ONLINE_JSON_FILES) {
-        try {
-          const res = await fetch(`${file}?t=${Date.now()}`, { cache: "no-store" });
-          if (res.ok) {
-            const raw = await res.json();
-            const parsed = normalizeRowsArray(Array.isArray(raw) ? raw : (raw.data || raw.outlets || []));
-            if (parsed.length > 0) {
-              allOutlets = parsed;
-              await saveOutletsToIndexedDB(allOutlets);
-              setSourcePill(`🌐 JSON: ${file}`);
-              return true;
-            }
-          }
-        } catch (e) {}
-      }
-      return false;
-    }
-
-    const setSourcePill = (t) => { const el = document.getElementById("pill-source"); if (el) el.textContent = t; };
-
-    function openLoginModal(cb = null) {
-      pendingActionAfterLogin = typeof cb === "function" ? cb : null;
-      document.getElementById("user-password-input").value = "";
-      document.getElementById("login-error-msg").style.display = "none";
-      document.getElementById("login-modal").classList.add("open");
-      setTimeout(() => document.getElementById("user-password-input").focus(), 60);
-    }
-    function closeLoginModal() { pendingActionAfterLogin = null; document.getElementById("login-modal").classList.remove("open"); }
-    async function submitUserLogin() {
-      const pass = (document.getElementById("user-password-input").value || "").trim();
-      if (await hashPasswordSHA256(pass) === CONFIG.USER_PASSWORD_HASH) {
-        isUserLoggedIn = true;
-        sessionStorage.setItem("cekcb_user_auth", "1");
-        const cb = pendingActionAfterLogin;
-        closeLoginModal(); updateUserAuthUI(); recalculateAll();
-        showToast("Mode User aktif.");
-        if (cb) cb();
-      } else document.getElementById("login-error-msg").style.display = "block";
-    }
-    function logoutUser() {
-      isUserLoggedIn = false; sessionStorage.removeItem("cekcb_user_auth");
-      closeOutletModal(); closeRouteBarcodeModal(); updateUserAuthUI(); recalculateAll();
-      showToast("Kembali ke Mode Umum.");
-    }
-    function requirePasswordForBarcode(fn) {
-      if (isUserLoggedIn) { fn(); return true; }
-      showToast("Masukkan password user untuk akses barcode.");
-      openLoginModal(fn); return false;
-    }
-    function updateUserAuthUI() {
-      const pill = document.getElementById("pill-access");
-      pill.className = isUserLoggedIn ? "pill unlocked" : "pill locked";
-      pill.textContent = isUserLoggedIn ? "🔓 USER (Detail & QR 16-Digit)" : "🔒 UMUM (Peta & List Nama)";
-      document.getElementById("btn-login-user").style.display = isUserLoggedIn ? "none" : "inline-flex";
-      document.getElementById("btn-logout-user").style.display = isUserLoggedIn ? "inline-flex" : "none";
-      document.getElementById("user-tools-card").style.display = isUserLoggedIn ? "block" : "none";
-      document.getElementById("list-card-heading").textContent = isUserLoggedIn ? "📋 Daftar Outlet ACTIVE Lengkap" : "📋 List Nama Outlet ACTIVE di Sekitar";
-    }
-
-    function populateSkhMhDropdowns() {
-      const skhSel = document.getElementById("select-skh");
-      const skhs = [...new Set(allOutlets.map(o => (o.skh || "").trim()).filter(s => s && s !== "-"))].sort();
-      skhSel.innerHTML = `<option value="">-- Pilih SKH (${skhs.length}) --</option>` + skhs.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join("");
-      if (selectedSkh && skhs.includes(selectedSkh)) skhSel.value = selectedSkh; else selectedSkh = "";
-      populateMhDropdown();
-    }
-
-    function populateMhDropdown() {
-      const mhSel = document.getElementById("select-mh");
-      const mhs = [...new Set(allOutlets.filter(o => !selectedSkh || o.skh.trim() === selectedSkh).map(o => (o.muh || "").trim()).filter(m => m && m !== "-"))].sort();
-      mhSel.innerHTML = `<option value="">-- Pilih MH (${mhs.length}) --</option>` + mhs.map(m => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join("");
-      if (selectedMh && mhs.includes(selectedMh)) mhSel.value = selectedMh;
-      else { selectedMh = ""; selectedCycle = ""; selectedDay = ""; routeMapActive = false; orderedRouteOutlets = []; }
-      renderBiweeklyMatrix(); syncRadarVisibility();
-    }
-
-    function onSkhChange() { selectedSkh = document.getElementById("select-skh").value || ""; selectedMh = ""; selectedCycle = ""; selectedDay = ""; routeMapActive = false; orderedRouteOutlets = []; populateMhDropdown(); renderRouteOverlayOnMap(); renderOutletList(); }
-    function onMhChange() { selectedMh = document.getElementById("select-mh").value || ""; selectedCycle = ""; selectedDay = ""; routeMapActive = false; orderedRouteOutlets = []; renderBiweeklyMatrix(); syncRadarVisibility(); renderRouteOverlayOnMap(); renderOutletList(); }
-
-    function normalizeCycle(o) {
-      const c = String(o.cycle || o.route || "").toUpperCase();
-      if (c.includes("GENAP") || c.endsWith("R2")) return "GENAP";
-      if (c.includes("GANJIL") || c.endsWith("R1")) return "GANJIL";
-      const d = String(o.day || "").toUpperCase();
-      return (d.includes("SEL") || d.includes("KAM") || d.includes("SAB")) ? "GENAP" : "GANJIL";
-    }
-    function normalizeDay(o) {
-      const d = String(o.day || "").toUpperCase();
-      for (const day of DAYS) if (d.includes(day.slice(0, 3))) return day;
-      return "SENIN";
-    }
-
-    function getSlotOutlets(cycle, day) {
-      return allOutlets.filter(o => {
-        if (!isActiveOutlet(o)) return false;
-        if (selectedSkh && o.skh.trim() !== selectedSkh) return false;
-        if (selectedMh && o.muh.trim() !== selectedMh) return false;
-        const cMatch = !cycle || normalizeCycle(o) === cycle || String(o.cycle || "").toUpperCase() === "WEEKLY";
-        const dMatch = !day || normalizeDay(o) === day;
-        return cMatch && dMatch;
-      });
-    }
-
-    function renderBiweeklyMatrix() {
-      const panel = document.getElementById("route-matrix-panel");
-      const badge = document.getElementById("route-analysis-badge");
-      if (!selectedSkh && !selectedMh) { panel.style.display = "none"; badge.textContent = "Mode Radar GPS"; return; }
-      panel.style.display = "block";
-      badge.textContent = `${selectedMh || selectedSkh} (ACTIVE)`;
-
-      document.getElementById("bw-matrix-body").innerHTML = ["GANJIL", "GENAP"].map(cyc => {
-        const cells = DAYS.map(day => {
-          const pts = getSlotOutlets(cyc, day);
-          const active = selectedCycle === cyc && selectedDay === day;
-          return `<td><button type="button" class="bw-cell-btn ${active ? "active" : ""}" onclick="selectBiweeklySlot('${cyc}','${day}')">${pts.length}<small>titik</small></button></td>`;
-        }).join("");
-        return `<tr><td style="font-weight:900;background:#f8fafc;">${cyc === "GANJIL" ? "Ganjil" : "Genap"}</td>${cells}</tr>`;
-      }).join("");
-
-      const info = document.getElementById("route-best-info");
-      if (selectedCycle && selectedDay) {
-        const ordered = optimizeRouteOrder(getSlotOutlets(selectedCycle, selectedDay));
-        info.style.display = "block";
-        info.textContent = `Rute ${selectedDay} ${selectedCycle}: ${ordered.length} titik ACTIVE • ~${calcTotalRouteKm(ordered).toFixed(2)} km (${ordered[0]?.name || "-"} → ${ordered[ordered.length - 1]?.name || "-"}).`;
-      } else info.style.display = "none";
-    }
-
-    function selectBiweeklySlot(cyc, day) {
-      selectedCycle = cyc; selectedDay = day; routeMapActive = false;
-      renderBiweeklyMatrix();
-      currentListFilter = "ROUTE_SLOT";
-      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.filter === "ROUTE_SLOT"));
-      renderOutletList();
-    }
-
-    function clearRouteSelection() {
-      selectedSkh = ""; selectedMh = ""; selectedCycle = ""; selectedDay = ""; routeMapActive = false; orderedRouteOutlets = [];
-      document.getElementById("select-skh").value = "";
-      populateMhDropdown();
-      if (routeOverlayGroup) routeOverlayGroup.clearLayers();
-      if (currentListFilter === "ROUTE_SLOT") {
-        currentListFilter = "RADIUS";
-        document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.filter === "RADIUS"));
-      }
-      syncRadarVisibility();
-      recalculateAll();
-    }
-
-    function syncRadarVisibility() {
-      const inSkhMode = Boolean(selectedSkh || selectedMh);
-      document.getElementById("gps-radar-controls").style.display = (inSkhMode || routeMapActive) ? "none" : "block";
-      document.getElementById("radar-legend-gps").style.display = (inSkhMode || routeMapActive) ? "none" : "flex";
-      document.getElementById("radar-legend-route").style.display = routeMapActive ? "flex" : "none";
-      document.getElementById("map-interaction-hint").textContent = routeMapActive
-        ? `🛣️ Rute ${selectedDay} ${selectedCycle} • ${orderedRouteOutlets.length} titik ACTIVE bernomor`
-        : (inSkhMode ? "🧭 Mode SKH aktif: GPS & titik radar disembunyikan." : "🔒 Pin outlet terkunci • Geser pin biru / klik peta");
-    }
-
-    function optimizeRouteOrder(points) {
-      if (!points || points.length <= 1) return points.slice();
-      const rem = points.slice().sort((a, b) => (a.lat - b.lat) || (a.lng - b.lng));
-      const ord = [rem.shift()];
-      while (rem.length) {
-        const last = ord[ord.length - 1];
-        let bi = 0, bd = Infinity;
-        for (let i = 0; i < rem.length; i++) {
-          const d = calcDistanceMeters(last.lat, last.lng, rem[i].lat, rem[i].lng);
-          if (d < bd) { bd = d; bi = i; }
-        }
-        ord.push(rem.splice(bi, 1)[0]);
-      }
-      return ord;
-    }
-
-    function calcTotalRouteKm(ord) {
-      let t = 0;
-      for (let i = 1; i < ord.length; i++) t += calcDistanceMeters(ord[i - 1].lat, ord[i - 1].lng, ord[i].lat, ord[i].lng);
-      return t / 1000;
-    }
-
-    function showSelectedRouteOnMap() {
-      const pts = getSlotOutlets(selectedCycle, selectedDay);
-      if (!pts.length) return showToast("Tidak ada outlet ACTIVE pada slot ini.");
-      orderedRouteOutlets = optimizeRouteOrder(pts);
-      routeMapActive = true;
-      if (outletsLayerGroup) outletsLayerGroup.clearLayers();
-      if (connectionLinesGroup) connectionLinesGroup.clearLayers();
-      syncRadarVisibility();
-      renderRouteOverlayOnMap();
-      currentListFilter = "ROUTE_SLOT";
-      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.filter === "ROUTE_SLOT"));
-      renderOutletList();
-      if (map) map.fitBounds(L.latLngBounds(orderedRouteOutlets.map(p => [p.lat, p.lng])), { padding: [36, 36], maxZoom: 18 });
-    }
-
-    function renderRouteOverlayOnMap() {
-      if (!map || !routeOverlayGroup) return;
-      routeOverlayGroup.clearLayers();
-      if (!routeMapActive || !orderedRouteOutlets.length) return;
-      const latlngs = orderedRouteOutlets.map(p => [p.lat, p.lng]);
-      if (latlngs.length > 1) L.polyline(latlngs, { color: "#7c3aed", weight: 4, opacity: 0.9 }).addTo(routeOverlayGroup);
-      orderedRouteOutlets.forEach((p, idx) => {
-        const icon = L.divIcon({ className: "", html: `<div class="route-seq-badge" style="width:24px;height:24px;">${idx + 1}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
-        const m = L.marker([p.lat, p.lng], { icon, draggable: false }).addTo(routeOverlayGroup);
-        m.bindTooltip(`#${idx + 1} • ${escapeHTML(p.name)}`, { direction: "top" });
-        m.on("click", () => isUserLoggedIn ? openOutletModal(p) : showToast(`#${idx + 1} ${p.name}`));
-      });
-    }
-
-    function openRouteBarcodeModal() {
-      requirePasswordForBarcode(() => {
-        const list = orderedRouteOutlets.length ? orderedRouteOutlets : optimizeRouteOrder(getSlotOutlets(selectedCycle, selectedDay));
-        if (!list.length) return showToast("Pilih slot rute yang memiliki outlet ACTIVE.");
-        const title = `${selectedSkh || "SEMUA SKH"} • ${selectedMh || "SEMUA MH"} • ${selectedDay || "ALL"} ${selectedCycle || ""} (${list.length} ACTIVE)`;
-        document.getElementById("route-barcode-subtitle").textContent = title;
-        document.getElementById("print-route-area").innerHTML = buildThermalReceiptHTML(list, title);
-        document.getElementById("route-barcode-modal").classList.add("open");
-      });
-    }
-    function closeRouteBarcodeModal() { document.getElementById("route-barcode-modal").classList.remove("open"); }
-
-    function buildThermalReceiptHTML(list, headerTitle) {
-      const items = list.map((o, i) => {
-        const bc = (o.barcode || "").trim();
-        const qr = bc ? buildQRCodeSVGString(bc, 128) : `<div style="font-size:10px;color:#dc2626;font-weight:700;padding:8px;">BELUM ADA BARCODE</div>`;
-        return `<div class="thermal-item"><div style="font-size:10px;font-weight:800;color:#475569;">#${i + 1} • ${escapeHTML(o.route || "-")} (${escapeHTML(o.day || "-")} ${escapeHTML(o.cycle || "")})</div><div style="font-size:13px;font-weight:900;text-transform:uppercase;margin:2px 0 4px;">${escapeHTML(o.name)}</div><div style="display:flex;justify-content:center;">${qr}</div><div style="font-family:'Courier New',monospace;font-size:12px;font-weight:900;margin-top:4px;word-break:break-all;">${escapeHTML(bc || "-")}</div><div style="font-size:10px;font-weight:700;margin-top:2px;">${escapeHTML(formatStickerMhSkh(o))}</div></div>`;
-      }).join("");
-      return `<div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:6px;"><div style="font-size:12px;font-weight:900;">DAFTAR BARCODE KASIR / BT</div><div style="font-size:10px;font-weight:700;">${escapeHTML(headerTitle)}</div></div>${items}`;
-    }
-
-    function downloadRouteBarcodeHTML() {
-      requirePasswordForBarcode(() => {
-        const list = orderedRouteOutlets.length ? orderedRouteOutlets : optimizeRouteOrder(getSlotOutlets(selectedCycle, selectedDay));
-        if (!list.length) return;
-        const title = `${selectedSkh || "SEMUA SKH"} • ${selectedMh || "SEMUA MH"} • ${selectedDay || "ALL"} ${selectedCycle || ""} (${list.length} ACTIVE)`;
-        const htmlDoc = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><style>body{font-family:Arial,sans-serif;width:58mm;margin:0 auto;padding:6px}.thermal-item{border-bottom:1px dashed #000;padding:8px 0;text-align:center;page-break-inside:avoid}</style></head><body>${buildThermalReceiptHTML(list, title)}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`;
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([htmlDoc], { type: "text/html;charset=utf-8" }));
-        a.download = `BARCODE_${(selectedMh || selectedSkh || "RUTE").replace(/[^A-Za-z0-9_-]+/g, "_")}_${selectedDay || "ALL"}_${selectedCycle || "ALL"}.html`;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      });
-    }
-
-    function initLeafletMap() {
-      if (typeof L === "undefined") return;
-      map = L.map("real-map", { center: [checkerLat, checkerLng], zoom: 19, maxZoom: 21 });
-      streetLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxNativeZoom: 19, maxZoom: 21, attribution: "© OpenStreetMap" }).addTo(map);
-      satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxNativeZoom: 19, maxZoom: 21, attribution: "© Esri" });
-      connectionLinesGroup = L.layerGroup().addTo(map);
-      routeOverlayGroup = L.layerGroup().addTo(map);
-      outletsLayerGroup = L.layerGroup().addTo(map);
-      radiusCircle = L.circle([checkerLat, checkerLng], { radius: radiusMeters, color: "#2563eb", weight: 2, dashArray: "6, 5", fillColor: "#3b82f6", fillOpacity: 0.16 }).addTo(map);
-      checkerMarker = L.marker([checkerLat, checkerLng], {
-        icon: L.divIcon({ className: "checker-pin-icon", html: `<div class="checker-pulse"></div>`, iconSize: [24, 24], iconAnchor: [12, 12] }),
-        draggable: true, zIndexOffset: 1000
-      }).addTo(map);
-      checkerMarker.on("drag", (e) => { const p = e.target.getLatLng(); checkerLat = p.lat; checkerLng = p.lng; radiusCircle.setLatLng(p); });
-      checkerMarker.on("dragend", (e) => { const p = e.target.getLatLng(); checkerLat = p.lat; checkerLng = p.lng; recalculateAll(); });
-      map.on("click", (e) => { if (selectedSkh || selectedMh || routeMapActive || operationMode === "LIVE") return; checkerLat = e.latlng.lat; checkerLng = e.latlng.lng; recalculateAll(); });
-      map.on("moveend", renderOutletsOnMap);
-    }
-
-    function switchMapLayer(type) {
-      if (!map) return;
-      const isSat = type === "satellite";
-      document.getElementById("btn-layer-sat").classList.toggle("active", isSat);
-      document.getElementById("btn-layer-street").classList.toggle("active", !isSat);
-      if (isSat) { if (map.hasLayer(streetLayer)) map.removeLayer(streetLayer); satLayer.addTo(map); }
-      else { if (map.hasLayer(satLayer)) map.removeLayer(satLayer); streetLayer.addTo(map); }
-    }
-    function recenterMapToChecker() {
-      if (!map) return;
-      if (routeMapActive && orderedRouteOutlets.length) map.fitBounds(L.latLngBounds(orderedRouteOutlets.map(p => [p.lat, p.lng])), { padding: [36, 36], maxZoom: 18 });
-      else map.setView([checkerLat, checkerLng], Math.max(map.getZoom(), 19));
-    }
-
-    function openDB() {
-      return new Promise((res, rej) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = (e) => { if (!e.target.result.objectStoreNames.contains(STORE_NAME)) e.target.result.createObjectStore(STORE_NAME, { keyPath: "code" }); };
-        req.onsuccess = (e) => res(e.target.result);
-        req.onerror = (e) => rej(e.target.error);
-      });
-    }
-    async function loadOutletsFromIndexedDB() {
-      try { const db = await openDB(); return await new Promise((res, rej) => { const r = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); }); } catch (e) { return null; }
-    }
-    async function saveOutletsToIndexedDB(arr) {
-      try {
-        const db = await openDB();
-        await new Promise((res, rej) => { const tx = db.transaction(STORE_NAME, "readwrite"); tx.objectStore(STORE_NAME).clear(); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
-        for (let i = 0; i < arr.length; i += 2500) {
-          const slice = arr.slice(i, i + 2500);
-          await new Promise((res, rej) => { const tx = db.transaction(STORE_NAME, "readwrite"); slice.forEach(o => tx.objectStore(STORE_NAME).put(o)); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
-        }
-        return true;
-      } catch (e) { return false; }
-    }
-    async function updateSingleOutletInDB(o) { try { (await openDB()).transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).put(o); } catch (e) {} }
-    async function confirmResetDatabase() {
-      allOutlets = SAMPLE_OUTLETS.map(o => ({ ...o }));
-      try { (await openDB()).transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).clear(); } catch (e) {}
-      setSourcePill("🧪 Sampel"); populateSubdistrictDropdown(); populateSkhMhDropdowns(); recalculateAll();
-    }
-
-    function handleFileSelect(event) {
-      const file = event.target.files?.[0];
-      if (!file) return showUploadError("Tidak ada file dipilih.");
-      const progBox = document.getElementById("import-progress-box");
-      progBox.style.display = "block";
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        const parsed = await parseCSVTextAsync(String(e.target.result || "").replace(/^\uFEFF/, ""), file.name, true);
-        if (!parsed.length) { progBox.style.display = "none"; return showUploadError("Tidak ada outlet ACTIVE berkoordinat valid."); }
-        allOutlets = parsed;
-        const ok = await saveOutletsToIndexedDB(allOutlets);
-        if (calcDistanceMeters(checkerLat, checkerLng, allOutlets[0].lat, allOutlets[0].lng) > 50000) {
-          checkerLat = allOutlets[0].lat; checkerLng = allOutlets[0].lng; map?.setView([checkerLat, checkerLng], 17);
-        }
-        setSourcePill(ok ? `⚡ Offline (${file.name})` : `📂 Memori (${file.name})`);
-        populateSubdistrictDropdown(); populateSkhMhDropdowns(); recalculateAll();
-        document.getElementById("import-progress-bar").style.width = "100%";
-        document.getElementById("import-percent-text").textContent = "100%";
-        document.getElementById("import-status-text").textContent = `Selesai: ${allOutlets.length.toLocaleString("id-ID")} ACTIVE`;
-      };
-      reader.readAsText(file);
-    }
-
-    function parseCSVTextAsync(text, label, showProg) {
-      return new Promise((resolve) => {
-        const lines = text.split(/\r?\n/);
-        if (lines.length < 2) return resolve([]);
-        const hLine = lines[0].replace(/^\uFEFF/, "");
-        const delim = (hLine.match(/\|/g)?.length || 0) > (hLine.match(/,/g)?.length || 0) ? "|" : (hLine.includes(";") ? ";" : ",");
-        const headers = splitCSVLine(hLine, delim).map(h => h.replace(/^["']|["']$/g, "").trim().toUpperCase());
-        const findCol = (cands) => {
-          for (const c of cands) { const i = headers.indexOf(c); if (i !== -1) return i; }
-          for (const c of cands) { const i = headers.findIndex(h => h.includes(c)); if (i !== -1) return i; }
-          return -1;
-        };
-        const idx = {
-          code: findCol(["OUTLET CODE", "OUTLET_CODE", "KODE", "CODE", "ID"]),
-          name: findCol(["OUTLET NAME", "OUTLET_NAME", "NAMA", "NAME"]),
-          status: findCol(["CUSTOMER STATUS", "STATUS"]),
-          channel: findCol(["CHANNEL NAME", "CHANNEL", "TIPE"]),
-          barcode: findCol(["BARCODE", "BARKOT", "QR"]),
-          lat: findCol(["LATITUDE", "LAT"]),
-          lng: findCol(["LONGITUDE", "LON", "LNG"]),
-          addr: findCol(["GPS ADDRESS", "ADDRESS", "ALAMAT"]),
-          sub: findCol(["SUBDISTRICT", "KECAMATAN"]),
-          vil: findCol(["URBANVILLAGE", "VILLAGE", "DESA"]),
-          rt: findCol(["RT"]), rw: findCol(["RW"]),
-          muh: findCol(["MUH NAME", "MH NAME", "MH", "SALESMAN"]),
-          muhId: findCol(["MUH ID", "MH ID"]),
-          skh: findCol(["SKH NAME", "SKH"]),
-          skhId: findCol(["SKH ID"]),
-          route: findCol(["ROUTE ID", "ROUTE", "RUTE"]),
-          cycle: findCol(["CYCLE", "SIKLUS"]),
-          day: findCol(["VISIT DAY", "HARI"]),
-          phone: findCol(["PHONE NUMBER", "PHONE", "HP"])
-        };
-        const out = [], seen = new Set();
-        let cur = 1;
-        function step() {
-          const end = Math.min(cur + 3500, lines.length);
-          for (let i = cur; i < end; i++) {
-            const line = lines[i]; if (!line?.trim()) continue;
-            const cols = splitCSVLine(line, delim).map(c => c.replace(/^["']|["']$/g, "").trim());
-            const status = ((idx.status >= 0 ? cols[idx.status] : "ACTIVE") || "ACTIVE").toUpperCase();
-            if (status !== "ACTIVE") continue;
-            const lat = parseFloat((cols[idx.lat] || "").replace(",", "."));
-            const lng = parseFloat((cols[idx.lng] || "").replace(",", "."));
-            if (!isFinite(lat) || !isFinite(lng) || !lat || !lng) continue;
-            let code = (idx.code >= 0 ? cols[idx.code] : "") || `OUT-${i}`;
-            if (seen.has(code)) code = `${code}_${i}`;
-            seen.add(code);
-            out.push({
-              code, name: (idx.name >= 0 ? cols[idx.name] : "TANPA NAMA") || "TANPA NAMA", status,
-              channel: ((idx.channel >= 0 ? cols[idx.channel] : "LAINNYA") || "LAINNYA").toUpperCase(),
-              barcode: idx.barcode >= 0 ? (cols[idx.barcode] || "") : "", lat, lng,
-              addr: idx.addr >= 0 ? (cols[idx.addr] || "") : "", sub: ((idx.sub >= 0 ? cols[idx.sub] : "") || "").toUpperCase(),
-              vil: ((idx.vil >= 0 ? cols[idx.vil] : "") || "").toUpperCase(), rt: idx.rt >= 0 ? (cols[idx.rt] || "") : "",
-              rw: idx.rw >= 0 ? (cols[idx.rw] || "") : "", muh: (idx.muh >= 0 ? cols[idx.muh] : "-") || "-",
-              muhId: idx.muhId >= 0 ? (cols[idx.muhId] || "") : "", skh: (idx.skh >= 0 ? cols[idx.skh] : "-") || "-",
-              skhId: idx.skhId >= 0 ? (cols[idx.skhId] || "") : "", route: (idx.route >= 0 ? cols[idx.route] : "-") || "-",
-              cycle: idx.cycle >= 0 ? (cols[idx.cycle] || "") : "", day: (idx.day >= 0 ? cols[idx.day] : "-") || "-",
-              phone: (idx.phone >= 0 ? cols[idx.phone] : "-") || "-"
-            });
-          }
-          cur = end;
-          if (showProg) {
-            const pct = Math.min(88, Math.round(cur / lines.length * 88));
-            document.getElementById("import-progress-bar").style.width = `${pct}%`;
-            document.getElementById("import-percent-text").textContent = `${pct}%`;
-            document.getElementById("import-status-text").textContent = `Memproses ${label}: ${cur.toLocaleString("id-ID")} baris...`;
-          }
-          if (cur < lines.length) setTimeout(step, 0); else resolve(out);
-        }
-        setTimeout(step, 10);
-      });
-    }
-
-    function normalizeRowsArray(rows) {
-      return rows.map((r, i) => ({
-        code: String(r.code ?? r.outlet_code ?? `OUT-${i + 1}`).trim(),
-        name: String(r.name ?? r.outlet_name ?? "TANPA NAMA").trim(),
-        status: String(r.status ?? r.customer_status ?? "ACTIVE").trim().toUpperCase(),
-        channel: String(r.channel ?? "LAINNYA").trim().toUpperCase(),
-        barcode: String(r.barcode ?? "").trim(),
-        lat: parseFloat(String(r.lat ?? r.latitude ?? "").replace(",", ".")),
-        lng: parseFloat(String(r.lng ?? r.longitude ?? "").replace(",", ".")),
-        addr: String(r.addr ?? "").trim(), sub: String(r.sub ?? "").trim().toUpperCase(),
-        vil: String(r.vil ?? "").trim().toUpperCase(), rt: String(r.rt ?? ""), rw: String(r.rw ?? ""),
-        muh: String(r.muh ?? "-"), muhId: String(r.muhId ?? ""), skh: String(r.skh ?? "-"), skhId: String(r.skhId ?? ""),
-        route: String(r.route ?? "-"), cycle: String(r.cycle ?? ""), day: String(r.day ?? "-"), phone: String(r.phone ?? "-")
-      })).filter(o => isActiveOutlet(o) && isFinite(o.lat) && isFinite(o.lng));
-    }
-
-    function splitCSVLine(line, delim) {
-      const out = []; let cur = "", q = false;
-      for (const ch of line) { if (ch === '"') q = !q; else if (ch === delim && !q) { out.push(cur); cur = ""; } else cur += ch; }
-      out.push(cur); return out;
-    }
-
-    function setOperationMode(mode) {
-      operationMode = mode;
-      document.getElementById("btn-mode-live").classList.toggle("btn-success", mode === "LIVE");
-      document.getElementById("btn-mode-pin").classList.toggle("btn-primary", mode === "PIN");
-      if (mode === "LIVE") {
-        checkerMarker?.dragging?.disable();
-        gpsWatchId = navigator.geolocation?.watchPosition(pos => { checkerLat = pos.coords.latitude; checkerLng = pos.coords.longitude; recalculateAll(); map?.panTo([checkerLat, checkerLng]); }, null, { enableHighAccuracy: true });
-      } else {
-        if (gpsWatchId !== null) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; }
-        checkerMarker?.dragging?.enable();
-        recalculateAll();
-      }
-    }
-
-    function jumpToPreset(lat, lng, label) {
-      if (operationMode === "LIVE") setOperationMode("PIN");
-      checkerLat = lat; checkerLng = lng; recalculateAll(); map?.setView([lat, lng], 19); showToast(`Ke ${label}`);
-    }
-
-    async function searchLocationOrCoord() {
-      const q = (document.getElementById("place-search-input").value || "").trim();
-      if (!q) return;
-      const parts = q.split(/[,\s]+/).map(Number).filter(isFinite);
-      if (parts.length >= 2) return jumpToPreset(parts[0], parts[1], q);
-      const match = allOutlets.find(o => o.name.toLowerCase().includes(q.toLowerCase()));
-      if (match) return jumpToPreset(match.lat, match.lng, match.name);
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q + " Kebumen Indonesia")}`);
-        const data = await res.json();
-        if (data?.[0]) jumpToPreset(parseFloat(data[0].lat), parseFloat(data[0].lon), data[0].display_name.split(",")[0]);
-      } catch (e) {}
-    }
-
-    function calcDistanceMeters(lat1, lon1, lat2, lon2) {
-      const R = 6371000, r = d => d * Math.PI / 180;
-      const a = Math.sin(r(lat2 - lat1) / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(r(lon2 - lon1) / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    function recalculateAll() {
-      document.getElementById("pill-db").textContent = `🗄️ DB: ${allOutlets.length.toLocaleString("id-ID")} Active`;
-      document.getElementById("pill-radius").textContent = `⭕ Radius: ${radiusMeters}m`;
-      document.getElementById("chip-rad-num").textContent = radiusMeters;
-      document.getElementById("density-rad-tag").textContent = `Radius ${radiusMeters}m`;
-      document.getElementById("map-coord-label").textContent = `Titik Cek: ${checkerLat.toFixed(5)}, ${checkerLng.toFixed(5)}`;
-      checkerMarker?.setLatLng([checkerLat, checkerLng]);
-      radiusCircle?.setLatLng([checkerLat, checkerLng]);
-      radiusCircle?.setRadius(radiusMeters);
-
-      const margin = Math.max(0.035, (radiusMeters / 111000) * 3);
-      computedOutlets = allOutlets
-        .filter(o => Math.abs(o.lat - checkerLat) <= margin && Math.abs(o.lng - checkerLng) <= margin)
-        .map(o => ({ ...o, dist: calcDistanceMeters(checkerLat, checkerLng, o.lat, o.lng) }))
-        .sort((a, b) => a.dist - b.dist);
-
-      const inRad = computedOutlets.filter(o => o.dist <= radiusMeters);
-      const rumahQR = inRad.filter(o => o.channel === "RUMAH" && o.barcode);
-      document.getElementById("stat-rumah-barcode").textContent = rumahQR.length;
-      document.getElementById("stat-total-active").textContent = inRad.length;
-      document.getElementById("stat-nearest-dist").textContent = computedOutlets[0] ? `${computedOutlets[0].dist.toFixed(1)}m` : "-";
-
-      const banner = document.getElementById("density-banner");
-      banner.className = "density-banner " + (inRad.length === 0 ? "density-empty" : inRad.length <= 2 ? "density-medium" : "density-dense");
-      document.getElementById("density-title").textContent = inRad.length === 0 ? "✅ AREA KOSONG / POTENSIAL (0 Active)" : `📍 ${inRad.length} OUTLET ACTIVE (${rumahQR.length} Rumah QR)`;
-      document.getElementById("density-desc").textContent = `${inRad.length} outlet ACTIVE dalam radius ${radiusMeters}m.`;
-
-      syncRadarVisibility();
-      renderOutletsOnMap();
-      renderRouteOverlayOnMap();
-      renderOutletList();
-    }
-
-    function renderOutletsOnMap() {
-      if (!map || !outletsLayerGroup || !connectionLinesGroup) return;
-      outletsLayerGroup.clearLayers();
-      connectionLinesGroup.clearLayers();
-
-      if (selectedSkh || selectedMh || routeMapActive) {
-        if (checkerMarker && map.hasLayer(checkerMarker)) map.removeLayer(checkerMarker);
-        if (radiusCircle && map.hasLayer(radiusCircle)) map.removeLayer(radiusCircle);
-        return;
-      }
-      if (checkerMarker && !map.hasLayer(checkerMarker)) checkerMarker.addTo(map);
-      if (radiusCircle && !map.hasLayer(radiusCircle)) radiusCircle.addTo(map);
-
-      const bounds = map.getBounds().pad(0.25);
-      let drawn = 0;
-      for (const o of computedOutlets) {
-        if (!bounds.contains([o.lat, o.lng]) || drawn >= 250) continue;
-        drawn++;
-        const inside = o.dist <= radiusMeters;
-        if (inside) L.polyline([[checkerLat, checkerLng], [o.lat, o.lng]], { color: "#10b981", weight: 2, dashArray: "4,4", opacity: 0.85 }).addTo(connectionLinesGroup);
-        const bg = (o.channel === "RUMAH" && o.barcode) ? "#059669" : "#d97706";
-        const sz = inside ? 22 : 16;
-        const m = L.marker([o.lat, o.lng], {
-          icon: L.divIcon({ className: "", html: `<div class="outlet-dot-marker" style="width:${sz}px;height:${sz}px;background:${bg};">${o.channel === "RUMAH" ? "R" : "W"}</div>`, iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] }),
-          draggable: false
-        }).addTo(outletsLayerGroup);
-        m.bindTooltip(isUserLoggedIn ? `<b>${escapeHTML(o.name)}</b> • ${o.dist.toFixed(1)}m` : `<b>${escapeHTML(o.name)}</b> • ${o.dist.toFixed(1)}m`, { direction: "top" });
-        m.on("click", () => isUserLoggedIn ? openOutletModal(o) : showToast(`${o.name} (${o.dist.toFixed(1)}m)`));
-      }
-    }
-
-    function setListFilter(f, btn) {
-      currentListFilter = f;
-      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-      btn?.classList.add("active");
-      renderOutletList();
-    }
-
-    function renderOutletList() {
-      const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
-      let list = [];
-      if (currentListFilter === "ROUTE_SLOT") {
-        const src = orderedRouteOutlets.length ? orderedRouteOutlets : optimizeRouteOrder(getSlotOutlets(selectedCycle, selectedDay));
-        list = src.map((o, i) => ({ ...o, routeSeq: i + 1, dist: calcDistanceMeters(checkerLat, checkerLng, o.lat, o.lng) }));
-      } else if (currentListFilter === "ALL_SEARCH") {
-        list = (q ? allOutlets.filter(o => o.name.toLowerCase().includes(q) || (isUserLoggedIn && (o.code.toLowerCase().includes(q) || o.barcode.toLowerCase().includes(q) || o.muh.toLowerCase().includes(q)))) : computedOutlets.slice(0, 50))
-          .slice(0, 100).map(o => ({ ...o, dist: calcDistanceMeters(checkerLat, checkerLng, o.lat, o.lng) })).sort((a, b) => a.dist - b.dist);
-      } else {
-        list = currentListFilter === "RADIUS" ? computedOutlets.filter(o => o.dist <= radiusMeters) : computedOutlets.slice(0, 100);
-        if (q) list = list.filter(o => o.name.toLowerCase().includes(q) || (isUserLoggedIn && (o.code.toLowerCase().includes(q) || o.barcode.toLowerCase().includes(q))));
-      }
-      document.getElementById("list-count-badge").textContent = `${list.length} outlet`;
-      const cont = document.getElementById("outlet-list-container");
-      if (!list.length) { cont.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-muted);font-size:13px;">Tidak ada outlet ACTIVE pada filter ini.</div>`; return; }
-      cont.innerHTML = list.slice(0, 100).map(o => {
-        const seq = o.routeSeq ? `#${o.routeSeq} • ` : "";
-        if (!isUserLoggedIn) {
-          return `<div class="outlet-item" onclick="focusOutletOnMapOnly('${escapeHTML(o.code)}')"><div style="min-width:0;flex:1;"><div class="outlet-name">${seq}${escapeHTML(o.name)}</div><div class="lock-note-box">🔒 Detail & QR terkunci (Login User)</div></div><div class="dist-badge"><div class="dist-num ${o.dist <= radiusMeters ? "in-range" : ""}">${formatDistance(o.dist)}</div></div></div>`;
-        }
-        return `<div class="outlet-item" onclick="openOutletModalByCode('${escapeHTML(o.code)}')"><div style="min-width:0;flex:1;"><div><span class="tag ${o.channel === "RUMAH" ? "tag-rumah" : "tag-warung"}">${escapeHTML(o.channel)}</span><span class="tag tag-active">ACTIVE</span><span style="font-size:11px;color:var(--text-muted);">${escapeHTML(o.code)}</span></div><div class="outlet-name">${seq}${escapeHTML(o.name)}</div><div class="outlet-meta">${o.barcode ? `<b style="color:var(--success);">QR: ${escapeHTML(o.barcode)}</b>` : `<span style="color:var(--danger);">Tanpa barcode</span>`}</div><div class="mh-skh-box"><span>MH: <b>${escapeHTML(o.muh)}</b></span><span>SKH: <b>${escapeHTML(o.skh)}</b></span><span>${escapeHTML(o.route)} (${escapeHTML(o.day)})</span></div></div><div class="dist-badge"><div class="dist-num ${o.dist <= radiusMeters ? "in-range" : ""}">${formatDistance(o.dist)}</div><div style="font-size:11px;color:var(--primary);font-weight:800;margin-top:4px;">Buka QR →</div></div></div>`;
-      }).join("");
-    }
-
-    function focusOutletOnMapOnly(code) {
-      const f = allOutlets.find(o => o.code === code);
-      if (f && map) { map.setView([f.lat, f.lng], 20); document.querySelector(".map-wrapper")?.scrollIntoView({ behavior: "smooth", block: "center" }); }
-    }
-    const formatDistance = (m) => !isFinite(m) ? "-" : (m < 1000 ? `${m.toFixed(1)} m` : `${(m / 1000).toFixed(2)} km`);
-    const formatStickerMhSkh = (o) => `MH ${o.muh || "-"} - ${String(o.skh || "-").toUpperCase().startsWith("SKH") ? o.skh : `SKH ${o.skh || "-"}`}`;
-
-    function openOutletModalByCode(code) {
-      requirePasswordForBarcode(() => { const f = allOutlets.find(o => o.code === code); if (f) openOutletModal(f); });
-    }
-    function openOutletModal(o) {
-      if (!isUserLoggedIn) return openLoginModal(() => openOutletModal(o));
-      currentModalOutlet = o;
-      const dist = calcDistanceMeters(checkerLat, checkerLng, o.lat, o.lng);
-      document.getElementById("modal-outlet-name").textContent = o.name;
-      document.getElementById("modal-outlet-code").textContent = `Kode: ${o.code} • ${formatDistance(dist)}`;
-      document.getElementById("modal-channel-tag").textContent = o.channel;
-      document.getElementById("qr-stage-outlet-name").textContent = o.name;
-      document.getElementById("qr-stage-mh-skh").textContent = formatStickerMhSkh(o);
-      document.getElementById("edit-barcode-input").value = o.barcode || "";
-      if (o.barcode) {
-        document.getElementById("modal-barcode-text").textContent = o.barcode;
-        renderQRCodeSVG("qr-svg-container", o.barcode, 200);
-      } else {
-        document.getElementById("modal-barcode-text").textContent = "BELUM ADA BARCODE";
-        document.getElementById("qr-svg-container").innerHTML = `<div style="padding:24px;color:#94a3b8;font-size:12px;font-weight:700;">Kosong</div>`;
-      }
-      document.getElementById("modal-detail-grid").innerHTML = `<div class="detail-k">MH</div><div class="detail-v">${escapeHTML(o.muh)}</div><div class="detail-k">SKH</div><div class="detail-v">${escapeHTML(o.skh)}</div><div class="detail-k">Rute</div><div class="detail-v">${escapeHTML(o.route)} / ${escapeHTML(o.day)} ${escapeHTML(o.cycle)}</div><div class="detail-k">Koordinat</div><div class="detail-v">${o.lat.toFixed(6)}, ${o.lng.toFixed(6)}</div>`;
-      document.getElementById("modal-gmaps-link").href = `https://www.google.com/maps/search/?api=1&query=${o.lat},${o.lng}`;
-      document.getElementById("outlet-modal").classList.add("open");
-    }
-    function closeOutletModal() { document.getElementById("outlet-modal").classList.remove("open"); document.getElementById("modal-box").classList.remove("bright-scan"); }
-    async function saveCustom16DigitBarcode() {
-      if (!currentModalOutlet) return;
-      const val = (document.getElementById("edit-barcode-input").value || "").trim().replace(/\s+/g, "");
-      currentModalOutlet.barcode = val;
-      const idx = allOutlets.findIndex(x => x.code === currentModalOutlet.code);
-      if (idx !== -1) { allOutlets[idx].barcode = val; await updateSingleOutletInDB(allOutlets[idx]); }
-      openOutletModal(currentModalOutlet); recalculateAll(); showToast("QR disimpan.");
-    }
-    async function generateNew16DigitQR() {
-      if (!currentModalOutlet) return;
-      document.getElementById("edit-barcode-input").value = `51001371${currentModalOutlet.code.replace(/\D/g, "").slice(-6).padStart(6, "0")}${Math.floor(10 + Math.random() * 89)}`;
-      await saveCustom16DigitBarcode();
-    }
-    function toggleBrightMode() { document.getElementById("modal-box").classList.toggle("bright-scan"); }
-    function moveCheckerToThisOutlet() { if (!currentModalOutlet) return; clearRouteSelection(); setOperationMode("PIN"); checkerLat = currentModalOutlet.lat; checkerLng = currentModalOutlet.lng; closeOutletModal(); recalculateAll(); map?.setView([checkerLat, checkerLng], 20); }
-
-    function downloadQRStickerPNG() {
-      requirePasswordForBarcode(() => {
-        const bc = (currentModalOutlet?.barcode || "").trim();
-        if (!bc) return showToast("Barcode kosong.");
-        const grid = QRCodeEngine.buildMatrix(bc), N = grid.length;
-        const canvas = document.createElement("canvas");
-        canvas.width = 640; canvas.height = 560;
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 640, 560);
-        ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 4; ctx.strokeRect(10, 10, 620, 540);
-        ctx.fillStyle = "#0f172a"; ctx.textAlign = "center"; ctx.font = "900 30px Arial";
-        ctx.fillText(String(currentModalOutlet.name).toUpperCase().slice(0, 34), 320, 54);
-        const cell = Math.floor(340 / (N + 4)), qx = Math.floor((640 - cell * (N + 4)) / 2);
-        for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (grid[r][c] === 1) ctx.fillRect(qx + (c + 2) * cell, 92 + (r + 2) * cell, cell, cell);
-        ctx.font = "900 26px monospace"; ctx.fillText(bc, 320, 474);
-        ctx.font = "800 19px Arial"; ctx.fillText(formatStickerMhSkh(currentModalOutlet).toUpperCase(), 320, 512);
-        canvas.toBlob(b => {
-          if (!b) return;
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(b);
-          a.download = `QR_${currentModalOutlet.code}_${bc}.png`;
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        new QRCode(document.getElementById(`qr-${idx}`), {
+          text: item.code,
+          width: 140,
+          height: 140,
+          correctLevel: QRCode.CorrectLevel.M
         });
       });
     }
 
-    const QRCodeEngine = (() => {
-      const EXP = new Uint8Array(256), LOG = new Uint8Array(256);
-      let x = 1;
-      for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
-      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
-      const gfMul = (a, b) => (!a || !b) ? 0 : EXP[(LOG[a] + LOG[b]) % 255];
-      function rsCompute(data, ecLen) {
-        let poly = [1];
-        for (let i = 0; i < ecLen; i++) { const next = new Array(poly.length + 1).fill(0); for (let j = 0; j < poly.length; j++) { next[j] ^= poly[j]; next[j + 1] ^= gfMul(poly[j], EXP[i]); } poly = next; }
-        const res = new Uint8Array(data.length + ecLen); res.set(data);
-        for (let i = 0; i < data.length; i++) { const coef = res[i]; if (coef) for (let j = 0; j < poly.length; j++) res[i + j] ^= gfMul(poly[j], coef); }
-        return res.slice(data.length);
-      }
-      const VERS = [null, { ver: 1, size: 21, dataBytes: 16, ecBytes: 10, align: [] }, { ver: 2, size: 25, dataBytes: 28, ecBytes: 16, align: [6, 18] }, { ver: 3, size: 29, dataBytes: 44, ecBytes: 26, align: [6, 22] }, { ver: 4, size: 33, dataBytes: 64, ecBytes: 36, align: [6, 26] }];
-      function buildMatrix(text) {
-        const bytes = new TextEncoder().encode(text);
-        const spec = VERS.find(v => v && v.dataBytes >= bytes.length + 2) || VERS[4];
-        const payload = bytes.slice(0, spec.dataBytes - 2), bits = [];
-        const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
-        push(4, 4); push(payload.length, 8); payload.forEach(b => push(b, 8));
-        push(0, Math.min(4, spec.dataBytes * 8 - bits.length));
-        while (bits.length % 8) bits.push(0);
-        const cw = new Uint8Array(spec.dataBytes);
-        for (let i = 0; i < bits.length / 8; i++) for (let b = 0; b < 8; b++) cw[i] = (cw[i] << 1) | bits[i * 8 + b];
-        for (let i = bits.length / 8, p = 0; i < spec.dataBytes; i++, p++) cw[i] = p % 2 ? 0x11 : 0xec;
-        const stream = spec.ver === 4 ? (() => { const b1 = cw.slice(0, 32), b2 = cw.slice(32), e1 = rsCompute(b1, 18), e2 = rsCompute(b2, 18), o = []; for (let i = 0; i < 32; i++) o.push(b1[i], b2[i]); for (let i = 0; i < 18; i++) o.push(e1[i], e2[i]); return o; })() : [...cw, ...rsCompute(cw, spec.ecBytes)];
-        const N = spec.size, grid = Array.from({ length: N }, () => new Int8Array(N).fill(-1)), func = Array.from({ length: N }, () => new Uint8Array(N));
-        const setF = (r, c, v) => { if (r >= 0 && r < N && c >= 0 && c < N) { grid[r][c] = v ? 1 : 0; func[r][c] = 1; } };
-        const finder = (r0, c0) => { for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) setF(r0 + dr, c0 + dc, dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4))); };
-        finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
-        if (spec.align.length === 2) { const ct = spec.align[1]; for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) setF(ct + dr, ct + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (!dr && !dc)); }
-        for (let i = 8; i < N - 8; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
-        setF(N - 8, 8, 1);
-        const allBits = []; stream.forEach(c => { for (let b = 7; b >= 0; b--) allBits.push((c >>> b) & 1); });
-        let bi = 0, up = true;
-        for (let col = N - 1; col > 0; col -= 2) {
-          if (col === 6) col--;
-          for (let s = 0; s < N; s++) {
-            const row = up ? N - 1 - s : s;
-            for (let dx = 0; dx < 2; dx++) { const c = col - dx; if (!func[row][c]) grid[row][c] = (bi < allBits.length ? allBits[bi++] : 0) ^ ((row + c) % 2 === 0 ? 1 : 0); }
-          }
-          up = !up;
-        }
-        const fmt = [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0];
-        const a = [[8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8], [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]];
-        const b = [[N - 1, 8], [N - 2, 8], [N - 3, 8], [N - 4, 8], [N - 5, 8], [N - 6, 8], [N - 7, 8], [8, N - 8], [8, N - 7], [8, N - 6], [8, N - 5], [8, N - 4], [8, N - 3], [8, N - 2], [8, N - 1]];
-        for (let i = 0; i < 15; i++) { grid[a[i][0]][a[i][1]] = fmt[i]; grid[b[i][0]][b[i][1]] = fmt[i]; }
-        return grid;
-      }
-      return { buildMatrix };
-    })();
-
-    function buildQRCodeSVGString(text, px = 200) {
-      const grid = QRCodeEngine.buildMatrix(String(text)), N = grid.length, tot = N + 6;
-      let rects = "";
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (grid[r][c] === 1) rects += `<rect x="${c + 3}" y="${r + 3}" width="1" height="1" fill="#000"/>`;
-      return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${tot} ${tot}" shape-rendering="crispEdges" style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;"><rect width="${tot}" height="${tot}" fill="#fff"/>${rects}</svg>`;
+    function printSingle(idx) {
+      const cards = [...document.querySelectorAll(".label")];
+      cards.forEach((el, i) => {
+        el.style.display = i === idx ? "block" : "none";
+      });
+      window.print();
+      setTimeout(() => {
+        cards.forEach(el => (el.style.display = "block"));
+      }, 400);
     }
-    const renderQRCodeSVG = (id, t, px) => { document.getElementById(id).innerHTML = buildQRCodeSVGString(t, px); };
 
-    function setRadius(v) { radiusMeters = Math.max(5, Math.min(5000, parseInt(v, 10) || 24)); document.getElementById("user-radius-input").value = radiusMeters; recalculateAll(); }
-    function applyCustomRadius() { setRadius(document.getElementById("user-radius-input").value); }
-    function populateSubdistrictDropdown() {
-      const subs = [...new Set(allOutlets.map(o => o.sub).filter(Boolean))].sort();
-      document.getElementById("subdistrict-select").innerHTML = `<option value="">-- Pilih Kecamatan (${subs.length}) --</option>` + subs.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join("");
+    function downloadEscPos() {
+      const ESC = "\x1B";
+      const GS = "\x1D";
+      let out = "";
+      getFiltered().forEach(o => {
+        out += ESC + "@" + ESC + "a\x01";
+        out += `${o.code}\n${o.sales}\n#${o.seq}-${o.ruteLabel}\n${o.name}\n`;
+        // Blok QR ESC/POS standar (Model 2)
+        const data = o.code;
+        const len = data.length + 3;
+        const pL = String.fromCharCode(len % 256);
+        const pH = String.fromCharCode(Math.floor(len / 256));
+        out += GS + "(k\x04\x001A2\x00";
+        out += GS + "(k\x03\x001C\x06";
+        out += GS + "(k\x03\x001E0";
+        out += GS + "(k" + pL + pH + "1P0" + data;
+        out += GS + "(k\x03\x001Q0";
+        out += "\n\n\n";
+      });
+      const blob = new Blob([out], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `qr-thermal-${filterEl.value.toLowerCase()}.txt`;
+      a.click();
     }
-    function jumpToSubdistrict(sub) { const f = allOutlets.find(o => o.sub === sub); if (f) jumpToPreset(f.lat, f.lng, sub); }
-    function copyTextToClipboard(t) { requirePasswordForBarcode(() => { if (!t) return; navigator.clipboard?.writeText(t); showToast(`Disalin: ${t}`); }); }
-    let toastTimer = null;
-    function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2600); }
-    const escapeHTML = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    filterEl.addEventListener("change", render);
+    render();
   </script>
 </body>
 </html>
