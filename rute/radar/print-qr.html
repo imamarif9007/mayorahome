@@ -40,7 +40,6 @@
       padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
 
-    /* Kartu Label Thermal 58mm */
     .label-card {
       width: var(--paper-w);
       padding: 3mm 3mm 4mm;
@@ -56,8 +55,9 @@
     .l-name { font-size: 9pt; font-weight: 900; margin: 1.5mm 0 2mm; text-transform: uppercase; line-height: 1.2; }
     .l-qr { display: flex; justify-content: center; margin: 1mm auto 2mm; }
     .l-cut { font-size: 6.5pt; color: #333; margin-top: 1mm; }
-    .l-actions { margin-top: 6px; display: flex; justify-content: center; gap: 6px; }
+    .l-actions { margin-top: 6px; display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
     .l-actions button { padding: 4px 8px; font-size: 11px; background: #2563eb; border-color: #2563eb; }
+    .l-actions button.png-btn { background: #059669; border-color: #059669; }
 
     @page { size: 58mm auto; margin: 0; }
     @media print {
@@ -84,9 +84,10 @@
         📁 Upload CSV EDI
         <input id="csvInput" type="file" accept=".csv,.txt,.tsv,.json" style="display:none;" />
       </label>
-      <button class="primary" onclick="window.print()">🖨️ Print Semua (58mm)</button>
-      <button onclick="downloadEscPosTxt()">📲 Download ESC/POS (.txt Thermer)</button>
-      <button onclick="downloadFullJson()">⬇️ Download Full JSON</button>
+      <button class="success" type="button" onclick="downloadPngStrip384()">🖼️ Download PNG Strip (384px)</button>
+      <button class="primary" type="button" onclick="window.print()">🖨️ Print Semua (58mm)</button>
+      <button type="button" onclick="downloadEscPosTxt()">📲 Download ESC/POS (.txt Thermer)</button>
+      <button type="button" onclick="downloadFullJson()">⬇️ Download Full JSON</button>
     </div>
     <div class="row">
       <select id="fSkh"><option value="">Semua SKH</option></select>
@@ -112,10 +113,10 @@
   <div class="status-bar" id="statusBar">Memuat data dari Radar atau siap upload CSV EDI...</div>
 
   <div class="info-guide">
-    <b>Info Cara Download & Siap Print (Thermer 58mm):</b><br>
-    1. Jika sudah upload CSV di halaman Radar, data otomatis muncul di sini; atau klik <b>Upload CSV EDI</b> langsung di halaman ini.<br>
-    2. Filter <b>SKH / MH / Ganjil-Genap / Hari</b> sesuai rute yang akan dicetak.<br>
-    3. Untuk <b>Thermer</b>: klik <b>Download ESC/POS (.txt Thermer)</b> lalu buka/bagikan file `.txt` ke aplikasi Thermer (lebar <b>58 mm</b>). Untuk cetak satuan, tekan tombol <b>Print Ini</b> di bawah tiap QR.
+    <b>Cara Cepat ke Thermer (Tanpa Edit Ukuran):</b><br>
+    1. Tekan <b>Download PNG Strip (384px)</b> untuk 1 gambar roll panjang pas 58 mm (203 DPI), atau <b>PNG Ini</b> per outlet.<br>
+    2. Buka file PNG dari Galeri/Download lalu <b>Share</b> ke <b>Thermer</b>.<br>
+    3. Jika rute sangat panjang (>40–50 outlet), cetak per hari agar memori HP tetap ringan.
   </div>
 
   <div class="preview-wrap" id="labelsContainer"></div>
@@ -284,7 +285,7 @@
       const day = document.getElementById("fDay").value;
       const q = (document.getElementById("fSearch").value || "").trim().toLowerCase();
 
-      let list = allOutlets.filter(o => {
+      const list = allOutlets.filter(o => {
         if (!isActiveOutlet(o)) return false;
         if (presetCode && o.code !== presetCode) return false;
         if (skh && o.skh.trim() !== skh) return false;
@@ -320,6 +321,7 @@
             <div class="l-cut">--- POTONG ---</div>
             <div class="l-actions">
               <button type="button" onclick="printSingle(${idx})">Print Ini</button>
+              <button type="button" class="png-btn" onclick="downloadSinglePng384(${idx})">PNG Ini</button>
             </div>
           </div>
         `;
@@ -331,6 +333,168 @@
       cards.forEach((el, i) => { el.style.display = i === idx ? "block" : "none"; });
       window.print();
       setTimeout(() => { cards.forEach(el => { el.style.display = "block"; }); }, 400);
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = String(text || "").split(/\s+/).filter(Boolean);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (ctx.measureText(test).width <= maxWidth) {
+          cur = test;
+        } else {
+          if (cur) lines.push(cur);
+          cur = w;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines.length ? lines : [""];
+    }
+
+    function renderLabelToCanvas384(o, idx) {
+      const W = 384;
+      const padX = 16;
+      const innerW = W - padX * 2;
+      const bc = String((o.barcode || o.code || "").trim());
+      const mhSkh = `MH ${o.muh || "-"} - ${String(o.skh || "-").toUpperCase().startsWith("SKH") ? o.skh : `SKH ${o.skh || "-"}`}`;
+      const routeLine = `#${idx + 1} - ${o.route || "-"} (${o.day || "-"} ${o.cycle || ""})`;
+
+      const measureCtx = document.createElement("canvas").getContext("2d");
+      measureCtx.font = "900 20px monospace";
+      const codeLines = wrapCanvasText(measureCtx, bc, innerW);
+
+      measureCtx.font = "700 16px Arial, sans-serif";
+      const mhLines = wrapCanvasText(measureCtx, mhSkh, innerW);
+      const routeLines = wrapCanvasText(measureCtx, routeLine, innerW);
+
+      measureCtx.font = "900 24px Arial, sans-serif";
+      const nameLines = wrapCanvasText(measureCtx, String(o.name || "").toUpperCase(), innerW);
+
+      const qrSize = bc ? 236 : 0;
+      const totalH =
+        14 +
+        codeLines.length * 24 +
+        6 +
+        mhLines.length * 20 +
+        routeLines.length * 20 +
+        8 +
+        nameLines.length * 28 +
+        10 +
+        (bc ? qrSize + 14 : 36) +
+        28 +
+        18;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = totalH;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, totalH);
+      ctx.fillStyle = "#000000";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+
+      let y = 14;
+
+      ctx.font = "900 20px monospace";
+      for (const l of codeLines) { ctx.fillText(l, W / 2, y); y += 24; }
+
+      y += 6;
+      ctx.font = "700 16px Arial, sans-serif";
+      for (const l of mhLines) { ctx.fillText(l, W / 2, y); y += 20; }
+      for (const l of routeLines) { ctx.fillText(l, W / 2, y); y += 20; }
+
+      y += 8;
+      ctx.font = "900 24px Arial, sans-serif";
+      for (const l of nameLines) { ctx.fillText(l, W / 2, y); y += 28; }
+
+      y += 10;
+      if (bc) {
+        const grid = QRCodeEngine.buildMatrix(bc);
+        const N = grid.length;
+        const quiet = 3;
+        const cell = Math.floor(qrSize / (N + quiet * 2));
+        const drawSize = cell * (N + quiet * 2);
+        const qx = Math.floor((W - drawSize) / 2);
+        ctx.fillRect(qx, y, drawSize, drawSize);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(qx + cell, y + cell, drawSize - cell * 2, drawSize - cell * 2);
+        ctx.fillStyle = "#000000";
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (grid[r][c] === 1) {
+              ctx.fillRect(qx + (c + quiet) * cell, y + (r + quiet) * cell, cell, cell);
+            }
+          }
+        }
+        y += drawSize + 14;
+      } else {
+        ctx.font = "700 16px Arial, sans-serif";
+        ctx.fillText("TANPA BARCODE", W / 2, y + 6);
+        y += 36;
+      }
+
+      ctx.font = "700 14px monospace";
+      ctx.fillText("--- POTONG ---", W / 2, y);
+
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(8, totalH - 2);
+      ctx.lineTo(W - 8, totalH - 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      return canvas;
+    }
+
+    function triggerCanvasDownload(canvas, filename) {
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }, "image/png");
+    }
+
+    function downloadSinglePng384(idx) {
+      const o = filteredOutlets[idx];
+      if (!o) return;
+      const canvas = renderLabelToCanvas384(o, idx);
+      const safeCode = String(o.code || idx + 1).replace(/[^A-Za-z0-9_-]+/g, "_");
+      triggerCanvasDownload(canvas, `THERMER_384_${idx + 1}_${safeCode}.png`);
+    }
+
+    function downloadPngStrip384() {
+      if (!filteredOutlets.length) return;
+      const canvases = filteredOutlets.map((o, idx) => renderLabelToCanvas384(o, idx));
+      const totalH = canvases.reduce((sum, c) => sum + c.height, 0);
+      const strip = document.createElement("canvas");
+      strip.width = 384;
+      strip.height = totalH;
+      const ctx = strip.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 384, totalH);
+
+      let y = 0;
+      for (const c of canvases) {
+        ctx.drawImage(c, 0, y);
+        y += c.height;
+      }
+
+      const skh = (document.getElementById("fSkh")?.value || "ALL").replace(/[^A-Za-z0-9_-]+/g, "_");
+      const mh = (document.getElementById("fMh")?.value || "ALL").replace(/[^A-Za-z0-9_-]+/g, "_");
+      const day = document.getElementById("fDay")?.value || "ALL";
+      const cyc = document.getElementById("fCycle")?.value || "ALL";
+      triggerCanvasDownload(strip, `THERMER_STRIP_384_${skh}_${mh}_${day}_${cyc}_${filteredOutlets.length}.png`);
     }
 
     function downloadFullJson() {
@@ -368,7 +532,6 @@
       a.click();
     }
 
-    /* Engine QR Lokal 16-Digit (Tanpa CDN) */
     const QRCodeEngine = (() => {
       const EXP = new Uint8Array(256), LOG = new Uint8Array(256);
       let x = 1;
