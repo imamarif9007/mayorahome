@@ -422,6 +422,7 @@
 
     let map = null, streetLayer = null, satLayer = null, checkerMarker = null, radiusCircle = null;
     let outletsLayerGroup = null, connectionLinesGroup = null, routeOverlayGroup = null;
+    let moveDebounce = null;
 
     const DB_NAME = "CekOutletQRMapDB_v5";
     const STORE_NAME = "outlets";
@@ -775,7 +776,7 @@
       checkerMarker.on("drag", (e) => { const p = e.target.getLatLng(); checkerLat = p.lat; checkerLng = p.lng; radiusCircle.setLatLng(p); });
       checkerMarker.on("dragend", (e) => { const p = e.target.getLatLng(); checkerLat = p.lat; checkerLng = p.lng; recalculateAll(); });
       map.on("click", (e) => { if (selectedSkh || selectedMh || routeMapActive || operationMode === "LIVE") return; checkerLat = e.latlng.lat; checkerLng = e.latlng.lng; recalculateAll(); });
-      map.on("moveend", renderOutletsOnMap);
+      map.on("moveend", () => { clearTimeout(moveDebounce); moveDebounce = setTimeout(renderOutletsOnMap, 120); });
     }
 
     function switchMapLayer(type) {
@@ -816,9 +817,13 @@
     }
     async function updateSingleOutletInDB(o) { try { (await openDB()).transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).put(o); } catch (e) {} }
     async function confirmResetDatabase() {
+      if (!confirm("Reset database lokal & kembali ke data sampel?")) return;
+      selectedSkh = ""; selectedMh = ""; selectedCycle = ""; selectedDay = "";
+      routeMapActive = false; orderedRouteOutlets = [];
       allOutlets = SAMPLE_OUTLETS.map(o => ({ ...o }));
       try { (await openDB()).transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).clear(); } catch (e) {}
-      setSourcePill("🧪 Sampel"); populateSubdistrictDropdown(); populateSkhMhDropdowns(); recalculateAll();
+      setSourcePill("🧪 Sampel"); populateSubdistrictDropdown(); populateSkhMhDropdowns(); syncPrintPageLinks(); recalculateAll();
+      showToast("DB lokal berhasil di-reset.");
     }
 
     function handleFileSelect(event) {
@@ -880,7 +885,7 @@
         const out = [], seen = new Set();
         let cur = 1;
         function step() {
-          const end = Math.min(cur + 3500, lines.length);
+          const end = Math.min(cur + 4000, lines.length);
           for (let i = cur; i < end; i++) {
             const line = lines[i]; if (!line?.trim()) continue;
             const cols = splitCSVLine(line, delim).map(c => c.replace(/^["']|["']$/g, "").trim());
@@ -912,9 +917,9 @@
             document.getElementById("import-percent-text").textContent = `${pct}%`;
             document.getElementById("import-status-text").textContent = `Memproses ${label}: ${cur.toLocaleString("id-ID")} baris...`;
           }
-          if (cur < lines.length) setTimeout(step, 0); else resolve(out);
+          if (cur < lines.length) requestAnimationFrame(step); else resolve(out);
         }
-        setTimeout(step, 10);
+        requestAnimationFrame(step);
       });
     }
 
@@ -989,22 +994,24 @@
       radiusCircle?.setLatLng([checkerLat, checkerLng]);
       radiusCircle?.setRadius(radiusMeters);
 
-      const margin = Math.max(0.035, (radiusMeters / 111000) * 3);
-      computedOutlets = allOutlets
-        .filter(o => Math.abs(o.lat - checkerLat) <= margin && Math.abs(o.lng - checkerLng) <= margin)
-        .map(o => ({ ...o, dist: calcDistanceMeters(checkerLat, checkerLng, o.lat, o.lng) }))
-        .sort((a, b) => a.dist - b.dist);
+      if (!selectedSkh && !selectedMh && !routeMapActive) {
+        const margin = Math.max(0.035, (radiusMeters / 111000) * 3);
+        computedOutlets = allOutlets
+          .filter(o => Math.abs(o.lat - checkerLat) <= margin && Math.abs(o.lng - checkerLng) <= margin)
+          .map(o => ({ ...o, dist: calcDistanceMeters(checkerLat, checkerLng, o.lat, o.lng) }))
+          .sort((a, b) => a.dist - b.dist);
 
-      const inRad = computedOutlets.filter(o => o.dist <= radiusMeters);
-      const rumahQR = inRad.filter(o => o.channel === "RUMAH" && o.barcode);
-      document.getElementById("stat-rumah-barcode").textContent = rumahQR.length;
-      document.getElementById("stat-total-active").textContent = inRad.length;
-      document.getElementById("stat-nearest-dist").textContent = computedOutlets[0] ? `${computedOutlets[0].dist.toFixed(1)}m` : "-";
+        const inRad = computedOutlets.filter(o => o.dist <= radiusMeters);
+        const rumahQR = inRad.filter(o => o.channel === "RUMAH" && o.barcode);
+        document.getElementById("stat-rumah-barcode").textContent = rumahQR.length;
+        document.getElementById("stat-total-active").textContent = inRad.length;
+        document.getElementById("stat-nearest-dist").textContent = computedOutlets[0] ? `${computedOutlets[0].dist.toFixed(1)}m` : "-";
 
-      const banner = document.getElementById("density-banner");
-      banner.className = "density-banner " + (inRad.length === 0 ? "density-empty" : inRad.length <= 2 ? "density-medium" : "density-dense");
-      document.getElementById("density-title").textContent = inRad.length === 0 ? "✅ AREA KOSONG / POTENSIAL (0 Active)" : `📍 ${inRad.length} OUTLET ACTIVE (${rumahQR.length} Rumah QR)`;
-      document.getElementById("density-desc").textContent = `${inRad.length} outlet ACTIVE dalam radius ${radiusMeters}m.`;
+        const banner = document.getElementById("density-banner");
+        banner.className = "density-banner " + (inRad.length === 0 ? "density-empty" : inRad.length <= 2 ? "density-medium" : "density-dense");
+        document.getElementById("density-title").textContent = inRad.length === 0 ? "✅ AREA KOSONG / POTENSIAL (0 Active)" : `📍 ${inRad.length} OUTLET ACTIVE (${rumahQR.length} Rumah QR)`;
+        document.getElementById("density-desc").textContent = `${inRad.length} outlet ACTIVE dalam radius ${radiusMeters}m.`;
+      }
 
       syncRadarVisibility();
       renderOutletsOnMap();
@@ -1028,7 +1035,7 @@
       const bounds = map.getBounds().pad(0.25);
       let drawn = 0;
       for (const o of computedOutlets) {
-        if (!bounds.contains([o.lat, o.lng]) || drawn >= 250) continue;
+        if (!bounds.contains([o.lat, o.lng]) || drawn >= 220) continue;
         drawn++;
         const inside = o.dist <= radiusMeters;
         if (inside) L.polyline([[checkerLat, checkerLng], [o.lat, o.lng]], { color: "#10b981", weight: 2, dashArray: "4,4", opacity: 0.85 }).addTo(connectionLinesGroup);
@@ -1103,7 +1110,7 @@
         document.getElementById("modal-barcode-text").textContent = "BELUM ADA BARCODE";
         document.getElementById("qr-svg-container").innerHTML = `<div style="padding:24px;color:#94a3b8;font-size:12px;font-weight:700;">Kosong</div>`;
       }
-      document.getElementById("modal-detail-grid").innerHTML = `<div class="detail-k">MH</div><div class="detail-v">${escapeHTML(o.muh)}</div><div class="detail-k">SKH</div><div class="detail-v">${escapeHTML(o.skh)}</div><div class="detail-k">Rute</div><div class="detail-v">${escapeHTML(o.route)} / ${escapeHTML(o.day)} ${escapeHTML(o.cycle)}</div><div class="detail-k">Koordinat</div><div class="detail-v">${o.lat.toFixed(6)}, ${o.lng.toFixed(6)}</div>`;
+      document.getElementById("modal-detail-grid").innerHTML = `<div class="detail-k">MH</div><div class="detail-v">${escapeHTML(o.muh)}</div><div class="detail-k">SKH</div><div class="detail-v">${escapeHTML(o.skh)}</div><div class="detail-k">Rute</div><div class="detail-v">${escapeHTML(o.route)} / ${escapeHTML(o.day)} ${escapeHTML(o.cycle)}</div><div class="detail-k">Alamat</div><div class="detail-v">${escapeHTML(o.addr || "-")} (${escapeHTML(o.vil || "-")}, ${escapeHTML(o.sub || "-")})</div><div class="detail-k">Telepon</div><div class="detail-v">${escapeHTML(o.phone || "-")}</div><div class="detail-k">Koordinat</div><div class="detail-v">${o.lat.toFixed(6)}, ${o.lng.toFixed(6)}</div>`;
       document.getElementById("modal-gmaps-link").href = `https://www.google.com/maps/search/?api=1&query=${o.lat},${o.lng}`;
       document.getElementById("outlet-modal").classList.add("open");
     }
