@@ -32,9 +32,9 @@
       box-shadow: 0 4px 12px rgba(15,23,42,0.06);
     }
     .card-title { font-size: 14px; font-weight: 800; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-    @media (max-width: 680px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .grid-3, .grid-4 { grid-template-columns: 1fr; } }
     .input, select {
       width: 100%; padding: 9px 11px; border: 1px solid var(--border);
       border-radius: 10px; font-size: 13px; background: var(--surface); color: var(--text);
@@ -56,7 +56,10 @@
       border: 1px solid var(--border); border-radius: 12px; padding: 12px;
       background: var(--surface-alt); display: flex; flex-direction: column; align-items: center; text-align: center;
     }
-    .qr-seq { font-size: 11px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+    .qr-seq { font-size: 11px; font-weight: 800; color: var(--primary); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .st-badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .st-active { background: #dcfce7; color: #166534; }
+    .st-inactive { background: #fee2e2; color: #991b1b; }
     .qr-name { font-size: 13px; font-weight: 900; text-transform: uppercase; word-break: break-word; }
     .qr-box { margin: 8px 0; background: #fff; padding: 6px; border-radius: 8px; border: 1px solid #e2e8f0; }
     .qr-code-num { font-family: Consolas, monospace; font-size: 12px; font-weight: 900; word-break: break-all; }
@@ -68,7 +71,7 @@
     }
     .toast.show { opacity: 1; }
     @media print {
-      .topbar, .no-print { display: none !important; }
+      .topbar, .no-print, .st-badge { display: none !important; }
       body { background: #fff; padding: 0; }
       .card { border: none; box-shadow: none; padding: 0; }
       .list-wrap { grid-template-columns: 1fr; gap: 6px; }
@@ -87,7 +90,7 @@
       <button type="button" class="btn btn-danger" onclick="clearSessionData()">🧹 Clear Sesi</button>
     </div>
     <div class="pill-row">
-      <span id="pill-count" class="pill">DB: 0 ACTIVE</span>
+      <span id="pill-count" class="pill">DB: 0 Outlet</span>
       <span id="pill-view" class="pill">Tampil: 0 QR</span>
       <span id="pill-file" class="pill">Sumber: Belum Upload</span>
     </div>
@@ -97,7 +100,7 @@
     <section class="card no-print">
       <div class="card-title">
         <span>📂 Upload CSV Mandiri (Tanpa Kaitan Radar)</span>
-        <span style="font-size:11px;color:var(--primary);font-weight:800;">Filter: ACTIVE</span>
+        <span style="font-size:11px;color:var(--primary);font-weight:800;">Dukung ACTIVE &amp; INACTIVE</span>
       </div>
       <input type="file" id="csv-input" accept=".csv,.txt,.tsv,text/csv,text/plain" style="display:none;" onchange="handleCSVUpload(event)" />
       <div class="actions" style="margin-top:0;">
@@ -108,7 +111,7 @@
     </section>
 
     <section class="card no-print">
-      <div class="card-title"><span>🧭 Filter Rute</span></div>
+      <div class="card-title"><span>🧭 Filter Rute &amp; Status</span></div>
       <div class="grid-4">
         <select id="sel-skh" onchange="onFilterChange('SKH')"><option value="">-- Semua SKH --</option></select>
         <select id="sel-mh" onchange="onFilterChange('MH')"><option value="">-- Semua MH --</option></select>
@@ -127,8 +130,13 @@
           <option value="SABTU">SABTU</option>
         </select>
       </div>
-      <div class="grid-2" style="margin-top:8px;">
+      <div class="grid-3" style="margin-top:8px;">
         <select id="sel-route" onchange="renderList()"><option value="">-- Semua Rute ID --</option></select>
+        <select id="sel-status" onchange="renderList()">
+          <option value="ACTIVE" selected>Status: ACTIVE Saja</option>
+          <option value="ALL">Status: ACTIVE + INACTIVE</option>
+          <option value="INACTIVE">Status: INACTIVE Saja</option>
+        </select>
         <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;">
           <input type="checkbox" id="chk-only-barcode" checked onchange="renderList()" />
           Hanya outlet yang punya barcode
@@ -154,7 +162,6 @@
     let sourceLabel = "Belum Upload";
 
     const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    const isActive = o => String(o?.status || "").trim().toUpperCase() === "ACTIVE";
 
     function toast(msg) {
       const el = document.getElementById("toast");
@@ -216,6 +223,7 @@
       } catch {}
       sessionStorage.removeItem("printqr_source");
       document.getElementById("search-input").value = "";
+      document.getElementById("sel-status").value = "ACTIVE";
       populateFilters();
       renderList();
       toast("Sesi & DB Print QR dibersihkan.");
@@ -266,7 +274,6 @@
             const line = lines[i]; if (!line?.trim()) continue;
             const cols = splitCSVLine(line, delim).map(c => c.replace(/^["']|["']$/g,"").trim());
             const status = ((idx.status >= 0 ? cols[idx.status] : "ACTIVE") || "ACTIVE").toUpperCase();
-            if (status !== "ACTIVE") continue;
             let code = (idx.code >= 0 ? cols[idx.code] : "") || `OUT-${i}`;
             if (seen.has(code)) code = `${code}_${i}`;
             seen.add(code);
@@ -297,14 +304,15 @@
       if (!file) return;
       const text = await file.text();
       const parsed = await parseCSV(text);
-      if (!parsed.length) return toast("Tidak ada outlet ACTIVE di CSV.");
+      if (!parsed.length) return toast("Tidak ada data valid di CSV.");
       outlets = parsed;
       sourceLabel = file.name;
       sessionStorage.setItem("printqr_source", sourceLabel);
       await saveDB(outlets);
       populateFilters();
       renderList();
-      toast(`Dimuat: ${outlets.length.toLocaleString("id-ID")} ACTIVE`);
+      const actCount = outlets.filter(o => o.status === "ACTIVE").length;
+      toast(`Dimuat: ${outlets.length.toLocaleString("id-ID")} outlet (${actCount.toLocaleString("id-ID")} ACTIVE)`);
     }
 
     function normCycle(o) {
@@ -449,11 +457,14 @@
       const cyc = document.getElementById("sel-cycle").value;
       const day = document.getElementById("sel-day").value;
       const route = document.getElementById("sel-route").value;
+      const statusFilter = document.getElementById("sel-status").value;
       const onlyBc = document.getElementById("chk-only-barcode").checked;
       const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
 
       currentView = outlets.filter(o => {
-        if (!isActive(o)) return false;
+        const st = String(o.status || "ACTIVE").toUpperCase();
+        if (statusFilter === "ACTIVE" && st !== "ACTIVE") return false;
+        if (statusFilter === "INACTIVE" && st === "ACTIVE") return false;
         if (skh && o.skh !== skh) return false;
         if (mh && o.muh !== mh) return false;
         if (cyc && normCycle(o) !== cyc && String(o.cycle||"").toUpperCase() !== "WEEKLY") return false;
@@ -461,26 +472,32 @@
         if (route && o.route !== route) return false;
         if (onlyBc && !String(o.barcode || "").trim()) return false;
         if (q) {
-          const hay = `${o.name} ${o.code} ${o.barcode} ${o.muh} ${o.skh}`.toLowerCase();
+          const hay = `${o.name} ${o.code} ${o.barcode} ${o.muh} ${o.skh} ${st}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
-      document.getElementById("pill-count").textContent = `DB: ${outlets.length.toLocaleString("id-ID")} ACTIVE`;
+      const actTotal = outlets.filter(o => o.status === "ACTIVE").length;
+      document.getElementById("pill-count").textContent = `DB: ${outlets.length.toLocaleString("id-ID")} (${actTotal.toLocaleString("id-ID")} ACTIVE)`;
       document.getElementById("pill-view").textContent = `Tampil: ${currentView.length.toLocaleString("id-ID")} QR`;
       document.getElementById("pill-file").textContent = `Sumber: ${sourceLabel}`;
       document.getElementById("batch-status").textContent = currentView.length > 200 ? "Menampilkan 200 teratas (persempit filter)" : `${currentView.length} label`;
 
       const wrap = document.getElementById("qr-list");
       if (!currentView.length) {
-        wrap.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px;">Upload CSV atau ubah filter rute untuk melihat daftar barcode.</div>`;
+        wrap.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px;">Upload CSV atau ubah filter rute/status untuk melihat daftar barcode.</div>`;
         return;
       }
 
-      wrap.innerHTML = currentView.slice(0, 200).map((o, idx) => `
+      wrap.innerHTML = currentView.slice(0, 200).map((o, idx) => {
+        const isAct = o.status === "ACTIVE";
+        return `
         <div class="qr-card">
-          <div class="qr-seq">#${idx + 1} • ${esc(o.code)}</div>
+          <div class="qr-seq">
+            <span>#${idx + 1} • ${esc(o.code)}</span>
+            <span class="st-badge ${isAct ? "st-active" : "st-inactive"}">${esc(o.status)}</span>
+          </div>
           <div class="qr-name">${esc(o.name)}</div>
           <div class="qr-box">${o.barcode ? svgQR(o.barcode, 148) : `<div style="padding:36px 10px;font-size:11px;color:var(--danger);font-weight:800;">TANPA BARCODE</div>`}</div>
           <div class="qr-code-num">${esc(o.barcode || "-")}</div>
@@ -489,13 +506,14 @@
             <button type="button" class="btn btn-success" ${o.barcode ? "" : "disabled"} onclick="downloadSingle('${esc(o.code)}')">⬇️ PNG</button>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     window.addEventListener("DOMContentLoaded", async () => {
       const saved = await loadDB();
       if (saved.length) {
-        outlets = saved.filter(isActive);
+        outlets = saved.map(o => ({ ...o, status: String(o.status || "ACTIVE").toUpperCase() }));
         sourceLabel = sessionStorage.getItem("printqr_source") || "DB Mandiri";
       }
       populateFilters();
