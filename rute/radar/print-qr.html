@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Print QR Mandiri (58mm / Thermer)</title>
+  <title>Print QR Mandiri — 1 A4 = 12 Label</title>
   <style>
     :root {
       --bg: #f1f5f9; --surface: #ffffff; --surface-alt: #f8fafc;
@@ -51,31 +51,69 @@
     .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .progress-wrap { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; display: none; }
     .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--success)); transition: width 0.12s; }
-    .list-wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
-    .qr-card {
-      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
-      background: var(--surface-alt); display: flex; flex-direction: column; align-items: center; text-align: center;
+
+    /* Halaman A4 = 12 label (3x4) */
+    .a4-sheet {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 14px;
     }
-    .qr-seq { font-size: 11px; font-weight: 800; color: var(--primary); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
-    .st-badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .sheet-label {
+      font-size: 11px; font-weight: 800; color: var(--muted);
+      margin-bottom: 8px; display: flex; justify-content: space-between;
+    }
+    .a4-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 680px) { .a4-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .qr-card {
+      border: 1.5px solid #0f172a; border-radius: 8px; padding: 8px 6px;
+      background: #fff; display: flex; flex-direction: column; align-items: center; text-align: center;
+      min-height: 225px; justify-content: space-between;
+    }
+    .qr-seq { font-size: 10px; font-weight: 800; color: #334155; display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: center; }
+    .st-badge { font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 999px; }
     .st-active { background: #dcfce7; color: #166534; }
     .st-inactive { background: #fee2e2; color: #991b1b; }
-    .qr-name { font-size: 13px; font-weight: 900; text-transform: uppercase; word-break: break-word; }
-    .qr-box { margin: 8px 0; background: #fff; padding: 6px; border-radius: 8px; border: 1px solid #e2e8f0; }
-    .qr-code-num { font-family: Consolas, monospace; font-size: 12px; font-weight: 900; word-break: break-all; }
-    .qr-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .qr-name { font-size: 11px; font-weight: 900; text-transform: uppercase; line-height: 1.2; max-height: 2.4em; overflow: hidden; word-break: break-word; width: 100%; }
+    .qr-box { margin: 4px 0; background: #fff; padding: 3px; }
+    .qr-code-num { font-family: Consolas, monospace; font-size: 11px; font-weight: 900; letter-spacing: 0.4px; word-break: break-all; }
+    .qr-meta { font-size: 9.5px; color: #334155; font-weight: 700; line-height: 1.25; }
+
     .toast {
       position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 99;
       background: #0f172a; color: #fff; padding: 9px 15px; border-radius: 999px;
       font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s;
     }
     .toast.show { opacity: 1; }
+
+    @page { size: A4 portrait; margin: 8mm; }
     @media print {
-      .topbar, .no-print, .st-badge { display: none !important; }
-      body { background: #fff; padding: 0; }
-      .card { border: none; box-shadow: none; padding: 0; }
-      .list-wrap { grid-template-columns: 1fr; gap: 6px; }
-      .qr-card { page-break-inside: avoid; border: 1px solid #000; background: #fff; width: 58mm; margin: 0 auto 6mm; }
+      .topbar, .no-print, .sheet-label, .st-badge { display: none !important; }
+      body { background: #fff; padding: 0; margin: 0; }
+      .container { max-width: none; padding: 0; margin: 0; }
+      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
+      .a4-sheet {
+        border: none; border-radius: 0; padding: 0; margin: 0;
+        page-break-after: always; break-after: page;
+      }
+      .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
+      .a4-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4mm;
+      }
+      .qr-card {
+        border: 1px solid #000; border-radius: 2mm;
+        padding: 2mm 1.5mm; min-height: 64mm;
+      }
+      .qr-name { font-size: 8.5pt; max-height: 2.3em; }
+      .qr-code-num { font-size: 8.5pt; }
+      .qr-meta { font-size: 7pt; }
     }
   </style>
 </head>
@@ -83,15 +121,15 @@
   <div id="toast" class="toast">Siap</div>
 
   <header class="topbar">
-    <h1>🖨️ Print QR Mandiri (58mm)</h1>
+    <h1>🖨️ Print QR Mandiri (1 A4 = 12 Label)</h1>
     <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;">
-      <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak</button>
-      <button type="button" class="btn btn-success" onclick="downloadBatchPNG()">⬇️ Download PNG Rute</button>
+      <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak A4 (12/Lembar)</button>
       <button type="button" class="btn btn-danger" onclick="clearSessionData()">🧹 Clear Sesi</button>
     </div>
     <div class="pill-row">
       <span id="pill-count" class="pill">DB: 0 Outlet</span>
       <span id="pill-view" class="pill">Tampil: 0 QR</span>
+      <span id="pill-sheets" class="pill">Lembar A4: 0</span>
       <span id="pill-file" class="pill">Sumber: Belum Upload</span>
     </div>
   </header>
@@ -99,13 +137,13 @@
   <main class="container">
     <section class="card no-print">
       <div class="card-title">
-        <span>📂 Upload CSV Mandiri (Tanpa Kaitan Radar)</span>
-        <span style="font-size:11px;color:var(--primary);font-weight:800;">Dukung ACTIVE &amp; INACTIVE</span>
+        <span>📂 Upload CSV Mandiri</span>
+        <span style="font-size:11px;color:var(--primary);font-weight:800;">QR Asli • Siap Scan</span>
       </div>
       <input type="file" id="csv-input" accept=".csv,.txt,.tsv,text/csv,text/plain" style="display:none;" onchange="handleCSVUpload(event)" />
       <div class="actions" style="margin-top:0;">
         <button type="button" class="btn btn-primary" onclick="document.getElementById('csv-input').value='';document.getElementById('csv-input').click()">📁 Pilih File CSV</button>
-        <input type="text" id="search-input" class="input" style="flex:1;min-width:190px;" placeholder="Cari nama outlet / kode / 16 digit barcode..." oninput="renderList()" />
+        <input type="text" id="search-input" class="input" style="flex:1;min-width:190px;" placeholder="Cari nama outlet / kode / 16 digit barcode..." oninput="renderSheets()" />
       </div>
       <div id="prog-wrap" class="progress-wrap"><div id="prog-bar" class="progress-bar"></div></div>
     </section>
@@ -115,12 +153,12 @@
       <div class="grid-4">
         <select id="sel-skh" onchange="onFilterChange('SKH')"><option value="">-- Semua SKH --</option></select>
         <select id="sel-mh" onchange="onFilterChange('MH')"><option value="">-- Semua MH --</option></select>
-        <select id="sel-cycle" onchange="renderList()">
+        <select id="sel-cycle" onchange="renderSheets()">
           <option value="">-- Pola Ganjil/Genap --</option>
           <option value="GANJIL">GANJIL</option>
           <option value="GENAP">GENAP</option>
         </select>
-        <select id="sel-day" onchange="renderList()">
+        <select id="sel-day" onchange="renderSheets()">
           <option value="">-- Semua Hari --</option>
           <option value="SENIN">SENIN</option>
           <option value="SELASA">SELASA</option>
@@ -131,25 +169,25 @@
         </select>
       </div>
       <div class="grid-3" style="margin-top:8px;">
-        <select id="sel-route" onchange="renderList()"><option value="">-- Semua Rute ID --</option></select>
-        <select id="sel-status" onchange="renderList()">
+        <select id="sel-route" onchange="renderSheets()"><option value="">-- Semua Rute ID --</option></select>
+        <select id="sel-status" onchange="renderSheets()">
           <option value="ACTIVE" selected>Status: ACTIVE Saja</option>
           <option value="ALL">Status: ACTIVE + INACTIVE</option>
           <option value="INACTIVE">Status: INACTIVE Saja</option>
         </select>
         <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;">
-          <input type="checkbox" id="chk-only-barcode" checked onchange="renderList()" />
+          <input type="checkbox" id="chk-only-barcode" checked onchange="renderSheets()" />
           Hanya outlet yang punya barcode
         </label>
       </div>
     </section>
 
     <section class="card">
-      <div class="card-title">
-        <span>📋 Daftar Barcode Sesuai Rute</span>
+      <div class="card-title no-print">
+        <span>📄 Preview Lembar A4 (Maks 12 QR / Lembar)</span>
         <span id="batch-status" style="font-size:12px;color:var(--muted);"></span>
       </div>
-      <div id="qr-list" class="list-wrap"></div>
+      <div id="sheets-wrap"></div>
     </section>
   </main>
 
@@ -157,6 +195,8 @@
     const DB_NAME = "PrintQRStandaloneDB_v1";
     const STORE_NAME = "outlets";
     const DAYS = ["SENIN","SELASA","RABU","KAMIS","JUMAT","SABTU"];
+    const PER_SHEET = 12;
+
     let outlets = [];
     let currentView = [];
     let sourceLabel = "Belum Upload";
@@ -225,7 +265,7 @@
       document.getElementById("search-input").value = "";
       document.getElementById("sel-status").value = "ACTIVE";
       populateFilters();
-      renderList();
+      renderSheets();
       toast("Sesi & DB Print QR dibersihkan.");
     }
 
@@ -260,9 +300,7 @@
           skh: find(["SKH NAME","SKH"]),
           route: find(["ROUTE ID","ROUTE","RUTE"]),
           cycle: find(["CYCLE","SIKLUS"]),
-          day: find(["VISIT DAY","HARI"]),
-          lat: find(["LATITUDE","LAT"]),
-          lng: find(["LONGITUDE","LON","LNG"])
+          day: find(["VISIT DAY","HARI"])
         };
         const out = [], seen = new Set();
         let i = 1;
@@ -286,9 +324,7 @@
               skh: (idx.skh >= 0 ? cols[idx.skh] : "-") || "-",
               route: (idx.route >= 0 ? cols[idx.route] : "-") || "-",
               cycle: idx.cycle >= 0 ? (cols[idx.cycle] || "") : "",
-              day: (idx.day >= 0 ? cols[idx.day] : "-") || "-",
-              lat: parseFloat((cols[idx.lat] || "0").replace(",",".")) || 0,
-              lng: parseFloat((cols[idx.lng] || "0").replace(",",".")) || 0
+              day: (idx.day >= 0 ? cols[idx.day] : "-") || "-"
             });
           }
           pb.style.width = `${Math.round((i / lines.length) * 100)}%`;
@@ -302,17 +338,16 @@
     async function handleCSVUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
-      const text = await file.text();
-      const parsed = await parseCSV(text);
+      const parsed = await parseCSV(await file.text());
       if (!parsed.length) return toast("Tidak ada data valid di CSV.");
       outlets = parsed;
       sourceLabel = file.name;
       sessionStorage.setItem("printqr_source", sourceLabel);
       await saveDB(outlets);
       populateFilters();
-      renderList();
+      renderSheets();
       const actCount = outlets.filter(o => o.status === "ACTIVE").length;
-      toast(`Dimuat: ${outlets.length.toLocaleString("id-ID")} outlet (${actCount.toLocaleString("id-ID")} ACTIVE)`);
+      toast(`Dimuat: ${outlets.length.toLocaleString("id-ID")} (${actCount.toLocaleString("id-ID")} ACTIVE)`);
     }
 
     function normCycle(o) {
@@ -347,9 +382,10 @@
     function onFilterChange(type) {
       if (type === "SKH") document.getElementById("sel-mh").value = "";
       populateFilters();
-      renderList();
+      renderSheets();
     }
 
+    /* Mesin QR asli — tidak diubah agar hasil scan tetap aman */
     const QRCodeEngine = (() => {
       const EXP = new Uint8Array(256), LOG = new Uint8Array(256);
       let x = 1;
@@ -402,56 +438,14 @@
       return { buildMatrix };
     })();
 
-    function svgQR(text, px = 148) {
+    function svgQR(text, px = 126) {
       const grid = QRCodeEngine.buildMatrix(String(text)), N = grid.length, tot = N + 6;
       let rects = "";
       for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (grid[r][c] === 1) rects += `<rect x="${c + 3}" y="${r + 3}" width="1" height="1" fill="#000"/>`;
       return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${tot} ${tot}" shape-rendering="crispEdges"><rect width="${tot}" height="${tot}" fill="#fff"/>${rects}</svg>`;
     }
 
-    function stickerCanvas(o) {
-      const bc = String(o.barcode || "").trim();
-      const grid = QRCodeEngine.buildMatrix(bc), N = grid.length;
-      const canvas = document.createElement("canvas");
-      canvas.width = 640; canvas.height = 560;
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 640, 560);
-      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 4; ctx.strokeRect(10, 10, 620, 540);
-      ctx.fillStyle = "#0f172a"; ctx.textAlign = "center"; ctx.font = "900 30px Arial";
-      ctx.fillText(String(o.name).toUpperCase().slice(0, 34), 320, 54);
-      const cell = Math.floor(340 / (N + 4)), qx = Math.floor((640 - cell * (N + 4)) / 2);
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (grid[r][c] === 1) ctx.fillRect(qx + (c + 2) * cell, 92 + (r + 2) * cell, cell, cell);
-      ctx.font = "900 26px monospace"; ctx.fillText(bc, 320, 474);
-      ctx.font = "800 19px Arial";
-      ctx.fillText(`MH ${o.muh || "-"} - ${String(o.skh || "-").toUpperCase().startsWith("SKH") ? o.skh : `SKH ${o.skh || "-"}`}`.toUpperCase(), 320, 512);
-      return canvas;
-    }
-
-    function downloadSingle(code) {
-      const o = currentView.find(x => x.code === code) || outlets.find(x => x.code === code);
-      if (!o || !o.barcode) return toast("Barcode kosong.");
-      stickerCanvas(o).toBlob(b => {
-        if (!b) return;
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(b);
-        a.download = `QR_${o.code}_${o.barcode}.png`;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      });
-    }
-
-    async function downloadBatchPNG() {
-      const items = currentView.filter(o => o.barcode);
-      if (!items.length) return toast("Tidak ada QR pada rute terpilih.");
-      const maxBatch = Math.min(items.length, 60);
-      toast(`Mengunduh ${maxBatch} PNG...`);
-      for (let i = 0; i < maxBatch; i++) {
-        downloadSingle(items[i].code);
-        await new Promise(r => setTimeout(r, 140));
-      }
-      if (items.length > maxBatch) toast(`Dibatasi ${maxBatch} file/batch agar HP tidak hang.`);
-    }
-
-    function renderList() {
+    function renderSheets() {
       const skh = document.getElementById("sel-skh").value;
       const mh = document.getElementById("sel-mh").value;
       const cyc = document.getElementById("sel-cycle").value;
@@ -471,42 +465,56 @@
         if (day && normDay(o) !== day) return false;
         if (route && o.route !== route) return false;
         if (onlyBc && !String(o.barcode || "").trim()) return false;
-        if (q) {
-          const hay = `${o.name} ${o.code} ${o.barcode} ${o.muh} ${o.skh} ${st}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        if (q && !`${o.name} ${o.code} ${o.barcode} ${o.muh} ${o.skh} ${st}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
       const actTotal = outlets.filter(o => o.status === "ACTIVE").length;
+      const totalSheets = Math.ceil(currentView.length / PER_SHEET);
       document.getElementById("pill-count").textContent = `DB: ${outlets.length.toLocaleString("id-ID")} (${actTotal.toLocaleString("id-ID")} ACTIVE)`;
       document.getElementById("pill-view").textContent = `Tampil: ${currentView.length.toLocaleString("id-ID")} QR`;
+      document.getElementById("pill-sheets").textContent = `Lembar A4: ${totalSheets}`;
       document.getElementById("pill-file").textContent = `Sumber: ${sourceLabel}`;
-      document.getElementById("batch-status").textContent = currentView.length > 200 ? "Menampilkan 200 teratas (persempit filter)" : `${currentView.length} label`;
+      document.getElementById("batch-status").textContent = `${totalSheets} lembar A4 • 12 label/lembar`;
 
-      const wrap = document.getElementById("qr-list");
+      const wrap = document.getElementById("sheets-wrap");
       if (!currentView.length) {
-        wrap.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px;">Upload CSV atau ubah filter rute/status untuk melihat daftar barcode.</div>`;
+        wrap.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px;">Upload CSV atau ubah filter untuk menampilkan 12 QR/A4.</div>`;
         return;
       }
 
-      wrap.innerHTML = currentView.slice(0, 200).map((o, idx) => {
-        const isAct = o.status === "ACTIVE";
+      const chunks = [];
+      for (let i = 0; i < currentView.length; i += PER_SHEET) {
+        chunks.push(currentView.slice(i, i + PER_SHEET));
+      }
+
+      wrap.innerHTML = chunks.map((slice, sIdx) => {
+        const cards = slice.map((o, idx) => {
+          const num = sIdx * PER_SHEET + idx + 1;
+          const isAct = o.status === "ACTIVE";
+          return `
+            <div class="qr-card">
+              <div class="qr-seq">
+                <span>#${num} • ${esc(o.code)}</span>
+                <span class="st-badge ${isAct ? "st-active" : "st-inactive"}">${esc(o.status)}</span>
+              </div>
+              <div class="qr-name">${esc(o.name)}</div>
+              <div class="qr-box">${o.barcode ? svgQR(o.barcode, 126) : `<div style="padding:32px 6px;font-size:10px;color:var(--danger);font-weight:800;">TANPA BARCODE</div>`}</div>
+              <div class="qr-code-num">${esc(o.barcode || "-")}</div>
+              <div class="qr-meta">MH: ${esc(o.muh)} • SKH: ${esc(o.skh)}<br>${esc(o.route)} (${esc(normDay(o))} ${esc(normCycle(o))})</div>
+            </div>
+          `;
+        }).join("");
+
         return `
-        <div class="qr-card">
-          <div class="qr-seq">
-            <span>#${idx + 1} • ${esc(o.code)}</span>
-            <span class="st-badge ${isAct ? "st-active" : "st-inactive"}">${esc(o.status)}</span>
+          <div class="a4-sheet">
+            <div class="sheet-label">
+              <span>Lembar A4 #${sIdx + 1} dari ${chunks.length}</span>
+              <span>${slice.length} / 12 label</span>
+            </div>
+            <div class="a4-grid">${cards}</div>
           </div>
-          <div class="qr-name">${esc(o.name)}</div>
-          <div class="qr-box">${o.barcode ? svgQR(o.barcode, 148) : `<div style="padding:36px 10px;font-size:11px;color:var(--danger);font-weight:800;">TANPA BARCODE</div>`}</div>
-          <div class="qr-code-num">${esc(o.barcode || "-")}</div>
-          <div class="qr-meta">MH: ${esc(o.muh)} • SKH: ${esc(o.skh)}<br>${esc(o.route)} (${esc(normDay(o))} ${esc(normCycle(o))})</div>
-          <div class="actions no-print" style="margin-top:8px;">
-            <button type="button" class="btn btn-success" ${o.barcode ? "" : "disabled"} onclick="downloadSingle('${esc(o.code)}')">⬇️ PNG</button>
-          </div>
-        </div>
-      `;
+        `;
       }).join("");
     }
 
@@ -517,7 +525,7 @@
         sourceLabel = sessionStorage.getItem("printqr_source") || "DB Mandiri";
       }
       populateFilters();
-      renderList();
+      renderSheets();
     });
   </script>
 </body>
