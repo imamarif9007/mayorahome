@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Monitoring & Evaluasi TC SKH — Mayora Home</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ef4444;
+      --accent-2: #f97316;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge-logo {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      letter-spacing: 0.5px;
+    }
+    .brand h1 { font-size: 15px; margin: 0; line-height: 1.2; }
+    .brand small { color: var(--muted); font-size: 11px; display: block; }
+    .status-pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--ok);
+      white-space: nowrap;
+    }
+    .container { max-width: 820px; margin: 0 auto; padding: 14px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2 {
+      font-size: 14px;
+      margin: 0 0 12px 0;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent-2); }
+    textarea { min-height: 74px; resize: vertical; }
+    .upload-box {
+      border: 1.5px dashed #475569;
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .upload-box input { display: none; }
+    .upload-box p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .photo-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      font-size: 11px;
+    }
+    .photo-item img {
+      width: 100%;
+      height: 105px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-meta { padding: 6px; line-height: 1.35; }
+    .remove-photo {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .flag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+    .flag-ok { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .flag-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .flag-bad { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .btn {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+    .btn-secondary { background: #334155; color: #f8fafc; }
+    .btn-ok { background: var(--ok); color: #052e16; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; width: auto; border-radius: 9px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .kpi small { color: var(--muted); font-size: 11px; display: block; }
+    .kpi strong { font-size: 17px; display: block; margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .log-entry {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .log-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .thumbs { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    .wa-box {
+      background: #052e16;
+      border: 1px solid #166534;
+      color: #dcfce7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      padding: 12px;
+      border-radius: 12px;
+      line-height: 1.45;
+    }
+    .alert-banner {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      border: 1px solid var(--accent-2);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 99;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="badge-logo">MUH</div>
+      <div>
+        <h1>Monitoring TC SKH</h1>
+        <small>Pansel Kebumen &amp; Banjarnegara • Prototype v1</small>
+      </div>
+    </div>
+    <span class="status-pill" id="modeBadge">● Lokal + Siap GAS</span>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('input', this)">1. Input TC</button>
+      <button class="tab-btn" onclick="switchTab('eval', this)">2. Evaluasi</button>
+      <button class="tab-btn" onclick="switchTab('share', this)">3. Share WA</button>
+    </div>
+
+    <!-- TAB 1: INPUT LAPORAN TC -->
+    <section id="tab-input" class="panel active">
+      <div class="card">
+        <h2>
+          <span>Form Laporan Harian TC</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="seedDemoData()">+ Isi Demo</button>
+        </h2>
+
+        <div class="alert-banner" id="formWarning"></div>
+
+        <form id="tcForm">
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label for="tglInput">Tanggal Laporan</label>
+              <input type="date" id="tglInput" required />
+            </div>
+            <div>
+              <label for="skhSelect">SKH &amp; Area</label>
+              <select id="skhSelect" required></select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <label for="tcName">Nama TC / Kode Rute</label>
+            <input type="text" id="tcName" placeholder="Contoh: TC 01 - Pasar Wonokriyo / Rute A" required />
+          </div>
+
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label for="callScan">Call Scan</label>
+              <input type="number" id="callScan" min="0" placeholder="0" required />
+            </div>
+            <div>
+              <label for="ecScan">EC Scan</label>
+              <input type="number" id="ecScan" min="0" placeholder="0" required />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label for="nocVal">NOC (New Outlet / Aktif)</label>
+              <input type="number" id="nocVal" min="0" placeholder="0" required />
+            </div>
+            <div>
+              <label for="omsetVal">Omset (Rp)</label>
+              <input type="number" id="omsetVal" min="0" step="100" placeholder="Contoh: 1850000" required />
+            </div>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <label for="catatanVal">Catatan TC</label>
+            <textarea id="catatanVal" placeholder="Kendala lapangan, stok kosong, toko tutup, dll..." required></textarea>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label>Foto Timestamp Camera (Bisa pilih banyak foto sekaligus)</label>
+            <div class="upload-box" onclick="document.getElementById('photoInput').click()">
+              <strong>📷 Tap untuk Unggah Foto Timestamp</strong>
+              <p>Otomatis kompres ringan + cek duplikat (SHA-256) &amp; foto serupa ganti tanggal (dHash)</p>
+              <input type="file" id="photoInput" accept="image/*" multiple />
+            </div>
+            <div class="preview-grid" id="photoPreview"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="submitBtn">Simpan Laporan TC</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 2: EVALUASI & AUDIT -->
+    <section id="tab-eval" class="panel">
+      <div class="card">
+        <h2>
+          <span>Filter &amp; Ringkasan Evaluasi</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="clearAllData()">Reset Data</button>
+        </h2>
+        <div class="grid-2">
+          <div>
+            <label for="filterDate">Tanggal Evaluasi</label>
+            <input type="date" id="filterDate" onchange="renderEval()" />
+          </div>
+          <div>
+            <label for="filterSkh">Filter SKH</label>
+            <select id="filterSkh" onchange="renderEval()"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card">
+        <h2>Rekap Per SKH (Target Min. 5 Foto)</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>SKH</th>
+                <th>Foto</th>
+                <th>Call / EC</th>
+                <th>NOC</th>
+                <th>Omset</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="skhTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Log Laporan &amp; Hasil Audit Foto</h2>
+        <div id="logList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SHARE WA & KONEKSI GAS -->
+    <section id="tab-share" class="panel">
+      <div class="card">
+        <h2>
+          <span>Format Laporan Siap Share WA</span>
+          <button type="button" class="btn btn-ok btn-sm" onclick="copyWaText()">Salin Teks WA</button>
+        </h2>
+        <div class="wa-box" id="waPreview"></div>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn btn-primary" onclick="openWhatsApp()">Buka Langsung di WhatsApp</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Koneksi Backend Google Apps Script (Opsional)</h2>
+        <p style="font-size:12px; color:var(--muted); margin-top:0;">
+          Prototype berjalan penuh secara lokal di browser. Jika endpoint Web App Apps Script sudah siap, tempel URL-nya di bawah agar setiap submit juga terkirim ke Google Drive &amp; Sheets.
+        </p>
+        <div style="margin-bottom:10px;">
+          <label for="gasUrlInput">URL Web App Google Apps Script</label>
+          <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/...../exec" />
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn btn-secondary" onclick="saveGasUrl()">Simpan URL GAS</button>
+          <button type="button" class="btn btn-secondary" onclick="exportJsonBackup()">Export Backup JSON</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SKH_MASTER = [
+      { id: "NOVI", nama: "Novi", area: "Kebumen Kota", hp: "0812-0000-0001", targetFoto: 5 },
+      { id: "USY", nama: "Usy", area: "Pejagoan", hp: "0812-0000-0002", targetFoto: 5 },
+      { id: "ARY", nama: "Ary", area: "Gombong", hp: "0812-0000-0003", targetFoto: 5 },
+      { id: "IRFAN", nama: "Irfan", area: "Kutowinangun", hp: "0812-0000-0004", targetFoto: 5 },
+      { id: "ANGGA", nama: "Angga", area: "Prembun", hp: "0812-0000-0005", targetFoto: 5 },
+      { id: "FAISAL", nama: "Ahmad Faisal", area: "Purwonegoro / Banjarnegara", hp: "0812-0000-0006", targetFoto: 5 }
+    ];
+
+    const STORAGE_KEY = "muh_tc_reports_v1";
+    const GAS_KEY = "muh_tc_gas_url_v1";
+    let pendingPhotos = [];
+
+    function todayISO() {
+      const d = new Date();
+      const offset = d.getTimezoneOffset() * 60000;
+      return new Date(d - offset).toISOString().slice(0, 10);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function getReports() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveReports(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function init() {
+      const today = todayISO();
+      document.getElementById("tglInput").value = today;
+      document.getElementById("filterDate").value = today;
+
+      const skhSelect = document.getElementById("skhSelect");
+      const filterSkh = document.getElementById("filterSkh");
+      filterSkh.innerHTML = `<option value="ALL">Semua SKH (6 Area)</option>`;
+
+      SKH_MASTER.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = `${s.nama} — ${s.area}`;
+        skhSelect.appendChild(opt);
+
+        const opt2 = opt.cloneNode(true);
+        filterSkh.appendChild(opt2);
+      });
+
+      const savedGas = localStorage.getItem(GAS_KEY) || "";
+      document.getElementById("gasUrlInput").value = savedGas;
+      updateModeBadge();
+
+      document.getElementById("photoInput").addEventListener("change", handlePhotoUpload);
+      document.getElementById("tcForm").addEventListener("submit", handleFormSubmit);
+
+      renderEval();
+      renderWaReport();
+    }
+
+    function updateModeBadge() {
+      const url = localStorage.getItem(GAS_KEY) || "";
+      const badge = document.getElementById("modeBadge");
+      badge.textContent = url ? "● Sync GAS Aktif" : "● Mode Lokal (Browser)";
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + tabName).classList.add("active");
+      if (tabName === "eval") renderEval();
+      if (tabName === "share") renderWaReport();
+    }
+
+    // Kompres gambar + hitung SHA-256 + hitung perceptual dHash 64-bit + cek EXIF dasar
+    async function processImageFile(file) {
+      const arrayBuf = await file.arrayBuffer();
+      const exifInfo = inspectBasicExif(new Uint8Array(arrayBuf));
+
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = dataUrl;
+      });
+
+      // 1. Kompres untuk simpanan & preview ringan
+      const maxDim = 960;
+      let w = img.width;
+      let h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+
+      // 2. SHA-256 dari file asli
+      const hashBuffer = await crypto.subtle.digest("SHA-256", arrayBuf);
+      const sha256 = Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+
+      // 3. dHash 9x8 (64-bit) untuk deteksi foto serupa / ganti tanggal
+      const dCanvas = document.createElement("canvas");
+      dCanvas.width = 9;
+      dCanvas.height = 8;
+      const dCtx = dCanvas.getContext("2d");
+      dCtx.drawImage(img, 0, 0, 9, 8);
+      const pixels = dCtx.getImageData(0, 0, 9, 8).data;
+      let bits = "";
+      for (let y = 0; y < 8; y++) {
+        for (let x = 0; x < 8; x++) {
+          const i1 = (y * 9 + x) * 4;
+          const i2 = (y * 9 + x + 1) * 4;
+          const g1 = pixels[i1] * 0.299 + pixels[i1 + 1] * 0.587 + pixels[i1 + 2] * 0.114;
+          const g2 = pixels[i2] * 0.299 + pixels[i2 + 1] * 0.587 + pixels[i2 + 2] * 0.114;
+          bits += g1 > g2 ? "1" : "0";
+        }
+      }
+      const dhash = BigInt("0b" + bits).toString(16).padStart(16, "0");
+
+      // Cek kecocokan dengan riwayat laporan tersimpan
+      const audit = compareWithHistory(sha256, dhash, exifInfo);
+
+      return {
+        name: file.name,
+        sizeKb: Math.round(compressedDataUrl.length * 0.75 / 1024),
+        sha256,
+        dhash,
+        hasExif: exifInfo.hasExif,
+        softwareHint: exifInfo.softwareHint,
+        flags: audit.flags,
+        matchNote: audit.matchNote,
+        preview: compressedDataUrl
+      };
+    }
+
+    function inspectBasicExif(bytes) {
+      // Cek header JPEG APP1 Exif (0x45 0x78 0x69 0x66) & kata kunci editor umum di 16KB awal
+      const limit = Math.min(bytes.length, 16384);
+      let ascii = "";
+      for (let i = 0; i < limit; i++) {
+        const c = bytes[i];
+        ascii += (c >= 32 && c <= 126) ? String.fromCharCode(c) : " ";
+      }
+      const hasExif = ascii.includes("Exif");
+      const editors = ["Photoshop", "Snapseed", "PicsArt", "Canva", "Lightroom", "GIMP"];
+      const foundEditor = editors.find(ed => ascii.toLowerCase().includes(ed.toLowerCase())) || "";
+      return { hasExif, softwareHint: foundEditor };
+    }
+
+    function hammingDistanceHex(hex1, hex2) {
+      if (!hex1 || !hex2 || hex1.length !== hex2.length) return 64;
+      let xor = BigInt("0x" + hex1) ^ BigInt("0x" + hex2);
+      let dist = 0;
+      while (xor > 0n) {
+        dist += Number(xor & 1n);
+        xor >>= 1n;
+      }
+      return dist;
+    }
+
+    function compareWithHistory(sha256, dhash, exifInfo) {
+      const reports = getReports();
+      const flags = [];
+      let matchNote = "";
+
+      for (const rep of reports) {
+        for (const p of (rep.photos || [])) {
+          if (p.sha256 === sha256) {
+            flags.push("DUPLIKAT_PERSIS");
+            matchNote = `Identik dgn ${rep.skhNama} (${rep.tanggal})`;
+            break;
+          }
+          const dist = hammingDistanceHex(p.dhash, dhash);
+          if (dist <= 6) {
+            flags.push("MIRIP_TGL_LAIN");
+            matchNote = `Mirip ${Math.round((1 - dist / 64) * 100)}% dgn ${rep.skhNama} (${rep.tanggal})`;
+          }
+        }
+        if (flags.includes("DUPLIKAT_PERSIS")) break;
+      }
+
+      // Cek juga terhadap foto yang baru dipilih dalam batch ini
+      for (const p of pendingPhotos) {
+        if (p.sha256 === sha256 && !flags.includes("DUPLIKAT_PERSIS")) {
+          flags.push("DUPLIKAT_BATCH");
+          matchNote = "Foto dobel di pilihan saat ini";
+        }
+      }
+
+      if (!exifInfo.hasExif) {
+        flags.push("NO_EXIF_TIMESTAMP");
+      }
+      if (exifInfo.softwareHint) {
+        flags.push("EDITED_" + exifInfo.softwareHint.toUpperCase());
+      }
+
+      return { flags: [...new Set(flags)], matchNote };
+    }
+
+    async function handlePhotoUpload(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      showToast("Memproses " + files.length + " foto...");
+
+      for (const f of files) {
+        const processed = await processImageFile(f);
+        pendingPhotos.push(processed);
+      }
+      e.target.value = "";
+      renderPhotoPreview();
+      checkFormWarnings();
+    }
+
+    function removePendingPhoto(idx) {
+      pendingPhotos.splice(idx, 1);
+      renderPhotoPreview();
+      checkFormWarnings();
+    }
+
+    function renderPhotoPreview() {
+      const box = document.getElementById("photoPreview");
+      box.innerHTML = pendingPhotos.map((p, idx) => {
+        const bad = p.flags.some(f => f.startsWith("DUPLIKAT") || f === "MIRIP_TGL_LAIN");
+        const warn = p.flags.includes("NO_EXIF_TIMESTAMP") || p.flags.some(f => f.startsWith("EDITED_"));
+        const badgeClass = bad ? "flag-bad" : (warn ? "flag-warn" : "flag-ok");
+        const label = p.flags.length ? p.flags.join(", ") : "OK • EXIF VALID";
+        return `
+          <div class="photo-item">
+            <button type="button" class="remove-photo" onclick="removePendingPhoto(${idx})">×</button>
+            <img src="${p.preview}" alt="Preview" />
+            <div class="photo-meta">
+              <div>${p.sizeKb} KB</div>
+              <span class="flag ${badgeClass}">${label}</span>
+              ${p.matchNote ? `<div style="color:#fca5a5;margin-top:2px;">${p.matchNote}</div>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function checkFormWarnings() {
+      const callVal = Number(document.getElementById("callScan").value || 0);
+      const ecVal = Number(document.getElementById("ecScan").value || 0);
+      const msgs = [];
+
+      if (ecVal > callVal && callVal > 0) {
+        msgs.push("EC Scan lebih besar dari Call Scan — mohon cek ulang angka input.");
+      }
+      const dupCount = pendingPhotos.filter(p => p.flags.some(f => f.startsWith("DUPLIKAT") || f === "MIRIP_TGL_LAIN")).length;
+      if (dupCount > 0) {
+        msgs.push(`${dupCount} foto terdeteksi duplikat / mirip tanggal lain (tetap bisa disimpan dengan status FLAG untuk audit).`);
+      }
+
+      const banner = document.getElementById("formWarning");
+      if (msgs.length) {
+        banner.style.display = "block";
+        banner.innerHTML = "⚠️ " + msgs.join("<br>⚠️ ");
+      } else {
+        banner.style.display = "none";
+      }
+    }
+
+    ["callScan", "ecScan"].forEach(id => {
+      document.getElementById(id).addEventListener("input", checkFormWarnings);
+    });
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      if (pendingPhotos.length === 0) {
+        showToast("Minimal unggah 1 foto Timestamp!");
+        return;
+      }
+
+      const skhObj = SKH_MASTER.find(s => s.id === document.getElementById("skhSelect").value);
+      const callScan = Number(document.getElementById("callScan").value || 0);
+      const ecScan = Number(document.getElementById("ecScan").value || 0);
+      const noc = Number(document.getElementById("nocVal").value || 0);
+      const omset = Number(document.getElementById("omsetVal").value || 0);
+
+      const reportFlags = [];
+      if (ecScan > callScan) reportFlags.push("ANOMALI_EC");
+      pendingPhotos.forEach(p => p.flags.forEach(f => reportFlags.push(f)));
+
+      const entry = {
+        id: "TC-" + Date.now(),
+        tanggal: document.getElementById("tglInput").value,
+        waktu: new Date().toTimeString().slice(0, 5),
+        skhId: skhObj.id,
+        skhNama: skhObj.nama,
+        area: skhObj.area,
+        tcName: document.getElementById("tcName").value.trim(),
+        callScan,
+        ecScan,
+        noc,
+        omset,
+        catatan: document.getElementById("catatanVal").value.trim(),
+        photoCount: pendingPhotos.length,
+        flags: [...new Set(reportFlags)],
+        photos: pendingPhotos
+      };
+
+      const reports = getReports();
+      reports.unshift(entry);
+      saveReports(reports);
+
+      // Opsional: kirim ke Google Apps Script jika URL diisi
+      const gasUrl = localStorage.getItem(GAS_KEY) || "";
+      if (gasUrl) {
+        try {
+          await fetch(gasUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(entry)
+          });
+        } catch (err) {
+          console.warn("Sync GAS gagal:", err);
+        }
+      }
+
+      document.getElementById("tcForm").reset();
+      document.getElementById("tglInput").value = entry.tanggal;
+      pendingPhotos = [];
+      renderPhotoPreview();
+      checkFormWarnings();
+      showToast("Laporan TC " + skhObj.nama + " tersimpan!");
+    }
+
+    function formatRp(num) {
+      return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function renderEval() {
+      const targetDate = document.getElementById("filterDate").value || todayISO();
+      const targetSkh = document.getElementById("filterSkh").value || "ALL";
+      const all = getReports();
+
+      const filtered = all.filter(r => {
+        const matchDate = !targetDate || r.tanggal === targetDate;
+        const matchSkh = targetSkh === "ALL" || r.skhId === targetSkh;
+        return matchDate && matchSkh;
+      });
+
+      const totalFoto = filtered.reduce((a, b) => a + (b.photoCount || 0), 0);
+      const totalCall = filtered.reduce((a, b) => a + (b.callScan || 0), 0);
+      const totalEc = filtered.reduce((a, b) => a + (b.ecScan || 0), 0);
+      const totalOmset = filtered.reduce((a, b) => a + (b.omset || 0), 0);
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi"><small>Total Foto</small><strong>${totalFoto}</strong></div>
+        <div class="kpi"><small>Call / EC Scan</small><strong>${totalCall} / ${totalEc}</strong></div>
+        <div class="kpi"><small>Laporan Masuk</small><strong>${filtered.length} TC</strong></div>
+        <div class="kpi"><small>Total Omset</small><strong>${formatRp(totalOmset)}</strong></div>
+      `;
+
+      // Rekap per SKH pada tanggal terpilih
+      const dayReports = all.filter(r => !targetDate || r.tanggal === targetDate);
+      const tbody = document.getElementById("skhTableBody");
+      tbody.innerHTML = SKH_MASTER.map(s => {
+        const rows = dayReports.filter(r => r.skhId === s.id);
+        const foto = rows.reduce((a, b) => a + b.photoCount, 0);
+        const call = rows.reduce((a, b) => a + b.callScan, 0);
+        const ec = rows.reduce((a, b) => a + b.ecScan, 0);
+        const noc = rows.reduce((a, b) => a + b.noc, 0);
+        const omset = rows.reduce((a, b) => a + b.omset, 0);
+        const hasRedFlag = rows.some(r => r.flags.some(f => f.startsWith("DUPLIKAT") || f === "MIRIP_TGL_LAIN"));
+
+        let statusHtml = `<span class="flag flag-bad">Belum Lapor</span>`;
+        if (foto >= s.targetFoto && !hasRedFlag) statusHtml = `<span class="flag flag-ok">Lengkap</span>`;
+        else if (foto > 0) statusHtml = `<span class="flag flag-warn">${hasRedFlag ? "Cek Flag" : "Kurang"}</span>`;
+
+        return `
+          <tr>
+            <td><strong>${s.nama}</strong><br><span style="color:var(--muted);font-size:11px;">${s.area}</span></td>
+            <td><strong>${foto}/${s.targetFoto}</strong></td>
+            <td>${call} / ${ec}</td>
+            <td>${noc}</td>
+            <td>${formatRp(omset)}</td>
+            <td>${statusHtml}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const logList = document.getElementById("logList");
+      if (!filtered.length) {
+        logList.innerHTML = `<p style="color:var(--muted);font-size:13px;margin:0;">Belum ada laporan untuk tanggal ini.</p>`;
+        return;
+      }
+
+      logList.innerHTML = filtered.map(r => {
+        const flagBadges = (r.flags || []).map(f => {
+          const isBad = f.startsWith("DUPLIKAT") || f === "MIRIP_TGL_LAIN" || f === "ANOMALI_EC";
+          return `<span class="flag ${isBad ? "flag-bad" : "flag-warn"}">${f}</span>`;
+        }).join(" ");
+
+        const thumbs = (r.photos || []).map(p => `<img src="${p.preview}" title="${p.matchNote || p.name}" />`).join("");
+
+        return `
+          <div class="log-entry">
+            <div class="log-head">
+              <div>
+                <strong>${r.skhNama}</strong> (${r.area}) • <span style="color:#fdba74;">${r.tcName}</span>
+                <div style="font-size:11px;color:var(--muted);">${r.tanggal} ${r.waktu} • Foto: ${r.photoCount} • Call: ${r.callScan} | EC: ${r.ecScan} | NOC: ${r.noc} | ${formatRp(r.omset)}</div>
+              </div>
+              <div>${flagBadges || `<span class="flag flag-ok">VALID</span>`}</div>
+            </div>
+            <div style="font-size:12px;margin-top:6px;color:#cbd5e1;">📝 ${r.catatan}</div>
+            ${thumbs ? `<div class="thumbs">${thumbs}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function buildWaString() {
+      const targetDate = document.getElementById("filterDate").value || todayISO();
+      const dayReports = getReports().filter(r => r.tanggal === targetDate);
+
+      let totalFoto = 0, totalCall = 0, totalEc = 0, totalNoc = 0, totalOmset = 0;
+      const alerts = [];
+
+      let lines = `*LAPORAN MONITORING TC SKH - MAYORA HOME*\n`;
+      lines += `Area: Pansel (Kebumen & Banjarnegara)\n`;
+      lines += `Tanggal: ${targetDate}\n`;
+      lines += `----------------------------------\n`;
+
+      SKH_MASTER.forEach((s, idx) => {
+        const rows = dayReports.filter(r => r.skhId === s.id);
+        const foto = rows.reduce((a, b) => a + b.photoCount, 0);
+        const call = rows.reduce((a, b) => a + b.callScan, 0);
+        const ec = rows.reduce((a, b) => a + b.ecScan, 0);
+        const noc = rows.reduce((a, b) => a + b.noc, 0);
+        const omset = rows.reduce((a, b) => a + b.omset, 0);
+
+        totalFoto += foto;
+        totalCall += call;
+        totalEc += ec;
+        totalNoc += noc;
+        totalOmset += omset;
+
+        const icon = foto >= s.targetFoto ? "✅" : (foto > 0 ? "⚠️" : "❌");
+        lines += `${idx + 1}. ${icon} *${s.nama}* (${s.area})\n`;
+        lines += `   Foto: ${foto}/${s.targetFoto} | Call: ${call} | EC: ${ec} | NOC: ${noc}\n`;
+        lines += `   Omset: ${formatRp(omset)}\n`;
+
+        rows.forEach(r => {
+          if (r.catatan) lines += `   Catatan (${r.tcName}): ${r.catatan}\n`;
+          (r.flags || []).forEach(f => {
+            if (f !== "NO_EXIF_TIMESTAMP") {
+              alerts.push(`- ${s.nama} (${r.tcName}): ${f}`);
+            }
+          });
+        });
+      });
+
+      lines += `----------------------------------\n`;
+      lines += `*TOTAL:* ${totalFoto} Foto | Call ${totalCall} | EC ${totalEc} | NOC ${totalNoc}\n`;
+      lines += `*TOTAL OMSET:* ${formatRp(totalOmset)}\n`;
+
+      if (alerts.length) {
+        lines += `\n*CATATAN AUDIT / MITIGASI:*\n` + [...new Set(alerts)].join("\n");
+      }
+
+      return lines;
+    }
+
+    function renderWaReport() {
+      document.getElementById("waPreview").textContent = buildWaString();
+    }
+
+    async function copyWaText() {
+      const txt = buildWaString();
+      await navigator.clipboard.writeText(txt);
+      showToast("Format laporan WA disalin!");
+    }
+
+    function openWhatsApp() {
+      const txt = encodeURIComponent(buildWaString());
+      window.open("https://wa.me/?text=" + txt, "_blank");
+    }
+
+    function saveGasUrl() {
+      const val = document.getElementById("gasUrlInput").value.trim();
+      localStorage.setItem(GAS_KEY, val);
+      updateModeBadge();
+      showToast(val ? "URL Apps Script disimpan!" : "Mode lokal diaktifkan.");
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(getReports(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup_tc_skh_${todayISO()}.json`;
+      a.click();
+    }
+
+    function clearAllData() {
+      if (!confirm("Hapus semua data laporan TC lokal di browser ini?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderEval();
+      renderWaReport();
+      showToast("Data lokal dibersihkan.");
+    }
+
+    function seedDemoData() {
+      const today = document.getElementById("tglInput").value || todayISO();
+      const dummyImg = "data:image/svg+xml;utf8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><rect width="100%" height="100%" fill="#1e293b"/><text x="16" y="165" fill="#f8fafc" font-family="monospace" font-size="14">${today} 10:24 WIB • KEBUMEN</text></svg>`
+      );
+      const demo = [
+        {
+          id: "TC-DEMO-1",
+          tanggal: today,
+          waktu: "11:15",
+          skhId: "NOVI",
+          skhNama: "Novi",
+          area: "Kebumen Kota",
+          tcName: "TC 01 - Pasar Tumenggungan",
+          callScan: 24,
+          ecScan: 18,
+          noc: 3,
+          omset: 2150000,
+          catatan: "Display Energen & Wow Spageti rapi, 2 toko tutup.",
+          photoCount: 5,
+          flags: [],
+          photos: Array.from({ length: 5 }, (_, i) => ({
+            name: `novi_${i + 1}.jpg`,
+            sha256: "demo_sha_novi_" + i,
+            dhash: "1a2b3c4d5e6f708" + i,
+            preview: dummyImg
+          }))
+        },
+        {
+          id: "TC-DEMO-2",
+          tanggal: today,
+          waktu: "13:40",
+          skhId: "ARY",
+          skhNama: "Ary",
+          area: "Gombong",
+          tcName: "TC 02 - Sempor Gombong",
+          callScan: 19,
+          ecScan: 12,
+          noc: 1,
+          omset: 1420000,
+          catatan: "Hujan siang, lanjut sore di jalur selatan.",
+          photoCount: 3,
+          flags: ["MIRIP_TGL_LAIN"],
+          photos: Array.from({ length: 3 }, (_, i) => ({
+            name: `ary_${i + 1}.jpg`,
+            sha256: "demo_sha_ary_" + i,
+            dhash: "9f8e7d6c5b4a321" + i,
+            matchNote: i === 0 ? "Mirip 94% dgn Ary (kemarin)" : "",
+            preview: dummyImg
+          }))
+        }
+      ];
+      const existing = getReports();
+      saveReports([...demo, ...existing]);
+      renderEval();
+      renderWaReport();
+      showToast("Data demo ditambahkan — cek tab Evaluasi & Share WA!");
+    }
+
+    init();
+  </script>
+</body>
+</html>
