@@ -3,40 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Generator Laporan WA - Kebumen (Multi-File + POD + MH/MPP)</title>
+<title>Generator Laporan WA - Kebumen (SF 116 + POD Center + MPP)</title>
 <style>
   :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --border: #334155;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --primary: #2563eb;
-    --primary-hover: #1d4ed8;
-    --wa: #16a34a;
-    --wa-hover: #15803d;
-    --accent: #38bdf8;
+    --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc;
+    --muted: #94a3b8; --primary: #2563eb; --primary-hover: #1d4ed8;
+    --wa: #16a34a; --wa-hover: #15803d; --accent: #38bdf8;
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; line-height: 1.5; }
-  .container { max-width: 820px; margin: 0 auto; }
-  h2 { margin: 0 0 12px; font-size: 1.25rem; color: var(--accent); }
+  .container { max-width: 860px; margin: 0 auto; }
+  h2 { margin: 0 0 12px; font-size: 1.2rem; color: var(--accent); }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-  label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
   input[type="file"], select, input[type="text"] {
     width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
     background: #0f172a; color: var(--text); font-size: 0.92rem; margin-bottom: 12px;
   }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  .stat { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .stat .k { font-size: 0.75rem; color: var(--muted); }
+  .stat .v { font-size: 1.05rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: 600;
-    font-size: 0.95rem; cursor: pointer; transition: 0.2s;
+    font-size: 0.95rem; cursor: pointer;
   }
-  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary { background: var(--primary); color: #fff; }
   .btn-primary:hover { background: var(--primary-hover); }
-  .btn-wa { background: var(--wa); color: white; margin-top: 8px; }
+  .btn-wa { background: var(--wa); color: #fff; margin-top: 8px; }
   .btn-wa:hover { background: var(--wa-hover); }
   .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
   .tab-btn {
@@ -47,14 +44,14 @@
   textarea {
     width: 100%; height: 420px; background: #090d16; color: #e2e8f0;
     border: 1px solid var(--border); border-radius: 8px; padding: 12px;
-    font-family: "Courier New", Courier, monospace; font-size: 0.86rem; resize: vertical;
+    font-family: "Courier New", Courier, monospace; font-size: 0.85rem; resize: vertical;
   }
   .info { font-size: 0.82rem; color: var(--muted); margin-top: -6px; margin-bottom: 12px; }
-  .file-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .file-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .chip { background: #0f172a; border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; color: #bae6fd; }
-  .checkbox-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 0.88rem; cursor: pointer; }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.88rem; cursor: pointer; }
   .checkbox-row input { width: auto; margin: 0; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
   th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
   th { color: var(--accent); font-weight: 700; }
   .panel { display: none; }
@@ -62,20 +59,25 @@
   .toast {
     position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
     background: #10b981; color: #fff; padding: 10px 20px; border-radius: 8px;
-    font-weight: 600; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.4); z-index: 99;
+    font-weight: 600; display: none; z-index: 99;
   }
 </style>
 </head>
 <body>
-
 <div class="container">
-  <h2>📊 Matrix to WA Report — Kebumen (2 File + POD + MH/MPP)</h2>
+  <h2>📊 Matrix LBP Kebumen — SF 116 + POD Center + MPP Setor</h2>
 
   <div class="card">
     <label>1. Upload File Matrix (Bisa langsung 2 file .txt / .csv)</label>
     <input type="file" id="fileInput" accept=".txt,.csv" multiple>
     <div id="fileChips" class="file-chips"></div>
-    <div id="fileStatus" class="info">Pilih 1 atau 2 file matrix sekaligus. Baris duplikat otomatis disaring.</div>
+    <div id="fileStatus" class="info">Pilih 1 atau 2 file LBP sekaligus. Header otomatis dinormalisasi.</div>
+
+    <div class="grid-3">
+      <div class="stat"><div class="k">Baris Terbaca (SF 116 / MUH)</div><div class="v" id="stRows">0</div></div>
+      <div class="stat"><div class="k">POD Center (KBM + PJG)</div><div class="v" id="stPodCenter">0 sales</div></div>
+      <div class="stat"><div class="k">MPP Setor PRB + KTW</div><div class="v" id="stMppPrbKtw">0 outlet</div></div>
+    </div>
 
     <div class="grid-2">
       <div>
@@ -101,47 +103,48 @@
         <select id="periodSelect" disabled><option value="12">Bulan 12 (Desember)</option></select>
       </div>
       <div>
-        <label>5. Metode Hitung Nilai</label>
-        <select id="valMode">
-          <option value="AMOUNT" selected>Gross (AMOUNT)</option>
-          <option value="Total">Nett (Total setelah Diskon)</option>
+        <label>5. Filter Salesforce / Tim</label>
+        <select id="sfFilter">
+          <option value="116_OR_MUH" selected>SF 116 / MUH (Direkomendasikan)</option>
+          <option value="ALL">Semua Baris Terbaca (Tanpa Filter SF)</option>
         </select>
       </div>
     </div>
 
     <label class="checkbox-row">
-      <input type="checkbox" id="filterMuhOnly" checked>
-      <span>Filter khusus tim <b>MUH</b> (Salesforce 116 / kode MUH-)</span>
+      <input type="checkbox" id="includePodWa" checked>
+      <span>Sertakan <b>POD Center (Kebumen Kota + Pejagoan)</b> di WA</span>
     </label>
     <label class="checkbox-row">
-      <input type="checkbox" id="includePodInWa" checked>
-      <span>Sertakan ringkasan <b>Sales YV per POD</b> di teks WA</span>
-    </label>
-    <label class="checkbox-row">
-      <input type="checkbox" id="includeMhMppInWa" checked>
-      <span>Sertakan daftar <b>MH / MPP (PRB & KTW)</b> di teks WA</span>
+      <input type="checkbox" id="includeMppWa" checked>
+      <span>Sertakan <b>MPP Setor PRB &amp; KTW</b> di WA</span>
     </label>
   </div>
 
   <div class="card">
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('wa', this)">Teks WA</button>
-      <button class="tab-btn" onclick="switchTab('pod', this)">YV per POD</button>
-      <button class="tab-btn" onclick="switchTab('mh', this)">MH / MPP (PRB & KTW)</button>
+      <button class="tab-btn" onclick="switchTab('pod', this)">POD Center (KBM+PJG)</button>
+      <button class="tab-btn" onclick="switchTab('mpp', this)">MPP PRB &amp; KTW</button>
+      <button class="tab-btn" onclick="switchTab('diag', this)">Cek Header / Unmapped</button>
     </div>
 
     <div id="panel-wa" class="panel active">
-      <textarea id="outputArea" readonly placeholder="Upload 1 atau 2 file matrix untuk melihat laporan..."></textarea>
+      <textarea id="outputArea" readonly placeholder="Upload 1 atau 2 file LBP untuk melihat hasil..."></textarea>
       <button class="btn btn-primary" onclick="copyReport()">📋 Salin Teks Laporan</button>
-      <button class="btn btn-wa" onclick="shareWA()">📲 Kirim Langsung ke WhatsApp</button>
+      <button class="btn btn-wa" onclick="shareWA()">📲 Kirim ke WhatsApp</button>
     </div>
 
     <div id="panel-pod" class="panel">
-      <div id="podTableWrap"><p class="info">Belum ada data POD.</p></div>
+      <div id="podWrap"><p class="info">Belum ada data POD Center.</p></div>
     </div>
 
-    <div id="panel-mh" class="panel">
-      <div id="mhTableWrap"><p class="info">Belum ada data MH/MPP di area PRB & KTW.</p></div>
+    <div id="panel-mpp" class="panel">
+      <div id="mppWrap"><p class="info">Belum ada data MPP PRB &amp; KTW.</p></div>
+    </div>
+
+    <div id="panel-diag" class="panel">
+      <div id="diagWrap"><p class="info">Belum ada diagnostik file.</p></div>
     </div>
   </div>
 </div>
@@ -150,19 +153,12 @@
 
 <script>
 const SKH_LIST = [
-  { id: 'gmb', area: 'Gombong', name: 'Ary', codes: ['GMB'], pod: 'POD 3: Gombong' },
-  { id: 'kbm', area: 'Kebumen Kota', name: 'Novi', codes: ['KBM'], pod: 'POD 1: Kebumen Kota + Pejagoan' },
-  { id: 'pjg', area: 'Pejagoan', name: 'Usy', codes: ['PJG'], pod: 'POD 1: Kebumen Kota + Pejagoan' },
-  { id: 'ktw', area: 'Kutowinangun', name: 'Irfan', codes: ['KTW'], pod: 'POD 2: Prembun + Kutowinangun' },
-  { id: 'prb', area: 'Prembun', name: 'Angga', codes: ['PRB'], pod: 'POD 2: Prembun + Kutowinangun' },
-  { id: 'bjn', area: 'Purwonegoro', name: 'Faisal', codes: ['BJN', 'BJN2', 'PWN'], pod: 'Luar POD Kebumen (Purwonegoro)' }
-];
-
-const POD_ORDER = [
-  'POD 1: Kebumen Kota + Pejagoan',
-  'POD 2: Prembun + Kutowinangun',
-  'POD 3: Gombong',
-  'Luar POD Kebumen (Purwonegoro)'
+  { id: 'gmb', area: 'Gombong', name: 'Ary', codes: ['GMB'] },
+  { id: 'kbm', area: 'Kebumen Kota', name: 'Novi', codes: ['KBM'] },
+  { id: 'pjg', area: 'Pejagoan', name: 'Usy', codes: ['PJG'] },
+  { id: 'ktw', area: 'Kutowinangun', name: 'Irfan', codes: ['KTW'] },
+  { id: 'prb', area: 'Prembun', name: 'Angga', codes: ['PRB'] },
+  { id: 'bjn', area: 'Purwonegoro', name: 'Faisal', codes: ['BJN', 'BJN2', 'PWN'] }
 ];
 
 const BULAN_NAMA = {
@@ -174,8 +170,9 @@ const BULAN_NAMA = {
 };
 
 let parsedRows = [];
+let detectedHeaders = [];
 
-['fileInput', 'weekSelect', 'maxDaySelect', 'periodSelect', 'valMode', 'filterMuhOnly', 'includePodInWa', 'includeMhMppInWa']
+['fileInput', 'weekSelect', 'maxDaySelect', 'periodSelect', 'sfFilter', 'includePodWa', 'includeMppWa']
   .forEach(id => {
     const el = document.getElementById(id);
     el.addEventListener('change', id === 'fileInput' ? handleFiles : generateReport);
@@ -188,332 +185,333 @@ function switchTab(tab, btn) {
   document.getElementById('panel-' + tab).classList.add('active');
 }
 
+function normKey(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function findColIndex(headersNorm, candidates) {
+  for (const c of candidates) {
+    const idx = headersNorm.indexOf(normKey(c));
+    if (idx !== -1) return idx;
+  }
+  return -1;
+}
+
+function parseDateFlexible(str) {
+  const s = String(str || '').trim();
+  const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+  if (!m) return null;
+  const day = parseInt(m[1], 10);
+  const month = parseInt(m[2], 10);
+  let year = parseInt(m[3], 10);
+  if (year < 100) year += 2000;
+  const d = new Date(year, month - 1, day);
+  if (isNaN(d.getTime())) return null;
+  const jsDay = d.getDay();
+  return { month, dayIndex: jsDay === 0 ? -1 : jsDay - 1 };
+}
+
 async function handleFiles(e) {
-  const files = Array.from(e.target.files || []).slice(0, 5);
+  const files = Array.from(e.target.files || []).slice(0, 2);
   if (!files.length) return;
 
-  const chipsWrap = document.getElementById('fileChips');
-  chipsWrap.innerHTML = '';
+  const chips = document.getElementById('fileChips');
+  chips.innerHTML = '';
   files.forEach(f => {
-    const span = document.createElement('span');
-    span.className = 'chip';
-    span.textContent = `${f.name} (${(f.size / 1024).toFixed(0)} KB)`;
-    chipsWrap.appendChild(span);
+    const el = document.createElement('span');
+    el.className = 'chip';
+    el.textContent = `${f.name} (${Math.round(f.size / 1024)} KB)`;
+    chips.appendChild(el);
   });
 
-  const combinedRows = [];
-  const seenKeys = new Set();
-  const weeksSet = new Set();
-  const periodsSet = new Set();
-  let totalRawLines = 0;
+  const combined = [];
+  const seen = new Set();
+  const weeks = new Set();
+  const periods = new Set();
+  detectedHeaders = [];
 
   for (const file of files) {
     const text = await file.text();
-    const res = parseMatrixText(text, file.name);
-    totalRawLines += res.rawCount;
+    const res = parseLbpText(text, file.name);
+    if (res.headers.length) detectedHeaders = res.headers;
     for (const r of res.rows) {
-      const dedupKey = `${r.faktur}|${r.kodeSales}|${r.tanggal}|${r.amount}|${r.transType}`;
-      if (seenKeys.has(dedupKey)) continue;
-      seenKeys.add(dedupKey);
-      combinedRows.push(r);
-      if (r.week) weeksSet.add(r.week);
-      if (r.periode) periodsSet.add(r.periode);
+      const key = `${r.faktur}|${r.kodeOutlet}|${r.tanggal}|${r.amount}|${r.transType}|${r.salesman}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      combined.push(r);
+      if (r.week) weeks.add(r.week);
+      if (r.periode) periods.add(r.periode);
     }
   }
 
-  parsedRows = combinedRows;
+  parsedRows = combined;
 
-  const weeks = Array.from(weeksSet).sort((a, b) => Number(b) - Number(a));
   const weekSel = document.getElementById('weekSelect');
   weekSel.innerHTML = '';
-  weeks.forEach(w => {
-    const opt = document.createElement('option');
-    opt.value = w;
-    opt.textContent = `Week ${w}`;
-    weekSel.appendChild(opt);
+  Array.from(weeks).sort((a, b) => Number(b) - Number(a)).forEach(w => {
+    const o = document.createElement('option');
+    o.value = w; o.textContent = `Week ${w}`;
+    weekSel.appendChild(o);
   });
-  weekSel.disabled = false;
+  weekSel.disabled = !weekSel.options.length;
 
-  const periods = Array.from(periodsSet).sort((a, b) => Number(b) - Number(a));
   const perSel = document.getElementById('periodSelect');
   perSel.innerHTML = '';
-  periods.forEach(p => {
-    const opt = document.createElement('option');
-    opt.value = p;
-    opt.textContent = `Bulan ${p} (${BULAN_NAMA[p] || p})`;
-    perSel.appendChild(opt);
+  Array.from(periods).sort((a, b) => Number(b) - Number(a)).forEach(p => {
+    const o = document.createElement('option');
+    o.value = p; o.textContent = `Bulan ${p} (${BULAN_NAMA[p] || p})`;
+    perSel.appendChild(o);
   });
-  perSel.disabled = false;
+  perSel.disabled = !perSel.options.length;
 
   document.getElementById('fileStatus').innerHTML =
-    `✅ <b>${files.length} file</b> digabung: <b>${parsedRows.length.toLocaleString('id-ID')}</b> baris unik (dari ${totalRawLines.toLocaleString('id-ID')} baris).`;
+    `✅ <b>${files.length} file</b> diproses: <b>${parsedRows.length.toLocaleString('id-ID')}</b> baris unik.`;
 
   generateReport();
 }
 
-function parseMatrixText(text, sourceFile) {
+function parseLbpText(text, fileName) {
   const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
-  if (lines.length < 2) return { rows: [], rawCount: 0 };
+  if (lines.length < 2) return { rows: [], headers: [] };
 
   const headerLine = lines[0];
-  const delim = headerLine.includes('|') ? '|' : (headerLine.includes(';') ? ';' : ',');
-  const headers = headerLine.split(delim).map(h => h.trim());
+  const delim = headerLine.includes('|') ? '|' : (headerLine.includes('\t') ? '\t' : (headerLine.includes(';') ? ';' : ','));
+  const headers = headerLine.split(delim).map(h => h.trim().replace(/^"|"$/g, ''));
+  const hNorm = headers.map(normKey);
 
-  const idxTanggal = headers.indexOf('Tanggal Faktur');
-  const idxFaktur = headers.indexOf('Faktur');
-  const idxTrans = headers.indexOf('TRANSTYPE');
-  const idxKodeSales = headers.indexOf('Kode Sales');
-  const idxAmount = headers.indexOf('AMOUNT');
-  const idxTotal = headers.indexOf('Total');
-  const idxWeek = headers.indexOf('WEEK');
-  const idxPeriode = headers.indexOf('Periode');
-  const idxSalesman = headers.indexOf('Salesman');
-  const idxSalesforce = headers.indexOf('Salesforce');
-  const idxSalesTeam = headers.indexOf('Sales Team');
+  const idxTgl = findColIndex(hNorm, ['Tanggal Faktur', 'Tgl Faktur', 'Tanggal', 'InvoiceDate']);
+  const idxFaktur = findColIndex(hNorm, ['Faktur', 'No Faktur', 'InvoiceNo']);
+  const idxTrans = findColIndex(hNorm, ['TRANSTYPE', 'Trans Type', 'Tipe']);
+  const idxOutletCode = findColIndex(hNorm, ['Kode Sales', 'Kode Outlet', 'Outlet Code', 'CustCode', 'Customer Code']);
+  const idxOutletName = findColIndex(hNorm, ['Nama Outlet', 'Nama Toko', 'Outlet', 'Customer', 'CustName']);
+  const idxAmt = findColIndex(hNorm, ['AMOUNT', 'Amount', 'Gross', 'Nilai']);
+  const idxTot = findColIndex(hNorm, ['Total', 'Netto', 'Net']);
+  const idxWeek = findColIndex(hNorm, ['WEEK', 'Week', 'Minggu']);
+  const idxPeriode = findColIndex(hNorm, ['Periode', 'Period', 'Bulan']);
+  const idxSalesman = findColIndex(hNorm, ['Salesman', 'Sales Name', 'Nama Sales']);
+  const idxSf = findColIndex(hNorm, ['Salesforce', 'SF', 'Sales Force']);
+  const idxTeam = findColIndex(hNorm, ['Sales Team', 'Team', 'Divisi']);
 
   const rows = [];
   for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(delim);
-    if (cols.length < 4) continue;
+    const cols = lines[i].split(delim).map(c => c.trim().replace(/^"|"$/g, ''));
+    if (cols.length < 3) continue;
 
-    const salesman = (cols[idxSalesman] ?? '').trim().toUpperCase();
-    const salesforce = idxSalesforce > -1 ? (cols[idxSalesforce] ?? '').trim().toUpperCase() : '';
-    const salesTeam = idxSalesTeam > -1 ? (cols[idxSalesTeam] ?? '').trim().toUpperCase() : '';
-    const transType = idxTrans > -1 ? (cols[idxTrans] ?? 'F').trim().toUpperCase() : 'F';
-    const tanggalStr = (cols[idxTanggal] ?? '').trim();
-    const faktur = idxFaktur > -1 ? (cols[idxFaktur] ?? '').trim() : String(i);
-    const week = idxWeek > -1 ? (cols[idxWeek] ?? '').trim() : '';
-    const periodeRaw = idxPeriode > -1 ? (cols[idxPeriode] ?? '').trim() : '';
+    const tanggal = idxTgl > -1 ? cols[idxTgl] : '';
+    const dt = parseDateFlexible(tanggal);
+    if (!dt) continue;
 
-    const parts = tanggalStr.split('/');
-    if (parts.length !== 3) continue;
-    const d = new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
-    const jsDay = d.getDay();
-    const dayIndex = jsDay === 0 ? -1 : jsDay - 1;
+    const salesman = idxSalesman > -1 ? cols[idxSalesman].toUpperCase() : '';
+    const outletName = idxOutletName > -1 ? cols[idxOutletName].toUpperCase() : '';
+    const sf = idxSf > -1 ? cols[idxSf].toUpperCase() : '';
+    const team = idxTeam > -1 ? cols[idxTeam].toUpperCase() : '';
+    const transType = idxTrans > -1 ? cols[idxTrans].toUpperCase() : 'F';
+    const faktur = idxFaktur > -1 ? cols[idxFaktur] : String(i);
+    const kodeOutlet = idxOutletCode > -1 ? cols[idxOutletCode] : (outletName || salesman);
+    const week = idxWeek > -1 ? cols[idxWeek].replace(/[^0-9]/g, '') : '';
+    const periodeRaw = idxPeriode > -1 ? cols[idxPeriode].replace(/[^0-9]/g, '') : '';
+    const periode = periodeRaw || String(dt.month);
 
-    let amt = parseFloat((cols[idxAmount] ?? '0').replace(/,/g, '')) || 0;
-    let tot = idxTotal > -1 ? (parseFloat((cols[idxTotal] ?? '0').replace(/,/g, '')) || 0) : amt;
-    if (transType === 'R') {
-      amt = -Math.abs(amt);
-      tot = -Math.abs(tot);
-    }
-
-    const kodeSales = idxKodeSales > -1 ? (cols[idxKodeSales] ?? '').trim() : salesman;
-    const periode = periodeRaw || String(parseInt(parts[1], 10));
+    const parseNum = (v) => {
+      if (!v) return 0;
+      const clean = v.replace(/[^0-9.\-]/g, '');
+      const n = parseFloat(clean);
+      return isNaN(n) ? 0 : n;
+    };
+    let amt = idxAmt > -1 ? parseNum(cols[idxAmt]) : (idxTot > -1 ? parseNum(cols[idxTot]) : 0);
+    if (transType === 'R') amt = -Math.abs(amt);
 
     rows.push({
-      sourceFile,
-      faktur,
-      tanggal: tanggalStr,
-      dayIndex,
-      kodeSales,
-      salesman,
-      salesforce,
-      salesTeam,
-      amount: amt,
-      total: tot,
-      week,
-      periode,
-      transType
+      fileName, faktur, tanggal, month: dt.month, dayIndex: dt.dayIndex,
+      kodeOutlet, outletName, salesman, sf, team, transType, week, periode, amount: amt
     });
   }
 
-  return { rows, rawCount: lines.length - 1 };
+  return { rows, headers };
 }
 
-function mapSalesmanToSkh(salesmanStr) {
-  const tokens = salesmanStr.split('-');
+function detectAreaFromRow(row) {
+  const hay = `${row.salesman} ${row.outletName} ${row.team}`.toUpperCase();
   for (const skh of SKH_LIST) {
-    for (const code of skh.codes) {
-      if (tokens.includes(code) || salesmanStr.includes(`-${code}-`)) return skh;
+    for (const c of skh.codes) {
+      if (new RegExp(`(?:^|[^A-Z0-9])${c}(?:[^A-Z0-9]|$)`).test(hay)) return skh;
     }
   }
   return null;
 }
 
-function extractMhMppInfo(salesmanStr) {
-  const upper = salesmanStr.toUpperCase();
-  const isMh = /(?:^|[-_ ])MH(?:[-_ ]|$)/.test(upper);
-  const isMpp = /(?:^|[-_ ])MPP(?:[-_ ]|$)/.test(upper);
-  const role = isMh ? 'MH' : (isMpp ? 'MPP' : null);
-  const tokens = upper.split('-').filter(Boolean);
-  // Ambil segmen nama setelah kode area (PRB/KTW) bila ada
-  const areaIdx = tokens.findIndex(t => t === 'PRB' || t === 'KTW');
-  const name = areaIdx > -1 && tokens[areaIdx + 1] ? tokens[areaIdx + 1] : salesmanStr;
-  return { role, name };
+function extractSalesName(row) {
+  const sources = [row.salesman, row.outletName];
+  for (const s of sources) {
+    const m = s.match(/MUH[-_\s]+(KBM|PJG|PRB|KTW|GMB|BJN|BJN2|PWN)[-_\s]+([A-Z0-9_]+)/i);
+    if (m) return m[2].toUpperCase();
+  }
+  const parts = (row.salesman || row.outletName || '-').split(/[-_/|]/).map(x => x.trim()).filter(Boolean);
+  return parts.length >= 3 ? parts[2] : (row.salesman || '-');
 }
 
 function generateReport() {
   if (!parsedRows.length) return;
 
+  const sfFilter = document.getElementById('sfFilter').value;
   const selectedWeek = document.getElementById('weekSelect').value;
   const maxDay = parseInt(document.getElementById('maxDaySelect').value, 10);
   const selectedPeriod = document.getElementById('periodSelect').value;
-  const valMode = document.getElementById('valMode').value;
-  const muhOnly = document.getElementById('filterMuhOnly').checked;
-  const includePodInWa = document.getElementById('includePodInWa').checked;
-  const includeMhMppInWa = document.getElementById('includeMhMppInWa').checked;
+  const includePodWa = document.getElementById('includePodWa').checked;
+  const includeMppWa = document.getElementById('includeMppWa').checked;
 
-  const data = {};
+  const filtered = parsedRows.filter(r => {
+    if (sfFilter === 'ALL') return true;
+    const hay = `${r.sf} ${r.salesman} ${r.team} ${r.outletName}`;
+    return hay.includes('116') || hay.includes('MUH');
+  });
+
+  document.getElementById('stRows').textContent = filtered.length.toLocaleString('id-ID');
+
+  const skhMap = {};
   SKH_LIST.forEach(s => {
-    data[s.id] = {
+    skhMap[s.id] = {
       mpaSets: [new Set(), new Set(), new Set(), new Set(), new Set(), new Set()],
       omset: [0, 0, 0, 0, 0, 0]
     };
   });
 
-  // POD -> Map(salesmanName -> { area, skh, omsetWeek, fakturCount })
-  const podSales = {};
-  POD_ORDER.forEach(p => { podSales[p] = new Map(); });
+  // POD Center Kebumen = KBM + PJG
+  const podCenterSales = new Map(); // salesName -> { area, outlets: Set, omset }
 
-  // MH/MPP di PRB & KTW -> Map(key -> { area, role, name, omsetWeek, outlets: Set })
-  const mhMppMap = new Map();
+  // MPP Setor (outlet ada transaksi) di PRB & KTW
+  const mppByArea = {
+    prb: { label: 'Prembun (PRB)', outlets: new Set(), omset: 0, salesNames: new Set() },
+    ktw: { label: 'Kutowinangun (KTW)', outlets: new Set(), omset: 0, salesNames: new Set() }
+  };
+  const mppDetail = new Map(); // area|salesName -> { area, name, outlets: Set, omset }
 
+  const unmappedSamples = [];
   let totalBulan = 0;
 
-  parsedRows.forEach(row => {
-    if (muhOnly) {
-      const isMuh = row.salesman.startsWith('MUH') || row.salesforce.includes('116') || row.salesTeam.includes('MUH');
-      if (!isMuh) return;
+  filtered.forEach(r => {
+    const skh = detectAreaFromRow(r);
+    if (!skh) {
+      if (unmappedSamples.length < 25) unmappedSamples.push(`${r.salesman || '-'} | ${r.outletName || '-'}`);
+      return;
     }
 
-    const skh = mapSalesmanToSkh(row.salesman);
-    if (!skh) return;
-
-    const val = valMode === 'AMOUNT' ? row.amount : row.total;
-
-    if (String(Number(row.periode)) === String(Number(selectedPeriod))) {
-      if (!(row.week === selectedWeek && row.dayIndex >= maxDay)) {
-        totalBulan += val;
-      }
+    if (String(Number(r.periode)) === String(Number(selectedPeriod))) {
+      if (!(r.week === selectedWeek && r.dayIndex >= maxDay)) totalBulan += r.amount;
     }
 
-    if (row.week === selectedWeek && row.dayIndex >= 0 && row.dayIndex < maxDay) {
-      data[skh.id].omset[row.dayIndex] += val;
-      if (row.transType === 'F' && val > 0) {
-        data[skh.id].mpaSets[row.dayIndex].add(row.kodeSales);
+    if (r.week === selectedWeek && r.dayIndex >= 0 && r.dayIndex < maxDay) {
+      skhMap[skh.id].omset[r.dayIndex] += r.amount;
+      if (r.transType === 'F' && r.amount > 0 && r.kodeOutlet) {
+        skhMap[skh.id].mpaSets[r.dayIndex].add(r.kodeOutlet);
       }
 
-      // Kumpulkan nama sales YV per POD
-      if (row.salesman.includes('YV') || row.salesTeam.includes('YV') || row.salesforce.includes('YV')) {
-        const podMap = podSales[skh.pod];
-        const curr = podMap.get(row.salesman) || { area: skh.area, skh: skh.name, omset: 0, faktur: 0 };
-        curr.omset += val;
-        curr.faktur += 1;
-        podMap.set(row.salesman, curr);
+      const salesName = extractSalesName(r);
+
+      // POD Center Kebumen: Kebumen Kota + Pejagoan
+      if (skh.id === 'kbm' || skh.id === 'pjg') {
+        const cur = podCenterSales.get(salesName) || { area: skh.area, outlets: new Set(), omset: 0 };
+        cur.omset += r.amount;
+        if (r.kodeOutlet) cur.outlets.add(r.kodeOutlet);
+        podCenterSales.set(salesName, cur);
       }
 
-      // Deteksi MH / MPP di outlet PRB & KTW
-      if (skh.id === 'prb' || skh.id === 'ktw') {
-        const info = extractMhMppInfo(row.salesman);
-        if (info.role || row.salesman.includes('MH') || row.salesman.includes('MPP')) {
-          const key = `${skh.id}|${info.role || 'MH/MPP'}|${row.salesman}`;
-          const curr = mhMppMap.get(key) || {
-            area: skh.area,
-            role: info.role || 'MH/MPP',
-            name: info.name,
-            salesman: row.salesman,
-            omset: 0,
-            outlets: new Set()
-          };
-          curr.omset += val;
-          if (row.kodeSales) curr.outlets.add(row.kodeSales);
-          mhMppMap.set(key, curr);
-        }
+      // MPP setor outlet ada transaksi di PRB & KTW
+      if ((skh.id === 'prb' || skh.id === 'ktw') && (r.transType === 'F' || r.amount > 0)) {
+        if (r.kodeOutlet) mppByArea[skh.id].outlets.add(r.kodeOutlet);
+        mppByArea[skh.id].omset += r.amount;
+        mppByArea[skh.id].salesNames.add(salesName);
+
+        const k = `${skh.id}|${salesName}`;
+        const d = mppDetail.get(k) || { area: skh.area, name: salesName, outlets: new Set(), omset: 0 };
+        if (r.kodeOutlet) d.outlets.add(r.kodeOutlet);
+        d.omset += r.amount;
+        mppDetail.set(k, d);
       }
     }
   });
+
+  const combinedMppOutlets = new Set([...mppByArea.prb.outlets, ...mppByArea.ktw.outlets]);
+  document.getElementById('stPodCenter').textContent = `${podCenterSales.size} sales`;
+  document.getElementById('stMppPrbKtw').textContent = `${combinedMppOutlets.size} outlet`;
 
   const fmtJuta = (rp) => (rp / 1000000).toFixed(1);
 
-  let mpaLines = [];
-  let totalMpaPerDay = [0, 0, 0, 0, 0, 0];
-  SKH_LIST.forEach((s, idx) => {
+  const mpaLines = [];
+  const totMpa = [0, 0, 0, 0, 0, 0];
+  SKH_LIST.forEach((s, i) => {
     const arr = [];
     for (let d = 0; d < 6; d++) {
       if (d >= maxDay) arr.push('-');
       else {
-        const c = data[s.id].mpaSets[d].size;
-        totalMpaPerDay[d] += c;
+        const c = skhMap[s.id].mpaSets[d].size;
+        totMpa[d] += c;
         arr.push(c === 0 ? '-' : c);
       }
     }
-    mpaLines.push(`${idx + 1}. ${s.area}: ${arr.join('/')}`);
+    mpaLines.push(`${i + 1}. ${s.area}: ${arr.join('/')}`);
   });
-  const totalMpaStr = totalMpaPerDay.map((t, d) => d >= maxDay ? '-' : (t === 0 ? '-' : t)).join('/');
 
-  let omsetLines = [];
-  let totalOmsetPerDay = [0, 0, 0, 0, 0, 0];
+  const omsetLines = [];
+  const totOmset = [0, 0, 0, 0, 0, 0];
   let totalWeekRp = 0;
-  SKH_LIST.forEach((s, idx) => {
+  SKH_LIST.forEach((s, i) => {
     const arr = [];
     for (let d = 0; d < 6; d++) {
       if (d >= maxDay) arr.push('-');
       else {
-        const rp = data[s.id].omset[d];
-        totalOmsetPerDay[d] += rp;
+        const rp = skhMap[s.id].omset[d];
+        totOmset[d] += rp;
         totalWeekRp += rp;
         arr.push(rp <= 0 ? '-' : fmtJuta(rp));
       }
     }
-    omsetLines.push(`${idx + 1}. ${s.name}: ${arr.join('/')}`);
+    omsetLines.push(`${i + 1}. ${s.name}: ${arr.join('/')}`);
   });
-  const totalOmsetStr = totalOmsetPerDay.map((t, d) => d >= maxDay ? '-' : (t <= 0 ? '-' : fmtJuta(t))).join('/');
+
+  const podList = Array.from(podCenterSales.entries()).sort((a, b) => b[1].omset - a[1].omset);
+  const podWaLines = podList.map(([name, info]) => `- ${name} (${info.area}, ${info.outlets.size} outlet): ${fmtJuta(info.omset)} jt`);
+  document.getElementById('podWrap').innerHTML = podList.length
+    ? `<table><thead><tr><th>Nama Sales</th><th>SKH</th><th>Outlet Setor</th><th>Omset (Jt)</th></tr></thead><tbody>${
+        podList.map(([name, info]) => `<tr><td>${name}</td><td>${info.area}</td><td>${info.outlets.size}</td><td>${fmtJuta(info.omset)}</td></tr>`).join('')
+      }</tbody></table>`
+    : '<p class="info">Belum ada sales POD Center (KBM/PJG) di week ini.</p>';
+
+  const mppList = Array.from(mppDetail.values()).sort((a, b) => b.omset - a.omset);
+  const mppSummaryLine = `PRB: ${mppByArea.prb.outlets.size} outlet (${fmtJuta(mppByArea.prb.omset)} jt) | KTW: ${mppByArea.ktw.outlets.size} outlet (${fmtJuta(mppByArea.ktw.omset)} jt) | Total Setor: ${combinedMppOutlets.size} outlet`;
+  const mppWaLines = [mppSummaryLine, ...mppList.map(m => `- [${m.area}] ${m.name}: ${m.outlets.size} outlet (${fmtJuta(m.omset)} jt)`)];
+  document.getElementById('mppWrap').innerHTML = `<p class="info"><b>${mppSummaryLine}</b></p>` + (mppList.length
+    ? `<table><thead><tr><th>Area</th><th>Nama Sales / MH-MPP</th><th>Outlet Setor</th><th>Omset (Jt)</th></tr></thead><tbody>${
+        mppList.map(m => `<tr><td>${m.area}</td><td>${m.name}</td><td>${m.outlets.size}</td><td>${fmtJuta(m.omset)}</td></tr>`).join('')
+      }</tbody></table>`
+    : '<p class="info">Tidak ada transaksi setor di PRB/KTW pada week ini.</p>');
+
+  document.getElementById('diagWrap').innerHTML =
+    `<p class="info"><b>Header terdeteksi:</b> ${detectedHeaders.join(' | ') || '-'}</p>` +
+    `<p class="info"><b>Contoh baris tidak termapping area (maks 25):</b><br>${unmappedSamples.join('<br>') || 'Semua baris termapping.'}</p>`;
 
   const namaBulan = BULAN_NAMA[selectedPeriod] || `Bulan ${selectedPeriod}`;
-
-  // Render POD Table & WA text
-  let podWaLines = [];
-  let podHtml = '';
-  POD_ORDER.forEach(podName => {
-    const entries = Array.from(podSales[podName].entries()).sort((a, b) => b[1].omset - a[1].omset);
-    if (!entries.length) return;
-    podWaLines.push(`*${podName}*`);
-    podHtml += `<h4 style="margin:10px 0 6px;color:#38bdf8;">${podName}</h4><table><thead><tr><th>Sales YV</th><th>Area</th><th>Faktur</th><th>Omset (Jt)</th></tr></thead><tbody>`;
-    entries.forEach(([salesName, info]) => {
-      podWaLines.push(`- ${salesName} (${info.area}): ${fmtJuta(info.omset)} jt`);
-      podHtml += `<tr><td>${salesName}</td><td>${info.area}</td><td>${info.faktur}</td><td>${fmtJuta(info.omset)}</td></tr>`;
-    });
-    podHtml += `</tbody></table>`;
-  });
-  document.getElementById('podTableWrap').innerHTML = podHtml || '<p class="info">Tidak ada sales berlabel YV pada week/filter ini.</p>';
-
-  // Render MH/MPP PRB & KTW Table & WA text
-  const mhEntries = Array.from(mhMppMap.values()).sort((a, b) => b.omset - a.omset);
-  const mhWaLines = mhEntries.map(e => `- [${e.area} - ${e.role}] ${e.name} (${e.outlets.size} outlet): ${fmtJuta(e.omset)} jt`);
-  let mhHtml = '';
-  if (mhEntries.length) {
-    mhHtml = '<table><thead><tr><th>Area</th><th>Role</th><th>Nama / Kode</th><th>Outlet</th><th>Omset (Jt)</th></tr></thead><tbody>';
-    mhEntries.forEach(e => {
-      mhHtml += `<tr><td>${e.area}</td><td>${e.role}</td><td>${e.salesman}</td><td>${e.outlets.size}</td><td>${fmtJuta(e.omset)}</td></tr>`;
-    });
-    mhHtml += '</tbody></table>';
-  } else {
-    mhHtml = '<p class="info">Tidak ditemukan data MH/MPP pada outlet PRB atau KTW di week ini.</p>';
-  }
-  document.getElementById('mhTableWrap').innerHTML = mhHtml;
-
-  let finalReport =
+  let report =
 `AREA : KEBUMEN
 SS : IMAM ARIF SETIAWAN
 MPA :
 ${mpaLines.join('\n')}
-Total : ${totalMpaStr}
+Total : ${totMpa.map((t, d) => d >= maxDay ? '-' : (t === 0 ? '-' : t)).join('/')}
 
 Omset dalam juta:
 ${omsetLines.join('\n')}
-Total : ${totalOmsetStr}
+Total : ${totOmset.map((t, d) => d >= maxDay ? '-' : (t <= 0 ? '-' : fmtJuta(t))).join('/')}
 Total W${selectedWeek} : ${fmtJuta(totalWeekRp)}
 Total Omset ${namaBulan} : ${fmtJuta(totalBulan)}`;
 
-  if (includePodInWa && podWaLines.length) {
-    finalReport += `\n\nSALES YV PER POD (W${selectedWeek}):\n${podWaLines.join('\n')}`;
+  if (includePodWa && podWaLines.length) {
+    report += `\n\nPOD CENTER KEBUMEN (KBM + PJG) W${selectedWeek}:\n${podWaLines.join('\n')}`;
   }
-  if (includeMhMppInWa && mhWaLines.length) {
-    finalReport += `\n\nMH / MPP PRB & KTW (W${selectedWeek}):\n${mhWaLines.join('\n')}`;
+  if (includeMppWa && mppList.length) {
+    report += `\n\nMPP SETOR PRB & KTW W${selectedWeek}:\n${mppWaLines.join('\n')}`;
   }
 
-  document.getElementById('outputArea').value = finalReport;
+  document.getElementById('outputArea').value = report;
 }
 
 function copyReport() {
@@ -521,9 +519,9 @@ function copyReport() {
   if (!area.value) return;
   area.select();
   navigator.clipboard.writeText(area.value).then(() => {
-    const toast = document.getElementById('toast');
-    toast.style.display = 'block';
-    setTimeout(() => { toast.style.display = 'none'; }, 2200);
+    const t = document.getElementById('toast');
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 2200);
   });
 }
 
