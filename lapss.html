@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator Laporan WA - Kebumen (MUH)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --wa: #16a34a;
+    --wa-hover: #15803d;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; line-height: 1.5; }
+  .container { max-width: 720px; margin: 0 auto; }
+  h2 { margin: 0 0 12px; font-size: 1.25rem; color: #38bdf8; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  input[type="file"], select, input[type="number"], input[type="text"] {
+    width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: #0f172a; color: var(--text); font-size: 0.95rem; margin-bottom: 12px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: 600;
+    font-size: 0.95rem; cursor: pointer; transition: 0.2s;
+  }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-wa { background: var(--wa); color: white; margin-top: 8px; }
+  .btn-wa:hover { background: var(--wa-hover); }
+  textarea {
+    width: 100%; height: 420px; background: #090d16; color: #e2e8f0;
+    border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+    font-family: "Courier New", Courier, monospace; font-size: 0.88rem; resize: vertical;
+  }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.75rem; background: #0284c7; color: white; margin-left: 6px; }
+  .info { font-size: 0.8rem; color: var(--muted); margin-top: -8px; margin-bottom: 12px; }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 0.9rem; cursor: pointer; }
+  .checkbox-row input { width: auto; margin: 0; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #10b981; color: #fff; padding: 10px 20px; border-radius: 8px;
+    font-weight: 600; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.4); z-index: 99;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>📊 Matrix to WA Report — Kebumen</h2>
+
+  <div class="card">
+    <label>1. Upload File Matrix (LBP_SF116.txt / CSV)</label>
+    <input type="file" id="fileInput" accept=".txt,.csv">
+    <div id="fileStatus" class="info">Belum ada file diunggah. Mendukung pemisah pipa (|) atau koma/titik koma.</div>
+
+    <div class="grid-2">
+      <div>
+        <label>2. Pilih Week Laporan</label>
+        <select id="weekSelect" disabled>
+          <option value="">-- Upload file dulu --</option>
+        </select>
+      </div>
+      <div>
+        <label>3. Batas Hari Berjalan (HK)</label>
+        <select id="maxDaySelect">
+          <option value="6" selected>Full Minggu (Senin - Sabtu)</option>
+          <option value="1">Hingga Senin (HK 1)</option>
+          <option value="2">Hingga Selasa (HK 2)</option>
+          <option value="3">Hingga Rabu (HK 3)</option>
+          <option value="4">Hingga Kamis (HK 4)</option>
+          <option value="5">Hingga Jumat (HK 5)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>4. Periode Bulan (Total Omset Bulanan)</label>
+        <select id="periodSelect" disabled>
+          <option value="12">Bulan 12 (Desember)</option>
+        </select>
+      </div>
+      <div>
+        <label>5. Metode Hitung Nilai</label>
+        <select id="valMode">
+          <option value="AMOUNT" selected>Gross (AMOUNT)</option>
+          <option value="Total">Nett (Total setelah Diskon)</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="filterMuhOnly" checked>
+      <span>Filter khusus tim <b>MUH</b> (Salesforce 116 / kode MUH-)</span>
+    </label>
+  </div>
+
+  <div class="card">
+    <label>Hasil Laporan (Siap Salin / Share WA)</label>
+    <textarea id="outputArea" readonly placeholder="Upload file matrix untuk melihat hasil laporan..."></textarea>
+    <button class="btn btn-primary" onclick="copyReport()">📋 Salin Teks Laporan</button>
+    <button class="btn btn-wa" onclick="shareWA()">📲 Kirim Langsung ke WhatsApp</button>
+  </div>
+</div>
+
+<div id="toast" class="toast">Teks laporan berhasil disalin!</div>
+
+<script>
+// Pemetaan kode area pada kolom Salesman ke SKH
+const SKH_LIST = [
+  { id: 'gmb', area: 'Gombong', name: 'Ary', codes: ['GMB'] },
+  { id: 'kbm', area: 'Kebumen Kota', name: 'Novi', codes: ['KBM'] },
+  { id: 'pjg', area: 'Pejagoan', name: 'Usy', codes: ['PJG'] },
+  { id: 'ktw', area: 'Kutowinangun', name: 'Irfan', codes: ['KTW'] },
+  { id: 'prb', area: 'Prembun', name: 'Angga', codes: ['PRB'] },
+  { id: 'bjn', area: 'Purwonegoro', name: 'Faisal', codes: ['BJN', 'BJN2', 'PWN'] }
+];
+
+const BULAN_NAMA = {
+  '1': 'Januari', '01': 'Januari', '2': 'Februari', '02': 'Februari',
+  '3': 'Maret', '03': 'Maret', '4': 'April', '04': 'April',
+  '5': 'Mei', '05': 'Mei', '6': 'Juni', '06': 'Juni',
+  '7': 'Juli', '07': 'Juli', '8': 'Agustus', '08': 'Agustus',
+  '9': 'September', '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
+};
+
+let parsedRows = [];
+
+document.getElementById('fileInput').addEventListener('change', handleFile);
+document.getElementById('weekSelect').addEventListener('change', generateReport);
+document.getElementById('maxDaySelect').addEventListener('change', generateReport);
+document.getElementById('periodSelect').addEventListener('change', generateReport);
+document.getElementById('valMode').addEventListener('change', generateReport);
+document.getElementById('filterMuhOnly').addEventListener('change', generateReport);
+
+function handleFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    parseMatrix(evt.target.result, file.name);
+  };
+  reader.readAsText(file);
+}
+
+function parseMatrix(text, fileName) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+  if (lines.length < 2) {
+    alert('File kosong atau format tidak sesuai.');
+    return;
+  }
+
+  // Deteksi delimiter otomatis
+  const headerLine = lines[0];
+  const delim = headerLine.includes('|') ? '|' : (headerLine.includes(';') ? ';' : ',');
+  const headers = headerLine.split(delim).map(h => h.trim());
+
+  const idxTanggal = headers.indexOf('Tanggal Faktur');
+  const idxFaktur = headers.indexOf('Faktur');
+  const idxTrans = headers.indexOf('TRANSTYPE');
+  const idxKodeSales = headers.indexOf('Kode Sales');
+  const idxAmount = headers.indexOf('AMOUNT');
+  const idxTotal = headers.indexOf('Total');
+  const idxWeek = headers.indexOf('WEEK');
+  const idxPeriode = headers.indexOf('Periode');
+  const idxSalesman = headers.indexOf('Salesman');
+  const idxSalesforce = headers.indexOf('Salesforce');
+  const idxSalesTeam = headers.indexOf('Sales Team');
+
+  if (idxTanggal === -1 || idxSalesman === -1 || idxWeek === -1) {
+    alert('Kolom wajib (Tanggal Faktur, Salesman, WEEK) tidak ditemukan di header!');
+    return;
+  }
+
+  parsedRows = [];
+  const weeksSet = new Set();
+  const periodsSet = new Set();
+
+  for (let i = 1; i < lines.length; i++) {
+    const cols = lines[i].split(delim);
+    if (cols.length < headers.length - 2) continue;
+
+    const salesman = (cols[idxSalesman] || '').trim().toUpperCase();
+    const salesforce = idxSalesforce > -1 ? (cols[idxSalesforce] || '').trim().toUpperCase() : '';
+    const salesTeam = idxSalesTeam > -1 ? (cols[idxSalesTeam] || '').trim().toUpperCase() : '';
+    const transType = idxTrans > -1 ? (cols[idxTrans] || '').trim().toUpperCase() : 'F';
+    const tanggalStr = (cols[idxTanggal] || '').trim();
+    const week = (cols[idxWeek] || '').trim();
+    const periode = idxPeriode > -1 ? (cols[idxPeriode] || '').trim() : '';
+
+    // Parse tanggal DD/MM/YYYY
+    const parts = tanggalStr.split('/');
+    if (parts.length !== 3) continue;
+    const d = new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+    const jsDay = d.getDay(); // 0=Minggu, 1=Senin .. 6=Sabtu
+    const dayIndex = jsDay === 0 ? -1 : jsDay - 1; // 0=Senin .. 5=Sabtu
+
+    let amt = parseFloat((cols[idxAmount] || '0').replace(/,/g, '')) || 0;
+    let tot = idxTotal > -1 ? (parseFloat((cols[idxTotal] || '0').replace(/,/g, '')) || 0) : amt;
+
+    // Jika retur (TRANSTYPE === 'R' atau selain 'F'), kurangi nilai
+    if (transType === 'R') {
+      amt = -Math.abs(amt);
+      tot = -Math.abs(tot);
+    }
+
+    const kodeSales = idxKodeSales > -1 ? (cols[idxKodeSales] || '').trim() : salesman;
+
+    parsedRows.push({
+      tanggal: tanggalStr,
+      dayIndex,
+      kodeSales,
+      salesman,
+      salesforce,
+      salesTeam,
+      amount: amt,
+      total: tot,
+      week,
+      periode: periode || String(parseInt(parts[1], 10)),
+      transType
+    });
+
+    if (week) weeksSet.add(week);
+    if (periode) periodsSet.add(periode);
+  }
+
+  // Isi dropdown Week (urutkan terbaru di atas)
+  const weeks = Array.from(weeksSet).sort((a, b) => Number(b) - Number(a));
+  const weekSel = document.getElementById('weekSelect');
+  weekSel.innerHTML = '';
+  weeks.forEach(w => {
+    const opt = document.createElement('option');
+    opt.value = w;
+    opt.textContent = `Week ${w}`;
+    weekSel.appendChild(opt);
+  });
+  weekSel.disabled = false;
+
+  // Isi dropdown Periode
+  const periods = Array.from(periodsSet).sort((a, b) => Number(b) - Number(a));
+  const perSel = document.getElementById('periodSelect');
+  perSel.innerHTML = '';
+  periods.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p;
+    opt.textContent = `Bulan ${p} (${BULAN_NAMA[p] || p})`;
+    perSel.appendChild(opt);
+  });
+  perSel.disabled = false;
+
+  document.getElementById('fileStatus').innerHTML = `✅ <b>${fileName}</b> dimuat (${parsedRows.length.toLocaleString('id-ID')} baris transaksi).`;
+  generateReport();
+}
+
+function mapSalesmanToSkh(salesmanStr) {
+  // Contoh format: MUH-BJN2-MUJIONO-NJ atau MUH-KBM-NAMA-R1
+  const tokens = salesmanStr.split('-');
+  for (const skh of SKH_LIST) {
+    for (const code of skh.codes) {
+      if (tokens.includes(code) || salesmanStr.includes(`-${code}-`)) {
+        return skh.id;
+      }
+    }
+  }
+  return null;
+}
+
+function generateReport() {
+  if (parsedRows.length === 0) return;
+
+  const selectedWeek = document.getElementById('weekSelect').value;
+  const maxDay = parseInt(document.getElementById('maxDaySelect').value, 10); // 1..6
+  const selectedPeriod = document.getElementById('periodSelect').value;
+  const valMode = document.getElementById('valMode').value;
+  const muhOnly = document.getElementById('filterMuhOnly').checked;
+
+  // Inisialisasi struktur per SKH untuk 6 hari (0=Senin .. 5=Sabtu)
+  const data = {};
+  SKH_LIST.forEach(s => {
+    data[s.id] = {
+      mpaSets: [new Set(), new Set(), new Set(), new Set(), new Set(), new Set()],
+      omset: [0, 0, 0, 0, 0, 0]
+    };
+  });
+
+  let totalBulan = 0;
+
+  parsedRows.forEach(row => {
+    if (muhOnly) {
+      const isMuh = row.salesman.startsWith('MUH') || row.salesforce.includes('116') || row.salesTeam.includes('MUH');
+      if (!isMuh) return;
+    }
+
+    const skhId = mapSalesmanToSkh(row.salesman);
+    if (!skhId) return; // Abaikan area luar Kebumen/Banjarnegara jika ada
+
+    const val = valMode === 'AMOUNT' ? row.amount : row.total;
+
+    // Akumulasi Total Bulan (Periode terpilih)
+    if (String(Number(row.periode)) === String(Number(selectedPeriod))) {
+      // Jika week terpilih ada di periode ini dan ada batas HK, hanya hitung transaksi s/d HK tersebut pada week terpilih
+      if (row.week === selectedWeek && row.dayIndex >= maxDay) {
+        // Lewati hari yang belum berjalan
+      } else {
+        totalBulan += val;
+      }
+    }
+
+    // Akumulasi Week terpilih
+    if (row.week === selectedWeek && row.dayIndex >= 0 && row.dayIndex < maxDay) {
+      data[skhId].omset[row.dayIndex] += val;
+      // Hitung MPA aktif jika ada faktur penjualan (F) atau omset > 0
+      if (row.transType === 'F' && val > 0) {
+        data[skhId].mpaSets[row.dayIndex].add(row.kodeSales);
+      }
+    }
+  });
+
+  // Format angka juta (1 desimal, titik)
+  const fmtJuta = (rp) => (rp / 1000000).toFixed(1);
+
+  // Susun baris MPA
+  let mpaLines = [];
+  let totalMpaPerDay = [0, 0, 0, 0, 0, 0];
+
+  SKH_LIST.forEach((s, idx) => {
+    let dayArr = [];
+    for (let d = 0; d < 6; d++) {
+      if (d >= maxDay) {
+        dayArr.push('-');
+      } else {
+        const count = data[s.id].mpaSets[d].size;
+        totalMpaPerDay[d] += count;
+        dayArr.push(count === 0 ? '-' : count);
+      }
+    }
+    mpaLines.push(`${idx + 1}. ${s.area}: ${dayArr.join('/')}`);
+  });
+
+  let totalMpaStr = totalMpaPerDay.map((tot, d) => {
+    if (d >= maxDay) return '-';
+    return tot === 0 ? '-' : tot;
+  }).join('/');
+
+  // Susun baris Omset
+  let omsetLines = [];
+  let totalOmsetPerDay = [0, 0, 0, 0, 0, 0];
+  let totalWeekRp = 0;
+
+  SKH_LIST.forEach((s, idx) => {
+    let dayArr = [];
+    for (let d = 0; d < 6; d++) {
+      if (d >= maxDay) {
+        dayArr.push('-');
+      } else {
+        const rp = data[s.id].omset[d];
+        totalOmsetPerDay[d] += rp;
+        totalWeekRp += rp;
+        dayArr.push(rp <= 0 ? '-' : fmtJuta(rp));
+      }
+    }
+    omsetLines.push(`${idx + 1}. ${s.name}: ${dayArr.join('/')}`);
+  });
+
+  let totalOmsetStr = totalOmsetPerDay.map((tot, d) => {
+    if (d >= maxDay) return '-';
+    return tot <= 0 ? '-' : fmtJuta(tot);
+  }).join('/');
+
+  const namaBulan = BULAN_NAMA[selectedPeriod] || `Bulan ${selectedPeriod}`;
+
+  const finalReport = 
+`AREA : KEBUMEN
+SS : IMAM ARIF SETIAWAN
+MPA :
+${mpaLines.join('\n')}
+Total : ${totalMpaStr}
+
+Omset dalam juta:
+${omsetLines.join('\n')}
+Total : ${totalOmsetStr}
+Total W${selectedWeek} : ${fmtJuta(totalWeekRp)}
+Total Omset ${namaBulan} : ${fmtJuta(totalBulan)}`;
+
+  document.getElementById('outputArea').value = finalReport;
+}
+
+function copyReport() {
+  const area = document.getElementById('outputArea');
+  if (!area.value) return;
+  area.select();
+  area.setSelectionRange(0, 99999);
+  navigator.clipboard.writeText(area.value).then(() => {
+    const toast = document.getElementById('toast');
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 2200);
+  });
+}
+
+function shareWA() {
+  const text = document.getElementById('outputArea').value;
+  if (!text) return;
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+}
+</script>
+
+</body>
+</html>
