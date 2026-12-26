@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Generator Laporan WA - Kebumen (MUH)</title>
+<title>Generator Laporan WA - Kebumen (Multi-File + POD + MH/MPP)</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -15,18 +15,20 @@
     --primary-hover: #1d4ed8;
     --wa: #16a34a;
     --wa-hover: #15803d;
+    --accent: #38bdf8;
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; line-height: 1.5; }
-  .container { max-width: 720px; margin: 0 auto; }
-  h2 { margin: 0 0 12px; font-size: 1.25rem; color: #38bdf8; }
+  .container { max-width: 820px; margin: 0 auto; }
+  h2 { margin: 0 0 12px; font-size: 1.25rem; color: var(--accent); }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
   label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-  input[type="file"], select, input[type="number"], input[type="text"] {
+  input[type="file"], select, input[type="text"] {
     width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
-    background: #0f172a; color: var(--text); font-size: 0.95rem; margin-bottom: 12px;
+    background: #0f172a; color: var(--text); font-size: 0.92rem; margin-bottom: 12px;
   }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: 600;
@@ -36,15 +38,27 @@
   .btn-primary:hover { background: var(--primary-hover); }
   .btn-wa { background: var(--wa); color: white; margin-top: 8px; }
   .btn-wa:hover { background: var(--wa-hover); }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab-btn {
+    padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: #0f172a; color: var(--muted); font-weight: 600; cursor: pointer; font-size: 0.85rem;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
   textarea {
     width: 100%; height: 420px; background: #090d16; color: #e2e8f0;
     border: 1px solid var(--border); border-radius: 8px; padding: 12px;
-    font-family: "Courier New", Courier, monospace; font-size: 0.88rem; resize: vertical;
+    font-family: "Courier New", Courier, monospace; font-size: 0.86rem; resize: vertical;
   }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.75rem; background: #0284c7; color: white; margin-left: 6px; }
-  .info { font-size: 0.8rem; color: var(--muted); margin-top: -8px; margin-bottom: 12px; }
-  .checkbox-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 0.9rem; cursor: pointer; }
+  .info { font-size: 0.82rem; color: var(--muted); margin-top: -6px; margin-bottom: 12px; }
+  .file-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip { background: #0f172a; border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; color: #bae6fd; }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 0.88rem; cursor: pointer; }
   .checkbox-row input { width: auto; margin: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+  th { color: var(--accent); font-weight: 700; }
+  .panel { display: none; }
+  .panel.active { display: block; }
   .toast {
     position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
     background: #10b981; color: #fff; padding: 10px 20px; border-radius: 8px;
@@ -55,19 +69,18 @@
 <body>
 
 <div class="container">
-  <h2>📊 Matrix to WA Report — Kebumen</h2>
+  <h2>📊 Matrix to WA Report — Kebumen (2 File + POD + MH/MPP)</h2>
 
   <div class="card">
-    <label>1. Upload File Matrix (LBP_SF116.txt / CSV)</label>
-    <input type="file" id="fileInput" accept=".txt,.csv">
-    <div id="fileStatus" class="info">Belum ada file diunggah. Mendukung pemisah pipa (|) atau koma/titik koma.</div>
+    <label>1. Upload File Matrix (Bisa langsung 2 file .txt / .csv)</label>
+    <input type="file" id="fileInput" accept=".txt,.csv" multiple>
+    <div id="fileChips" class="file-chips"></div>
+    <div id="fileStatus" class="info">Pilih 1 atau 2 file matrix sekaligus. Baris duplikat otomatis disaring.</div>
 
     <div class="grid-2">
       <div>
         <label>2. Pilih Week Laporan</label>
-        <select id="weekSelect" disabled>
-          <option value="">-- Upload file dulu --</option>
-        </select>
+        <select id="weekSelect" disabled><option value="">-- Upload file dulu --</option></select>
       </div>
       <div>
         <label>3. Batas Hari Berjalan (HK)</label>
@@ -85,9 +98,7 @@
     <div class="grid-2">
       <div>
         <label>4. Periode Bulan (Total Omset Bulanan)</label>
-        <select id="periodSelect" disabled>
-          <option value="12">Bulan 12 (Desember)</option>
-        </select>
+        <select id="periodSelect" disabled><option value="12">Bulan 12 (Desember)</option></select>
       </div>
       <div>
         <label>5. Metode Hitung Nilai</label>
@@ -102,27 +113,56 @@
       <input type="checkbox" id="filterMuhOnly" checked>
       <span>Filter khusus tim <b>MUH</b> (Salesforce 116 / kode MUH-)</span>
     </label>
+    <label class="checkbox-row">
+      <input type="checkbox" id="includePodInWa" checked>
+      <span>Sertakan ringkasan <b>Sales YV per POD</b> di teks WA</span>
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" id="includeMhMppInWa" checked>
+      <span>Sertakan daftar <b>MH / MPP (PRB & KTW)</b> di teks WA</span>
+    </label>
   </div>
 
   <div class="card">
-    <label>Hasil Laporan (Siap Salin / Share WA)</label>
-    <textarea id="outputArea" readonly placeholder="Upload file matrix untuk melihat hasil laporan..."></textarea>
-    <button class="btn btn-primary" onclick="copyReport()">📋 Salin Teks Laporan</button>
-    <button class="btn btn-wa" onclick="shareWA()">📲 Kirim Langsung ke WhatsApp</button>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('wa', this)">Teks WA</button>
+      <button class="tab-btn" onclick="switchTab('pod', this)">YV per POD</button>
+      <button class="tab-btn" onclick="switchTab('mh', this)">MH / MPP (PRB & KTW)</button>
+    </div>
+
+    <div id="panel-wa" class="panel active">
+      <textarea id="outputArea" readonly placeholder="Upload 1 atau 2 file matrix untuk melihat laporan..."></textarea>
+      <button class="btn btn-primary" onclick="copyReport()">📋 Salin Teks Laporan</button>
+      <button class="btn btn-wa" onclick="shareWA()">📲 Kirim Langsung ke WhatsApp</button>
+    </div>
+
+    <div id="panel-pod" class="panel">
+      <div id="podTableWrap"><p class="info">Belum ada data POD.</p></div>
+    </div>
+
+    <div id="panel-mh" class="panel">
+      <div id="mhTableWrap"><p class="info">Belum ada data MH/MPP di area PRB & KTW.</p></div>
+    </div>
   </div>
 </div>
 
 <div id="toast" class="toast">Teks laporan berhasil disalin!</div>
 
 <script>
-// Pemetaan kode area pada kolom Salesman ke SKH
 const SKH_LIST = [
-  { id: 'gmb', area: 'Gombong', name: 'Ary', codes: ['GMB'] },
-  { id: 'kbm', area: 'Kebumen Kota', name: 'Novi', codes: ['KBM'] },
-  { id: 'pjg', area: 'Pejagoan', name: 'Usy', codes: ['PJG'] },
-  { id: 'ktw', area: 'Kutowinangun', name: 'Irfan', codes: ['KTW'] },
-  { id: 'prb', area: 'Prembun', name: 'Angga', codes: ['PRB'] },
-  { id: 'bjn', area: 'Purwonegoro', name: 'Faisal', codes: ['BJN', 'BJN2', 'PWN'] }
+  { id: 'gmb', area: 'Gombong', name: 'Ary', codes: ['GMB'], pod: 'POD 3: Gombong' },
+  { id: 'kbm', area: 'Kebumen Kota', name: 'Novi', codes: ['KBM'], pod: 'POD 1: Kebumen Kota + Pejagoan' },
+  { id: 'pjg', area: 'Pejagoan', name: 'Usy', codes: ['PJG'], pod: 'POD 1: Kebumen Kota + Pejagoan' },
+  { id: 'ktw', area: 'Kutowinangun', name: 'Irfan', codes: ['KTW'], pod: 'POD 2: Prembun + Kutowinangun' },
+  { id: 'prb', area: 'Prembun', name: 'Angga', codes: ['PRB'], pod: 'POD 2: Prembun + Kutowinangun' },
+  { id: 'bjn', area: 'Purwonegoro', name: 'Faisal', codes: ['BJN', 'BJN2', 'PWN'], pod: 'Luar POD Kebumen (Purwonegoro)' }
+];
+
+const POD_ORDER = [
+  'POD 1: Kebumen Kota + Pejagoan',
+  'POD 2: Prembun + Kutowinangun',
+  'POD 3: Gombong',
+  'Luar POD Kebumen (Purwonegoro)'
 ];
 
 const BULAN_NAMA = {
@@ -135,32 +175,86 @@ const BULAN_NAMA = {
 
 let parsedRows = [];
 
-document.getElementById('fileInput').addEventListener('change', handleFile);
-document.getElementById('weekSelect').addEventListener('change', generateReport);
-document.getElementById('maxDaySelect').addEventListener('change', generateReport);
-document.getElementById('periodSelect').addEventListener('change', generateReport);
-document.getElementById('valMode').addEventListener('change', generateReport);
-document.getElementById('filterMuhOnly').addEventListener('change', generateReport);
+['fileInput', 'weekSelect', 'maxDaySelect', 'periodSelect', 'valMode', 'filterMuhOnly', 'includePodInWa', 'includeMhMppInWa']
+  .forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('change', id === 'fileInput' ? handleFiles : generateReport);
+  });
 
-function handleFile(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = function(evt) {
-    parseMatrix(evt.target.result, file.name);
-  };
-  reader.readAsText(file);
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-' + tab).classList.add('active');
 }
 
-function parseMatrix(text, fileName) {
-  const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
-  if (lines.length < 2) {
-    alert('File kosong atau format tidak sesuai.');
-    return;
+async function handleFiles(e) {
+  const files = Array.from(e.target.files || []).slice(0, 5);
+  if (!files.length) return;
+
+  const chipsWrap = document.getElementById('fileChips');
+  chipsWrap.innerHTML = '';
+  files.forEach(f => {
+    const span = document.createElement('span');
+    span.className = 'chip';
+    span.textContent = `${f.name} (${(f.size / 1024).toFixed(0)} KB)`;
+    chipsWrap.appendChild(span);
+  });
+
+  const combinedRows = [];
+  const seenKeys = new Set();
+  const weeksSet = new Set();
+  const periodsSet = new Set();
+  let totalRawLines = 0;
+
+  for (const file of files) {
+    const text = await file.text();
+    const res = parseMatrixText(text, file.name);
+    totalRawLines += res.rawCount;
+    for (const r of res.rows) {
+      const dedupKey = `${r.faktur}|${r.kodeSales}|${r.tanggal}|${r.amount}|${r.transType}`;
+      if (seenKeys.has(dedupKey)) continue;
+      seenKeys.add(dedupKey);
+      combinedRows.push(r);
+      if (r.week) weeksSet.add(r.week);
+      if (r.periode) periodsSet.add(r.periode);
+    }
   }
 
-  // Deteksi delimiter otomatis
+  parsedRows = combinedRows;
+
+  const weeks = Array.from(weeksSet).sort((a, b) => Number(b) - Number(a));
+  const weekSel = document.getElementById('weekSelect');
+  weekSel.innerHTML = '';
+  weeks.forEach(w => {
+    const opt = document.createElement('option');
+    opt.value = w;
+    opt.textContent = `Week ${w}`;
+    weekSel.appendChild(opt);
+  });
+  weekSel.disabled = false;
+
+  const periods = Array.from(periodsSet).sort((a, b) => Number(b) - Number(a));
+  const perSel = document.getElementById('periodSelect');
+  perSel.innerHTML = '';
+  periods.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p;
+    opt.textContent = `Bulan ${p} (${BULAN_NAMA[p] || p})`;
+    perSel.appendChild(opt);
+  });
+  perSel.disabled = false;
+
+  document.getElementById('fileStatus').innerHTML =
+    `✅ <b>${files.length} file</b> digabung: <b>${parsedRows.length.toLocaleString('id-ID')}</b> baris unik (dari ${totalRawLines.toLocaleString('id-ID')} baris).`;
+
+  generateReport();
+}
+
+function parseMatrixText(text, sourceFile) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+  if (lines.length < 2) return { rows: [], rawCount: 0 };
+
   const headerLine = lines[0];
   const delim = headerLine.includes('|') ? '|' : (headerLine.includes(';') ? ';' : ',');
   const headers = headerLine.split(delim).map(h => h.trim());
@@ -177,46 +271,39 @@ function parseMatrix(text, fileName) {
   const idxSalesforce = headers.indexOf('Salesforce');
   const idxSalesTeam = headers.indexOf('Sales Team');
 
-  if (idxTanggal === -1 || idxSalesman === -1 || idxWeek === -1) {
-    alert('Kolom wajib (Tanggal Faktur, Salesman, WEEK) tidak ditemukan di header!');
-    return;
-  }
-
-  parsedRows = [];
-  const weeksSet = new Set();
-  const periodsSet = new Set();
-
+  const rows = [];
   for (let i = 1; i < lines.length; i++) {
     const cols = lines[i].split(delim);
-    if (cols.length < headers.length - 2) continue;
+    if (cols.length < 4) continue;
 
-    const salesman = (cols[idxSalesman] || '').trim().toUpperCase();
-    const salesforce = idxSalesforce > -1 ? (cols[idxSalesforce] || '').trim().toUpperCase() : '';
-    const salesTeam = idxSalesTeam > -1 ? (cols[idxSalesTeam] || '').trim().toUpperCase() : '';
-    const transType = idxTrans > -1 ? (cols[idxTrans] || '').trim().toUpperCase() : 'F';
-    const tanggalStr = (cols[idxTanggal] || '').trim();
-    const week = (cols[idxWeek] || '').trim();
-    const periode = idxPeriode > -1 ? (cols[idxPeriode] || '').trim() : '';
+    const salesman = (cols[idxSalesman] ?? '').trim().toUpperCase();
+    const salesforce = idxSalesforce > -1 ? (cols[idxSalesforce] ?? '').trim().toUpperCase() : '';
+    const salesTeam = idxSalesTeam > -1 ? (cols[idxSalesTeam] ?? '').trim().toUpperCase() : '';
+    const transType = idxTrans > -1 ? (cols[idxTrans] ?? 'F').trim().toUpperCase() : 'F';
+    const tanggalStr = (cols[idxTanggal] ?? '').trim();
+    const faktur = idxFaktur > -1 ? (cols[idxFaktur] ?? '').trim() : String(i);
+    const week = idxWeek > -1 ? (cols[idxWeek] ?? '').trim() : '';
+    const periodeRaw = idxPeriode > -1 ? (cols[idxPeriode] ?? '').trim() : '';
 
-    // Parse tanggal DD/MM/YYYY
     const parts = tanggalStr.split('/');
     if (parts.length !== 3) continue;
     const d = new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
-    const jsDay = d.getDay(); // 0=Minggu, 1=Senin .. 6=Sabtu
-    const dayIndex = jsDay === 0 ? -1 : jsDay - 1; // 0=Senin .. 5=Sabtu
+    const jsDay = d.getDay();
+    const dayIndex = jsDay === 0 ? -1 : jsDay - 1;
 
-    let amt = parseFloat((cols[idxAmount] || '0').replace(/,/g, '')) || 0;
-    let tot = idxTotal > -1 ? (parseFloat((cols[idxTotal] || '0').replace(/,/g, '')) || 0) : amt;
-
-    // Jika retur (TRANSTYPE === 'R' atau selain 'F'), kurangi nilai
+    let amt = parseFloat((cols[idxAmount] ?? '0').replace(/,/g, '')) || 0;
+    let tot = idxTotal > -1 ? (parseFloat((cols[idxTotal] ?? '0').replace(/,/g, '')) || 0) : amt;
     if (transType === 'R') {
       amt = -Math.abs(amt);
       tot = -Math.abs(tot);
     }
 
-    const kodeSales = idxKodeSales > -1 ? (cols[idxKodeSales] || '').trim() : salesman;
+    const kodeSales = idxKodeSales > -1 ? (cols[idxKodeSales] ?? '').trim() : salesman;
+    const periode = periodeRaw || String(parseInt(parts[1], 10));
 
-    parsedRows.push({
+    rows.push({
+      sourceFile,
+      faktur,
       tanggal: tanggalStr,
       dayIndex,
       kodeSales,
@@ -226,65 +313,47 @@ function parseMatrix(text, fileName) {
       amount: amt,
       total: tot,
       week,
-      periode: periode || String(parseInt(parts[1], 10)),
+      periode,
       transType
     });
-
-    if (week) weeksSet.add(week);
-    if (periode) periodsSet.add(periode);
   }
 
-  // Isi dropdown Week (urutkan terbaru di atas)
-  const weeks = Array.from(weeksSet).sort((a, b) => Number(b) - Number(a));
-  const weekSel = document.getElementById('weekSelect');
-  weekSel.innerHTML = '';
-  weeks.forEach(w => {
-    const opt = document.createElement('option');
-    opt.value = w;
-    opt.textContent = `Week ${w}`;
-    weekSel.appendChild(opt);
-  });
-  weekSel.disabled = false;
-
-  // Isi dropdown Periode
-  const periods = Array.from(periodsSet).sort((a, b) => Number(b) - Number(a));
-  const perSel = document.getElementById('periodSelect');
-  perSel.innerHTML = '';
-  periods.forEach(p => {
-    const opt = document.createElement('option');
-    opt.value = p;
-    opt.textContent = `Bulan ${p} (${BULAN_NAMA[p] || p})`;
-    perSel.appendChild(opt);
-  });
-  perSel.disabled = false;
-
-  document.getElementById('fileStatus').innerHTML = `✅ <b>${fileName}</b> dimuat (${parsedRows.length.toLocaleString('id-ID')} baris transaksi).`;
-  generateReport();
+  return { rows, rawCount: lines.length - 1 };
 }
 
 function mapSalesmanToSkh(salesmanStr) {
-  // Contoh format: MUH-BJN2-MUJIONO-NJ atau MUH-KBM-NAMA-R1
   const tokens = salesmanStr.split('-');
   for (const skh of SKH_LIST) {
     for (const code of skh.codes) {
-      if (tokens.includes(code) || salesmanStr.includes(`-${code}-`)) {
-        return skh.id;
-      }
+      if (tokens.includes(code) || salesmanStr.includes(`-${code}-`)) return skh;
     }
   }
   return null;
 }
 
+function extractMhMppInfo(salesmanStr) {
+  const upper = salesmanStr.toUpperCase();
+  const isMh = /(?:^|[-_ ])MH(?:[-_ ]|$)/.test(upper);
+  const isMpp = /(?:^|[-_ ])MPP(?:[-_ ]|$)/.test(upper);
+  const role = isMh ? 'MH' : (isMpp ? 'MPP' : null);
+  const tokens = upper.split('-').filter(Boolean);
+  // Ambil segmen nama setelah kode area (PRB/KTW) bila ada
+  const areaIdx = tokens.findIndex(t => t === 'PRB' || t === 'KTW');
+  const name = areaIdx > -1 && tokens[areaIdx + 1] ? tokens[areaIdx + 1] : salesmanStr;
+  return { role, name };
+}
+
 function generateReport() {
-  if (parsedRows.length === 0) return;
+  if (!parsedRows.length) return;
 
   const selectedWeek = document.getElementById('weekSelect').value;
-  const maxDay = parseInt(document.getElementById('maxDaySelect').value, 10); // 1..6
+  const maxDay = parseInt(document.getElementById('maxDaySelect').value, 10);
   const selectedPeriod = document.getElementById('periodSelect').value;
   const valMode = document.getElementById('valMode').value;
   const muhOnly = document.getElementById('filterMuhOnly').checked;
+  const includePodInWa = document.getElementById('includePodInWa').checked;
+  const includeMhMppInWa = document.getElementById('includeMhMppInWa').checked;
 
-  // Inisialisasi struktur per SKH untuk 6 hari (0=Senin .. 5=Sabtu)
   const data = {};
   SKH_LIST.forEach(s => {
     data[s.id] = {
@@ -292,6 +361,13 @@ function generateReport() {
       omset: [0, 0, 0, 0, 0, 0]
     };
   });
+
+  // POD -> Map(salesmanName -> { area, skh, omsetWeek, fakturCount })
+  const podSales = {};
+  POD_ORDER.forEach(p => { podSales[p] = new Map(); });
+
+  // MH/MPP di PRB & KTW -> Map(key -> { area, role, name, omsetWeek, outlets: Set })
+  const mhMppMap = new Map();
 
   let totalBulan = 0;
 
@@ -301,85 +377,123 @@ function generateReport() {
       if (!isMuh) return;
     }
 
-    const skhId = mapSalesmanToSkh(row.salesman);
-    if (!skhId) return; // Abaikan area luar Kebumen/Banjarnegara jika ada
+    const skh = mapSalesmanToSkh(row.salesman);
+    if (!skh) return;
 
     const val = valMode === 'AMOUNT' ? row.amount : row.total;
 
-    // Akumulasi Total Bulan (Periode terpilih)
     if (String(Number(row.periode)) === String(Number(selectedPeriod))) {
-      // Jika week terpilih ada di periode ini dan ada batas HK, hanya hitung transaksi s/d HK tersebut pada week terpilih
-      if (row.week === selectedWeek && row.dayIndex >= maxDay) {
-        // Lewati hari yang belum berjalan
-      } else {
+      if (!(row.week === selectedWeek && row.dayIndex >= maxDay)) {
         totalBulan += val;
       }
     }
 
-    // Akumulasi Week terpilih
     if (row.week === selectedWeek && row.dayIndex >= 0 && row.dayIndex < maxDay) {
-      data[skhId].omset[row.dayIndex] += val;
-      // Hitung MPA aktif jika ada faktur penjualan (F) atau omset > 0
+      data[skh.id].omset[row.dayIndex] += val;
       if (row.transType === 'F' && val > 0) {
-        data[skhId].mpaSets[row.dayIndex].add(row.kodeSales);
+        data[skh.id].mpaSets[row.dayIndex].add(row.kodeSales);
+      }
+
+      // Kumpulkan nama sales YV per POD
+      if (row.salesman.includes('YV') || row.salesTeam.includes('YV') || row.salesforce.includes('YV')) {
+        const podMap = podSales[skh.pod];
+        const curr = podMap.get(row.salesman) || { area: skh.area, skh: skh.name, omset: 0, faktur: 0 };
+        curr.omset += val;
+        curr.faktur += 1;
+        podMap.set(row.salesman, curr);
+      }
+
+      // Deteksi MH / MPP di outlet PRB & KTW
+      if (skh.id === 'prb' || skh.id === 'ktw') {
+        const info = extractMhMppInfo(row.salesman);
+        if (info.role || row.salesman.includes('MH') || row.salesman.includes('MPP')) {
+          const key = `${skh.id}|${info.role || 'MH/MPP'}|${row.salesman}`;
+          const curr = mhMppMap.get(key) || {
+            area: skh.area,
+            role: info.role || 'MH/MPP',
+            name: info.name,
+            salesman: row.salesman,
+            omset: 0,
+            outlets: new Set()
+          };
+          curr.omset += val;
+          if (row.kodeSales) curr.outlets.add(row.kodeSales);
+          mhMppMap.set(key, curr);
+        }
       }
     }
   });
 
-  // Format angka juta (1 desimal, titik)
   const fmtJuta = (rp) => (rp / 1000000).toFixed(1);
 
-  // Susun baris MPA
   let mpaLines = [];
   let totalMpaPerDay = [0, 0, 0, 0, 0, 0];
-
   SKH_LIST.forEach((s, idx) => {
-    let dayArr = [];
+    const arr = [];
     for (let d = 0; d < 6; d++) {
-      if (d >= maxDay) {
-        dayArr.push('-');
-      } else {
-        const count = data[s.id].mpaSets[d].size;
-        totalMpaPerDay[d] += count;
-        dayArr.push(count === 0 ? '-' : count);
+      if (d >= maxDay) arr.push('-');
+      else {
+        const c = data[s.id].mpaSets[d].size;
+        totalMpaPerDay[d] += c;
+        arr.push(c === 0 ? '-' : c);
       }
     }
-    mpaLines.push(`${idx + 1}. ${s.area}: ${dayArr.join('/')}`);
+    mpaLines.push(`${idx + 1}. ${s.area}: ${arr.join('/')}`);
   });
+  const totalMpaStr = totalMpaPerDay.map((t, d) => d >= maxDay ? '-' : (t === 0 ? '-' : t)).join('/');
 
-  let totalMpaStr = totalMpaPerDay.map((tot, d) => {
-    if (d >= maxDay) return '-';
-    return tot === 0 ? '-' : tot;
-  }).join('/');
-
-  // Susun baris Omset
   let omsetLines = [];
   let totalOmsetPerDay = [0, 0, 0, 0, 0, 0];
   let totalWeekRp = 0;
-
   SKH_LIST.forEach((s, idx) => {
-    let dayArr = [];
+    const arr = [];
     for (let d = 0; d < 6; d++) {
-      if (d >= maxDay) {
-        dayArr.push('-');
-      } else {
+      if (d >= maxDay) arr.push('-');
+      else {
         const rp = data[s.id].omset[d];
         totalOmsetPerDay[d] += rp;
         totalWeekRp += rp;
-        dayArr.push(rp <= 0 ? '-' : fmtJuta(rp));
+        arr.push(rp <= 0 ? '-' : fmtJuta(rp));
       }
     }
-    omsetLines.push(`${idx + 1}. ${s.name}: ${dayArr.join('/')}`);
+    omsetLines.push(`${idx + 1}. ${s.name}: ${arr.join('/')}`);
   });
-
-  let totalOmsetStr = totalOmsetPerDay.map((tot, d) => {
-    if (d >= maxDay) return '-';
-    return tot <= 0 ? '-' : fmtJuta(tot);
-  }).join('/');
+  const totalOmsetStr = totalOmsetPerDay.map((t, d) => d >= maxDay ? '-' : (t <= 0 ? '-' : fmtJuta(t))).join('/');
 
   const namaBulan = BULAN_NAMA[selectedPeriod] || `Bulan ${selectedPeriod}`;
 
-  const finalReport = 
+  // Render POD Table & WA text
+  let podWaLines = [];
+  let podHtml = '';
+  POD_ORDER.forEach(podName => {
+    const entries = Array.from(podSales[podName].entries()).sort((a, b) => b[1].omset - a[1].omset);
+    if (!entries.length) return;
+    podWaLines.push(`*${podName}*`);
+    podHtml += `<h4 style="margin:10px 0 6px;color:#38bdf8;">${podName}</h4><table><thead><tr><th>Sales YV</th><th>Area</th><th>Faktur</th><th>Omset (Jt)</th></tr></thead><tbody>`;
+    entries.forEach(([salesName, info]) => {
+      podWaLines.push(`- ${salesName} (${info.area}): ${fmtJuta(info.omset)} jt`);
+      podHtml += `<tr><td>${salesName}</td><td>${info.area}</td><td>${info.faktur}</td><td>${fmtJuta(info.omset)}</td></tr>`;
+    });
+    podHtml += `</tbody></table>`;
+  });
+  document.getElementById('podTableWrap').innerHTML = podHtml || '<p class="info">Tidak ada sales berlabel YV pada week/filter ini.</p>';
+
+  // Render MH/MPP PRB & KTW Table & WA text
+  const mhEntries = Array.from(mhMppMap.values()).sort((a, b) => b.omset - a.omset);
+  const mhWaLines = mhEntries.map(e => `- [${e.area} - ${e.role}] ${e.name} (${e.outlets.size} outlet): ${fmtJuta(e.omset)} jt`);
+  let mhHtml = '';
+  if (mhEntries.length) {
+    mhHtml = '<table><thead><tr><th>Area</th><th>Role</th><th>Nama / Kode</th><th>Outlet</th><th>Omset (Jt)</th></tr></thead><tbody>';
+    mhEntries.forEach(e => {
+      mhHtml += `<tr><td>${e.area}</td><td>${e.role}</td><td>${e.salesman}</td><td>${e.outlets.size}</td><td>${fmtJuta(e.omset)}</td></tr>`;
+    });
+    mhHtml += '</tbody></table>';
+  } else {
+    mhHtml = '<p class="info">Tidak ditemukan data MH/MPP pada outlet PRB atau KTW di week ini.</p>';
+  }
+  document.getElementById('mhTableWrap').innerHTML = mhHtml;
+
+  let finalReport =
 `AREA : KEBUMEN
 SS : IMAM ARIF SETIAWAN
 MPA :
@@ -392,6 +506,13 @@ Total : ${totalOmsetStr}
 Total W${selectedWeek} : ${fmtJuta(totalWeekRp)}
 Total Omset ${namaBulan} : ${fmtJuta(totalBulan)}`;
 
+  if (includePodInWa && podWaLines.length) {
+    finalReport += `\n\nSALES YV PER POD (W${selectedWeek}):\n${podWaLines.join('\n')}`;
+  }
+  if (includeMhMppInWa && mhWaLines.length) {
+    finalReport += `\n\nMH / MPP PRB & KTW (W${selectedWeek}):\n${mhWaLines.join('\n')}`;
+  }
+
   document.getElementById('outputArea').value = finalReport;
 }
 
@@ -399,7 +520,6 @@ function copyReport() {
   const area = document.getElementById('outputArea');
   if (!area.value) return;
   area.select();
-  area.setSelectionRange(0, 99999);
   navigator.clipboard.writeText(area.value).then(() => {
     const toast = document.getElementById('toast');
     toast.style.display = 'block';
@@ -413,6 +533,5 @@ function shareWA() {
   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
 }
 </script>
-
 </body>
 </html>
