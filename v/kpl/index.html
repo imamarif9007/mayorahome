@@ -1,0 +1,9 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Mayora Home · KPL</title><link rel="stylesheet" href="kpl.css"></head><body>
+<form id="masuk"><h1>Mayora Home</h1><input id="user" placeholder="No HP (SKH) atau email (SS)" autocomplete="username"><input id="pw" type="password" placeholder="PIN / password" autocomplete="current-password"><button>Masuk</button><p id="gagal" role="alert"></p></form>
+<div id="app" hidden><aside id="nav"><b>Mayora Home</b><small>MENU KPL</small><button data-m="produktivitas">Productivity</button><button data-m="rute">Rute MH</button><button data-m="matrix">Matrix vs Agenin</button><button id="keluar">Keluar</button></aside>
+<main><header><button id="burger" aria-label="Menu">☰</button><h2 id="judul"></h2></header>
+<div class="alat"><input type="date" id="dari" aria-label="Dari"><input type="date" id="sampai" aria-label="Sampai"><button id="muat">Tampilkan</button><button id="ekspor">Export CSV</button></div>
+<p id="pesan" role="status"></p><div id="isi"></div></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script><script src="app.js"></script><script src="menu/produktivitas.js"></script><script src="menu/rute.js"></script><script src="menu/matrix.js"></script>
+</body></html>
