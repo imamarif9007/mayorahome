@@ -13,9 +13,9 @@ small{color:var(--mut)}div.t{overflow-x:auto}table{border-collapse:collapse;font
 </style></head><body>
 <header>Mayora Home · Pengaturan Upah</header><main>
 <section id="masuk"><input id="key" placeholder="Publishable key"><input id="email" type="email" placeholder="Email admin"><input id="pw" type="password" placeholder="Password"><button id="login">Masuk</button></section>
-<section id="kerja" hidden><select id="tab"><option value="upah">Hasil hitung upah</option><option value="pengaturan">Umum (UMK, UMOT, buffer)</option><option value="aturan_level">Aturan per level</option><option value="aturan_tier">Tingkat insentif</option><option value="muh">Data MH (level, SKH, HP, aktif)</option><option value="koneksi">Koneksi Matrix ke MH</option><option value="akun">Akun dan PIN</option><option value="target">Target manual MH</option><option value="skh">Masa kerja SKH</option></select>
+<section id="kerja" hidden><select id="tab"><option value="upah">Hasil hitung upah</option><option value="pengaturan">Umum (UMK, UMOT, buffer)</option><option value="aturan_level">Aturan per level</option><option value="aturan_tier">Tingkat insentif</option><option value="muh">Data MH (level, SKH, HP, aktif)</option><option value="koneksi">Koneksi Matrix ke MH</option><option value="akun">Akun dan PIN</option><option value="libur">Kalender: hari libur</option><option value="target">Target manual MH</option><option value="skh">Masa kerja SKH</option></select>
 <div id="per"><input id="th" type="number" value="2027" aria-label="Tahun"><input id="pr" type="number" value="1" min="1" max="12" aria-label="Periode"><button id="muat">Tampilkan</button></div>
-<button id="baru" hidden>Tambah MH baru</button><div class="t" id="isi"></div><button id="simpan" hidden>Simpan perubahan</button></section><pre id="pesan" role="status"></pre></main>
+<button id="baru" hidden>Tambah MH baru</button><button id="semua" hidden>Buat semua akun yang belum ada</button><button id="libur" hidden>Tambah hari libur</button><div class="t" id="isi"></div><button id="simpan" hidden>Simpan perubahan</button></section><pre id="pesan" role="status"></pre></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 
@@ -39,6 +39,7 @@ aturan_level:{k:['level'],s:[],e:['jud_persen','ambang','target_hari','call_hari
 aturan_tier:{k:['level','jenis','min_persen'],s:[],e:['nilai']},
 muh:{k:['muh_id'],s:['nama'],e:['level','skh_id','no_hp','aktif'],txt:['skh_id','no_hp'],opt:{level:['NJ','R1','R2','PRO'],aktif:['true','false']},f:q=>q.in('peran',['MH','SKH'])},
 koneksi:{k:['jenis','kunci'],s:['label'],e:['muh_id'],txt:['muh_id']},
+libur:{k:['tanggal'],s:['keterangan','hapus'],e:[]},
 akun:{k:['muh_id'],s:['nama','peran','no_hp','pin'],e:[],f:q=>q.in('peran',['MH','SKH']).eq('aktif',true)},
 target:{k:['muh_id'],s:['nama'],e:['target_omset']},
 skh:{k:['skh_id'],s:['nama'],e:['masa_kerja'],o:['<6 bln','<1 thn','>1 thn','KARTAP']}};
@@ -46,11 +47,12 @@ const ok=r=>{if(r.error)throw r.error;return r.data};
 function el(t,x){const n=document.createElement(t);if(x!==undefined)n.textContent=x??'';return n}
 async function muat(){
   const t=$('tab').value;cfg=C[t];dirty=new Set();say('Memuat…');$('isi').textContent='';$('simpan').hidden=true;
-  $('baru').hidden=t!=='muh';$('per').hidden=!(t==='upah'||t==='target');
+  $('baru').hidden=t!=='muh';$('semua').hidden=t!=='akun';$('libur').hidden=t!=='libur';$('per').hidden=!(t==='upah'||t==='target');
   try{
     const th=+$('th').value,pr=+$('pr').value;
     if(t==='upah')rows=ok(await sb.rpc('hitung_upah',{p_tahun:th,p_periode:pr}));
     else if(t==='akun'){rows=ok(await cfg.f(sb.from('muh').select('muh_id,nama,peran,no_hp')).order('nama'));}
+    else if(t==='libur'){rows=ok(await sb.from('libur').select('tanggal,keterangan').order('tanggal'));}
     else if(t==='koneksi'){ok(await sb.rpc('koneksi_baru'));rows=ok(await sb.from(t).select('jenis,kunci,label,muh_id').order('muh_id',{nullsFirst:true}));}
     else if(t==='target'){
       const m=ok(await sb.from('muh').select('muh_id,nama').eq('peran','MH').eq('aktif',true).order('nama'));
@@ -61,7 +63,8 @@ async function muat(){
     const tb=el('table'),hr=el('tr');cols.forEach(c=>hr.append(el('th',c.replaceAll('_',' '))));tb.append(hr);
     rows.forEach((r,i)=>{const tr=el('tr');cols.forEach(c=>{
       const td=el('td');
-      if(c==='pin'){const b=el('button','Buat PIN');b.onclick=async()=>{const{data,error}=await sb.rpc('buat_akun',{p_muh:r.muh_id});td.textContent=error?error.message:data};td.append(b);}
+      if(c==='hapus'){const b=el('button','Hapus');b.onclick=async()=>{const{error}=await sb.from('libur').delete().eq('tanggal',r.tanggal);error?say(error.message):muat()};td.append(b);}
+      else if(c==='pin'){const b=el('button','Buat / reset PIN');b.onclick=async()=>{const{data,error}=await sb.rpc('buat_akun',{p_muh:r.muh_id});td.textContent=error?error.message:data};td.append(b);}
       else if(cfg&&cfg.e.includes(c)){
         const o=cfg.opt?.[c]||cfg.o,inp=el(o?'select':'input');
         if(o)['',...o].forEach(v=>inp.append(new Option(v||'-',v)));else if(!cfg.txt?.includes(c)){inp.type='number';inp.step='any'}
@@ -69,7 +72,7 @@ async function muat(){
         inp.onchange=()=>{r[c]=inp.value===''?null:o||cfg.txt?.includes(c)?inp.value.trim():Number(inp.value);dirty.add(i)};td.append(inp);
       }else td.textContent=typeof r[c]==='number'&&c!=='min_persen'?r[c].toLocaleString('id'):r[c]??'';
       tr.append(td)});tb.append(tr)});
-    $('isi').append(tb);$('simpan').hidden=t==='upah'||t==='akun';say(rows.length?'':'Belum ada data untuk periode ini.');
+    $('isi').append(tb);$('simpan').hidden=t==='upah'||t==='akun'||t==='libur';say(rows.length?'':'Belum ada data untuk periode ini.');
   }catch(e){say(e.message)}
 }
 $('simpan').onclick=async()=>{
@@ -86,6 +89,11 @@ $('baru').onclick=async()=>{
   const nama=prompt('Nama')?.trim().toUpperCase(),skh_id=prompt('ID SKH')?.trim().toUpperCase();if(!nama||!skh_id)return;
   const{error}=await sb.from('muh').insert({muh_id,nama,skh_id,peran:'MH',level:'NJ',aktif:true});
   if(error)return say(error.message);muat();
+};
+$('semua').onclick=async()=>{say('Membuat akun…');const{data,error}=await sb.rpc('buat_semua');say(error?error.message:data)};
+$('libur').onclick=async()=>{
+  const tanggal=prompt('Tanggal libur (contoh 2027-02-06)')?.trim(),keterangan=tanggal&&prompt('Keterangan')?.trim();if(!keterangan)return;
+  const{error}=await sb.from('libur').insert({tanggal,keterangan});error?say(error.message):muat();
 };
 $('tab').onchange=muat;$('muat').onclick=muat;
 </script></body></html>
