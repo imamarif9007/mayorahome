@@ -1,2 +1,2 @@
 // Isi SEKALI. Hanya publishable key, JANGAN secret key.
-const CFG={url:'https://xevetvlrndzhbqenqfil.supabase.co',key:'TEMPEL_PUBLISHABLE_KEY_DI_SINI'};
+const CFG={url:'https://xevetvlrndzhbqenqfil.supabase.co',key:'sb_publishable_KHhdSy77_fbsPIKJVRUZYw_ffGGUCB_'};
