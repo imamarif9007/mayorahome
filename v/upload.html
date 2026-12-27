@@ -13,7 +13,7 @@ small{color:var(--mut)}pre{white-space:pre-wrap;font:inherit;margin:8px 0}[hidde
 </style></head><body>
 <header>Mayora Home · Upload Data</header><main>
 <section id="masuk"><input id="key" placeholder="Publishable key (sekali saja)"><input id="email" type="email" placeholder="Email admin"><input id="pw" type="password" placeholder="Password"><button id="login">Masuk</button></section>
-<section id="kerja" hidden><input id="file" type="file" accept=".csv,.txt">
+<section id="kerja" hidden><input id="file" type="file" accept=".csv,.txt" multiple><small>Bisa pilih banyak file sekaligus, khusus EPR harian.</small>
 <div id="eprOpt" hidden><select id="jns"><option>HARIAN</option><option>MTD</option></select><small>Tanggal data (MTD: tanggal data terakhir)</small><input id="tgl" type="date"></div>
 <pre id="info">Pilih file asli, jangan diubah dulu.</pre><button id="simpan" disabled>Simpan ke database</button><button id="keluar">Keluar</button></section>
 <pre id="pesan" role="status"></pre></main>
@@ -25,6 +25,23 @@ const EPR='muh_id:MUH ID,skh_id:SKH ID,hke:HKE,hka:HKA,cb_cover:TOTAL CB COVER,c
 const EDI='outlet_code:OUTLET CODE,nama:OUTLET NAME,muh_id:MUH ID,route_id:ROUTE ID,channel:CHANNEL NAME,cycle:CYCLE,hari_kunjungan:VISIT DAY,kecamatan:SUBDISTRICT,kelurahan:URBANVILLAGE,latitude:LATITUDE,longitude:LONGITUDE,barcode:BARCODE,status:CUSTOMER STATUS,tgl_dibuat:CREATED DATE,omzet_ytd:OMZET YTD';
 const AGN='tanggal:DATE FAKTUR,week:WEEKLY TRANSACTION,no_faktur:NO FAKTUR,muh_id:MUH ID,outlet_code:OUTLET CODE,channel:CHANNEL NAME,pcode:PRODUCT CODE,qty:TOTAL QTY DEC,bruto:TOTAL BRUTO,netto:TOTAL NETTO,scan:SCAN STATUS';
 const MTX='tanggal:Tanggal Faktur,week:WEEK,faktur:Faktur,no_outlet:No Outlet,nama_outlet:Nama Outlet,kode_sales:Kode Sales,salesman:Salesman,pcode:Pcode,qty_pcs:QTYPCS,bruto:Harga Bruto,total:Total';
+function tglNama(n){let m=n.match(/(20\d\d)[-_. ]?(\d\d)[-_. ]?(\d\d)/),t=m&&`${m[1]}-${m[2]}-${m[3]}`;
+  if(!m){m=n.match(/(\d\d)[-_. ]?(\d\d)[-_. ]?(20\d\d)/);t=m&&`${m[3]}-${m[2]}-${m[1]}`}
+  const d=t&&new Date(t+'T00:00:00Z');return d&&!isNaN(d)&&d.toISOString().slice(0,10)===t?t:null}
+function gabung(files){
+  const rows=[],muh={},ringkas={};
+  for(const{name,text}of files){
+    const d=parse(text),t=tglNama(name);
+    if(d.jenis!=='epr')throw Error(name+': bukan file EPR.');
+    if(!t)throw Error(name+': tanggal tidak terbaca dari nama file.');
+    if(ringkas[t])throw Error('Ada dua file untuk tanggal '+t+'.');
+    if(d.rows.some(r=>Number(r.hka)>1))throw Error(name+': ini bukan data harian (HKA lebih dari 1).');
+    ringkas[t]=d.rows.reduce((s,r)=>s+Number(r.omzet||0),0);
+    d.rows.forEach(r=>rows.push({...r,jenis:'HARIAN',tanggal:t}));
+    d.muh.forEach(m=>muh[m.muh_id]=m);
+  }
+  return{jenis:'epr',batch:true,rows,muh:Object.values(muh),ringkas};
+}
 function parse(text){
   const L=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim());
   const clean=l=>l.split('|').map(v=>v.trim().replace(/^"|"$/g,'').trim());
@@ -66,6 +83,13 @@ $('keluar').onclick=async()=>{await sb.auth.signOut();location.reload()};
 $('file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;data=null;$('simpan').disabled=true;say('');$('eprOpt').hidden=true;
   try{
+    const list=[...e.target.files];
+    if(list.length>1){
+      data=gabung(await Promise.all(list.map(async x=>({name:x.name,text:await x.text()}))));nama=list.length+' file EPR harian';
+      const tg=Object.keys(data.ringkas).sort();
+      $('info').textContent=`EPR HARIAN: ${tg.length} tanggal\n`+tg.map(t=>`${t}  Rp${Math.round(data.ringkas[t]).toLocaleString('id')}`).join('\n');
+      $('simpan').disabled=false;return;
+    }
     data=parse(await f.text());nama=f.name;
     const{jenis,rows}=data,d=rows.map(r=>r.tanggal).filter(Boolean).sort();
     const sum=rows.reduce((s,r)=>s+Number(r.total||r.netto||r.omzet||0),0);
@@ -90,7 +114,7 @@ $('file').onchange=async e=>{
 };
 $('simpan').onclick=async()=>{
   let{jenis,rows,muh}=data;
-  if(jenis==='epr'){if(!$('tgl').value)return say('Isi tanggal dulu.');rows=rows.map(r=>({...r,jenis:$('jns').value,tanggal:$('tgl').value}))}
+  if(jenis==='epr'&&!data.batch){if(!$('tgl').value)return say('Isi tanggal dulu.');rows=rows.map(r=>({...r,jenis:$('jns').value,tanggal:$('tgl').value}))}
   $('simpan').disabled=true;say('Menyimpan, jangan tutup halaman…');
   const{data:n,error}=await sb.rpc('upload_data',{p_jenis:jenis,p_rows:rows,p_muh:muh,p_file:nama});
   if(error){$('simpan').disabled=false;return say('GAGAL, data lama tidak berubah.\n'+error.message)}
