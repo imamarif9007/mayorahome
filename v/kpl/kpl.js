@@ -327,7 +327,15 @@ function draw(){$('det').innerHTML='';const o=$('out');o.className='c';if(!L.len
 }
 function detail(k){const m=list()[0];if(tab==='ec'){const b=[...m.ec.values()].filter(x=>x.d===k),done=new Set(b.map(x=>x.c));
   $('det').innerHTML=`<div class="c"><h3>${nm(k)}</h3>`+table(['Outlet','Status','Bruto'],[...b.map(x=>tr([esc(x.c+' '+x.n),x.plan?'<span class="h">EC KPL</span>':'<span class="y">Non KPL</span>',R(x.v)])),...m.edi.filter(o=>onPlan(o,k)&&!done.has(o['OUTLET CODE'])).map(o=>tr([esc(o['OUTLET CODE']+' '+o['OUTLET NAME']),'<span class="r">Di rute, belum EC</span>','-']))])+'</div>'}
- else{const a=m.A[k]||{},x=m.X[k]||{};$('det').innerHTML=`<div class="c"><h3>Beda produk ${nm(k)}</h3>`+table(['Pcode / produk','Matrix','Agenin'],[...new Set([...Object.keys(a),...Object.keys(x)])].filter(p=>(a[p]?.v||0)!==(x[p]?.v||0)).map(p=>tr([esc(p+' '+(x[p]||a[p]).n),R(x[p]?.v||0),R(a[p]?.v||0)])))+'</div>'}
+ else{const a=m.A[k]||{},x=m.X[k]||{},ps=[...new Set([...Object.keys(a),...Object.keys(x)])],kata=n=>new Set(String(n).toUpperCase().split(/[^A-Z]+/).filter(w=>w.length>2));
+  const mirip=(p,q)=>{const u=kata(p),v=kata(q);return [...u].filter(w=>v.has(w)).length>=Math.max(1,Math.min(u.size,v.size)/2)};
+  const sama=[],beda=[],sisa=[];
+  ps.forEach(p=>{const xv=x[p]?.v||0,av=a[p]?.v||0,r={l:p+' '+(x[p]||a[p]).n,n:(x[p]||a[p]).n,x:xv,a:av};if(xv===av){if(xv)sama.push(r)}else if(x[p]&&a[p])beda.push(r);else sisa.push(r)});
+  sisa.filter(r=>r.x).forEach(r=>{const j=sisa.findIndex(q=>!q.x&&q.a===r.x&&mirip(r.n,q.n));if(j<0)beda.push(r);else{const q=sisa.splice(j,1)[0];sama.push({l:r.l+' (kode Agenin '+q.l.split(' ')[0]+')',x:r.x,a:q.a})}});
+  sisa.filter(r=>!r.x).forEach(r=>beda.push(r));
+  const jml=(z,f)=>z.reduce((t,r)=>t+r[f],0),tb=(j,z)=>`<h3>${j}</h3>`+table(['Pcode / produk','Matrix','Agenin'],[...z.map(r=>tr([esc(r.l),R(r.x),R(r.a)])),tr(['<b>Total</b>',`<b>${R(jml(z,'x'))}</b>`,`<b>${R(jml(z,'a'))}</b>`])]);
+  const tx=jml(sama,'x')+jml(beda,'x'),ta=jml(sama,'a')+jml(beda,'a');
+  $('det').innerHTML=`<div class="c">${tb('Produk yang Berbeda antara Matrix dan Agenin '+nm(k),beda)}${tb('Produk yang Sama',sama)}<div class="g">${card('Total Omset Matrix',R(tx),nm(k))}${card('Total Omset Agenin',R(ta),nm(k))}${card('Selisih',R(ta-tx),'Agenin - Matrix')}</div></div>`}
  addBar($('det').firstElementChild);$('det').scrollIntoView()}
 $('out').onclick=e=>{const t=e.target,mb=t.closest('[data-map]');if(mb){$('mh').value=mb.dataset.map;document.querySelector('[data-t=rt]').click();return openMap(mb.dataset.map)}
  const all=t.closest('[data-all]')?.dataset.all;if(all)return openMap(all);const sl=t.closest('[data-s]')?.dataset.s;if(sl){const [n,c,d]=sl.split('|');return openMap(n,c,d)}
