@@ -1,16 +1,144 @@
-:root{color-scheme:dark;--kartu:#111b33;--garis:#2a3656;--mut:#a5b4cc;--merah:#dc2626;--biru:#38bdf8}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:#080e1e linear-gradient(#13254b,#080e1e 420px) no-repeat;color:#f8fafc;font:15px/1.55 'Plus Jakarta Sans',system-ui,sans-serif}
-main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:16px}h1,h2,h3{margin:0;line-height:1.2}h1{font-size:clamp(28px,5vw,46px)}h2{font-size:20px}a{color:var(--biru)}small,.mut{color:var(--mut)}
-header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;max-width:1100px;margin:auto;padding:14px 16px}header b{margin-right:auto;display:flex;gap:10px;align-items:center}
-img.logo{width:42px;height:42px;border-radius:50%;background:#fff;padding:4px;object-fit:contain}
-.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:18px;padding:16px;min-width:0}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}.grid.kecil{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
-.tombol,button{display:inline-flex;justify-content:center;align-items:center;min-height:46px;padding:0 20px;border:0;border-radius:13px;background:linear-gradient(135deg,#b91c1c,#dc2626);color:#fff;font:700 15px inherit;font-family:inherit;text-decoration:none;cursor:pointer}
-.tombol.dua{background:#1c2a4a}input,select{width:100%;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--garis);background:#0c1428;color:#fff;font:inherit}input[type=range]{padding:0;accent-color:var(--merah)}
-.angka{font-size:32px;font-weight:800;display:block}.bar{height:12px;border-radius:8px;background:#0c1428;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#0284c7,#38bdf8)}
-.baris{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--garis)}.hero{padding:28px 0;display:grid;gap:14px;justify-items:start}
-form.kartu{width:min(400px,100%);margin:6vh auto 0;display:grid;gap:12px;text-align:center}form img.logo{width:104px;height:104px;margin:auto;padding:10px}
-footer{text-align:center;padding:24px;color:var(--mut);font-size:13px}
-a.kartu,header a{text-decoration:none}a.kartu{color:inherit}
-@media(max-width:600px){header{gap:10px 16px}header b{width:100%}header .tombol{margin-left:auto;min-height:40px}}
+/* ==========================================================================
+   GAYA.CSS — Portal Mayora Home Area Pansel (Kebumen & Banjarnegara)
+   ========================================================================== */
+
+:root {
+  --mayora-red: #D91E2A;
+  --mayora-dark: #991B1B;
+  --mayora-navy: #0B1938;
+  --mayora-gold: #F59E0B;
+}
+
+/* Hero Gradient Khas Mayora */
+.hero-gradient {
+  background-color: #B91C1C;
+  background-image:
+    radial-gradient(at 88% 12%, rgba(245, 158, 11, 0.28) 0px, transparent 50%),
+    radial-gradient(at 12% 88%, rgba(127, 29, 29, 0.92) 0px, transparent 55%),
+    linear-gradient(135deg, #D91E2A 0%, #991B1B 100%);
+}
+
+/* Glass Card Effect untuk Modal */
+.glass-card {
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Logo Lingkaran Resmi Mayora Home (Sesuai 1000518714.jpg) */
+.mayora-logo-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 2.5px solid #E60012;
+  box-shadow: 0 4px 12px rgba(217, 30, 42, 0.18);
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.group:hover .mayora-logo-badge,
+.mayora-logo-badge:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 16px rgba(217, 30, 42, 0.28);
+}
+
+/* Kotak Input PIN 6-Digit */
+.pin-box:focus {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -4px rgba(217, 30, 42, 0.28);
+}
+
+/* Custom Range Slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #D91E2A;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #D91E2A;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+/* Hide Scrollbar untuk Horizontal Pill Navigation */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Animasi Keyframes */
+@keyframes shake {
+  10%, 90% { transform: translate3d(-2px, 0, 0); }
+  20%, 80% { transform: translate3d(4px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+  40%, 60% { transform: translate3d(6px, 0, 0); }
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes slideUp {
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes antWalk {
+  0%, 100% { transform: translateX(0px) rotate(0deg); }
+  25% { transform: translateX(14px) translateY(-1.5px) rotate(4deg); }
+  50% { transform: translateX(26px) rotate(0deg); }
+  75% { transform: translateX(12px) translateY(1.5px) rotate(-4deg); }
+}
+
+@keyframes legWiggle {
+  0% { transform: rotate(-8deg); }
+  100% { transform: rotate(8deg); }
+}
+
+.animate-shake {
+  animation: shake 0.45s cubic-bezier(.36, .07, .19, .97) both;
+}
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+.animate-slide-up {
+  animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.animate-ant-walk {
+  animation: antWalk 7s ease-in-out infinite;
+}
+.animate-leg-wiggle {
+  animation: legWiggle 0.4s ease-in-out infinite alternate;
+}
+
+/* Status Pill & Utility */
+[hidden] {
+  display: none !important;
+}
