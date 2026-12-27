@@ -1,0 +1,80 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Pengaturan Upah</title>
+<style>
+:root{color-scheme:light;--bg:#f6f3f1;--card:#fff;--fg:#241c1b;--mut:#6f625f;--red:#b3141d;--line:#ddd3d0}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#181312;--card:#231c1b;--fg:#f2ebe9;--mut:#b3a5a1;--red:#d9444c;--line:#3d3230}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--red);color:#fff;padding:14px 16px;font-weight:700}
+main{max-width:900px;margin:auto;padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+input,select,button{box-sizing:border-box;width:100%;font:inherit;padding:11px;margin:5px 0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+button{background:var(--red);border:0;color:#fff;font-weight:600}button:disabled{opacity:.5}
+small{color:var(--mut)}div.t{overflow-x:auto}table{border-collapse:collapse;font-size:14px;white-space:nowrap}td,th{border:1px solid var(--line);padding:4px 6px;text-align:left}td input,td select{width:110px;margin:0;padding:6px}pre{white-space:pre-wrap;font:inherit;margin:8px 0}[hidden]{display:none}
+</style></head><body>
+<header>Mayora Home · Pengaturan Upah</header><main>
+<section id="masuk"><input id="key" placeholder="Publishable key"><input id="email" type="email" placeholder="Email admin"><input id="pw" type="password" placeholder="Password"><button id="login">Masuk</button></section>
+<section id="kerja" hidden><select id="tab"><option value="upah">Hasil hitung upah</option><option value="pengaturan">Umum (UMK, UMOT, buffer)</option><option value="aturan_level">Aturan per level</option><option value="aturan_tier">Tingkat insentif</option><option value="muh">Level MH</option><option value="target">Target manual MH</option><option value="skh">Masa kerja SKH</option></select>
+<div id="per"><input id="th" type="number" value="2027" aria-label="Tahun"><input id="pr" type="number" value="1" min="1" max="12" aria-label="Periode"><button id="muat">Tampilkan</button></div>
+<div class="t" id="isi"></div><button id="simpan" hidden>Simpan perubahan</button></section><pre id="pesan" role="status"></pre></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+
+const $=id=>document.getElementById(id),URL_SB='https://xevetvlrndzhbqenqfil.supabase.co';
+let sb,rows=[],cfg,dirty=new Set();
+try{$('key').value=localStorage.getItem('mh_key')||''}catch(e){}
+const say=t=>$('pesan').textContent=t;
+$('login').onclick=async()=>{
+  const key=$('key').value.trim();
+  if(!key.startsWith('sb_publishable_')&&!key.startsWith('eyJ'))return say('Isi publishable key, bukan secret key.');
+  sb=supabase.createClient(URL_SB,key);
+  const{error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pw').value});
+  if(error)return say('Gagal masuk: '+error.message);
+  const a=await sb.rpc('is_admin');
+  if(a.data!==true){await sb.auth.signOut();return say('Akun ini bukan admin.')}
+  try{localStorage.setItem('mh_key',key)}catch(e){}
+  $('masuk').hidden=true;$('kerja').hidden=false;say('');muat();
+};
+const C={pengaturan:{k:['kunci'],s:['keterangan'],e:['nilai']},
+aturan_level:{k:['level'],s:[],e:['jud_persen','ambang','target_hari','call_hari','ec_hari','gerbang']},
+aturan_tier:{k:['level','jenis','min_persen'],s:[],e:['nilai']},
+muh:{k:['muh_id'],s:['nama','status_karyawan'],e:['level'],o:['NJ','R1','R2','PRO'],f:q=>q.eq('peran','MH').eq('aktif',true)},
+target:{k:['muh_id'],s:['nama'],e:['target_omset']},
+skh:{k:['skh_id'],s:['nama'],e:['masa_kerja'],o:['<6 bln','<1 thn','>1 thn','KARTAP']}};
+const ok=r=>{if(r.error)throw r.error;return r.data};
+function el(t,x){const n=document.createElement(t);if(x!==undefined)n.textContent=x??'';return n}
+async function muat(){
+  const t=$('tab').value;cfg=C[t];dirty=new Set();say('Memuat…');$('isi').textContent='';$('simpan').hidden=true;
+  $('per').hidden=!(t==='upah'||t==='target');
+  try{
+    const th=+$('th').value,pr=+$('pr').value;
+    if(t==='upah')rows=ok(await sb.rpc('hitung_upah',{p_tahun:th,p_periode:pr}));
+    else if(t==='target'){
+      const m=ok(await sb.from('muh').select('muh_id,nama').eq('peran','MH').eq('aktif',true).order('nama'));
+      const g=ok(await sb.from('target').select('muh_id,target_omset').eq('tahun',th).eq('periode',pr));
+      rows=m.map(x=>({...x,tahun:th,periode:pr,target_omset:g.find(y=>y.muh_id===x.muh_id)?.target_omset??null}));
+    }else{let q=sb.from(t).select([...cfg.k,...cfg.s,...cfg.e].join(','));if(cfg.f)q=cfg.f(q);for(const k of cfg.k)q=q.order(k);rows=ok(await q)}
+    const cols=t==='upah'?Object.keys(rows[0]||{}).filter(c=>c!=='muh_id'):[...cfg.s,...cfg.k.filter(c=>!c.endsWith('_id')),...cfg.e];
+    const tb=el('table'),hr=el('tr');cols.forEach(c=>hr.append(el('th',c.replaceAll('_',' '))));tb.append(hr);
+    rows.forEach((r,i)=>{const tr=el('tr');cols.forEach(c=>{
+      const td=el('td');
+      if(cfg&&cfg.e.includes(c)){
+        const inp=el(cfg.o?'select':'input');
+        if(cfg.o)['',...cfg.o].forEach(v=>inp.append(new Option(v||'-',v)));else{inp.type='number';inp.step='any'}
+        inp.value=r[c]??'';inp.setAttribute('aria-label',c);
+        inp.onchange=()=>{r[c]=inp.value===''?null:cfg.o?inp.value:Number(inp.value);dirty.add(i)};td.append(inp);
+      }else td.textContent=typeof r[c]==='number'&&c!=='min_persen'?r[c].toLocaleString('id'):r[c]??'';
+      tr.append(td)});tb.append(tr)});
+    $('isi').append(tb);$('simpan').hidden=t==='upah';say(rows.length?'':'Belum ada data untuk periode ini.');
+  }catch(e){say(e.message)}
+}
+$('simpan').onclick=async()=>{
+  const t=$('tab').value;if(!dirty.size)return say('Tidak ada perubahan.');
+  try{
+    for(const i of dirty){const r=rows[i],v=Object.fromEntries(cfg.e.map(c=>[c,r[c]]));
+      if(t==='target')ok(await sb.from(t).upsert({tahun:r.tahun,periode:r.periode,muh_id:r.muh_id,...v}));
+      else{let q=sb.from(t).update(v);cfg.k.forEach(k=>q=q.eq(k,r[k]));if(!ok(await q.select()).length)throw Error('Tidak tersimpan.')}}
+    say(dirty.size+' baris disimpan.');dirty.clear();
+  }catch(e){say('Gagal: '+e.message)}
+};
+$('tab').onchange=muat;$('muat').onclick=muat;
+</script></body></html>
