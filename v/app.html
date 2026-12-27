@@ -12,8 +12,8 @@ button{background:var(--red);border:0;color:#fff;font-weight:600}button:disabled
 small{color:var(--mut)}h2{font-size:17px;margin:0 0 6px}.b{font-size:28px;font-weight:700}li{margin:4px 0}a{color:var(--red)}pre{white-space:pre-wrap;font:inherit;margin:8px 0}[hidden]{display:none}
 </style></head><body>
 <header>Mayora Home</header><main>
-<section id="masuk"><input id="hp" type="tel" placeholder="No HP" autocomplete="username"><input id="pin" type="password" inputmode="numeric" placeholder="PIN 6 angka" autocomplete="current-password"><button id="login">Masuk</button></section>
-<div id="isi"></div><button id="keluar" hidden>Keluar</button><pre id="pesan" role="status"></pre></main>
+<section id="masuk"><input id="hp" type="tel" placeholder="No HP, contoh 0812…" autocomplete="username"><input id="pin" type="password" inputmode="numeric" placeholder="PIN 6 angka" autocomplete="current-password"><button id="login">Masuk</button></section>
+<section id="ganti" hidden><p>Ganti PIN dulu.</p><input id="p1" type="password" inputmode="numeric" placeholder="PIN baru 6 angka"><input id="p2" type="password" inputmode="numeric" placeholder="Ulangi PIN baru"><button id="simpanpin">Simpan PIN</button></section><div id="isi"></div><button id="keluar" hidden>Keluar</button><pre id="pesan" role="status"></pre></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const KEY='sb_publishable_KHhdSy77_fbsPIKJVRUZYw_ffGGUCB_';
@@ -22,13 +22,18 @@ let sb;
 function el(t,x,c){const n=document.createElement(t);if(x!==undefined)n.textContent=x;if(c)n.className=c;return n}
 function kartu(judul,...isi){const s=el('section');s.append(el('h2',judul),...isi);$('isi').append(s)}
 function daftar(a){const u=el('ol');a.forEach(x=>u.append(el('li',x)));return u}
-async function muat(){
-  say('Memuat…');const{data:d,error}=await sb.rpc('dashboard');
+async function muat(p){
+  say('Memuat…');const{data:d,error}=await sb.rpc('dashboard',p?{p_tahun:p.t,p_periode:p.p}:{});
   if(error)return say(error.message);
-  say('');$('masuk').hidden=true;$('keluar').hidden=false;$('isi').textContent='';
-  kartu(d.nama,el('small',`Periode ${d.periode}/${d.tahun}, data sampai ${d.data_sampai||'-'}`));
+  say('');$('ganti').hidden=!d.ganti_pin;$('masuk').hidden=true;$('keluar').hidden=false;$('isi').textContent='';
+  if(d.ganti_pin)return;
+  const pil=el('select');(d.daftar||[]).forEach(x=>pil.append(new Option(`Periode ${x.p}/${x.t}`,x.k,false,x.t===d.tahun&&x.p===d.periode)));pil.onchange=()=>muat(d.daftar.find(x=>x.k==pil.value));
+  kartu(d.nama,pil,el('small',`Data sampai ${d.data_sampai||'-'}`));
   const s=d.saya;
-  if(d.peran==='MH'&&s){
+  if(d.peran==='MH'&&s&&s.total==null){
+    kartu('Omset',el('div',rp(s.omset),'b'),el('p',`Hadir ${s.hadir} dari ${s.hk} hari kerja.`));
+    kartu('Peringkat',el('p',`Tim: ${s.rank_tim} dari ${d.tim.length}. Area: ${s.rank_area} dari ${d.jumlah_area}.`));
+  }else if(d.peran==='MH'&&s){
     const sisa=Math.max(0,s.target_kerja-s.omset);
     kartu('Capaian ('+s.level+')',el('div',rp(s.omset),'b'),el('p',`${s.capai_persen}% target insentif. Target kerja ${rp(s.target_kerja)}, kurang ${rp(sisa)}.`),
       el('p',d.sisa_hk?`Perlu ${rp(sisa/d.sisa_hk)} per hari, sisa ${d.sisa_hk} hari kerja.`:'Periode sudah selesai.'));
@@ -37,7 +42,7 @@ async function muat(){
     kartu('Peringkat',el('p',`Tim: ${s.rank_tim} dari ${d.tim.length}. Area: ${s.rank_area} dari ${d.jumlah_area}.`));
   }else if(d.peran==='MH')kartu('Capaian',el('p','Belum ada hitungan. Hubungi SKH.'));
   if(d.peran==='SKH')kartu('Tim saya',el('p',`${d.tim.length} MH, omset ${rp(d.tim.reduce((a,x)=>a+x.omset,0))}`),
-    daftar(d.tim.map(x=>`${x.nama}: ${rp(x.omset)} (${x.capai}%, hadir ${x.hadir})`)));
+    daftar(d.tim.map(x=>`${x.nama}: ${rp(x.omset)} (${x.capai==null?'':x.capai+'%, '}hadir ${x.hadir})`)));
   else kartu('Peringkat tim',daftar(d.tim.map(x=>`${x.nama}: ${rp(x.omset)}`)));
   if(d.peran==='MH'){
     const u=el('ul');d.outlet.forEach(o=>{const li=el('li',`${o.nama} (${o.desa||'-'}) `);if(o.lat&&o.lon){const a=el('a','Peta');a.href=`https://maps.google.com/?q=${+o.lat},${+o.lon}`;li.append(a)}u.append(li)});
@@ -50,6 +55,10 @@ $('login').onclick=async()=>{
   const{error}=await sb.auth.signInWithPassword({email:hp+'@mh.mayorahome.web.id',password:$('pin').value});
   if(error)return say('No HP atau PIN salah.');
   muat();
+};
+$('simpanpin').onclick=async()=>{
+  if($('p1').value!==$('p2').value)return say('PIN tidak sama.');
+  const{error}=await sb.rpc('ganti_pin',{p_pin:$('p1').value});if(error)return say(error.message);muat();
 };
 $('keluar').onclick=async()=>{await sb.auth.signOut();location.reload()};
 </script></body></html>
