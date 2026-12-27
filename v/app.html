@@ -1,0 +1,55 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Mayora Home Saya</title>
+<style>
+:root{color-scheme:light;--bg:#f6f3f1;--card:#fff;--fg:#241c1b;--mut:#6f625f;--red:#b3141d;--line:#ddd3d0}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#181312;--card:#231c1b;--fg:#f2ebe9;--mut:#b3a5a1;--red:#d9444c;--line:#3d3230}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--red);color:#fff;padding:14px 16px;font-weight:700}
+main{max-width:520px;margin:auto;padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+input,select,button{box-sizing:border-box;width:100%;font:inherit;padding:11px;margin:5px 0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+button{background:var(--red);border:0;color:#fff;font-weight:600}button:disabled{opacity:.5}
+small{color:var(--mut)}h2{font-size:17px;margin:0 0 6px}.b{font-size:28px;font-weight:700}li{margin:4px 0}a{color:var(--red)}pre{white-space:pre-wrap;font:inherit;margin:8px 0}[hidden]{display:none}
+</style></head><body>
+<header>Mayora Home</header><main>
+<section id="masuk"><input id="hp" type="tel" placeholder="No HP" autocomplete="username"><input id="pin" type="password" inputmode="numeric" placeholder="PIN 6 angka" autocomplete="current-password"><button id="login">Masuk</button></section>
+<div id="isi"></div><button id="keluar" hidden>Keluar</button><pre id="pesan" role="status"></pre></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const KEY='TEMPEL_PUBLISHABLE_KEY_DI_SINI';
+const $=id=>document.getElementById(id),say=t=>$('pesan').textContent=t,rp=n=>'Rp'+Math.round(n||0).toLocaleString('id');
+let sb;
+function el(t,x,c){const n=document.createElement(t);if(x!==undefined)n.textContent=x;if(c)n.className=c;return n}
+function kartu(judul,...isi){const s=el('section');s.append(el('h2',judul),...isi);$('isi').append(s)}
+function daftar(a){const u=el('ol');a.forEach(x=>u.append(el('li',x)));return u}
+async function muat(){
+  say('Memuat…');const{data:d,error}=await sb.rpc('dashboard');
+  if(error)return say(error.message);
+  say('');$('masuk').hidden=true;$('keluar').hidden=false;$('isi').textContent='';
+  kartu(d.nama,el('small',`Periode ${d.periode}/${d.tahun}, data sampai ${d.data_sampai||'-'}`));
+  const s=d.saya;
+  if(d.peran==='MH'&&s){
+    const sisa=Math.max(0,s.target_kerja-s.omset);
+    kartu('Capaian ('+s.level+')',el('div',rp(s.omset),'b'),el('p',`${s.capai_persen}% target insentif. Target kerja ${rp(s.target_kerja)}, kurang ${rp(sisa)}.`),
+      el('p',d.sisa_hk?`Perlu ${rp(sisa/d.sisa_hk)} per hari, sisa ${d.sisa_hk} hari kerja.`:'Periode sudah selesai.'));
+    kartu('Potensi upah sementara',el('div',rp(s.total),'b'),el('small','Perkiraan, bukan slip gaji.'),
+      daftar([['Upah',s.jud],['UMOT',s.umot],['Insentif omset',s.insentif_omset],['Call scan',s.insentif_call],['EC scan',s.insentif_ec],['Kehadiran',s.kehadiran]].map(x=>x[0]+': '+rp(x[1]))));
+    kartu('Peringkat',el('p',`Tim: ${s.rank_tim} dari ${d.tim.length}. Area: ${s.rank_area} dari ${d.jumlah_area}.`));
+  }else if(d.peran==='MH')kartu('Capaian',el('p','Belum ada hitungan. Hubungi SKH.'));
+  if(d.peran==='SKH')kartu('Tim saya',el('p',`${d.tim.length} MH, omset ${rp(d.tim.reduce((a,x)=>a+x.omset,0))}`),
+    daftar(d.tim.map(x=>`${x.nama}: ${rp(x.omset)} (${x.capai}%, hadir ${x.hadir})`)));
+  else kartu('Peringkat tim',daftar(d.tim.map(x=>`${x.nama}: ${rp(x.omset)}`)));
+  if(d.peran==='MH'){
+    const u=el('ul');d.outlet.forEach(o=>{const li=el('li',`${o.nama} (${o.desa||'-'}) `);if(o.lat&&o.lon){const a=el('a','Peta');a.href=`https://maps.google.com/?q=${+o.lat},${+o.lon}`;li.append(a)}u.append(li)});
+    kartu(`Outlet rute hari ini: ${d.outlet.length}`,u);
+  }
+}
+$('login').onclick=async()=>{
+  let hp=$('hp').value.replace(/\D/g,'');if(hp.startsWith('0'))hp='62'+hp.slice(1);else if(hp.startsWith('8'))hp='62'+hp;
+  sb=sb||supabase.createClient('https://xevetvlrndzhbqenqfil.supabase.co',KEY,{auth:{storageKey:'mh-app'}});
+  const{error}=await sb.auth.signInWithPassword({email:hp+'@mh.mayorahome.web.id',password:$('pin').value});
+  if(error)return say('No HP atau PIN salah.');
+  muat();
+};
+$('keluar').onclick=async()=>{await sb.auth.signOut();location.reload()};
+</script></body></html>
