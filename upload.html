@@ -1,0 +1,99 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Upload Data Mayora Home</title>
+<style>
+:root{color-scheme:light;--bg:#f6f3f1;--card:#fff;--fg:#241c1b;--mut:#6f625f;--red:#b3141d;--line:#ddd3d0}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#181312;--card:#231c1b;--fg:#f2ebe9;--mut:#b3a5a1;--red:#d9444c;--line:#3d3230}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--red);color:#fff;padding:14px 16px;font-weight:700}
+main{max-width:520px;margin:auto;padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+input,select,button{box-sizing:border-box;width:100%;font:inherit;padding:11px;margin:5px 0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+button{background:var(--red);border:0;color:#fff;font-weight:600}button:disabled{opacity:.5}
+small{color:var(--mut)}pre{white-space:pre-wrap;font:inherit;margin:8px 0}[hidden]{display:none}
+</style></head><body>
+<header>Mayora Home · Upload Data</header><main>
+<section id="masuk"><input id="key" placeholder="Publishable key (sekali saja)"><input id="email" type="email" placeholder="Email admin"><input id="pw" type="password" placeholder="Password"><button id="login">Masuk</button></section>
+<section id="kerja" hidden><input id="file" type="file" accept=".csv,.txt">
+<div id="eprOpt" hidden><select id="jns"><option>HARIAN</option><option>MTD</option></select><small>Tanggal data (MTD: tanggal data terakhir)</small><input id="tgl" type="date"></div>
+<pre id="info">Pilih file asli, jangan diubah dulu.</pre><button id="simpan" disabled>Simpan ke database</button><button id="keluar">Keluar</button></section>
+<pre id="pesan" role="status"></pre></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script id="parse">
+const iso=s=>{s=(s||'').trim();let m=s.match(/^(\d{4}-\d\d-\d\d)/);if(m)return m[1];m=s.match(/^(\d\d?)\/(\d\d?)\/(\d{4})/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:null};
+const nil=v=>v===''||v===undefined?null:v;
+const EPR='muh_id:MUH ID,skh_id:SKH ID,hke:HKE,hka:HKA,cb_cover:TOTAL CB COVER,cb_active:TOTAL CB ACTIVE,target_kpl:TARGET KPL,total_call:TOTAL CALL,call_scan:CALL SCAN,ec_kpl:EC KPL,ec_non_kpl:EC NON KPL,total_ec:TOTAL EC,oa:OA ALL,ipt:IPT,noc:TOTAL NOC,omzet:OMZET TOTAL';
+const EDI='outlet_code:OUTLET CODE,nama:OUTLET NAME,muh_id:MUH ID,route_id:ROUTE ID,channel:CHANNEL NAME,cycle:CYCLE,hari_kunjungan:VISIT DAY,kecamatan:SUBDISTRICT,kelurahan:URBANVILLAGE,latitude:LATITUDE,longitude:LONGITUDE,barcode:BARCODE,status:CUSTOMER STATUS,tgl_dibuat:CREATED DATE,omzet_ytd:OMZET YTD';
+const AGN='tanggal:DATE FAKTUR,week:WEEKLY TRANSACTION,no_faktur:NO FAKTUR,muh_id:MUH ID,outlet_code:OUTLET CODE,channel:CHANNEL NAME,pcode:PRODUCT CODE,qty:TOTAL QTY DEC,bruto:TOTAL BRUTO,netto:TOTAL NETTO,scan:SCAN STATUS';
+const MTX='tanggal:Tanggal Faktur,week:WEEK,faktur:Faktur,no_outlet:No Outlet,nama_outlet:Nama Outlet,kode_sales:Kode Sales,salesman:Salesman,pcode:Pcode,qty_pcs:QTYPCS,bruto:Harga Bruto,total:Total';
+function parse(text){
+  const L=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim());
+  const clean=l=>l.split('|').map(v=>v.trim().replace(/^"|"$/g,'').trim());
+  const H=clean(L[0]),has=c=>H.includes(c);
+  const jenis=has('Tanggal Faktur')?'matrix':has('DATE FAKTUR')?'agenin':has('HKA')&&has('OMZET TOTAL')?'epr':has('OUTLET CODE')&&has('ROUTE ID')?'edi':null;
+  if(!jenis)throw Error('Jenis file tidak dikenali.');
+  const map={matrix:MTX,agenin:AGN,epr:EPR,edi:EDI}[jenis].split(',').map(p=>p.split(':'));
+  const miss=map.filter(([,h])=>!has(h)).map(p=>p[1]);
+  if(miss.length)throw Error('Kolom tidak ada: '+miss.join(', '));
+  const muh={},rows=L.slice(1).map((l,i)=>{
+    const v=clean(l),get=h=>v[H.indexOf(h)],r={};
+    map.forEach(([k,h])=>r[k]=nil(get(h)));
+    if('tanggal'in r){r.tanggal=iso(r.tanggal);if(!r.tanggal)throw Error('Tanggal salah di baris '+(i+2))}
+    if('tgl_dibuat'in r)r.tgl_dibuat=iso(r.tgl_dibuat);
+    if(jenis==='matrix')r.area=/^MUH-BJN/.test(r.salesman)?'BANJARNEGARA':'KEBUMEN';
+    if(r.muh_id&&has('MUH NAME'))muh[r.muh_id]={muh_id:r.muh_id,nama:get('MUH NAME'),skh_id:nil(get('SKH ID'))};
+    return r});
+  if(jenis==='matrix'&&new Set(rows.map(r=>r.area)).size>1)throw Error('Area tercampur atau nama salesman tidak sesuai. Upload dibatalkan.');
+  return{jenis,rows,muh:Object.values(muh)};
+}
+</script>
+<script>
+const $=id=>document.getElementById(id),URL_SB='https://xevetvlrndzhbqenqfil.supabase.co';
+let sb,data,nama;
+try{$('key').value=localStorage.getItem('mh_key')||''}catch(e){}
+const say=t=>$('pesan').textContent=t;
+$('login').onclick=async()=>{
+  const key=$('key').value.trim();
+  if(!key.startsWith('sb_publishable_')&&!key.startsWith('eyJ'))return say('Isi publishable key, bukan secret key.');
+  sb=supabase.createClient(URL_SB,key);
+  const{error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pw').value});
+  if(error)return say('Gagal masuk: '+error.message);
+  const a=await sb.rpc('is_admin');
+  if(a.data!==true){await sb.auth.signOut();return say('Akun ini bukan admin.')}
+  try{localStorage.setItem('mh_key',key)}catch(e){}
+  $('masuk').hidden=true;$('kerja').hidden=false;say('');
+};
+$('keluar').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;data=null;$('simpan').disabled=true;say('');$('eprOpt').hidden=true;
+  try{
+    data=parse(await f.text());nama=f.name;
+    const{jenis,rows}=data,d=rows.map(r=>r.tanggal).filter(Boolean).sort();
+    const sum=rows.reduce((s,r)=>s+Number(r.total||r.netto||r.omzet||0),0);
+    let t=`Jenis: ${jenis.toUpperCase()}\nBaris: ${rows.length.toLocaleString('id')}`;
+    if(d.length)t+=`\nTanggal: ${d[0]} s/d ${d[d.length-1]}`;
+    if(jenis!=='edi')t+=`\nTotal: Rp${Math.round(sum).toLocaleString('id')}`;
+    if(jenis==='matrix'){
+      t+=`\nArea: ${rows[0].area}`;
+      const{data:k,error}=await sb.from('koneksi').select('kunci,muh_id');if(error)throw error;
+      const ok=new Set(k.filter(x=>x.muh_id).map(x=>x.kunci));
+      const un=[...new Set(rows.filter(r=>!ok.has(r.area==='KEBUMEN'?r.no_outlet:r.kode_sales)).map(r=>r.area==='KEBUMEN'?r.nama_outlet:r.salesman))];
+      if(un.length)t+='\n⚠ Belum tersambung ke MH: '+un.join(', ');
+    }
+    if(jenis==='epr'){
+      $('eprOpt').hidden=false;
+      $('jns').value=rows.every(r=>Number(r.hka)<=1)?'HARIAN':'MTD';
+      $('tgl').value=(f.name.match(/\d{4}-\d\d-\d\d/)||[''])[0];
+      t+='\nCek jenis dan tanggal di atas sebelum simpan.';
+    }
+    $('info').textContent=t;$('simpan').disabled=false;
+  }catch(err){$('info').textContent=err.message}
+};
+$('simpan').onclick=async()=>{
+  let{jenis,rows,muh}=data;
+  if(jenis==='epr'){if(!$('tgl').value)return say('Isi tanggal dulu.');rows=rows.map(r=>({...r,jenis:$('jns').value,tanggal:$('tgl').value}))}
+  $('simpan').disabled=true;say('Menyimpan, jangan tutup halaman…');
+  const{data:n,error}=await sb.rpc('upload_data',{p_jenis:jenis,p_rows:rows,p_muh:muh,p_file:nama});
+  if(error){$('simpan').disabled=false;return say('GAGAL, data lama tidak berubah.\n'+error.message)}
+  say(`Berhasil: ${n.toLocaleString('id')} baris disimpan.`);
+};
+</script></body></html>
