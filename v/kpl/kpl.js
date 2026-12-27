@@ -335,7 +335,7 @@ function detail(k){const m=list()[0];if(tab==='ec'){const b=[...m.ec.values()].f
   sisa.filter(r=>!r.x).forEach(r=>beda.push(r));
   const jml=(z,f)=>z.reduce((t,r)=>t+r[f],0),tb=(j,z)=>`<h3>${j}</h3>`+table(['Pcode / produk','Matrix','Agenin'],[...z.map(r=>tr([esc(r.l),R(r.x),R(r.a)])),tr(['<b>Total</b>',`<b>${R(jml(z,'x'))}</b>`,`<b>${R(jml(z,'a'))}</b>`])]);
   const tx=jml(sama,'x')+jml(beda,'x'),ta=jml(sama,'a')+jml(beda,'a');
-  $('det').innerHTML=`<div class="c">${tb('Produk yang Berbeda antara Matrix dan Agenin '+nm(k),beda)}${tb('Produk yang Sama',sama)}<div class="g">${card('Total Omset Matrix',R(tx),nm(k))}${card('Total Omset Agenin',R(ta),nm(k))}${card('Selisih',R(ta-tx),'Agenin - Matrix')}</div></div>`}
+  $('det').innerHTML=`<div class="c">${tb('Produk yang Berbeda antara Matrix dan Agenin '+nm(k),beda)}${tb('Produk yang Sama',sama)}<div class="g g3">${card('Total Omset Matrix',R(tx),nm(k))}${card('Total Omset Agenin',R(ta),nm(k))}${card('Selisih',R(ta-tx),'Agenin - Matrix')}</div></div>`}
  addBar($('det').firstElementChild);$('det').scrollIntoView()}
 $('out').onclick=e=>{const t=e.target,mb=t.closest('[data-map]');if(mb){$('mh').value=mb.dataset.map;document.querySelector('[data-t=rt]').click();return openMap(mb.dataset.map)}
  const all=t.closest('[data-all]')?.dataset.all;if(all)return openMap(all);const sl=t.closest('[data-s]')?.dataset.s;if(sl){const [n,c,d]=sl.split('|');return openMap(n,c,d)}
