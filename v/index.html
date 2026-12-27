@@ -16,8 +16,9 @@
   <!-- Font Awesome 6 CDN -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
-  <!-- Custom CSS Terpisah -->
-  <link rel="stylesheet" href="gaya.css" />
+  <!-- Supabase JS & Config KPL -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="kpl/config.js"></script>
 
   <script>
     tailwind.config = {
@@ -37,13 +38,87 @@
               700: '#B91C1C',
               800: '#991B1B',
               900: '#7F1D1D',
-              navy: '#0B1938'
+            }
+          },
+          animation: {
+            'shake': 'shake 0.45s cubic-bezier(.36,.07,.19,.97) both',
+            'fade-in': 'fadeIn 0.3s ease-out forwards',
+            'slide-up': 'slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'ant-walk': 'antWalk 7s ease-in-out infinite',
+            'leg-wiggle': 'legWiggle 0.4s ease-in-out infinite alternate',
+          },
+          keyframes: {
+            shake: {
+              '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+              '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+              '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+              '40%, 60%': { transform: 'translate3d(6px, 0, 0)' }
+            },
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' }
+            },
+            slideUp: {
+              '0%': { opacity: '0', transform: 'translateY(14px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' }
+            },
+            antWalk: {
+              '0%, 100%': { transform: 'translateX(0px) rotate(0deg)' },
+              '25%': { transform: 'translateX(14px) translateY(-1.5px) rotate(4deg)' },
+              '50%': { transform: 'translateX(26px) rotate(0deg)' },
+              '75%': { transform: 'translateX(12px) translateY(1.5px) rotate(-4deg)' }
+            },
+            legWiggle: {
+              '0%': { transform: 'rotate(-8deg)' },
+              '100%': { transform: 'rotate(8deg)' }
             }
           }
         }
       }
     };
   </script>
+
+  <style>
+    .hero-gradient {
+      background-color: #B91C1C;
+      background-image:
+        radial-gradient(at 88% 12%, rgba(245, 158, 11, 0.28) 0px, transparent 50%),
+        radial-gradient(at 12% 88%, rgba(127, 29, 29, 0.92) 0px, transparent 55%),
+        linear-gradient(135deg, #D91E2A 0%, #991B1B 100%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .pin-box:focus {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -4px rgba(217, 30, 42, 0.28);
+    }
+    /* Custom range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #D91E2A;
+      border: 3px solid #FFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+    /* Hide scrollbar for horizontal pill nav */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased pb-20 md:pb-0 selection:bg-mayora-600 selection:text-white">
 
@@ -54,29 +129,14 @@
   <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-2xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-3">
       
-      <!-- Brand Logo MAYORA HOME Resmi (Lingkaran Merah + Rumah Biru Navy + Jendela 4 Kotak Merah) -->
+      <!-- Brand Logo MAYORA HOME + Animasi Semut @cekersemut -->
       <button type="button" onclick="navigateTo('home')" class="flex items-center gap-3 text-left group cursor-pointer focus:outline-none">
-        <div class="mayora-logo-badge w-12 h-12 shrink-0">
-          <!-- Fallback ke SVG Presisi Logo Resmi jika logo.jpg belum ada di folder -->
-          <img src="logo.jpg" alt="Logo Mayora Home" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" class="w-full h-full object-contain p-0.5" />
-          <svg style="display:none" class="w-11 h-11" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="60" cy="60" r="56" fill="#FFFFFF" stroke="#E60012" stroke-width="5"/>
-            <!-- Cerobong Merah -->
-            <path d="M74 28H84V43L74 36V28Z" fill="#E60012"/>
-            <!-- Atap & Dinding Biru Navy -->
-            <path d="M24 52L60 25L96 52L90 59L83 54V72H73V47L60 37L47 47V72H37V54L30 59L24 52Z" fill="#0B1938"/>
-            <!-- Lengkungan Dasar Rumah -->
-            <path d="M28 76C48 70 72 70 92 76C72 73 48 73 28 76Z" fill="#0B1938"/>
-            <!-- Jendela 4 Kotak Merah -->
-            <rect x="53" y="48" width="6" height="6" rx="1" fill="#E60012"/>
-            <rect x="61" y="48" width="6" height="6" rx="1" fill="#E60012"/>
-            <rect x="53" y="56" width="6" height="6" rx="1" fill="#E60012"/>
-            <rect x="61" y="56" width="6" height="6" rx="1" fill="#E60012"/>
-            <!-- Teks MAYORA HOME Mini -->
-            <text x="60" y="90" text-anchor="middle" fill="#E60012" font-family="Georgia, serif" font-weight="bold" font-size="13.5" letter-spacing="0.5">MAYORA</text>
-            <line x1="30" y1="98" x2="43" y2="98" stroke="#0B1938" stroke-width="1.5"/>
-            <text x="60" y="101" text-anchor="middle" fill="#0B1938" font-family="Arial, sans-serif" font-weight="bold" font-size="8.5" letter-spacing="2">HOME</text>
-            <line x1="77" y1="98" x2="90" y2="98" stroke="#0B1938" stroke-width="1.5"/>
+        <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-mayora-600 to-mayora-800 flex items-center justify-center shadow-md shadow-mayora-600/25 border border-amber-300/30 shrink-0 group-hover:scale-105 transition-transform">
+          <!-- Custom SVG Logo Mayora Home -->
+          <svg class="w-7 h-7" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8.5 22.5L24 9.5L39.5 22.5" stroke="#FBBF24" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M14 21V36.5C14 37.6 14.9 38.5 16 38.5H32C33.1 38.5 34 37.6 34 36.5V21" stroke="white" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19 32.5V24.5L24 29L29 24.5V32.5" stroke="#FDE68A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
 
@@ -105,7 +165,7 @@
 
       <!-- Navigasi Desktop (Tengah) -->
       <nav id="desktopNav" class="hidden md:flex items-center gap-1 bg-slate-100/90 p-1 rounded-2xl border border-slate-200/70">
-        <!-- Dirender dinamis oleh JS -->
+        <!-- Dirender dinamis oleh JS sesuai role aktif -->
       </nav>
 
       <!-- Tombol Masuk / Profil Role Aktif (Kanan) -->
@@ -283,6 +343,7 @@
          ================================================================ -->
     <section id="view-karir" class="tab-view hidden space-y-8 animate-fade-in">
       
+      <!-- Header Karir -->
       <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs">
         <div class="max-w-3xl">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-mayora-700 border border-red-200 text-xs font-bold mb-3">
@@ -298,10 +359,12 @@
 
         <!-- Stepper Jenjang Karir 6 Tahap -->
         <div class="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div class="rounded-2xl p-5 bg-slate-50 border border-slate-200/90">
+          
+          <!-- Step 1: NJ -->
+          <div class="rounded-2xl p-5 bg-slate-50 border border-slate-200/90 relative">
             <div class="flex items-center justify-between mb-3">
               <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-display font-extrabold text-xs">TAHAP 1 • NJ</span>
-              <span class="text-xs font-bold text-slate-500">Sales Baru</span>
+              <span class="text-xs font-bold text-slate-500">Bulan 1 - 2</span>
             </div>
             <h3 class="font-display font-bold text-base text-slate-900">New Join (NJ)</h3>
             <p class="text-xs text-slate-600 mt-1 leading-relaxed">
@@ -309,11 +372,12 @@
             </p>
             <div class="mt-3 pt-3 border-t border-slate-200 text-[11px] font-semibold text-slate-700 flex items-center justify-between">
               <span>Target Standar:</span>
-              <span class="text-mayora-700 font-bold">Rp 880 Rb / Hari</span>
+              <span class="text-mayora-700 font-bold">Rp 20 Jt / Bulan</span>
             </div>
           </div>
 
-          <div class="rounded-2xl p-5 bg-red-50/50 border border-red-200/80">
+          <!-- Step 2: R1 -->
+          <div class="rounded-2xl p-5 bg-red-50/50 border border-red-200/80 relative">
             <div class="flex items-center justify-between mb-3">
               <span class="px-2.5 py-1 rounded-lg bg-mayora-600 text-white font-display font-extrabold text-xs">TAHAP 2 • R1</span>
               <span class="text-xs font-bold text-mayora-700">Reguler 1</span>
@@ -323,12 +387,13 @@
               Mitra dengan rute kunjungan rutin mingguan (PJP), peningkatan repeat order warung, dan kenaikan tarif insentif omset.
             </p>
             <div class="mt-3 pt-3 border-t border-red-200/70 text-[11px] font-semibold text-slate-700 flex items-center justify-between">
-              <span>Keterangan:</span>
-              <span class="text-mayora-700 font-bold">Mitra Reguler Tahap 1</span>
+              <span>Target Standar:</span>
+              <span class="text-mayora-700 font-bold">Rp 30 Jt / Bulan</span>
             </div>
           </div>
 
-          <div class="rounded-2xl p-5 bg-amber-50/60 border border-amber-200/80">
+          <!-- Step 3: R2 -->
+          <div class="rounded-2xl p-5 bg-amber-50/60 border border-amber-200/80 relative">
             <div class="flex items-center justify-between mb-3">
               <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-display font-extrabold text-xs">TAHAP 3 • R2</span>
               <span class="text-xs font-bold text-amber-800">Reguler 2</span>
@@ -338,34 +403,36 @@
               Mitra senior berkinerja tinggi dengan distribusi merata multi-kategori dan peluang bonus fokus produk bulanan.
             </p>
             <div class="mt-3 pt-3 border-t border-amber-200/70 text-[11px] font-semibold text-slate-700 flex items-center justify-between">
-              <span>Keterangan:</span>
-              <span class="text-amber-800 font-bold">Mitra Reguler Tahap 2</span>
+              <span>Target Standar:</span>
+              <span class="text-amber-800 font-bold">Rp 40 Jt / Bulan</span>
             </div>
           </div>
 
-          <div class="rounded-2xl p-5 bg-emerald-50/60 border border-emerald-200/80">
+          <!-- Step 4: PKWT / PRO -->
+          <div class="rounded-2xl p-5 bg-emerald-50/60 border border-emerald-200/80 relative">
             <div class="flex items-center justify-between mb-3">
               <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-display font-extrabold text-xs">TAHAP 4 • PRO</span>
-              <span class="text-xs font-bold text-emerald-800">Lulus Challenge</span>
+              <span class="text-xs font-bold text-emerald-800">PKWT / Kontrak</span>
             </div>
-            <h3 class="font-display font-bold text-base text-slate-900">Sales Profesional (PRO / PKWT)</h3>
+            <h3 class="font-display font-bold text-base text-slate-900">Sales Profesional (PKWT)</h3>
             <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-              Promosi kontrak resmi bagi mitra yang lulus challenge pencapaian target dengan skema tunjangan tetap &amp; insentif penuh.
+              Promosi kontrak resmi bagi mitra R2 yang konsisten mencapai target &ge;95% selama 3 bulan berturut-turut dengan tunjangan tetap.
             </p>
             <div class="mt-3 pt-3 border-t border-emerald-200/70 text-[11px] font-semibold text-slate-700 flex items-center justify-between">
-              <span>Status:</span>
-              <span class="text-emerald-800 font-bold">Lulus Challenge</span>
+              <span>Target Standar:</span>
+              <span class="text-emerald-800 font-bold">Rp 50 Jt / Bulan</span>
             </div>
           </div>
 
-          <div class="rounded-2xl p-5 bg-sky-50/60 border border-sky-200/80">
+          <!-- Step 5: SKH -->
+          <div class="rounded-2xl p-5 bg-sky-50/60 border border-sky-200/80 relative">
             <div class="flex items-center justify-between mb-3">
               <span class="px-2.5 py-1 rounded-lg bg-sky-700 text-white font-display font-extrabold text-xs">TAHAP 5 • SKH</span>
-              <span class="text-xs font-bold text-sky-800">Pimpin Tim</span>
+              <span class="text-xs font-bold text-sky-800">Leader Area</span>
             </div>
             <h3 class="font-display font-bold text-base text-slate-900">Sales Koordinator (SKH)</h3>
             <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-              Memimpin dan membina anggota Sales MH dalam satu sub-area kecamatan, mengelola stok &amp; laporan harian tim.
+              Memimpin dan membina 8–15 anggota Sales MH dalam satu sub-area kecamatan, mengelola stok &amp; laporan harian tim.
             </p>
             <div class="mt-3 pt-3 border-t border-sky-200/70 text-[11px] font-semibold text-slate-700 flex items-center justify-between">
               <span>Wilayah Pansel:</span>
@@ -373,10 +440,11 @@
             </div>
           </div>
 
-          <div class="rounded-2xl p-5 bg-slate-900 text-white border border-slate-800">
+          <!-- Step 6: SS -->
+          <div class="rounded-2xl p-5 bg-slate-900 text-white border border-slate-800 relative">
             <div class="flex items-center justify-between mb-3">
               <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-display font-extrabold text-xs">TAHAP 6 • SS</span>
-              <span class="text-xs font-bold text-amber-300">Pimpin Area</span>
+              <span class="text-xs font-bold text-amber-300">Supervisor</span>
             </div>
             <h3 class="font-display font-bold text-base text-white">Sales Supervisor (SS)</h3>
             <p class="text-xs text-slate-300 mt-1 leading-relaxed">
@@ -387,6 +455,7 @@
               <span class="text-amber-300 font-bold">Full Area Pansel</span>
             </div>
           </div>
+
         </div>
       </div>
 
@@ -408,11 +477,11 @@
             </li>
             <li class="flex items-start gap-2.5">
               <i class="fa-solid fa-circle-check text-emerald-500 mt-1"></i>
-              <span>Memiliki HP Android untuk aplikasi kunjungan outlet &amp; pelaporan order.</span>
+              <span>Memiliki HP Android (RAM min. 3GB) untuk aplikasi kunjungan outlet &amp; pelaporan order.</span>
             </li>
             <li class="flex items-start gap-2.5">
               <i class="fa-solid fa-circle-check text-emerald-500 mt-1"></i>
-              <span>Fotokopi KTP, KK, dan foto terbaru (pemula tetap dibimbing langsung oleh SKH).</span>
+              <span>Fotokopi KTP, KK, dan foto terbaru (pengalaman sales FMCG menjadi nilai tambah, pemula tetap dibimbing).</span>
             </li>
           </ul>
         </div>
@@ -430,7 +499,7 @@
               </div>
               <div class="flex items-center gap-3">
                 <span class="w-7 h-7 rounded-full bg-mayora-600 text-white font-bold text-xs flex items-center justify-center shrink-0">2</span>
-                <span>Data otomatis diteruskan ke <strong>WhatsApp SKH Area</strong> terkait untuk jadwal koordinasi/interview.</span>
+                <span>Data otomatis diteruskan ke <strong>WhatsApp SKH Area</strong> terkait untuk jadwal ngobrol santai/interview.</span>
               </div>
               <div class="flex items-center gap-3">
                 <span class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0">3</span>
@@ -459,10 +528,10 @@
             <i class="fa-solid fa-boxes-stacked"></i> Portofolio Produk Fast-Moving
           </span>
           <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">
-            Katalog Produk Utama Mayora Home
+            Katalog Produk Unggulan Mayora Home
           </h2>
           <p class="text-xs text-slate-500 mt-0.5">
-            Produk kebutuhan harian yang mudah diterima warung tradisional dan toko kelontong. Klik tombol pesan untuk koordinasi order via WA.
+            Produk kebutuhan harian yang mudah diterima warung tradisional dan toko kelontong dengan margin menarik.
           </p>
         </div>
 
@@ -477,86 +546,249 @@
       </div>
 
       <!-- Grid Katalog Produk -->
-      <div id="productCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div id="productCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <!-- Dirender dinamis oleh JavaScript -->
       </div>
 
     </section>
 
     <!-- ================================================================
-         TAB 4: PENCAPAIAN (DASHBOARD SUPABASE LIVE + JUARA + SIMULASI)
+         TAB 4: PENCAPAIAN (PUBLIK + DASHBOARD SUPABASE MH + SIMULATOR)
          ================================================================ -->
     <section id="view-pencapaian" class="tab-view hidden space-y-7 animate-fade-in">
       
-      <!-- 4A. DASHBOARD PRIBADI LIVE DARI SUPABASE (MUNCUL JIKA SUDAH LOGIN) -->
-      <div id="liveSupabaseDashboard" class="hidden space-y-6">
+      <!-- 4A. DASHBOARD PRIBADI SUPABASE (MUNCUL JIKA SUDAH LOGIN VIA SUPABASE) -->
+      <div id="personalMhDashboard" class="hidden space-y-6">
         
-        <!-- Header Profil Live User + Selector Periode + Tombol Ganti PIN & Keluar -->
+        <!-- Banner Profil Anggota Login + Pemilih Periode & Ganti PIN -->
         <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-7 shadow-xl border border-slate-800 relative overflow-hidden">
           <div class="absolute right-0 top-0 w-64 h-64 bg-mayora-600/20 rounded-full blur-3xl pointer-events-none"></div>
 
           <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div class="flex items-center gap-4">
               <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-mayora-600 to-amber-500 p-0.5 shrink-0">
-                <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center font-display font-extrabold text-xl text-amber-300" id="liveUserInitials">
+                <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center font-display font-extrabold text-xl text-amber-300" id="mhProfileAvatar">
                   MH
                 </div>
               </div>
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <span id="liveUserRoleBadge" class="px-2.5 py-0.5 rounded-md bg-mayora-600 text-white font-display font-extrabold text-[11px]">PERAN: MH</span>
-                  <span id="liveDataStamp" class="px-2.5 py-0.5 rounded-md bg-white/10 text-slate-300 text-[11px]">Data sampai -</span>
+                  <span id="mhBadgeLevel" class="px-2.5 py-0.5 rounded-md bg-mayora-600 text-white font-display font-extrabold text-[11px]">PERAN: MH</span>
+                  <span id="mhBadgeCode" class="px-2.5 py-0.5 rounded-md bg-white/10 text-slate-300 font-mono text-[11px]">Data s/d -</span>
                 </div>
-                <h2 id="liveUserName" class="font-display font-extrabold text-xl sm:text-2xl text-white mt-1">
+                <h2 id="mhProfileName" class="font-display font-extrabold text-xl sm:text-2xl text-white mt-1">
                   Memuat Nama...
                 </h2>
-                <p id="liveUserSub" class="text-xs text-slate-300 mt-0.5">
-                  Portal Operasional Mayora Home Area Pansel
+                <p id="mhProfileSub" class="text-xs text-slate-300 mt-0.5">
+                  Tersinkronisasi langsung dengan Database Mayora Home
                 </p>
               </div>
             </div>
 
-            <!-- Kontrol Periode & Aksi Akun -->
+            <!-- Kontrol Periode & Tombol Ganti PIN -->
             <div class="flex flex-wrap items-center gap-2.5">
-              <select id="livePeriodSelect" class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-bold focus:outline-none focus:border-amber-400">
-                <option value="">Memuat Periode...</option>
+              <select id="sbPeriodeSelect" class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-xs font-bold focus:outline-none focus:border-amber-400 cursor-pointer">
+                <option value="" class="text-slate-900">Periode Berjalan</option>
               </select>
 
-              <button type="button" onclick="openChangePinModal()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-amber-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+              <button type="button" onclick="openChangePinModal()" class="px-3.5 py-2.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/30 text-amber-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-key"></i>
                 <span>Ganti PIN</span>
               </button>
 
-              <button type="button" onclick="handleLogout()" class="px-3.5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-                <i class="fa-solid fa-right-from-bracket"></i>
-                <span>Keluar</span>
-              </button>
+              <a id="sbKplDirectBtn" href="kpl/" class="hidden px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span>Buka Monitoring KPL</span>
+              </a>
             </div>
           </div>
         </div>
 
-        <!-- Alert / Pesan Status RPC -->
-        <div id="liveDashboardMessage" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold"></div>
+        <!-- Alert jika akun MH belum memiliki transaksi pada periode ini -->
+        <div id="sbNoDataAlert" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-5 text-amber-900 flex items-center gap-3">
+          <i class="fa-solid fa-circle-info text-xl text-amber-600"></i>
+          <div>
+            <p class="font-display font-bold text-sm">Belum ada data penjualan pada periode ini</p>
+            <p class="text-xs text-amber-800 mt-0.5">Silakan pilih periode lain pada dropdown di atas atau hubungi SKH area Anda.</p>
+          </div>
+        </div>
 
-        <!-- Container Konten Dinamis dari RPC 'dashboard' (Omset, Peringkat, Potensi Upah, Rute Outlet, Tim) -->
-        <div id="liveDashboardContent" class="space-y-6">
-          <!-- Dirender langsung dari hasil sb.rpc('dashboard') -->
+        <!-- Kartu Omset Target & Potensi Upah Asli dari Supabase -->
+        <div id="sbMhMainGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Kolom Kiri (7 Kolom): Progress Omset, Peringkat & Kehadiran -->
+          <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-6">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Omset Saya (Real-Time Supabase)</span>
+                <span id="mhPercentBadge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-display font-extrabold text-xs">
+                  0% Tercapai
+                </span>
+              </div>
+
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <p class="text-xs text-slate-500">Omset Aktual Terkumpul</p>
+                  <p id="mhOmsetActualText" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-0.5">
+                    Rp 0
+                  </p>
+                </div>
+                <div class="text-left sm:text-right">
+                  <p class="text-xs text-slate-500">Target Kerja</p>
+                  <p id="mhOmsetTargetText" class="font-display font-bold text-base sm:text-lg text-mayora-600 mt-0.5">
+                    Rp 0
+                  </p>
+                </div>
+              </div>
+
+              <!-- Progress Bar -->
+              <div id="mhProgressWrapper" class="mt-4">
+                <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200/80">
+                  <div id="mhOmsetProgressBar" class="h-full rounded-full bg-gradient-to-r from-mayora-600 via-red-500 to-amber-500 transition-all duration-700" style="width: 0%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mt-1.5 font-medium">
+                  <span>0%</span>
+                  <span id="mhRemainingTargetText" class="text-slate-700 font-semibold">-</span>
+                  <span>100%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 KPI Peringkat & Kehadiran dari Supabase -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+                <p class="text-[11px] font-bold text-slate-500">Peringkat Tim</p>
+                <p id="mhKpiRankTim" class="font-display font-extrabold text-lg text-slate-900 mt-0.5">-</p>
+                <span class="text-[10px] font-semibold text-mayora-600">Sub-Area SKH</span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+                <p class="text-[11px] font-bold text-slate-500">Peringkat Area</p>
+                <p id="mhKpiRankArea" class="font-display font-extrabold text-lg text-slate-900 mt-0.5">-</p>
+                <span class="text-[10px] font-semibold text-amber-600">Lintas Pansel</span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+                <p class="text-[11px] font-bold text-slate-500">Kehadiran</p>
+                <p id="mhKpiHadir" class="font-display font-extrabold text-lg text-emerald-600 mt-0.5">-</p>
+                <span class="text-[10px] font-semibold text-emerald-600">Hari Aktif</span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+                <p class="text-[11px] font-bold text-slate-500">Rute Hari Ini</p>
+                <p id="mhKpiOutletCount" class="font-display font-extrabold text-lg text-sky-700 mt-0.5">0 Outlet</p>
+                <span class="text-[10px] font-semibold text-sky-700">Siap Kunjung</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan (5 Kolom): Potensi Upah Asli dari RPC Supabase -->
+          <div id="sbPotensiUpahCard" class="lg:col-span-5 bg-gradient-to-br from-slate-900 via-slate-900 to-mayora-950 text-white rounded-3xl p-6 shadow-xl border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-4 border-b border-white/10">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center">
+                    <i class="fa-solid fa-money-bill-wave"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-base text-white">Potensi Upah</h3>
+                    <p class="text-[11px] text-slate-400">Perkiraan sistem, bukan slip gaji resmi</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 space-y-2.5 text-xs sm:text-sm">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-300">Upah Dasar (JUD)</span>
+                  <span id="wageJudVal" class="font-mono font-bold text-white">Rp 0</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-300">UMOT</span>
+                  <span id="wageUmotVal" class="font-mono font-bold text-white">Rp 0</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-300">Insentif Omset</span>
+                  <span id="wageOmsetVal" class="font-mono font-bold text-emerald-400">Rp 0</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-300">Call Scan</span>
+                  <span id="wageCallVal" class="font-mono font-bold text-amber-300">Rp 0</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-300">EC Scan</span>
+                  <span id="wageEcVal" class="font-mono font-bold text-amber-300">Rp 0</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-300">Kehadiran</span>
+                  <span id="wageKehadiranVal" class="font-mono font-bold text-sky-300">Rp 0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-white/15">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] uppercase tracking-wider font-bold text-amber-300">Total Potensi Upah</p>
+                  <p class="text-[11px] text-slate-400">Perkiraan, bukan slip gaji</p>
+                </div>
+                <p id="wageTotalVal" class="font-display font-extrabold text-2xl sm:text-3xl text-amber-300">
+                  Rp 0
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Baris Bawah Dashboard Pribadi: Rute Hari Ini (Outlet + Maps) & Peringkat Tim Supabase -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Rute Hari Ini -->
+          <div id="sbOutletRouteCard" class="lg:col-span-6 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-900 flex items-center gap-2">
+                  <i class="fa-solid fa-route text-mayora-600"></i>
+                  <span id="sbOutletRouteTitle">Rute Hari Ini: 0 Outlet</span>
+                </h3>
+                <p class="text-xs text-slate-500">Klik tombol Peta untuk membuka titik koordinat Google Maps</p>
+              </div>
+            </div>
+            <div id="sbOutletRouteList" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+              <!-- Diisi dinamis dari d.outlet -->
+            </div>
+          </div>
+
+          <!-- Peringkat Tim Asli dari Supabase -->
+          <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-900 flex items-center gap-2">
+                  <i class="fa-solid fa-ranking-star text-amber-500"></i>
+                  <span id="sbTeamRankTitle">Peringkat Tim</span>
+                </h3>
+                <p class="text-xs text-slate-500">Data peringkat tim langsung dari server operasional</p>
+              </div>
+            </div>
+            <div id="sbTeamRankList" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+              <!-- Diisi dinamis dari d.tim -->
+            </div>
+          </div>
         </div>
 
       </div>
 
-      <!-- 4B. BANNER AJAKAN LOGIN PRIBADI (MUNCUL JIKA BELUM LOGIN) -->
+      <!-- 4B. BANNER AJAKAN LOGIN PRIBADI (MUNCUL JIKA BELUM LOGIN / TAMU UMUM) -->
       <div id="guestLoginPromptCard" class="bg-gradient-to-r from-slate-900 via-slate-800 to-mayora-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg border border-slate-700/80 flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div class="space-y-2 max-w-2xl">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold">
             <i class="fa-solid fa-lock"></i>
-            <span>Mayora Home Saya — Login Anggota</span>
+            <span>Akses Data Pribadi Sales MH</span>
           </div>
           <h2 class="font-display font-extrabold text-xl sm:text-2xl">
-            Cek Omset, Peringkat Tim, Potensi Upah &amp; Rute Outlet Hari Ini
+            Ingin Melihat Pencapaian Omset, Rute Outlet &amp; Potensi Upah Pribadi?
           </h2>
           <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Masuk menggunakan <strong>Nomor HP</strong> dan <strong>PIN 6-Digit</strong> Anda yang terdaftar di sistem Mayora Home untuk melihat laporan harian, sisa target kerja, estimasi upah, serta daftar outlet kunjungan.
+            Silakan masuk menggunakan <strong>Nomor HP</strong> dan <strong>PIN 6-Digit</strong> masing-masing untuk memantau target harian, progres omset, rute kunjungan outlet, serta rincian potensi upah Anda secara real-time.
           </p>
         </div>
 
@@ -566,110 +798,137 @@
         </button>
       </div>
 
-      <!-- 4C. 10 BESAR PERIODE INI (DATA LIVE DARI SUPABASE RPC 'juara_publik') -->
-      <div id="juaraPublikSection" class="hidden bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-600 mb-0.5">
-              <i class="fa-solid fa-trophy"></i> Klasemen Resmi Area Pansel
+      <!-- 4C. REKAP PENCAPAIAN PUBLIK TIM AREA PANSEL + TOP PERFORMER -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Rekap Tim Pansel (Publik) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display font-extrabold text-lg text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-chart-column text-mayora-600"></i>
+                <span>Performa Kolektif Area Pansel</span>
+              </h3>
+              <p class="text-xs text-slate-500">Kontribusi penjualan gabungan 6 wilayah Kebumen &amp; Banjarnegara</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-red-50 text-mayora-700 text-xs font-bold border border-red-200">
+              Target Harian: Rp 40 Jt / Hari
             </span>
-            <h3 class="font-display font-extrabold text-lg sm:text-xl text-slate-900">
-              10 Besar Periode Ini
-            </h3>
           </div>
-          <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-            Live Leaderboard
-          </span>
+
+          <!-- Bar Kontribusi per Area SKH -->
+          <div id="publicAreaBars" class="space-y-3.5">
+            <!-- Dirender dinamis oleh JavaScript -->
+          </div>
         </div>
 
-        <div id="daftarJuaraPublik" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <!-- Diisi otomatis dari sb.rpc('juara_publik') -->
+        <!-- Top 5 Performer Bulan Ini -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-display font-extrabold text-lg text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-trophy text-amber-500"></i>
+                <span>Top Performer Pansel</span>
+              </h3>
+              <p class="text-xs text-slate-500">Peringkat omset tertinggi bulan berjalan</p>
+            </div>
+          </div>
+
+          <div id="topPerformersList" class="space-y-2.5">
+            <!-- Dirender dinamis oleh JavaScript -->
+          </div>
         </div>
       </div>
 
-      <!-- 4D. SIMULASI SALES BARU (LOGIKA ASLI INDEX.HTML DENGAN TAMPILAN MAYORA PORTAL) -->
-      <div id="simulasi" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs">
+      <!-- 4D. SIMULASI KALKULATOR UPAH & INSENTIF INTERAKTIF (BISA DICOBA UMUM & MH) -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-5 border-b border-slate-100">
           <div>
             <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1">
-              <i class="fa-solid fa-calculator"></i> Kalkulator Perkiraan Pendapatan
+              <i class="fa-solid fa-calculator"></i> Kalkulator Penghasilan Transparan
             </span>
             <h3 class="font-display font-extrabold text-xl text-slate-900">
-              Simulasi Sales Baru (New Join — 22 Hari Kerja)
+              Simulasi Pendapatan &amp; Insentif Sales MH
             </h3>
             <p class="text-xs text-slate-500 mt-0.5">
-              Geser setoran rata-rata per hari untuk melihat estimasi upah dasar, UMOT, insentif omset, dan bonus kehadiran penuh.
+              Geser slider di bawah untuk menghitung estimasi total gaji berdasarkan jenjang, hari kerja, omset, dan jumlah nota (EC).
             </p>
           </div>
         </div>
 
         <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
-          <!-- Slider Setoran Harian (7 Kolom) -->
+          <!-- Kontrol Slider (7 Kolom) -->
           <div class="lg:col-span-7 space-y-5">
-            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label for="geser" class="text-xs sm:text-sm font-bold text-slate-700">
-                  Setoran rata-rata per hari:
-                </label>
-                <span id="perhari" class="font-display font-extrabold text-lg sm:text-xl text-mayora-600">
-                  Rp 880.000
-                </span>
-              </div>
-
-              <input id="geser" type="range" min="400000" max="1200000" step="20000" value="880000" class="w-full" />
-
-              <div class="flex justify-between text-[11px] font-semibold text-slate-400">
-                <span>Rp 400.000 / hari</span>
-                <span>Target Standar: Rp 880.000</span>
-                <span>Rp 1.200.000 / hari</span>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-2">Pilih Status / Jenjang Kemitraan:</label>
+              <div class="grid grid-cols-4 gap-2">
+                <button type="button" data-sim-tier="NJ" class="sim-tier-btn py-2 px-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:border-mayora-500 cursor-pointer">NJ (Pemula)</button>
+                <button type="button" data-sim-tier="R1" class="sim-tier-btn active py-2 px-2 rounded-xl border-2 border-mayora-600 bg-red-50 text-xs font-extrabold text-mayora-700 cursor-pointer">R1 (Reguler 1)</button>
+                <button type="button" data-sim-tier="R2" class="sim-tier-btn py-2 px-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:border-mayora-500 cursor-pointer">R2 (Reguler 2)</button>
+                <button type="button" data-sim-tier="PRO" class="sim-tier-btn py-2 px-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:border-mayora-500 cursor-pointer">PKWT / PRO</button>
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-3 text-center">
-              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-                <p class="text-[11px] text-slate-500 font-semibold">Omset 22 Hari</p>
-                <p id="simTotalOmset22" class="font-display font-extrabold text-xs sm:text-sm text-slate-900 mt-0.5">Rp 19.360.000</p>
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-slate-600">Estimasi Omset Penjualan / Bulan</span>
+                <span id="simOmsetLabel" class="text-mayora-600 font-display text-sm">Rp 30.000.000</span>
               </div>
-              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-                <p class="text-[11px] text-slate-500 font-semibold">Hari Efektif</p>
-                <p id="simHariEfektif" class="font-display font-extrabold text-xs sm:text-sm text-slate-900 mt-0.5">22 Hari</p>
+              <input type="range" id="simOmsetSlider" min="5000000" max="75000000" step="1000000" value="30000000" class="w-full" />
+              <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>Rp 5 Jt</span>
+                <span>Rp 40 Jt</span>
+                <span>Rp 75 Jt</span>
               </div>
-              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-                <p class="text-[11px] text-slate-500 font-semibold">Pencapaian</p>
-                <p id="simPersenTarget" class="font-display font-extrabold text-xs sm:text-sm text-emerald-600 mt-0.5">100%</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1.5">
+                  <span class="text-slate-600">Hari Kerja (HK)</span>
+                  <span id="simHkLabel" class="text-slate-900">25 Hari</span>
+                </div>
+                <input type="range" id="simHkSlider" min="10" max="26" step="1" value="25" class="w-full" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1.5">
+                  <span class="text-slate-600">Total Nota / EC</span>
+                  <span id="simEcLabel" class="text-slate-900">220 Nota</span>
+                </div>
+                <input type="range" id="simEcSlider" min="40" max="450" step="10" value="220" class="w-full" />
               </div>
             </div>
           </div>
 
           <!-- Hasil Simulasi (5 Kolom) -->
-          <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 via-slate-900 to-mayora-950 text-white rounded-2xl p-6 shadow-lg border border-slate-800 space-y-4">
-            <div>
-              <p class="text-[11px] uppercase tracking-wider font-bold text-amber-300">Perkiraan Total Pendapatan</p>
-              <span class="font-display font-extrabold text-2xl sm:text-3xl text-white block mt-1" id="hasil">± Rp 3.093.000</span>
-            </div>
-
-            <div class="space-y-2 text-xs border-t border-white/10 pt-3">
+          <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
+            <h4 class="font-display font-bold text-sm text-slate-900 border-b border-slate-200 pb-2.5">
+              Rincian Simulasi Pendapatan
+            </h4>
+            <div class="space-y-2 text-xs">
               <div class="flex justify-between">
-                <span class="text-slate-300">Proporsi Upah Dasar</span>
-                <span id="simPartJud" class="font-mono font-bold text-white">Rp 1.250.000</span>
+                <span class="text-slate-600">Uang Makan Harian (<span id="resSimHk">25</span> HK)</span>
+                <span id="resSimBase" class="font-mono font-bold text-slate-900">Rp 1.500.000</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-slate-300">UMOT (Uang Makan &amp; Transport)</span>
-                <span id="simPartUmot" class="font-mono font-bold text-white">Rp 968.000</span>
+                <span class="text-slate-600">Komisi / Insentif Omset (<span id="resSimRate">4.5%</span>)</span>
+                <span id="resSimComm" class="font-mono font-bold text-emerald-700">Rp 1.350.000</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-slate-300">Insentif Omset</span>
-                <span id="simPartIns" class="font-mono font-bold text-emerald-400">Rp 675.000</span>
+                <span class="text-slate-600">Bonus Nota / Effective Call</span>
+                <span id="resSimEcBonus" class="font-mono font-bold text-amber-700">Rp 440.000</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-slate-300">Bonus Kehadiran Penuh (22 HK)</span>
-                <span id="simPartHadir" class="font-mono font-bold text-amber-300">Rp 200.000</span>
+                <span class="text-slate-600">Reward Kehadiran (&ge;24 HK)</span>
+                <span id="resSimReward" class="font-mono font-bold text-sky-700">Rp 200.000</span>
               </div>
             </div>
 
-            <p class="text-[11px] text-slate-400 leading-relaxed pt-2 border-t border-white/10">
-              Perkiraan 22 hari kerja: upah dasar, UMOT, insentif omset, dan kehadiran (bila hadir penuh). Belum termasuk insentif scan. Bukan janji pendapatan.
-            </p>
+            <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase text-slate-700">Total Estimasi</span>
+              <span id="resSimTotal" class="font-display font-extrabold text-2xl text-mayora-600">Rp 3.490.000</span>
+            </div>
           </div>
         </div>
       </div>
@@ -682,20 +941,18 @@
     <section id="view-daftar" class="tab-view hidden animate-fade-in">
       <div class="max-w-3xl mx-auto bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
         
-        <!-- Header Form Daftar -->
         <div class="hero-gradient p-6 sm:p-8 text-white">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-bold mb-2">
-            <i class="fa-brands fa-whatsapp"></i> Pendaftaran Langsung Terhubung ke SKH / Koordinator Area
+            <i class="fa-brands fa-whatsapp"></i> Pendaftaran Langsung Terhubung ke SKH
           </span>
           <h2 class="font-display font-extrabold text-2xl sm:text-3xl">
             Formulir Pendaftaran Sales Mayora Home
           </h2>
           <p class="text-xs sm:text-sm text-red-100 mt-1">
-            Pilih area tugas terdekat Anda di Kebumen atau Banjarnegara. Data lamaran akan langsung dikirim ke WhatsApp koordinator pembina area tersebut.
+            Pilih area tugas terdekat Anda di Kebumen atau Banjarnegara. Data lamaran akan langsung dikirim ke WhatsApp SKH pembina area tersebut.
           </p>
         </div>
 
-        <!-- Form Body -->
         <form id="registerCandidateForm" class="p-6 sm:p-8 space-y-5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -745,21 +1002,260 @@
               Pilih Area Penempatan Tugas *
             </label>
             <select id="regTargetArea" class="w-full px-4 py-3 text-sm font-bold text-slate-900 bg-white border border-red-300 rounded-xl focus:outline-none focus:border-mayora-600">
-              <!-- Opsi 6 Area SKH diisi dinamis oleh JavaScript -->
             </select>
 
-            <!-- Info Kartu SKH yang akan menerima lamaran -->
             <div id="regSelectedSkhPreview" class="flex items-center justify-between gap-3 bg-white p-3 rounded-xl border border-red-200/80">
-              <!-- Diisi dinamis oleh JS -->
             </div>
           </div>
 
           <button type="submit" class="w-full py-4 px-6 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-display font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer">
             <i class="fa-brands fa-whatsapp text-xl"></i>
-            <span>Kirim Lamaran ke WhatsApp Area Terpilih</span>
+            <span>Kirim Lamaran ke WhatsApp SKH Terpilih</span>
           </button>
         </form>
       </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 6: MONITORING TIM (KHUSUS ROLE SKH & SS — TERHUBUNG SUPABASE + KPL/)
+         ================================================================ -->
+    <section id="view-monitoring" class="tab-view hidden space-y-6 animate-fade-in">
+      
+      <!-- Header Monitoring -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span id="monRoleBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 text-xs font-bold mb-1.5">
+            <i class="fa-solid fa-binoculars"></i> Monitoring Lapangan
+          </span>
+          <h2 id="monTitle" class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">
+            Monitoring Tim Sales MH
+          </h2>
+          <p id="monSubtitle" class="text-xs text-slate-500 mt-0.5">
+            Data peringkat &amp; kehadiran tim real-time dari Supabase.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a href="kpl/" class="px-4 py-2.5 rounded-xl bg-mayora-600 hover:bg-mayora-700 text-white text-xs font-bold shadow-md flex items-center gap-2">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>Buka Monitoring KPL Lengkap</span>
+          </a>
+
+          <select id="monAreaFilter" class="px-3.5 py-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-mayora-600">
+            <option value="ALL">Semua 6 Area Pansel</option>
+          </select>
+
+          <select id="monStatusFilter" class="px-3.5 py-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-mayora-600">
+            <option value="ALL">Semua Status</option>
+            <option value="ON_TRACK">On Track (&ge;80%)</option>
+            <option value="WARNING">Perlu Pembinaan (&lt;80%)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tabel Tim Langsung dari Supabase (jika d.tim tersedia) -->
+      <div id="sbMonitoringLiveCard" class="hidden bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-database text-emerald-600"></i>
+              <span>Data Tim Real-Time (Supabase)</span>
+            </h3>
+            <p id="sbMonitoringPeriodNote" class="text-xs text-slate-500">Data sampai -</p>
+          </div>
+        </div>
+        <div id="sbMonitoringTeamList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- KPI Summary Tim -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs">
+          <p class="text-xs font-bold text-slate-500">Total Anggota Aktif</p>
+          <p id="monKpiMembers" class="font-display font-extrabold text-2xl text-slate-900 mt-1">18 MH</p>
+          <span class="text-[11px] font-semibold text-emerald-600">Terdaftar di Sistem</span>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs">
+          <p class="text-xs font-bold text-slate-500">Total Omset Tim</p>
+          <p id="monKpiOmset" class="font-display font-extrabold text-xl sm:text-2xl text-mayora-600 mt-1">Rp 482.5 Jt</p>
+          <span class="text-[11px] font-semibold text-slate-500">Akumulasi Bulan Ini</span>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs">
+          <p class="text-xs font-bold text-slate-500">Rata-Rata Pencapaian</p>
+          <p id="monKpiAvgPct" class="font-display font-extrabold text-2xl text-emerald-600 mt-1">84.6%</p>
+          <span class="text-[11px] font-semibold text-slate-500">Dari Target Area</span>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs">
+          <p class="text-xs font-bold text-slate-500">Total Nota / EC</p>
+          <p id="monKpiTotalEc" class="font-display font-extrabold text-2xl text-amber-600 mt-1">3.410</p>
+          <span class="text-[11px] font-semibold text-slate-500">Transaksi Warung</span>
+        </div>
+      </div>
+
+      <!-- Tabel Monitoring Anggota MH -->
+      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-4">Nama Sales MH</th>
+                <th class="py-3.5 px-4">Area &amp; SKH</th>
+                <th class="py-3.5 px-4 text-center">Status</th>
+                <th class="py-3.5 px-4 text-center">HK</th>
+                <th class="py-3.5 px-4 text-center">Call / EC</th>
+                <th class="py-3.5 px-4 text-right">Omset Aktual</th>
+                <th class="py-3.5 px-4">Progres Target</th>
+                <th class="py-3.5 px-4 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="monitoringTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================================================================
+         TAB 7: AREA SS — PENGATURAN & UPLOAD (KHUSUS ROLE SS FULL ACCESS)
+         ================================================================ -->
+    <section id="view-areass" class="tab-view hidden space-y-6 animate-fade-in">
+      
+      <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold mb-2">
+            <i class="fa-solid fa-crown"></i> Sales Supervisor Full Control
+          </span>
+          <h2 class="font-display font-extrabold text-2xl">
+            Area SS — Pusat Pengaturan &amp; Upload Data
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            Kelola unggahan laporan CSV (LBP Matrix / Agenin), atur akun &amp; PIN login anggota MH, perbarui 6 SKH, dan akses KPL.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a href="kpl/" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-2">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>Buka KPL Admin</span>
+          </a>
+          <button type="button" onclick="resetAllPortalData()" class="px-4 py-2.5 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-200 text-xs font-bold flex items-center gap-2 shrink-0 cursor-pointer">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>Reset Data Lokal</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-Tab Navigasi di dalam Area SS -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <button type="button" data-ss-subtab="upload" class="ss-subtab-btn active px-4 py-2 rounded-xl bg-mayora-600 text-white text-xs font-bold flex items-center gap-2 whitespace-nowrap cursor-pointer">
+          <i class="fa-solid fa-file-arrow-up"></i>
+          <span>Upload CSV / Laporan</span>
+        </button>
+        <button type="button" data-ss-subtab="members" class="ss-subtab-btn px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-xs font-bold flex items-center gap-2 whitespace-nowrap cursor-pointer">
+          <i class="fa-solid fa-users-gear"></i>
+          <span>Kelola Sales MH &amp; PIN</span>
+        </button>
+        <button type="button" data-ss-subtab="skh" class="ss-subtab-btn px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-xs font-bold flex items-center gap-2 whitespace-nowrap cursor-pointer">
+          <i class="fa-solid fa-user-tie"></i>
+          <span>Pengaturan 6 SKH</span>
+        </button>
+      </div>
+
+      <!-- SUB-TAB A: UPLOAD DATA CSV / AGENIN / LBP MATRIX -->
+      <div id="ss-panel-upload" class="ss-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
+          <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-cloud-arrow-up text-mayora-600"></i>
+            <span>Upload File CSV Omset / Kunjungan</span>
+          </h3>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Unggah file <strong>.CSV</strong> dari ekspor sistem (Agenin / LBP Matrix) untuk memperbarui data omset &amp; EC anggota MH secara batch.
+          </p>
+
+          <label for="ssCsvFileInput" class="block border-2 border-dashed border-slate-300 hover:border-mayora-500 bg-slate-50 hover:bg-red-50/30 rounded-2xl p-6 text-center cursor-pointer transition-all">
+            <div class="w-12 h-12 rounded-2xl bg-red-100 text-mayora-600 flex items-center justify-center mx-auto mb-3 text-xl">
+              <i class="fa-solid fa-file-csv"></i>
+            </div>
+            <p class="font-display font-bold text-sm text-slate-800">Klik untuk pilih file CSV</p>
+            <p class="text-[11px] text-slate-500 mt-1">Format kolom: <code>nama, omset, ec, hk</code></p>
+            <input type="file" id="ssCsvFileInput" accept=".csv,text/csv" class="hidden" />
+          </label>
+
+          <div class="flex items-center justify-between pt-2">
+            <button type="button" onclick="downloadSampleCsv()" class="text-xs font-bold text-mayora-600 hover:underline flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-download"></i> Unduh Contoh Template CSV
+            </button>
+            <span class="text-[11px] text-slate-400">Mode: Merge / Non-Destructive</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
+          <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-amber-500"></i>
+            <span>Riwayat Upload Batch</span>
+          </h3>
+          <div id="ssUploadHistoryList" class="space-y-2.5 max-h-72 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB B: KELOLA DATA SALES MH & PIN LOGIN -->
+      <div id="ss-panel-members" class="ss-panel hidden space-y-5">
+        <form id="ssAddMhForm" class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
+          <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-user-plus text-emerald-600"></i>
+            <span>Tambah / Daftarkan Sales MH Baru</span>
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <input type="text" id="newMhName" required placeholder="Nama Sales MH" class="px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl" />
+            <input type="tel" id="newMhPhone" required placeholder="No HP (08xx)" class="px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl" />
+            <input type="text" id="newMhPin" maxlength="6" required placeholder="PIN 6 Digit" class="px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl font-mono" />
+            <select id="newMhSkhId" class="px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl"></select>
+            <select id="newMhTier" class="px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="NJ">NJ (Target 20 Jt)</option>
+              <option value="R1">R1 (Target 30 Jt)</option>
+              <option value="R2">R2 (Target 40 Jt)</option>
+              <option value="PRO">PRO (Target 50 Jt)</option>
+            </select>
+            <button type="submit" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+              + Simpan MH
+            </button>
+          </div>
+        </form>
+
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-500">
+                  <th class="py-3 px-4">Nama MH</th>
+                  <th class="py-3 px-4">No HP Login</th>
+                  <th class="py-3 px-4">PIN</th>
+                  <th class="py-3 px-4">Area SKH</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Omset Aktual</th>
+                  <th class="py-3 px-4 text-center">Edit Omset</th>
+                </tr>
+              </thead>
+              <tbody id="ssMembersTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB C: PENGATURAN 6 SKH AREA PANSEL -->
+      <div id="ss-panel-skh" class="ss-panel hidden bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900">Manajemen Profil &amp; WhatsApp 6 SKH</h3>
+            <p class="text-xs text-slate-500">Klik tombol Edit pada masing-masing SKH untuk mengubah foto atau nomor WA.</p>
+          </div>
+        </div>
+        <div id="ssSkhAdminList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
     </section>
 
   </main>
@@ -768,48 +1264,30 @@
   <footer class="bg-white border-t border-slate-200/90 py-6 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <p class="font-medium">
-        <strong class="text-mayora-700">MAYORA HOME</strong> — Kebumen &amp; Banjarnegara (Area Pansel)
+        <strong class="text-mayora-700">MAYORA HOME</strong> — Sales Area Pansel (Kebumen &amp; Banjarnegara)
       </p>
-      <div class="flex items-center gap-4">
-        <a href="tools.html" class="font-semibold text-mayora-600 hover:underline">
-          <i class="fa-solid fa-toolbox mr-1"></i>Tools Lapangan
-        </a>
-        <span>•</span>
-        <span class="font-semibold text-slate-700">mayorahome.web.id</span>
-      </div>
+      <p>Portal Operasional &amp; Kemitraan • <span class="font-semibold text-slate-700">mayorahome.web.id</span></p>
     </div>
   </footer>
 
   <!-- ==================== MOBILE BOTTOM NAVIGATION BAR ==================== -->
   <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg">
-    <div id="mobileBottomNavInner" class="grid grid-cols-6 h-16">
-      <!-- Dirender dinamis oleh JavaScript -->
-    </div>
+    <div id="mobileBottomNavInner" class="grid grid-cols-6 h-16"></div>
   </nav>
 
-  <!-- ==================== MODAL LOGIN SUPABASE (NO HP & PIN 6-DIGIT) ==================== -->
+  <!-- ==================== MODAL LOGIN NO HP & PIN 6-DIGIT (SUPABASE AUTH) ==================== -->
   <div id="loginModal" class="hidden fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
     <div id="loginCard" class="glass-card w-full max-w-md rounded-3xl shadow-2xl border border-white/40 overflow-hidden animate-slide-up">
       
       <!-- Header Modal Login -->
       <div class="hero-gradient px-6 py-5 text-white flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="mayora-logo-badge w-11 h-11 shrink-0">
-            <img src="logo.jpg" alt="Logo Mayora Home" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" class="w-full h-full object-contain p-0.5" />
-            <svg style="display:none" class="w-10 h-10" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="60" cy="60" r="56" fill="#FFFFFF" stroke="#E60012" stroke-width="5"/>
-              <path d="M74 28H84V43L74 36V28Z" fill="#E60012"/>
-              <path d="M24 52L60 25L96 52L90 59L83 54V72H73V47L60 37L47 47V72H37V54L30 59L24 52Z" fill="#0B1938"/>
-              <rect x="53" y="48" width="6" height="6" rx="1" fill="#E60012"/>
-              <rect x="61" y="48" width="6" height="6" rx="1" fill="#E60012"/>
-              <rect x="53" y="56" width="6" height="6" rx="1" fill="#E60012"/>
-              <rect x="61" y="56" width="6" height="6" rx="1" fill="#E60012"/>
-              <text x="60" y="92" text-anchor="middle" fill="#E60012" font-family="Georgia, serif" font-weight="bold" font-size="13">MAYORA</text>
-            </svg>
+          <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center">
+            <i class="fa-solid fa-shield-halved text-amber-300 text-lg"></i>
           </div>
           <div>
-            <h3 class="font-display font-extrabold text-base sm:text-lg leading-tight">Mayora Home Saya</h3>
-            <p class="text-[11px] text-red-100">Masuk dengan No HP &amp; PIN 6 Angka</p>
+            <h3 class="font-display font-extrabold text-base sm:text-lg leading-tight">Masuk Portal Pansel</h3>
+            <p class="text-[11px] text-red-100">Gunakan Nomor HP &amp; PIN 6-Digit Anda</p>
           </div>
         </div>
         <button type="button" onclick="closeLoginModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer">
@@ -817,24 +1295,24 @@
         </button>
       </div>
 
-      <!-- Form Login (Terhubung langsung ke Supabase Auth dari app.html) -->
+      <!-- Form Login -->
       <form id="loginForm" class="p-6 space-y-5" novalidate>
         <div>
-          <label for="hp" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+          <label for="loginPhoneInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
             Nomor HP Terdaftar
           </label>
           <div class="relative">
             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-bold text-slate-500 border-r border-slate-200 pr-2.5">
               <i class="fa-solid fa-mobile-screen text-mayora-600 mr-1.5"></i> +62
             </span>
-            <input type="tel" id="hp" inputmode="numeric" autocomplete="username" placeholder="081234567890" class="w-full pl-20 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:border-mayora-600 focus:ring-4 focus:ring-mayora-600/10" />
+            <input type="tel" id="loginPhoneInput" inputmode="numeric" autocomplete="username" placeholder="081234567890" class="w-full pl-20 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:border-mayora-600 focus:ring-4 focus:ring-mayora-600/10" />
           </div>
         </div>
 
         <!-- 6 Kotak PIN -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">PIN Keamanan (6 Angka)</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">PIN Keamanan (6 Digit)</label>
             <button type="button" id="togglePinBtn" class="text-xs font-semibold text-mayora-600 hover:underline flex items-center gap-1 cursor-pointer">
               <i id="pinEyeIcon" class="fa-regular fa-eye"></i>
               <span id="pinEyeText">Tampilkan</span>
@@ -850,56 +1328,54 @@
             <input type="password" inputmode="numeric" maxlength="1" class="pin-box w-full h-12 text-center text-lg font-display font-extrabold bg-slate-50 border-2 border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:bg-white focus:border-mayora-600" />
           </div>
 
-          <p id="loginErrorText" role="status" class="hidden mt-2 text-xs font-semibold text-red-600 flex items-center gap-1.5">
+          <p id="loginErrorText" class="hidden mt-2 text-xs font-semibold text-red-600 flex items-center gap-1.5">
             <i class="fa-solid fa-triangle-exclamation"></i>
-            <span id="loginErrorSpan">No HP atau PIN salah.</span>
+            <span id="loginErrorMsg">No HP atau PIN salah.</span>
           </p>
         </div>
 
-        <button type="submit" id="btnSubmitLogin" class="w-full py-3.5 px-4 rounded-xl bg-mayora-600 hover:bg-mayora-700 text-white font-display font-bold text-sm shadow-lg shadow-mayora-600/25 flex items-center justify-center gap-2 transition-all cursor-pointer">
+        <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 px-4 rounded-xl bg-mayora-600 hover:bg-mayora-700 text-white font-display font-bold text-sm shadow-lg shadow-mayora-600/25 flex items-center justify-center gap-2 transition-all cursor-pointer">
           <i class="fa-solid fa-right-to-bracket"></i>
           <span>Masuk Sekarang</span>
         </button>
 
         <p class="text-center text-xs text-slate-500">
-          Lupa PIN? Hubungi <strong class="text-slate-700">SKH</strong> atau <strong class="text-slate-700">SS</strong> area Anda.
+          Lupa PIN? Hubungi <strong>SKH</strong> atau <strong>SS</strong> area Anda.
         </p>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MODAL GANTI PIN WAJIB / OPSIONAL (DARI APP.HTML) ==================== -->
-  <div id="changePinModal" class="hidden fixed inset-0 z-[115] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-slide-up">
-      <div class="hero-gradient px-6 py-4 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <i class="fa-solid fa-key text-amber-300"></i>
-          <h3 class="font-display font-bold text-base">Ganti PIN Keamanan</h3>
+  <!-- ==================== MODAL GANTI PIN WAJIB / MANDIRI (SUPABASE RPC ganti_pin) ==================== -->
+  <div id="changePinModal" class="hidden fixed inset-0 z-[105] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
+    <div class="glass-card w-full max-w-md rounded-3xl shadow-2xl border border-white/40 overflow-hidden animate-slide-up">
+      <div class="hero-gradient px-6 py-5 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center">
+            <i class="fa-solid fa-key text-amber-300 text-lg"></i>
+          </div>
+          <div>
+            <h3 id="changePinTitle" class="font-display font-extrabold text-base sm:text-lg leading-tight">Ganti PIN dulu</h3>
+            <p class="text-[11px] text-red-100">Masukkan PIN baru 6 angka demi keamanan akun</p>
+          </div>
         </div>
         <button type="button" id="closeChangePinBtn" onclick="closeChangePinModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <form id="gantiPinForm" class="p-6 space-y-4">
-        <p id="gantiPinDesc" class="text-xs text-slate-600 leading-relaxed">
-          Demi keamanan akun Anda, silakan buat <strong>PIN baru 6 angka</strong> yang mudah diingat.
-        </p>
-
+      <form id="changePinForm" class="p-6 space-y-4">
         <div>
-          <label for="p1" class="block text-xs font-bold text-slate-700 mb-1">PIN Baru (6 Angka)</label>
-          <input id="p1" type="password" inputmode="numeric" maxlength="6" required placeholder="Masukkan 6 angka PIN baru" class="w-full px-4 py-3 text-sm font-mono font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-mayora-600" />
+          <label for="newPinInput1" class="block text-xs font-bold text-slate-700 mb-1">PIN Baru (6 Angka)</label>
+          <input type="password" id="newPinInput1" inputmode="numeric" maxlength="6" required placeholder="Contoh: 482910" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold tracking-widest focus:outline-none focus:bg-white focus:border-mayora-600" />
         </div>
-
         <div>
-          <label for="p2" class="block text-xs font-bold text-slate-700 mb-1">Ulangi PIN Baru</label>
-          <input id="p2" type="password" inputmode="numeric" maxlength="6" required placeholder="Ketik ulang 6 angka PIN baru" class="w-full px-4 py-3 text-sm font-mono font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-mayora-600" />
+          <label for="newPinInput2" class="block text-xs font-bold text-slate-700 mb-1">Ulangi PIN Baru</label>
+          <input type="password" id="newPinInput2" inputmode="numeric" maxlength="6" required placeholder="Ulangi 6 angka PIN baru" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold tracking-widest focus:outline-none focus:bg-white focus:border-mayora-600" />
         </div>
-
-        <p id="gantiPinError" class="hidden text-xs font-semibold text-red-600"></p>
-
-        <button type="submit" class="w-full py-3 px-4 rounded-xl bg-mayora-600 hover:bg-mayora-700 text-white font-display font-bold text-sm shadow-md cursor-pointer">
-          Simpan PIN Baru
+        <p id="changePinError" class="hidden text-xs font-semibold text-red-600"></p>
+        <button type="submit" id="savePinSubmitBtn" class="w-full py-3.5 px-4 rounded-xl bg-mayora-600 hover:bg-mayora-700 text-white font-display font-bold text-sm shadow-lg cursor-pointer">
+          Simpan PIN
         </button>
       </form>
     </div>
@@ -945,6 +1421,11 @@
           <input type="tel" id="editSkhWaInput" required class="w-full px-3.5 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-emerald-600" />
         </div>
 
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">PIN Login SKH (6 Digit)</label>
+          <input type="text" id="editSkhPinInput" maxlength="6" required class="w-full px-3.5 py-2.5 text-sm font-mono font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-mayora-600" />
+        </div>
+
         <div class="flex items-center gap-2.5 pt-2">
           <button type="button" onclick="closeEditSkhModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer">Batal</button>
           <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-mayora-600 hover:bg-mayora-700 text-white text-xs font-bold shadow-md cursor-pointer">Simpan Perubahan</button>
@@ -953,37 +1434,52 @@
     </div>
   </div>
 
-  <!-- ==================== SUPABASE SDK & CONFIG ==================== -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-  <script src="kpl/config.js"></script>
-
-  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC (PORTAL + SUPABASE APP.HTML) ==================== -->
   <script>
     // ==================== 1. INISIALISASI SUPABASE CLIENT ====================
     let sb = null;
-    if (window.supabase && window.CFG && window.CFG.url && window.CFG.key) {
-      sb = window.supabase.createClient(window.CFG.url, window.CFG.key, {
-        auth: { storageKey: 'mh-app' }
-      });
+    try {
+      if (typeof supabase !== 'undefined' && typeof CFG !== 'undefined' && CFG.url && CFG.key) {
+        sb = supabase.createClient(CFG.url, CFG.key, { auth: { storageKey: 'mh-app' } });
+      }
+    } catch (err) {
+      console.error('Supabase init error:', err);
     }
 
-    // ==================== 2. KONSTANTA & DATA AREA ====================
+    // ==================== 2. DATA DEFAULT & KONSTANTA ====================
     const STORAGE_KEYS = {
-      SKH: 'mh_pansel_skh_profile_v1'
+      SKH: 'mh_pansel_skh_v2',
+      MEMBERS: 'mh_pansel_members_v2',
+      UPLOADS: 'mh_pansel_uploads_v2'
     };
 
-    const ADMIN_WA_NUMBER = '6285156021413'; // Pak Imam Arif Setiawan
+    const TIER_CONFIG = {
+      NJ:  { label: 'New Join (NJ)', target: 20000000, dailyBase: 50000, commRate: 0.035, ecBonus: 1500 },
+      R1:  { label: 'Reguler 1 (R1)', target: 35000000, dailyBase: 60000, commRate: 0.045, ecBonus: 2000 },
+      R2:  { label: 'Reguler 2 (R2)', target: 40000000, dailyBase: 65000, commRate: 0.050, ecBonus: 2500 },
+      PRO: { label: 'PKWT / PRO',   target: 50000000, dailyBase: 75000, commRate: 0.055, ecBonus: 3000 }
+    };
 
-    // 6 SKH Area Pansel (Kebumen & Banjarnegara)
     const DEFAULT_SKH_DATA = [
+      {
+        id: 'skh-ary',
+        name: 'Ary',
+        area: 'Area Gombong',
+        regency: 'Kebumen',
+        coverage: 'Gombong, Sempor, Kuwarasan, Buayan & Ayah',
+        whatsapp: '081327001122',
+        pin: '222222',
+        photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80'
+      },
       {
         id: 'skh-novi',
         name: 'Novi',
         area: 'Area Kebumen Kota',
         regency: 'Kebumen',
         coverage: 'Kebumen Kota, Buluspesantren, Klirong & Petanahan',
-        whatsapp: '085156021413',
-        photo: 'https://ui-avatars.com/api/?name=Novi+KBM&background=D91E2A&color=fff&size=256&bold=true'
+        whatsapp: '081327001123',
+        pin: '222222',
+        photo: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80'
       },
       {
         id: 'skh-usy',
@@ -991,8 +1487,9 @@
         area: 'Area Pejagoan',
         regency: 'Kebumen',
         coverage: 'Pejagoan, Sruweng, Karanganyar, Adimulyo & Karanggayam',
-        whatsapp: '085156021413',
-        photo: 'https://ui-avatars.com/api/?name=Usy+PJG&background=0B1938&color=fff&size=256&bold=true'
+        whatsapp: '081327001124',
+        pin: '222222',
+        photo: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&q=80'
       },
       {
         id: 'skh-irfan',
@@ -1000,8 +1497,9 @@
         area: 'Area Kutowinangun',
         regency: 'Kebumen',
         coverage: 'Kutowinangun, Ambal, Poncowarno, Alian & Sadang',
-        whatsapp: '085156021413',
-        photo: 'https://ui-avatars.com/api/?name=Irfan+KTW&background=D91E2A&color=fff&size=256&bold=true'
+        whatsapp: '081327001125',
+        pin: '222222',
+        photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80'
       },
       {
         id: 'skh-angga',
@@ -1009,17 +1507,9 @@
         area: 'Area Prembun',
         regency: 'Kebumen',
         coverage: 'Prembun, Mirit, Bonorowo, Padureso & Perbatasan Timur',
-        whatsapp: '085156021413',
-        photo: 'https://ui-avatars.com/api/?name=Angga+PRB&background=0B1938&color=fff&size=256&bold=true'
-      },
-      {
-        id: 'skh-ary',
-        name: 'Ary',
-        area: 'Area Gombong',
-        regency: 'Kebumen',
-        coverage: 'Gombong, Sempor, Kuwarasan, Buayan & Ayah',
-        whatsapp: '085156021413',
-        photo: 'https://ui-avatars.com/api/?name=Ary+GMB&background=D91E2A&color=fff&size=256&bold=true'
+        whatsapp: '081327001126',
+        pin: '222222',
+        photo: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80'
       },
       {
         id: 'skh-faisal',
@@ -1027,95 +1517,180 @@
         area: 'Area Purwonegoro',
         regency: 'Banjarnegara',
         coverage: 'Purwonegoro, Mandiraja, Klampok, Susukan & Rakit',
-        whatsapp: '085156021413',
-        photo: 'https://ui-avatars.com/api/?name=Ahmad+Faisal&background=0B1938&color=fff&size=256&bold=true'
+        whatsapp: '081327001127',
+        pin: '222222',
+        photo: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&q=80'
       }
     ];
 
-    // Daftar Produk Utama (Menggabungkan daftar produk asli index.html + katalog portal)
+    const DEFAULT_MH_MEMBERS = [
+      { id: 'mh-1', code: 'MH-GMB-01', name: 'Siti Munawaroh (Nana)', phone: '081234567890', pin: '111111', skhId: 'skh-ary', tier: 'R1', hk: 22, call: 340, ec: 215, fokusPct: 92, omset: 28500000 },
+      { id: 'mh-2', code: 'MH-GMB-02', name: 'Rizky Pratama', phone: '081234567891', pin: '111111', skhId: 'skh-ary', tier: 'R2', hk: 24, call: 385, ec: 248, fokusPct: 95, omset: 36800000 },
+      { id: 'mh-3', code: 'MH-GMB-03', name: 'Wahyu Hidayat', phone: '081234567892', pin: '111111', skhId: 'skh-ary', tier: 'NJ', hk: 19, call: 250, ec: 142, fokusPct: 78, omset: 14200000 },
+      { id: 'mh-4', code: 'MH-KBM-01', name: 'Dewi Kartika Sari', phone: '081234567893', pin: '111111', skhId: 'skh-novi', tier: 'PRO', hk: 25, call: 420, ec: 290, fokusPct: 97, omset: 47900000 },
+      { id: 'mh-5', code: 'MH-KBM-02', name: 'Hendra Wijaya', phone: '081234567894', pin: '111111', skhId: 'skh-novi', tier: 'R1', hk: 23, call: 330, ec: 210, fokusPct: 88, omset: 29400000 },
+      { id: 'mh-6', code: 'MH-PJG-01', name: 'Tri Utami Ningsih', phone: '081234567895', pin: '111111', skhId: 'skh-usy', tier: 'R2', hk: 24, call: 370, ec: 240, fokusPct: 91, omset: 35600000 },
+      { id: 'mh-7', code: 'MH-PJG-02', name: 'Agus Setiawan', phone: '081234567896', pin: '111111', skhId: 'skh-usy', tier: 'NJ', hk: 20, call: 270, ec: 155, fokusPct: 82, omset: 16500000 },
+      { id: 'mh-8', code: 'MH-KTW-01', name: 'Nurul Khasanah', phone: '081234567897', pin: '111111', skhId: 'skh-irfan', tier: 'R1', hk: 24, call: 355, ec: 228, fokusPct: 94, omset: 31800000 },
+      { id: 'mh-9', code: 'MH-KTW-02', name: 'Fajar Nugroho', phone: '081234567898', pin: '111111', skhId: 'skh-irfan', tier: 'R1', hk: 18, call: 240, ec: 138, fokusPct: 75, omset: 19200000 },
+      { id: 'mh-10', code: 'MH-PRB-01', name: 'Eko Purnomo', phone: '081234567899', pin: '111111', skhId: 'skh-angga', tier: 'R2', hk: 25, call: 390, ec: 262, fokusPct: 96, omset: 38900000 },
+      { id: 'mh-11', code: 'MH-PWN-01', name: 'Rina Marlina', phone: '081234567800', pin: '111111', skhId: 'skh-faisal', tier: 'PRO', hk: 25, call: 410, ec: 280, fokusPct: 95, omset: 45200000 },
+      { id: 'mh-12', code: 'MH-PWN-02', name: 'Dimas Saputra', phone: '081234567801', pin: '111111', skhId: 'skh-faisal', tier: 'R1', hk: 22, call: 315, ec: 198, fokusPct: 86, omset: 26400000 }
+    ];
+
     const PRODUCT_CATALOG = [
-      { name: 'Teh Susu Jasmine', category: 'Minuman & Kopi', badge: 'Favorit', badgeColor: 'bg-amber-400 text-slate-950', desc: 'Minuman teh melati berpadu susu creamy yang segar dan disukai segala usia.', icon: 'fa-mug-saucer', accent: 'from-amber-600 to-yellow-800' },
-      { name: 'Gentle Gen', category: 'Home Care', badge: 'Produk Fokus #1', badgeColor: 'bg-mayora-600 text-white', desc: 'Deterjen cair konsentrat wangi memikat, paling cepat berputar di warung.', icon: 'fa-jug-detergent', accent: 'from-emerald-500 to-teal-700' },
-      { name: 'Wow Spageti', category: 'Makanan & Mie', badge: 'Viral & Laris', badgeColor: 'bg-amber-400 text-slate-950', desc: 'Spageti instan praktis harga ekonomis, favorit anak sekolah & keluarga.', icon: 'fa-bowl-food', accent: 'from-red-600 to-amber-600' },
-      { name: 'Energen', category: 'Minuman & Kopi', badge: 'Sarapan Keluarga', badgeColor: 'bg-orange-500 text-white', desc: 'Minuman sereal & susu bergizi varian Cokelat, Vanila, Kacang Hijau & Jahe.', icon: 'fa-wheat-awn', accent: 'from-orange-500 to-amber-600' },
-      { name: 'Torabika', category: 'Minuman & Kopi', badge: 'Kopi Pilihan', badgeColor: 'bg-slate-900 text-amber-300', desc: 'Kopi racikan mantap dengan aroma khas yang selalu dicari pelanggan warung.', icon: 'fa-mug-hot', accent: 'from-amber-800 to-stone-900' },
-      { name: 'Champion', category: 'Minuman & Kopi', badge: 'Minuman Energi', badgeColor: 'bg-sky-600 text-white', desc: 'Minuman cokelat malt berenergi tinggi untuk aktivitas harian keluarga.', icon: 'fa-bolt', accent: 'from-sky-600 to-blue-900' },
-      { name: 'Kilau', category: 'Home Care', badge: 'Sabun Cuci Piring', badgeColor: 'bg-emerald-600 text-white', desc: 'Cairan pencuci piring bersih kesat wangi jeruk nipis dengan harga terjangkau.', icon: 'fa-pump-soap', accent: 'from-lime-600 to-emerald-800' },
-      { name: 'Mie Gelas', category: 'Makanan & Mie', badge: 'Praktis Seduh', badgeColor: 'bg-red-600 text-white', desc: 'Mie seduh dalam gelas praktis tanpa perlu dimasak, laris di warung & kantin.', icon: 'fa-bowl-rice', accent: 'from-rose-600 to-red-800' },
-      { name: 'Drink Beng-Beng', category: 'Biskuit & Wafer', badge: 'Cokelat Nikmat', badgeColor: 'bg-amber-400 text-slate-950', desc: 'Minuman cokelat malt khas Beng-Beng yang nikmat disajikan dingin maupun hangat.', icon: 'fa-cookie-bite', accent: 'from-red-700 to-rose-900' }
+      { name: 'Gentle Gen Deterjen Cair', category: 'Home Care', pack: '1 Karton = 12 Renceng (168 Sachet)', badge: 'Produk Fokus #1', badgeColor: 'bg-mayora-600 text-white', desc: 'Deterjen cair konsentrat wangi memikat, paling cepat berputar di warung.', icon: 'fa-jug-detergent', accent: 'from-emerald-500 to-teal-700' },
+      { name: 'Wow Spageti Meaty Bolognese', category: 'Makanan & Mie', pack: '1 Karton = 40 Bungkus', badge: 'Viral & Laris', badgeColor: 'bg-amber-400 text-slate-950', desc: 'Spageti instan praktis harga ekonomis, favorit anak sekolah & keluarga.', icon: 'fa-bowl-food', accent: 'from-red-600 to-amber-600' },
+      { name: 'Kopiko Candy & Kopiko Coffee', category: 'Minuman & Kopi', pack: '1 Karton = 24 Bag / 12 Renceng', badge: 'Legendaris', badgeColor: 'bg-slate-900 text-amber-300', desc: 'Permen ekstrak kopi asli & kopi instan siap seduh dengan permintaan stabil.', icon: 'fa-mug-hot', accent: 'from-amber-800 to-stone-900' },
+      { name: 'Energen Sereal & Susu', category: 'Minuman & Kopi', pack: '1 Karton = 16 Renceng (160 Sachet)', badge: 'Sarapan Keluarga', badgeColor: 'bg-orange-500 text-white', desc: 'Minuman sereal bergizi varian Cokelat, Vanila, Kacang Hijau & Jahe.', icon: 'fa-wheat-awn', accent: 'from-orange-500 to-amber-600' },
+      { name: 'Teh Pucuk Harum 350ml', category: 'Minuman & Kopi', pack: '1 Krat = 24 Botol', badge: 'Volume Tinggi', badgeColor: 'bg-emerald-600 text-white', desc: 'Minuman teh melati segar nomor 1 untuk warung makan dan toko ritel.', icon: 'fa-bottle-water', accent: 'from-green-600 to-emerald-800' },
+      { name: 'Beng-Beng Wafer Cokelat', category: 'Biskuit & Wafer', pack: '1 Karton = 12 Box (240 Pcs)', badge: 'Best Seller', badgeColor: 'bg-mayora-600 text-white', desc: 'Wafer karamel krispi berlapis cokelat dengan 4 kelezatan dalam satu gigitan.', icon: 'fa-cookie-bite', accent: 'from-red-700 to-rose-900' },
+      { name: 'Roma Malkist Crackers & Abon', category: 'Biskuit & Wafer', pack: '1 Karton = 30 Pack', badge: 'Repeat Order', badgeColor: 'bg-sky-600 text-white', desc: 'Biskuit malkist renyah favorit segala usia untuk teman minum teh & kopi.', icon: 'fa-bread-slice', accent: 'from-amber-500 to-red-600' },
+      { name: 'Superstar & Astor Wafer Stick', category: 'Biskuit & Wafer', pack: '1 Karton = 12 Box', badge: 'Margin Tinggi', badgeColor: 'bg-purple-600 text-white', desc: 'Wafer cokelat & wafer stick renyah dengan harga eceran terjangkau di warung.', icon: 'fa-candy-cane', accent: 'from-rose-600 to-purple-800' }
     ];
 
     // ==================== 3. STATE APLIKASI ====================
     let skhList = [];
-    let liveDashboardData = null; // Data user login dari Supabase RPC 'dashboard'
+    let mhMembers = [];
+    let uploadHistory = [];
+    let currentSession = null; // { role: 'MH'|'SKH'|'SS', name, shortName, dashboardData }
+    let supabaseDashboardData = null; // Payload lengkap dari sb.rpc('dashboard')
+    let forcePinChange = false;
     let activeTab = 'home';
     let skhRegencyFilter = 'ALL';
     let skhSearchKeyword = '';
     let productCategoryFilter = 'ALL';
-    let forcePinChange = false;
+    let simSelectedTier = 'R1';
 
-    // ==================== 4. INISIALISASI HALAMAN ====================
-    document.addEventListener('DOMContentLoaded', () => {
-      loadSkhData();
+    // ==================== 4. INISIALISASI ====================
+    document.addEventListener('DOMContentLoaded', async () => {
+      loadPersistentData();
+      setupNavigation();
       setupLoginEvents();
       setupChangePinEvents();
       setupSkhDirectoryEvents();
       setupProductEvents();
-      setupNewSalesSimulator();
+      setupSimulatorEvents();
       setupRegisterFormEvents();
-
+      setupMonitoringEvents();
+      setupAreaSsEvents();
+      
+      // Render komponen publik awal
       renderNavigationUI();
       renderSkhDirectory();
       renderProductCatalog();
+      renderPublicAchievements();
+      updateSimulatorCalculation();
       populateAreaDropdowns();
-      navigateTo('home');
 
-      // Cek sesi Supabase aktif & muat juara publik
-      initSupabaseSessionAndPublicData();
+      // Cek sesi Supabase aktif (otomatis muat dashboard jika sudah login)
+      if (sb) {
+        try {
+          const { data } = await sb.auth.getSession();
+          if (data && data.session) {
+            await muatDashboardSupabase(null, false);
+          }
+        } catch (err) {
+          console.warn('Cek sesi Supabase:', err);
+        }
+      }
     });
 
-    function loadSkhData() {
+    function loadPersistentData() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEYS.SKH);
-        skhList = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_SKH_DATA));
+        const savedSkh = localStorage.getItem(STORAGE_KEYS.SKH);
+        skhList = savedSkh ? JSON.parse(savedSkh) : JSON.parse(JSON.stringify(DEFAULT_SKH_DATA));
+
+        const savedMh = localStorage.getItem(STORAGE_KEYS.MEMBERS);
+        mhMembers = savedMh ? JSON.parse(savedMh) : JSON.parse(JSON.stringify(DEFAULT_MH_MEMBERS));
+
+        const savedUploads = localStorage.getItem(STORAGE_KEYS.UPLOADS);
+        uploadHistory = savedUploads ? JSON.parse(savedUploads) : [
+          { date: '26 Des 2026, 17:15', file: 'LBP_Matrix_Pansel_W4.csv', rows: 12, status: 'Berhasil Sinkron' },
+          { date: '20 Des 2026, 16:40', file: 'Agenin_Call_EC_Desember.csv', rows: 12, status: 'Berhasil Sinkron' }
+        ];
       } catch (e) {
         skhList = JSON.parse(JSON.stringify(DEFAULT_SKH_DATA));
+        mhMembers = JSON.parse(JSON.stringify(DEFAULT_MH_MEMBERS));
       }
     }
 
-    function saveSkhData() {
+    function savePersistentData() {
       try {
         localStorage.setItem(STORAGE_KEYS.SKH, JSON.stringify(skhList));
+        localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(mhMembers));
+        localStorage.setItem(STORAGE_KEYS.UPLOADS, JSON.stringify(uploadHistory));
       } catch (e) {
-        showToast('Penyimpanan penuh. Gunakan foto berukuran lebih kecil.', 'error');
+        showToast('Memori lokal penuh. Gunakan foto berukuran lebih kecil.', 'error');
       }
     }
 
-    function formatRupiah(num) {
-      return 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
+    // ==================== 5. INTEGRASI SUPABASE RPC DASHBOARD (DARI APP.HTML) ====================
+    async function muatDashboardSupabase(periodeObj = null, autoNavigate = true) {
+      if (!sb) {
+        showToast('Konfigurasi Supabase (kpl/config.js) belum dimuat.', 'error');
+        return;
+      }
+
+      showToast('Memuat data dari server...', 'info');
+      const params = periodeObj ? { p_tahun: periodeObj.t, p_periode: periodeObj.p } : {};
+      const { data: d, error } = await sb.rpc('dashboard', params);
+
+      if (error) {
+        showToast(error.message || 'Gagal memuat dashboard Supabase.', 'error');
+        return;
+      }
+
+      supabaseDashboardData = d;
+      const role = (d.peran || 'MH').toUpperCase();
+      currentSession = {
+        role: role,
+        name: d.nama || 'Anggota MH',
+        shortName: (d.nama || 'Anggota').split(' ')[0]
+      };
+
+      // Cek apakah wajib ganti PIN dulu
+      if (d.ganti_pin) {
+        forcePinChange = true;
+        openChangePinModal(true);
+        renderNavigationUI();
+        return;
+      } else {
+        forcePinChange = false;
+        closeChangePinModal();
+      }
+
+      refreshRoleViews();
+
+      if (autoNavigate) {
+        if (role === 'MH') navigateTo('pencapaian');
+        else if (role === 'SKH') navigateTo('monitoring');
+        else if (role === 'SS') navigateTo('monitoring');
+      }
     }
 
-    function formatWaDigits(raw) {
-      let digits = (raw || '').replace(/\D/g, '');
-      if (digits.startsWith('0')) return '62' + digits.slice(1);
-      if (digits.startsWith('8')) return '62' + digits;
-      return digits || ADMIN_WA_NUMBER;
-    }
-
-    // ==================== 5. NAVIGASI DINAMIS ====================
-    function getNavItems() {
-      const items = [
+    // ==================== 6. NAVIGASI DINAMIS BERDASARKAN ROLE ====================
+    function getNavItemsForCurrentRole() {
+      const baseItems = [
         { id: 'home', label: 'Home', icon: 'fa-house' },
         { id: 'karir', label: 'Karir', icon: 'fa-stairs' },
         { id: 'produk', label: 'Produk', icon: 'fa-box-open' },
         { id: 'pencapaian', label: 'Pencapaian', icon: 'fa-chart-line' },
         { id: 'daftar', label: 'Daftar', icon: 'fa-user-plus' }
       ];
-      return items;
+
+      if (currentSession && currentSession.role === 'SKH') {
+        baseItems.push({ id: 'monitoring', label: 'Monitoring', icon: 'fa-binoculars' });
+      } else if (currentSession && currentSession.role === 'SS') {
+        baseItems.push({ id: 'monitoring', label: 'Monitoring', icon: 'fa-binoculars' });
+        baseItems.push({ id: 'areass', label: 'Area SS', icon: 'fa-sliders' });
+      }
+
+      return baseItems;
     }
 
     function renderNavigationUI() {
-      const items = getNavItems();
+      const items = getNavItemsForCurrentRole();
       const desktopNav = document.getElementById('desktopNav');
       const headerAuthArea = document.getElementById('headerAuthArea');
       const mobileBottomNavInner = document.getElementById('mobileBottomNavInner');
@@ -1123,7 +1698,7 @@
       const roleSubBarLinks = document.getElementById('roleSubBarLinks');
 
       // 1. Desktop Nav
-      let desktopHtml = items.map(item => {
+      desktopNav.innerHTML = items.map(item => {
         const isActive = activeTab === item.id;
         const activeClass = isActive
           ? 'bg-white text-mayora-700 font-bold shadow-2xs'
@@ -1136,19 +1711,8 @@
         `;
       }).join('');
 
-      // Jika login sebagai SKH / SS, tambahkan shortcut langsung ke Monitoring KPL (kpl/)
-      if (liveDashboardData && (liveDashboardData.peran === 'SKH' || liveDashboardData.peran === 'SS')) {
-        desktopHtml += `
-          <a href="kpl/" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-amber-300 hover:bg-slate-800 flex items-center gap-1.5 transition-all">
-            <i class="fa-solid fa-binoculars"></i>
-            <span>Monitoring KPL</span>
-          </a>
-        `;
-      }
-      desktopNav.innerHTML = desktopHtml;
-
-      // 2. Header Auth Area
-      if (!liveDashboardData) {
+      // 2. Header Auth Area (Tombol Masuk atau Profil Role Aktif + Keluar)
+      if (!currentSession) {
         headerAuthArea.innerHTML = `
           <button type="button" onclick="openLoginModal()" class="px-4 py-2.5 rounded-xl bg-mayora-600 hover:bg-mayora-700 text-white font-display font-bold text-xs sm:text-sm shadow-md shadow-mayora-600/20 flex items-center gap-2 transition-all cursor-pointer">
             <i class="fa-solid fa-right-to-bracket"></i>
@@ -1156,14 +1720,18 @@
           </button>
         `;
       } else {
-        const roleName = liveDashboardData.peran || 'MH';
-        const shortName = (liveDashboardData.nama || 'User').split(' ')[0];
+        const badgeStyles = {
+          MH: 'bg-red-50 text-mayora-700 border-red-200',
+          SKH: 'bg-sky-50 text-sky-800 border-sky-200',
+          SS: 'bg-amber-50 text-amber-800 border-amber-300'
+        };
+        const badgeClass = badgeStyles[currentSession.role] || badgeStyles.MH;
         headerAuthArea.innerHTML = `
           <div class="flex items-center gap-2">
-            <button type="button" onclick="navigateTo('pencapaian')" class="hidden sm:flex flex-col text-right leading-tight cursor-pointer">
-              <span class="text-xs font-bold text-slate-900">${shortName}</span>
-              <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded border bg-red-50 text-mayora-700 border-red-200 inline-block ml-auto">
-                ${roleName}
+            <button type="button" onclick="navigateTo('${currentSession.role === 'MH' ? 'pencapaian' : 'monitoring'}')" class="hidden sm:flex flex-col text-right leading-tight cursor-pointer">
+              <span class="text-xs font-bold text-slate-900">${currentSession.name}</span>
+              <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded border inline-block ml-auto ${badgeClass}">
+                ${currentSession.role}
               </span>
             </button>
             <button type="button" onclick="handleLogout()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-mayora-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer" title="Keluar dari akun">
@@ -1175,17 +1743,25 @@
       }
 
       // 3. Mobile Bottom Bar
-      let mobileHtml = items.map(item => {
+      const mobileCore = [
+        { id: 'home', label: 'Home', icon: 'fa-house' },
+        { id: 'karir', label: 'Karir', icon: 'fa-stairs' },
+        { id: 'produk', label: 'Produk', icon: 'fa-box-open' },
+        { id: 'pencapaian', label: 'Capai', icon: 'fa-chart-line' },
+        { id: 'daftar', label: 'Daftar', icon: 'fa-user-plus' }
+      ];
+
+      let mobileHtml = mobileCore.map(item => {
         const isActive = activeTab === item.id;
         return `
           <button type="button" onclick="navigateTo('${item.id}')" class="flex flex-col items-center justify-center gap-1 text-[10px] font-bold transition-colors cursor-pointer ${isActive ? 'text-mayora-600' : 'text-slate-500'}">
             <i class="fa-solid ${item.icon} text-sm"></i>
-            <span>${item.id === 'pencapaian' ? 'Capai' : item.label}</span>
+            <span>${item.label}</span>
           </button>
         `;
       }).join('');
 
-      if (!liveDashboardData) {
+      if (!currentSession) {
         mobileHtml += `
           <button type="button" onclick="openLoginModal()" class="flex flex-col items-center justify-center gap-1 text-[10px] font-extrabold text-mayora-600 bg-red-50/70 cursor-pointer">
             <i class="fa-solid fa-right-to-bracket text-sm"></i>
@@ -1193,345 +1769,96 @@
           </button>
         `;
       } else {
+        const targetRoleTab = currentSession.role === 'MH' ? 'pencapaian' : 'monitoring';
         mobileHtml += `
-          <button type="button" onclick="navigateTo('pencapaian')" class="flex flex-col items-center justify-center gap-1 text-[10px] font-extrabold text-emerald-700 bg-emerald-50/70 cursor-pointer">
+          <button type="button" onclick="navigateTo('${targetRoleTab}')" class="flex flex-col items-center justify-center gap-1 text-[10px] font-extrabold text-emerald-700 bg-emerald-50/70 cursor-pointer">
             <i class="fa-solid fa-user-check text-sm"></i>
-            <span>${liveDashboardData.peran || 'Saya'}</span>
+            <span>${currentSession.role}</span>
           </button>
         `;
       }
       mobileBottomNavInner.innerHTML = mobileHtml;
 
-      // 4. Role Sub-Bar di Mobile untuk SKH / SS
-      if (liveDashboardData && (liveDashboardData.peran === 'SKH' || liveDashboardData.peran === 'SS')) {
+      // 4. Role Sub-Bar di Mobile jika login sebagai SKH atau SS
+      if (currentSession && (currentSession.role === 'SKH' || currentSession.role === 'SS')) {
         roleSubBar.classList.remove('hidden');
-        roleSubBarLinks.innerHTML = `
+        let subHtml = `
           <span class="text-[11px] font-bold text-amber-300 shrink-0">
-            <i class="fa-solid fa-shield-halved mr-1"></i>Akses ${liveDashboardData.peran}:
+            <i class="fa-solid fa-shield-halved mr-1"></i>Menu ${currentSession.role}:
           </span>
-          <a href="kpl/" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-mayora-600 text-white">
-            Buka Monitoring KPL &rarr;
-          </a>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="navigateTo('monitoring')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${activeTab === 'monitoring' ? 'bg-mayora-600 text-white' : 'bg-white/10 text-slate-200'}">
+              Monitoring
+            </button>
+            <a href="kpl/" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white">
+              KPL
+            </a>
         `;
+        if (currentSession.role === 'SS') {
+          subHtml += `
+            <button type="button" onclick="navigateTo('areass')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${activeTab === 'areass' ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-200'}">
+              Area SS
+            </button>
+          `;
+        }
+        subHtml += `</div>`;
+        roleSubBarLinks.innerHTML = subHtml;
       } else {
         roleSubBar.classList.add('hidden');
       }
     }
 
     function navigateTo(tabId) {
+      if (tabId === 'monitoring' && (!currentSession || (currentSession.role !== 'SKH' && currentSession.role !== 'SS'))) {
+        showToast('Menu Monitoring khusus untuk akun SKH dan Sales Supervisor (SS).', 'error');
+        openLoginModal();
+        return;
+      }
+      if (tabId === 'areass' && (!currentSession || currentSession.role !== 'SS')) {
+        showToast('Menu Area SS hanya dapat diakses oleh Sales Supervisor (SS).', 'error');
+        openLoginModal();
+        return;
+      }
+
       activeTab = tabId;
       document.querySelectorAll('.tab-view').forEach(sec => sec.classList.add('hidden'));
       const targetEl = document.getElementById(`view-${tabId}`);
       if (targetEl) {
         targetEl.classList.remove('hidden');
       }
+
       renderNavigationUI();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ==================== 6. INTEGRASI SUPABASE (LOGIN, DASHBOARD, GANTI PIN, JUARA PUBLIK) ====================
-    function initSupabaseSessionAndPublicData() {
-      if (!sb) return;
-
-      // 1. Muat 10 Besar Periode Ini (juara_publik)
-      sb.rpc('juara_publik').then(({ data }) => {
-        if (!data || !data.length) return;
-        const section = document.getElementById('juaraPublikSection');
-        const listEl = document.getElementById('daftarJuaraPublik');
-        section.classList.remove('hidden');
-
-        listEl.innerHTML = data.map((x, i) => {
-          const medalColors = [
-            'bg-amber-400 text-slate-950',
-            'bg-slate-300 text-slate-900',
-            'bg-amber-700 text-white'
-          ];
-          const badgeClass = medalColors[i] || 'bg-slate-100 text-slate-700';
-          return `
-            <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
-              <div class="flex items-center gap-3">
-                <span class="w-8 h-8 rounded-xl font-display font-extrabold text-xs flex items-center justify-center shrink-0 ${badgeClass}">
-                  #${i + 1}
-                </span>
-                <div>
-                  <p class="font-display font-bold text-xs sm:text-sm text-slate-900">${x.nama}</p>
-                  <p class="text-[11px] text-slate-500">Area / Pembina: ${x.skh || '-'}</p>
-                </div>
-              </div>
-              <span class="px-2.5 py-1 rounded-lg bg-red-50 text-mayora-700 font-bold text-[11px]">Top ${i + 1}</span>
-            </div>
-          `;
-        }).join('');
-      });
-
-      // 2. Cek apakah user sudah login di localStorage ('mh-app')
-      sb.auth.getSession().then(r => {
-        if (r.data && r.data.session) {
-          muatDashboardSupabase();
-        }
-      });
+    function setupNavigation() {
+      navigateTo('home');
     }
 
-    async function muatDashboardSupabase(periodeObj, autoNavigate = false) {
-      if (!sb) {
-        showToast('Konfigurasi Supabase (kpl/config.js) belum tersedia.', 'error');
-        return;
-      }
-
-      const msgBox = document.getElementById('liveDashboardMessage');
-      msgBox.classList.remove('hidden');
-      msgBox.textContent = 'Memuat data pencapaian dari server...';
-
-      const { data: d, error } = await sb.rpc(
-        'dashboard',
-        periodeObj ? { p_tahun: periodeObj.t, p_periode: periodeObj.p } : {}
-      );
-
-      if (error) {
-        msgBox.textContent = 'Gagal memuat data: ' + error.message;
-        return;
-      }
-
-      msgBox.classList.add('hidden');
-      liveDashboardData = d;
-
-      // Cek wajib ganti PIN pertama kali (d.ganti_pin)
-      if (d.ganti_pin) {
-        forcePinChange = true;
-        openChangePinModal(true);
-        renderNavigationUI();
-        return;
-      } else {
-        forcePinChange = false;
-        closeChangePinModal();
-      }
-
-      // Tampilkan container Dashboard Live & sembunyikan banner ajakan login
-      document.getElementById('liveSupabaseDashboard').classList.remove('hidden');
-      document.getElementById('guestLoginPromptCard').classList.add('hidden');
-
-      // Isi Header Profil User
-      const namaUser = d.nama || 'Mitra Mayora Home';
-      document.getElementById('liveUserInitials').textContent = namaUser.slice(0, 2).toUpperCase();
-      document.getElementById('liveUserRoleBadge').textContent = `PERAN: ${d.peran || 'MH'}`;
-      document.getElementById('liveDataStamp').textContent = `Data sampai ${d.data_sampai || '-'}`;
-      document.getElementById('liveUserName').textContent = namaUser;
-
-      // Isi Dropdown Periode
-      const pil = document.getElementById('livePeriodSelect');
-      pil.innerHTML = '';
-      (d.daftar || []).forEach(x => {
-        const opt = new Option(`Periode ${x.p}/${x.t}`, x.k, false, x.t === d.tahun && x.p === d.periode);
-        pil.append(opt);
-      });
-      pil.onchange = () => {
-        const chosen = (d.daftar || []).find(x => x.k == pil.value);
-        if (chosen) muatDashboardSupabase(chosen, false);
-      };
-
-      // Render Isi Kartu Dashboard (Persis struktur fungsi muat() dari app.html)
-      const container = document.getElementById('liveDashboardContent');
-      container.innerHTML = '';
-
-      const s = d.saya;
-
-      if (d.peran === 'MH' && s) {
-        // 1. Kartu Omset Saya + Progress Bar
-        const sisa = Math.max(0, (s.target_kerja || 0) - (s.omset || 0));
-        const pct = Math.min(100, s.capai_persen || 0);
-        const targetInfoText = s.total != null
-          ? `${s.capai_persen}% target · ${d.sisa_hk ? 'perlu ' + formatRupiah(sisa / d.sisa_hk) + ' per hari, sisa ' + d.sisa_hk + ' hari' : 'periode selesai'}`
-          : '';
-
-        const omsetCardHtml = `
-          <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Omset Saya</span>
-                <p class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 mt-1">${formatRupiah(s.omset)}</p>
-              </div>
-              ${s.total != null ? `
-                <span class="px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-display font-extrabold text-xs">
-                  ${s.capai_persen}% Target
-                </span>
-              ` : ''}
-            </div>
-            ${s.total != null ? `
-              <div>
-                <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
-                  <div class="h-full rounded-full bg-gradient-to-r from-mayora-600 to-amber-500 transition-all duration-500" style="width: ${pct}%"></div>
-                </div>
-                <p class="text-xs font-semibold text-slate-600 mt-2">${targetInfoText}</p>
-              </div>
-            ` : ''}
-          </div>
-        `;
-        container.insertAdjacentHTML('beforeend', omsetCardHtml);
-
-        // 2. Grid Peringkat + Potensi Upah + Rute Outlet Hari Ini
-        let gridCardsHtml = `
-          <!-- Kartu Peringkat -->
-          <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-3">
-            <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-ranking-star text-amber-500"></i>
-              <span>Peringkat &amp; Kehadiran</span>
-            </h3>
-            <div class="divide-y divide-slate-100 text-xs sm:text-sm">
-              <div class="py-2.5 flex justify-between">
-                <span class="text-slate-500">Peringkat Tim</span>
-                <b class="text-slate-900">${s.rank_tim} dari ${(d.tim || []).length}</b>
-              </div>
-              <div class="py-2.5 flex justify-between">
-                <span class="text-slate-500">Peringkat Area</span>
-                <b class="text-slate-900">${s.rank_area} dari ${d.jumlah_area}</b>
-              </div>
-              <div class="py-2.5 flex justify-between">
-                <span class="text-slate-500">Kehadiran (HK)</span>
-                <b class="text-emerald-600">${s.hadir} dari ${s.hk} hari</b>
-              </div>
-            </div>
-          </div>
-        `;
-
-        // Kartu Potensi Upah (jika s.total != null)
-        if (s.total != null) {
-          const rincianUpah = [
-            ['Upah dasar', s.jud],
-            ['UMOT', s.umot],
-            ['Insentif omset', s.insentif_omset],
-            ['Call scan', s.insentif_call],
-            ['EC scan', s.insentif_ec],
-            ['Kehadiran', s.kehadiran]
-          ];
-          gridCardsHtml += `
-            <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-mayora-950 text-white rounded-3xl p-6 shadow-lg border border-slate-800 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base text-white flex items-center gap-2">
-                  <i class="fa-solid fa-wallet text-amber-300"></i>
-                  <span>Potensi Upah</span>
-                </h3>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-white/10 text-amber-200 font-semibold">Estimasi</span>
-              </div>
-              <p class="font-display font-extrabold text-2xl sm:text-3xl text-amber-300">${formatRupiah(s.total)}</p>
-              <div class="divide-y divide-white/10 text-xs">
-                ${rincianUpah.map(item => `
-                  <div class="py-2 flex justify-between">
-                    <span class="text-slate-300">${item[0]}</span>
-                    <b class="font-mono text-white">${formatRupiah(item[1])}</b>
-                  </div>
-                `).join('')}
-              </div>
-              <p class="text-[11px] text-slate-400 pt-1">Perkiraan, bukan slip gaji.</p>
-            </div>
-          `;
-        }
-
-        // Kartu Rute Outlet Hari Ini
-        const outlets = d.outlet || [];
-        gridCardsHtml += `
-          <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-3">
-            <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-map-pin text-mayora-600"></i>
-              <span>Rute Hari Ini: ${outlets.length} Outlet</span>
-            </h3>
-            <div class="divide-y divide-slate-100 text-xs max-h-64 overflow-y-auto">
-              ${outlets.length ? outlets.map(o => {
-                const hasCoords = o.lat && o.lon;
-                const mapBtn = hasCoords
-                  ? `<a href="https://maps.google.com/?q=${+o.lat},${+o.lon}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold hover:bg-sky-100 shrink-0"><i class="fa-solid fa-location-dot mr-1"></i>Peta</a>`
-                  : `<span class="text-slate-400">-</span>`;
-                return `
-                  <div class="py-2.5 flex items-center justify-between gap-2">
-                    <span class="text-slate-700 font-medium">${o.nama} · <span class="text-slate-400">${o.desa || '-'}</span></span>
-                    ${mapBtn}
-                  </div>
-                `;
-              }).join('') : '<p class="text-slate-400 py-3">Belum ada daftar outlet untuk hari ini.</p>'}
-            </div>
-          </div>
-        `;
-
-        container.insertAdjacentHTML('beforeend', `<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">${gridCardsHtml}</div>`);
-      } else if (d.peran === 'MH') {
-        container.insertAdjacentHTML('beforeend', `
-          <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs">
-            <h3 class="font-display font-bold text-base text-slate-900">Belum ada data</h3>
-            <p class="text-xs text-slate-500 mt-1">Hubungi SKH area Anda untuk sinkronisasi data penjualan.</p>
-          </div>
-        `);
-      }
-
-      // Tombol Buka Monitoring KPL jika peran SKH / SS
-      if (d.peran === 'SKH' || d.peran === 'SS') {
-        container.insertAdjacentHTML('beforeend', `
-          <div class="bg-gradient-to-r from-mayora-700 to-slate-900 rounded-3xl p-5 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-              <h3 class="font-display font-bold text-base">Panel Monitoring Koordinator (${d.peran})</h3>
-              <p class="text-xs text-red-100 mt-0.5">Kelola &amp; pantau detail performa tim lapangan di modul Monitoring KPL.</p>
-            </div>
-            <a href="kpl/" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-extrabold text-xs sm:text-sm shadow-md shrink-0">
-              Buka Monitoring KPL &rarr;
-            </a>
-          </div>
-        `);
-      }
-
-      // Kartu Peringkat Tim / Tim Saya
-      const timList = d.tim || [];
-      if (timList.length) {
-        const timTitle = d.peran === 'SKH' ? 'Tim Saya' : 'Peringkat Tim';
-        container.insertAdjacentHTML('beforeend', `
-          <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-3">
-            <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-users text-mayora-600"></i>
-              <span>${timTitle} (${timList.length} Anggota)</span>
-            </h3>
-            <div class="divide-y divide-slate-100 text-xs sm:text-sm">
-              ${timList.map(x => `
-                <div class="py-2.5 flex items-center justify-between gap-2">
-                  <span class="text-slate-800 font-medium">
-                    <strong class="text-mayora-600 mr-1">${x.rank}.</strong> ${x.nama}
-                    ${x.hadir != null ? `<span class="text-xs text-slate-400 ml-1">· hadir ${x.hadir}</span>` : ''}
-                  </span>
-                  <b class="font-mono text-slate-900">${formatRupiah(x.omset)}</b>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `);
-      }
-
-      renderNavigationUI();
-      if (autoNavigate) {
-        navigateTo('pencapaian');
-      }
+    // ==================== 7. SISTEM LOGIN & GANTI PIN SUPABASE ====================
+    function formatWaDigits(raw) {
+      let digits = (raw || '').replace(/\D/g, '');
+      if (digits.startsWith('0')) return '62' + digits.slice(1);
+      if (digits.startsWith('8')) return '62' + digits;
+      return digits;
     }
 
-    // ==================== 7. MODAL LOGIN & GANTI PIN ====================
     function openLoginModal() {
       document.getElementById('loginErrorText').classList.add('hidden');
       document.getElementById('loginModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('hp').focus(), 100);
+      setTimeout(() => document.getElementById('loginPhoneInput').focus(), 100);
     }
 
     function closeLoginModal() {
       document.getElementById('loginModal').classList.add('hidden');
     }
 
-    function openChangePinModal(isForced = false) {
-      const closeBtn = document.getElementById('closeChangePinBtn');
-      const desc = document.getElementById('gantiPinDesc');
-      document.getElementById('gantiPinError').classList.add('hidden');
-      document.getElementById('p1').value = '';
-      document.getElementById('p2').value = '';
-
-      if (isForced) {
-        closeBtn.classList.add('hidden');
-        desc.innerHTML = '<strong class="text-mayora-600">Wajib Ganti PIN:</strong> Karena ini login pertama atau PIN baru direset, silakan buat PIN baru 6 angka sebelum membuka dashboard.';
-      } else {
-        closeBtn.classList.remove('hidden');
-        desc.innerHTML = 'Silakan masukkan <strong>PIN baru 6 angka</strong> untuk mengganti PIN login Anda saat ini.';
-      }
+    function openChangePinModal(isMandatory = false) {
+      document.getElementById('changePinError').classList.add('hidden');
+      document.getElementById('newPinInput1').value = '';
+      document.getElementById('newPinInput2').value = '';
+      document.getElementById('changePinTitle').textContent = isMandatory ? 'Ganti PIN dulu' : 'Ubah PIN Login';
+      document.getElementById('closeChangePinBtn').classList.toggle('hidden', isMandatory);
       document.getElementById('changePinModal').classList.remove('hidden');
     }
 
@@ -1578,75 +1905,89 @@
 
       document.getElementById('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const rawHp = document.getElementById('hp').value;
-        const hp = rawHp.replace(/\D/g, '').replace(/^0/, '62').replace(/^8/, '628');
-        const pin = Array.from(pinBoxes).map(b => b.value).join('');
-
-        if (!hp || pin.length !== 6) {
-          showLoginError('Masukkan Nomor HP dan 6 digit PIN Anda.');
-          return;
-        }
-
         if (!sb) {
-          showLoginError('Koneksi Supabase (kpl/config.js) belum dimuat.');
+          showToast('Koneksi Supabase belum siap. Pastikan file kpl/config.js tersedia.', 'error');
           return;
         }
 
-        const btnSubmit = document.getElementById('btnSubmitLogin');
-        btnSubmit.disabled = true;
-        btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memeriksa Akun...</span>';
+        // Format nomor HP persis seperti app.html
+        const hp = document.getElementById('loginPhoneInput').value
+          .replace(/\D/g, '')
+          .replace(/^0/, '62')
+          .replace(/^8/, '628');
+        const enteredPin = Array.from(pinBoxes).map(b => b.value).join('');
+
+        if (!hp || enteredPin.length !== 6) {
+          const card = document.getElementById('loginCard');
+          document.getElementById('loginErrorMsg').textContent = 'Masukkan No HP dan 6 digit PIN.';
+          document.getElementById('loginErrorText').classList.remove('hidden');
+          card.classList.remove('animate-shake');
+          void card.offsetWidth;
+          card.classList.add('animate-shake');
+          return;
+        }
+
+        const submitBtn = document.getElementById('loginSubmitBtn');
+        const origHtml = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memeriksa akun...</span>';
 
         const { error } = await sb.auth.signInWithPassword({
           email: hp + '@mh.mayorahome.web.id',
-          password: pin
+          password: enteredPin
         });
 
-        btnSubmit.disabled = false;
-        btnSubmit.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>Masuk Sekarang</span>';
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origHtml;
 
         if (error) {
-          showLoginError('No HP atau PIN salah.');
+          const card = document.getElementById('loginCard');
+          document.getElementById('loginErrorMsg').textContent = 'No HP atau PIN salah.';
+          document.getElementById('loginErrorText').classList.remove('hidden');
+          card.classList.remove('animate-shake');
+          void card.offsetWidth;
+          card.classList.add('animate-shake');
+          pinBoxes.forEach(b => b.value = '');
+          pinBoxes[0].focus();
           return;
         }
 
         closeLoginModal();
         pinBoxes.forEach(b => b.value = '');
-        showToast('Berhasil masuk! Memuat data pencapaian Anda...', 'success');
-        muatDashboardSupabase(null, true);
+        await muatDashboardSupabase(null, true);
+        if (currentSession && !forcePinChange) {
+          showToast(`Selamat datang, ${currentSession.name}!`, 'success');
+        }
       });
     }
 
-    function showLoginError(msg) {
-      const errBox = document.getElementById('loginErrorText');
-      const errSpan = document.getElementById('loginErrorSpan');
-      const card = document.getElementById('loginCard');
-      errSpan.textContent = msg;
-      errBox.classList.remove('hidden');
-      card.classList.remove('animate-shake');
-      void card.offsetWidth;
-      card.classList.add('animate-shake');
-    }
-
     function setupChangePinEvents() {
-      document.getElementById('gantiPinForm').addEventListener('submit', async (e) => {
+      document.getElementById('changePinForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const p1 = document.getElementById('p1').value.replace(/\D/g, '');
-        const p2 = document.getElementById('p2').value.replace(/\D/g, '');
-        const errEl = document.getElementById('gantiPinError');
+        const p1 = document.getElementById('newPinInput1').value.replace(/\D/g, '');
+        const p2 = document.getElementById('newPinInput2').value.replace(/\D/g, '');
+        const errEl = document.getElementById('changePinError');
 
         if (p1.length !== 6) {
-          errEl.textContent = 'PIN baru harus terdiri dari 6 angka.';
+          errEl.textContent = 'PIN baru wajib 6 angka.';
           errEl.classList.remove('hidden');
           return;
         }
         if (p1 !== p2) {
-          errEl.textContent = 'PIN tidak sama. Silakan ulangi.';
+          errEl.textContent = 'PIN tidak sama.';
           errEl.classList.remove('hidden');
           return;
         }
 
-        if (!sb) return;
+        const btn = document.getElementById('savePinSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan PIN...';
+
         const { error } = await sb.rpc('ganti_pin', { p_pin: p1 });
+
+        btn.disabled = false;
+        btn.textContent = 'Simpan PIN';
+
         if (error) {
           errEl.textContent = error.message;
           errEl.classList.remove('hidden');
@@ -1656,7 +1997,7 @@
         forcePinChange = false;
         closeChangePinModal();
         showToast('PIN berhasil diperbarui!', 'success');
-        muatDashboardSupabase(null, true);
+        await muatDashboardSupabase(null, true);
       });
     }
 
@@ -1664,12 +2005,19 @@
       if (sb) {
         await sb.auth.signOut();
       }
-      liveDashboardData = null;
-      document.getElementById('liveSupabaseDashboard').classList.add('hidden');
-      document.getElementById('guestLoginPromptCard').classList.remove('hidden');
-      renderNavigationUI();
+      currentSession = null;
+      supabaseDashboardData = null;
+      forcePinChange = false;
       showToast('Anda telah keluar dari akun.', 'info');
+      refreshRoleViews();
       navigateTo('home');
+    }
+
+    function refreshRoleViews() {
+      renderNavigationUI();
+      renderPersonalMhDashboard();
+      renderMonitoringSection();
+      renderAreaSsSection();
     }
 
     // ==================== 8. DIREKTORI 6 SKH & EDIT FOTO/WA ====================
@@ -1719,17 +2067,25 @@
         e.preventDefault();
         const id = document.getElementById('editSkhId').value;
         const newWa = document.getElementById('editSkhWaInput').value.trim();
+        const newPin = document.getElementById('editSkhPinInput').value.replace(/\D/g, '').slice(0, 6);
         const newPhoto = document.getElementById('editSkhPreviewImg').src;
+
+        if (newPin.length !== 6) {
+          showToast('PIN SKH harus terdiri dari 6 digit angka.', 'error');
+          return;
+        }
 
         const idx = skhList.findIndex(s => s.id === id);
         if (idx !== -1) {
           skhList[idx].whatsapp = newWa;
+          skhList[idx].pin = newPin;
           skhList[idx].photo = newPhoto;
-          saveSkhData();
+          savePersistentData();
           renderSkhDirectory();
           populateAreaDropdowns();
+          renderAreaSsSection();
           closeEditSkhModal();
-          showToast(`Profil SKH ${skhList[idx].name} (${skhList[idx].area}) diperbarui!`, 'success');
+          showToast(`Profil SKH ${skhList[idx].name} (${skhList[idx].area}) berhasil diperbarui!`, 'success');
         }
       });
     }
@@ -1747,7 +2103,7 @@
 
       grid.innerHTML = filtered.map(skh => {
         const waDigits = formatWaDigits(skh.whatsapp);
-        const waMsg = encodeURIComponent(`Halo ${skh.name}, saya ingin gabung / koordinasi Mayora Home ${skh.area} (${skh.regency}).`);
+        const waMsg = encodeURIComponent(`Halo ${skh.name}, saya ingin koordinasi / informasi Mayora Home ${skh.area} (${skh.regency}).`);
         const waLink = `https://wa.me/${waDigits}?text=${waMsg}`;
         const regencyClass = skh.regency === 'Banjarnegara'
           ? 'bg-amber-100 text-amber-800 border-amber-200'
@@ -1769,7 +2125,7 @@
 
               <div class="px-5 pb-4 -mt-8 relative">
                 <div class="flex items-end justify-between gap-2">
-                  <img src="${skh.photo}" alt="Foto ${skh.name}" onerror="this.onerror=null;this.src='${fallbackImg}';" class="w-[72px] h-[72px] rounded-2xl object-cover border-4 border-white shadow-md bg-slate-100" />
+                  <img src="${skh.photo}" alt="Foto ${skh.name}" onerror="this.onerror=null;this.src='${fallbackImg}';" class="w-18 h-18 w-[72px] h-[72px] rounded-2xl object-cover border-4 border-white shadow-md bg-slate-100" />
                   <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${regencyClass}">Kab. ${skh.regency}</span>
                 </div>
 
@@ -1809,6 +2165,7 @@
       document.getElementById('editSkhAreaText').textContent = `${skh.area} (${skh.regency})`;
       document.getElementById('editSkhPreviewImg').src = skh.photo;
       document.getElementById('editSkhWaInput').value = skh.whatsapp;
+      document.getElementById('editSkhPinInput').value = skh.pin;
       document.getElementById('editSkhFileInput').value = '';
       document.getElementById('editSkhModal').classList.remove('hidden');
     }
@@ -1837,65 +2194,286 @@
       const grid = document.getElementById('productCatalogGrid');
       const items = PRODUCT_CATALOG.filter(p => productCategoryFilter === 'ALL' || p.category === productCategoryFilter);
 
-      grid.innerHTML = items.map(prod => {
-        const waOrderUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent('Halo, saya mau pesan ' + prod.name + '. Area saya: ')}`;
+      grid.innerHTML = items.map(prod => `
+        <article class="bg-white rounded-3xl border border-slate-200/90 shadow-2xs hover:shadow-md transition-all overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="h-28 bg-gradient-to-br ${prod.accent} p-4 text-white flex flex-col justify-between relative overflow-hidden">
+              <i class="fa-solid ${prod.icon} absolute -right-3 -bottom-3 text-7xl opacity-20"></i>
+              <span class="self-start px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${prod.badgeColor}">${prod.badge}</span>
+              <span class="text-[11px] font-semibold text-white/90">${prod.category}</span>
+            </div>
+            <div class="p-5">
+              <h3 class="font-display font-bold text-base text-slate-900 leading-snug">${prod.name}</h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${prod.desc}</p>
+            </div>
+          </div>
+          <div class="px-5 pb-5">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] font-bold text-slate-700 flex items-center gap-2">
+              <i class="fa-solid fa-box text-mayora-600"></i>
+              <span>${prod.pack}</span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // ==================== 10. PENCAPAIAN PRIBADI SUPABASE, PUBLIK & SIMULATOR ====================
+    function formatRupiah(num) {
+      return 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
+    }
+
+    function renderPersonalMhDashboard() {
+      const personalBox = document.getElementById('personalMhDashboard');
+      const guestPrompt = document.getElementById('guestLoginPromptCard');
+
+      if (!currentSession || !supabaseDashboardData) {
+        personalBox.classList.add('hidden');
+        guestPrompt.classList.remove('hidden');
+        return;
+      }
+
+      const d = supabaseDashboardData;
+      const s = d.saya;
+
+      personalBox.classList.remove('hidden');
+      guestPrompt.classList.add('hidden');
+
+      // Header Profil & Periode
+      document.getElementById('mhProfileAvatar').textContent = (d.nama || 'MH').slice(0, 2).toUpperCase();
+      document.getElementById('mhBadgeLevel').textContent = `PERAN: ${d.peran}`;
+      document.getElementById('mhBadgeCode').textContent = `Data sampai ${d.data_sampai || '-'}`;
+      document.getElementById('mhProfileName').textContent = d.nama || '-';
+      document.getElementById('mhProfileSub').innerHTML = `Periode <strong class="text-amber-300">${d.periode}/${d.tahun}</strong> • Data sampai <strong class="text-emerald-300">${d.data_sampai || '-'}</strong>`;
+
+      // Dropdown Periode dari d.daftar
+      const pil = document.getElementById('sbPeriodeSelect');
+      pil.innerHTML = '';
+      (d.daftar || []).forEach(x => {
+        const opt = new Option(`Periode ${x.p}/${x.t}`, x.k, false, x.t === d.tahun && x.p === d.periode);
+        opt.className = 'text-slate-900';
+        pil.appendChild(opt);
+      });
+      pil.onchange = () => {
+        const found = (d.daftar || []).find(x => x.k == pil.value);
+        if (found) muatDashboardSupabase(found, false);
+      };
+
+      // Tombol KPL langsung untuk SKH / SS
+      const kplBtn = document.getElementById('sbKplDirectBtn');
+      if (d.peran === 'SKH' || d.peran === 'SS') {
+        kplBtn.classList.remove('hidden');
+      } else {
+        kplBtn.classList.add('hidden');
+      }
+
+      // Render Peringkat Tim (d.tim)
+      const timList = d.tim || [];
+      document.getElementById('sbTeamRankTitle').textContent = d.peran === 'SKH' ? 'Tim Saya' : 'Peringkat Tim';
+      document.getElementById('sbTeamRankList').innerHTML = timList.length
+        ? timList.map(x => `
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
+              <div>
+                <p class="font-display font-bold text-xs sm:text-sm text-slate-900">
+                  <span class="text-mayora-600 mr-1">#${x.rank}</span> ${x.nama}
+                </p>
+                ${x.hadir != null ? `<p class="text-[11px] text-slate-500">Hadir: ${x.hadir} hari</p>` : ''}
+              </div>
+              <span class="font-mono font-extrabold text-xs sm:text-sm text-slate-900">${formatRupiah(x.omset)}</span>
+            </div>
+          `).join('')
+        : '<p class="text-xs text-slate-500">Belum ada data tim pada periode ini.</p>';
+
+      // Render Rute Hari Ini (d.outlet)
+      const outlets = d.outlet || [];
+      document.getElementById('sbOutletRouteTitle').textContent = `Rute Hari Ini: ${outlets.length} Outlet`;
+      document.getElementById('sbOutletRouteList').innerHTML = outlets.length
+        ? outlets.map(o => {
+            const hasCoords = o.lat && o.lon;
+            const mapsUrl = hasCoords ? `https://maps.google.com/?q=${+o.lat},${+o.lon}` : '#';
+            return `
+              <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                <div>
+                  <p class="font-display font-bold text-xs sm:text-sm text-slate-900">${o.nama}</p>
+                  <p class="text-[11px] text-slate-500">${o.desa || '-'}</p>
+                </div>
+                ${hasCoords
+                  ? `<a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold flex items-center gap-1 shrink-0"><i class="fa-solid fa-location-dot"></i> Peta</a>`
+                  : `<span class="text-xs text-slate-400">-</span>`}
+              </div>
+            `;
+          }).join('')
+        : '<p class="text-xs text-slate-500">Tidak ada jadwal rute outlet hari ini.</p>';
+
+      // Jika peran MH & ada data d.saya
+      const noDataAlert = document.getElementById('sbNoDataAlert');
+      const mainGrid = document.getElementById('sbMhMainGrid');
+      const outletCard = document.getElementById('sbOutletRouteCard');
+
+      if (d.peran === 'MH' && !s) {
+        noDataAlert.classList.remove('hidden');
+        mainGrid.classList.add('hidden');
+        outletCard.classList.add('hidden');
+        return;
+      }
+
+      if (d.peran !== 'MH' && !s) {
+        // Jika login SKH/SS membuka tab Pencapaian, tampilkan peringkat tim saja
+        noDataAlert.classList.add('hidden');
+        mainGrid.classList.add('hidden');
+        outletCard.classList.add('hidden');
+        return;
+      }
+
+      noDataAlert.classList.add('hidden');
+      mainGrid.classList.remove('hidden');
+      outletCard.classList.remove('hidden');
+
+      // Isi data d.saya persis dari RPC dashboard
+      document.getElementById('mhOmsetActualText').textContent = formatRupiah(s.omset);
+      document.getElementById('mhKpiRankTim').textContent = `${s.rank_tim} / ${timList.length}`;
+      document.getElementById('mhKpiRankArea').textContent = `${s.rank_area} / ${d.jumlah_area || '-'}`;
+      document.getElementById('mhKpiHadir').textContent = `${s.hadir} / ${s.hk} hr`;
+      document.getElementById('mhKpiOutletCount').textContent = `${outlets.length} Outlet`;
+
+      const potensiCard = document.getElementById('sbPotensiUpahCard');
+      const progressWrapper = document.getElementById('mhProgressWrapper');
+
+      if (s.total != null) {
+        potensiCard.classList.remove('hidden');
+        progressWrapper.classList.remove('hidden');
+
+        const sisa = Math.max(0, (s.target_kerja || 0) - (s.omset || 0));
+        const pct = Number(s.capai_persen || 0);
+        document.getElementById('mhPercentBadge').textContent = `${pct}% Target`;
+        document.getElementById('mhOmsetTargetText').textContent = formatRupiah(s.target_kerja);
+        document.getElementById('mhOmsetProgressBar').style.width = `${Math.min(100, pct)}%`;
+        document.getElementById('mhRemainingTargetText').textContent = d.sisa_hk
+          ? `Perlu ${formatRupiah(sisa / d.sisa_hk)} per hari, sisa ${d.sisa_hk} hari`
+          : 'Periode selesai';
+
+        document.getElementById('wageJudVal').textContent = formatRupiah(s.jud);
+        document.getElementById('wageUmotVal').textContent = formatRupiah(s.umot);
+        document.getElementById('wageOmsetVal').textContent = formatRupiah(s.insentif_omset);
+        document.getElementById('wageCallVal').textContent = formatRupiah(s.insentif_call);
+        document.getElementById('wageEcVal').textContent = formatRupiah(s.insentif_ec);
+        document.getElementById('wageKehadiranVal').textContent = formatRupiah(s.kehadiran);
+        document.getElementById('wageTotalVal').textContent = formatRupiah(s.total);
+      } else {
+        potensiCard.classList.add('hidden');
+        progressWrapper.classList.add('hidden');
+        document.getElementById('mhPercentBadge').textContent = 'Aktif';
+        document.getElementById('mhOmsetTargetText').textContent = '-';
+      }
+    }
+
+    function renderPublicAchievements() {
+      const areaBarsContainer = document.getElementById('publicAreaBars');
+      const areaStats = skhList.map(skh => {
+        const membersInArea = mhMembers.filter(m => m.skhId === skh.id);
+        const totalOmset = membersInArea.reduce((sum, m) => sum + m.omset, 0);
+        const totalTarget = membersInArea.reduce((sum, m) => sum + (TIER_CONFIG[m.tier]?.target || 30000000), 0) || 60000000;
+        const pct = Math.min(100, Math.round((totalOmset / totalTarget) * 100));
+        return { skh, totalOmset, totalTarget, pct };
+      });
+
+      areaBarsContainer.innerHTML = areaStats.map(item => `
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="font-bold text-slate-800">${item.skh.area} <span class="font-normal text-slate-500">(SKH ${item.skh.name})</span></span>
+            <span class="font-mono font-bold text-slate-900">${formatRupiah(item.totalOmset)} <span class="text-mayora-600">(${item.pct}%)</span></span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full rounded-full bg-gradient-to-r from-mayora-600 to-amber-500" style="width: ${item.pct}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      const topContainer = document.getElementById('topPerformersList');
+      const sorted = [...mhMembers].sort((a, b) => b.omset - a.omset).slice(0, 5);
+
+      topContainer.innerHTML = sorted.map((m, idx) => {
+        const skh = skhList.find(s => s.id === m.skhId) || { area: 'Pansel' };
+        const medalColors = [
+          'bg-amber-400 text-slate-950',
+          'bg-slate-300 text-slate-900',
+          'bg-amber-700 text-white',
+          'bg-slate-100 text-slate-700',
+          'bg-slate-100 text-slate-700'
+        ];
         return `
-          <article class="bg-white rounded-3xl border border-slate-200/90 shadow-2xs hover:shadow-md transition-all overflow-hidden flex flex-col justify-between">
-            <div>
-              <div class="h-28 bg-gradient-to-br ${prod.accent} p-4 text-white flex flex-col justify-between relative overflow-hidden">
-                <i class="fa-solid ${prod.icon} absolute -right-3 -bottom-3 text-7xl opacity-20"></i>
-                <span class="self-start px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${prod.badgeColor}">${prod.badge}</span>
-                <span class="text-[11px] font-semibold text-white/90">${prod.category}</span>
-              </div>
-              <div class="p-5">
-                <h3 class="font-display font-bold text-base text-slate-900 leading-snug">${prod.name}</h3>
-                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${prod.desc}</p>
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-xl font-display font-extrabold text-xs flex items-center justify-center shrink-0 ${medalColors[idx]}">
+                #${idx + 1}
+              </span>
+              <div>
+                <p class="font-display font-bold text-xs sm:text-sm text-slate-900">${m.name}</p>
+                <p class="text-[11px] text-slate-500">${skh.area} • Status ${m.tier}</p>
               </div>
             </div>
-            <div class="px-5 pb-5">
-              <a href="${waOrderUrl}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-mayora-600 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors">
-                <i class="fa-brands fa-whatsapp text-emerald-400"></i>
-                <span>Pesan via WA</span>
-              </a>
-            </div>
-          </article>
+            <span class="font-mono font-extrabold text-xs sm:text-sm text-mayora-600">${formatRupiah(m.omset)}</span>
+          </div>
         `;
       }).join('');
     }
 
-    // ==================== 10. KALKULATOR SIMULASI SALES BARU (RUMUS ASLI INDEX.HTML) ====================
-    function setupNewSalesSimulator() {
-      const slider = document.getElementById('geser');
-      function hitung() {
-        const p = +slider.value;
-        const om = p * 22;
-        const hr = Math.min(om / 380000, 22);
-        const c = (om / (880000 * 22)) * 100;
-        const ins = c >= 100 ? 675000 : c >= 80 ? 450000 : c >= 65 ? 300000 : c >= 60 ? 200000 : c >= 50 ? 100000 : 0;
-        const judPart = (1250000 * hr) / 22;
-        const umotPart = 44000 * hr;
-        const hadirPart = hr >= 22 ? 200000 : 0;
-        const total = judPart + umotPart + ins + hadirPart;
+    function setupSimulatorEvents() {
+      document.querySelectorAll('.sim-tier-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.sim-tier-btn').forEach(b => {
+            b.classList.remove('active', 'border-2', 'border-mayora-600', 'bg-red-50', 'font-extrabold', 'text-mayora-700');
+            b.classList.add('border', 'border-slate-200', 'font-bold', 'text-slate-600');
+          });
+          btn.classList.add('active', 'border-2', 'border-mayora-600', 'bg-red-50', 'font-extrabold', 'text-mayora-700');
+          btn.classList.remove('border', 'border-slate-200', 'font-bold', 'text-slate-600');
+          simSelectedTier = btn.getAttribute('data-sim-tier');
+          updateSimulatorCalculation();
+        });
+      });
 
-        document.getElementById('perhari').textContent = formatRupiah(p);
-        document.getElementById('simTotalOmset22').textContent = formatRupiah(om);
-        document.getElementById('simHariEfektif').textContent = `${Math.round(hr)} / 22 Hari`;
-        document.getElementById('simPersenTarget').textContent = `${Math.round(c)}%`;
-
-        document.getElementById('simPartJud').textContent = formatRupiah(judPart);
-        document.getElementById('simPartUmot').textContent = formatRupiah(umotPart);
-        document.getElementById('simPartIns').textContent = formatRupiah(ins);
-        document.getElementById('simPartHadir').textContent = formatRupiah(hadirPart);
-        document.getElementById('hasil').textContent = '± ' + formatRupiah(total);
-      }
-      slider.addEventListener('input', hitung);
-      hitung();
+      ['simOmsetSlider', 'simHkSlider', 'simEcSlider'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateSimulatorCalculation);
+      });
     }
 
-    // ==================== 11. FORM PENDAFTARAN OTOMATIS KE WA AREA ====================
+    function updateSimulatorCalculation() {
+      const omset = Number(document.getElementById('simOmsetSlider').value);
+      const hk = Number(document.getElementById('simHkSlider').value);
+      const ec = Number(document.getElementById('simEcSlider').value);
+      const tier = TIER_CONFIG[simSelectedTier] || TIER_CONFIG.R1;
+
+      const base = hk * tier.dailyBase;
+      const comm = Math.round(omset * tier.commRate);
+      const ecBonus = ec * tier.ecBonus;
+      const reward = hk >= 24 ? 200000 : 0;
+      const total = base + comm + ecBonus + reward;
+
+      document.getElementById('simOmsetLabel').textContent = formatRupiah(omset);
+      document.getElementById('simHkLabel').textContent = `${hk} Hari`;
+      document.getElementById('simEcLabel').textContent = `${ec} Nota`;
+
+      document.getElementById('resSimHk').textContent = hk;
+      document.getElementById('resSimBase').textContent = formatRupiah(base);
+      document.getElementById('resSimRate').textContent = `${(tier.commRate * 100).toFixed(1)}%`;
+      document.getElementById('resSimComm').textContent = formatRupiah(comm);
+      document.getElementById('resSimEcBonus').textContent = formatRupiah(ecBonus);
+      document.getElementById('resSimReward').textContent = formatRupiah(reward);
+      document.getElementById('resSimTotal').textContent = formatRupiah(total);
+    }
+
+    // ==================== 11. FORM PENDAFTARAN OTOMATIS KE WA SKH ====================
     function populateAreaDropdowns() {
       const regSelect = document.getElementById('regTargetArea');
-      regSelect.innerHTML = skhList.map(s => `<option value="${s.id}">${s.area} (Kab. ${s.regency}) — SKH ${s.name}</option>`).join('');
+      const monSelect = document.getElementById('monAreaFilter');
+      const newMhSelect = document.getElementById('newMhSkhId');
+
+      const optionsHtml = skhList.map(s => `<option value="${s.id}">${s.area} (Kab. ${s.regency}) — SKH ${s.name}</option>`).join('');
+      regSelect.innerHTML = optionsHtml;
+      newMhSelect.innerHTML = optionsHtml;
+
+      monSelect.innerHTML = `<option value="ALL">Semua 6 Area Pansel</option>` +
+        skhList.map(s => `<option value="${s.id}">${s.area} — SKH ${s.name}</option>`).join('');
+
       updateRegisterSkhPreview();
     }
 
@@ -1908,7 +2486,7 @@
         <div class="flex items-center gap-3">
           <img src="${skh.photo}" alt="${skh.name}" class="w-11 h-11 rounded-xl object-cover border border-slate-200" />
           <div>
-            <p class="text-[11px] text-slate-500">Koordinator Area Tujuan:</p>
+            <p class="text-[11px] text-slate-500">SKH Pembina Tujuan:</p>
             <p class="font-display font-bold text-xs sm:text-sm text-slate-900">${skh.name} (${skh.area})</p>
             <p class="text-[11px] font-mono text-emerald-700 font-semibold">${skh.whatsapp}</p>
           </div>
@@ -1934,8 +2512,8 @@
         const waTarget = formatWaDigits(skh.whatsapp);
 
         const message = [
-          `Halo *${skh.name}* (${skh.area}),`,
-          `Saya ingin gabung menjadi *Sales Mayora Home (Area Pansel)*. Berikut data diri saya:`,
+          `Halo *${skh.name}* (SKH ${skh.area}),`,
+          `Saya ingin mendaftar sebagai *Mitra Sales Mayora Home (Area Pansel)*. Berikut data diri saya:`,
           ``,
           `• *Nama Lengkap:* ${fullName}`,
           `• *No. WhatsApp:* ${phone}`,
@@ -1945,17 +2523,321 @@
           `• *Kendaraan & SIM:* ${motor}`,
           `• *Pengalaman:* ${exp}`,
           ``,
-          `Mohon info lowongan & proses selanjutnya. Terima kasih.`
-        ].join('
-');
+          `Mohon arahan untuk proses selanjutnya. Terima kasih.`
+        ].join('\n');
 
         const waUrl = `https://wa.me/${waTarget}?text=${encodeURIComponent(message)}`;
-        showToast(`Mengarahkan lamaran Anda ke WhatsApp ${skh.name}...`, 'success');
+        showToast(`Mengarahkan lamaran Anda ke WhatsApp SKH ${skh.name}...`, 'success');
         window.open(waUrl, '_blank', 'noopener,noreferrer');
       });
     }
 
-    // ==================== 12. CLIPBOARD & TOAST ====================
+    // ==================== 12. MONITORING TIM (KHUSUS SKH & SS) ====================
+    function setupMonitoringEvents() {
+      document.getElementById('monAreaFilter').addEventListener('change', renderMonitoringSection);
+      document.getElementById('monStatusFilter').addEventListener('change', renderMonitoringSection);
+    }
+
+    function renderMonitoringSection() {
+      if (!currentSession || (currentSession.role !== 'SKH' && currentSession.role !== 'SS')) return;
+
+      // Render data real-time dari Supabase (d.tim)
+      const liveCard = document.getElementById('sbMonitoringLiveCard');
+      const liveList = document.getElementById('sbMonitoringTeamList');
+      if (supabaseDashboardData && Array.isArray(supabaseDashboardData.tim)) {
+        liveCard.classList.remove('hidden');
+        document.getElementById('sbMonitoringPeriodNote').textContent = `Periode ${supabaseDashboardData.periode}/${supabaseDashboardData.tahun} • Data sampai ${supabaseDashboardData.data_sampai || '-'}`;
+        liveList.innerHTML = supabaseDashboardData.tim.map(x => `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <p class="font-display font-bold text-xs sm:text-sm text-slate-900">
+                <span class="text-mayora-600">#${x.rank}</span> ${x.nama}
+              </p>
+              ${x.hadir != null ? `<p class="text-[11px] text-slate-500">Hadir: ${x.hadir} hari</p>` : ''}
+            </div>
+            <span class="font-mono font-extrabold text-xs sm:text-sm text-slate-900">${formatRupiah(x.omset)}</span>
+          </div>
+        `).join('');
+      } else {
+        liveCard.classList.add('hidden');
+      }
+
+      const areaSelect = document.getElementById('monAreaFilter');
+      const statusFilter = document.getElementById('monStatusFilter').value;
+
+      if (currentSession.role === 'SKH') {
+        const matchedSkh = skhList.find(s => currentSession.name.toLowerCase().includes(s.name.toLowerCase()));
+        if (matchedSkh) areaSelect.value = matchedSkh.id;
+        areaSelect.disabled = false;
+        document.getElementById('monRoleBadge').innerHTML = `<i class="fa-solid fa-user-tie"></i> Dashboard Monitoring ${currentSession.name}`;
+        document.getElementById('monTitle').textContent = `Monitoring Tim ${currentSession.name}`;
+      } else {
+        areaSelect.disabled = false;
+        document.getElementById('monRoleBadge').innerHTML = `<i class="fa-solid fa-crown"></i> Monitoring Full Area Pansel (SS)`;
+        document.getElementById('monTitle').textContent = `Monitoring Seluruh Tim Pansel (6 Area)`;
+      }
+
+      const selectedArea = areaSelect.value;
+      const filteredMembers = mhMembers.filter(m => {
+        const matchArea = selectedArea === 'ALL' || m.skhId === selectedArea;
+        const target = TIER_CONFIG[m.tier]?.target || 30000000;
+        const pct = (m.omset / target) * 100;
+        const matchStatus = statusFilter === 'ALL' ||
+          (statusFilter === 'ON_TRACK' && pct >= 80) ||
+          (statusFilter === 'WARNING' && pct < 80);
+        return matchArea && matchStatus;
+      });
+
+      const totalMembers = filteredMembers.length;
+      const totalOmset = filteredMembers.reduce((sum, m) => sum + m.omset, 0);
+      const totalTarget = filteredMembers.reduce((sum, m) => sum + (TIER_CONFIG[m.tier]?.target || 30000000), 0) || 1;
+      const avgPct = Math.round((totalOmset / totalTarget) * 1000) / 10;
+      const totalEc = filteredMembers.reduce((sum, m) => sum + m.ec, 0);
+
+      document.getElementById('monKpiMembers').textContent = `${totalMembers} MH`;
+      document.getElementById('monKpiOmset').textContent = formatRupiah(totalOmset);
+      document.getElementById('monKpiAvgPct').textContent = `${avgPct}%`;
+      document.getElementById('monKpiTotalEc').textContent = totalEc.toLocaleString('id-ID');
+
+      const tbody = document.getElementById('monitoringTableBody');
+      tbody.innerHTML = filteredMembers.map(m => {
+        const skh = skhList.find(s => s.id === m.skhId) || { name: '-', area: '-' };
+        const target = TIER_CONFIG[m.tier]?.target || 30000000;
+        const pct = Math.min(100, Math.round((m.omset / target) * 100));
+        const isGood = pct >= 80;
+        const waDigits = formatWaDigits(m.phone);
+        const waText = encodeURIComponent(`Halo ${m.name}, semangat pagi! Update pencapaian ${skh.area} saat ini ${formatRupiah(m.omset)} (${pct}%).`);
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3.5 px-4">
+              <p class="font-display font-bold text-slate-900">${m.name}</p>
+              <p class="text-[11px] font-mono text-slate-500">${m.code} • ${m.phone}</p>
+            </td>
+            <td class="py-3.5 px-4">
+              <p class="font-semibold text-slate-800">${skh.area}</p>
+              <p class="text-[11px] text-slate-500">SKH ${skh.name}</p>
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 font-bold text-[11px]">${m.tier}</span>
+            </td>
+            <td class="py-3.5 px-4 text-center font-bold text-slate-700">${m.hk}</td>
+            <td class="py-3.5 px-4 text-center font-semibold text-slate-700">${m.call} / <span class="text-mayora-600 font-bold">${m.ec}</span></td>
+            <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900">${formatRupiah(m.omset)}</td>
+            <td class="py-3.5 px-4 min-w-[140px]">
+              <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+                <span class="${isGood ? 'text-emerald-600' : 'text-amber-600'}">${pct}%</span>
+                <span class="text-slate-400">${isGood ? 'On Track' : 'Pembinaan'}</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full ${isGood ? 'bg-emerald-500' : 'bg-amber-500'}" style="width: ${pct}%"></div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <a href="https://wa.me/${waDigits}?text=${waText}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[11px] border border-emerald-200 transition-colors">
+                <i class="fa-brands fa-whatsapp"></i> Follow Up
+              </a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== 13. AREA SS — PENGATURAN & UPLOAD ====================
+    function setupAreaSsEvents() {
+      document.querySelectorAll('.ss-subtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.ss-subtab-btn').forEach(b => {
+            b.classList.remove('active', 'bg-mayora-600', 'text-white');
+            b.classList.add('text-slate-600', 'hover:bg-slate-100');
+          });
+          btn.classList.add('active', 'bg-mayora-600', 'text-white');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+
+          const targetPanel = btn.getAttribute('data-ss-subtab');
+          document.querySelectorAll('.ss-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById(`ss-panel-${targetPanel}`).classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('ssCsvFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const text = ev.target.result;
+          const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+          let updatedCount = 0;
+
+          lines.forEach((line, idx) => {
+            if (idx === 0 && line.toLowerCase().includes('nama')) return;
+            const cols = line.split(/[,;]/).map(c => c.trim());
+            if (cols.length >= 2) {
+              const nameMatch = cols[0].toLowerCase();
+              const omsetVal = Number(cols[1].replace(/\D/g, ''));
+              const ecVal = cols[2] ? Number(cols[2].replace(/\D/g, '')) : null;
+              const hkVal = cols[3] ? Number(cols[3].replace(/\D/g, '')) : null;
+
+              const member = mhMembers.find(m => m.name.toLowerCase().includes(nameMatch));
+              if (member && !isNaN(omsetVal) && omsetVal > 0) {
+                member.omset = omsetVal;
+                if (ecVal !== null && !isNaN(ecVal)) member.ec = ecVal;
+                if (hkVal !== null && !isNaN(hkVal)) member.hk = hkVal;
+                updatedCount++;
+              }
+            }
+          });
+
+          const nowStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+          uploadHistory.unshift({
+            date: nowStr,
+            file: file.name,
+            rows: updatedCount,
+            status: updatedCount > 0 ? `${updatedCount} Data Diperbarui` : 'File Dibaca (0 Cocok)'
+          });
+
+          savePersistentData();
+          renderAreaSsSection();
+          renderPublicAchievements();
+          renderMonitoringSection();
+          showToast(`Upload ${file.name} selesai (${updatedCount} data MH diperbarui).`, 'success');
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('ssAddMhForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('newMhName').value.trim();
+        const phone = document.getElementById('newMhPhone').value.replace(/\D/g, '');
+        const pin = document.getElementById('newMhPin').value.replace(/\D/g, '').slice(0, 6);
+        const skhId = document.getElementById('newMhSkhId').value;
+        const tier = document.getElementById('newMhTier').value;
+
+        if (pin.length !== 6) {
+          showToast('PIN Sales MH wajib 6 digit angka.', 'error');
+          return;
+        }
+
+        const newId = 'mh-' + Date.now();
+        mhMembers.push({
+          id: newId,
+          code: `MH-NEW-${mhMembers.length + 1}`,
+          name,
+          phone,
+          pin,
+          skhId,
+          tier,
+          hk: 1,
+          call: 15,
+          ec: 10,
+          fokusPct: 85,
+          omset: 1500000
+        });
+
+        savePersistentData();
+        renderAreaSsSection();
+        renderMonitoringSection();
+        renderPublicAchievements();
+        e.target.reset();
+        showToast(`Sales MH ${name} berhasil ditambahkan.`, 'success');
+      });
+    }
+
+    function renderAreaSsSection() {
+      if (!currentSession || currentSession.role !== 'SS') return;
+
+      const historyEl = document.getElementById('ssUploadHistoryList');
+      historyEl.innerHTML = uploadHistory.map(h => `
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <p class="font-bold text-slate-800"><i class="fa-solid fa-file-csv text-mayora-600 mr-1.5"></i>${h.file}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${h.date}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[11px] border border-emerald-200">${h.status}</span>
+        </div>
+      `).join('');
+
+      const membersTbody = document.getElementById('ssMembersTableBody');
+      membersTbody.innerHTML = mhMembers.map(m => {
+        const skh = skhList.find(s => s.id === m.skhId) || { area: '-' };
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-bold text-slate-900">${m.name}</td>
+            <td class="py-3 px-4 font-mono text-slate-700">${m.phone}</td>
+            <td class="py-3 px-4 font-mono font-bold text-mayora-600">${m.pin}</td>
+            <td class="py-3 px-4 text-slate-700">${skh.area}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold">${m.tier}</span></td>
+            <td class="py-3 px-4 text-right font-mono font-bold text-slate-900">${formatRupiah(m.omset)}</td>
+            <td class="py-3 px-4 text-center">
+              <button type="button" onclick="quickBoostOmset('${m.id}', 2500000)" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[11px] border border-emerald-200 cursor-pointer">
+                +2.5 Jt
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const skhAdminEl = document.getElementById('ssSkhAdminList');
+      skhAdminEl.innerHTML = skhList.map(s => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="${s.photo}" alt="${s.name}" class="w-12 h-12 rounded-xl object-cover border border-slate-200" />
+            <div>
+              <p class="font-display font-bold text-sm text-slate-900">${s.name}</p>
+              <p class="text-xs text-slate-500">${s.area}</p>
+              <p class="text-[11px] font-mono text-slate-600 mt-0.5">WA: ${s.whatsapp}</p>
+            </div>
+          </div>
+          <button type="button" onclick="openEditSkhModal('${s.id}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-red-50 text-mayora-700 border border-slate-200 text-xs font-bold cursor-pointer">
+            Edit
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function quickBoostOmset(mhId, amount) {
+      const m = mhMembers.find(item => item.id === mhId);
+      if (!m) return;
+      m.omset += amount;
+      m.ec += 12;
+      savePersistentData();
+      renderAreaSsSection();
+      renderMonitoringSection();
+      renderPublicAchievements();
+      showToast(`Omset ${m.name} ditambah +${formatRupiah(amount)}.`, 'success');
+    }
+
+    function downloadSampleCsv() {
+      const csvContent = [
+        'nama,omset,ec,hk',
+        'Siti Munawaroh,31500000,235,24',
+        'Rizky Pratama,39200000,260,25',
+        'Dewi Kartika,50500000,305,25'
+      ].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Template_Upload_Omset_Pansel.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function resetAllPortalData() {
+      skhList = JSON.parse(JSON.stringify(DEFAULT_SKH_DATA));
+      mhMembers = JSON.parse(JSON.stringify(DEFAULT_MH_MEMBERS));
+      savePersistentData();
+      renderSkhDirectory();
+      renderPublicAchievements();
+      renderMonitoringSection();
+      renderAreaSsSection();
+      showToast('Seluruh data lokal SKH dan Sales MH telah dikembalikan ke pengaturan awal.', 'info');
+    }
+
+    // ==================== 14. CLIPBOARD & TOAST ====================
     function copyText(text, label) {
       const temp = document.createElement('input');
       temp.value = text;
