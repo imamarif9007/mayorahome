@@ -1,64 +1,37 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Mayora Home Saya</title>
-<style>
-:root{color-scheme:light;--bg:#f6f3f1;--card:#fff;--fg:#241c1b;--mut:#6f625f;--red:#b3141d;--line:#ddd3d0}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#181312;--card:#231c1b;--fg:#f2ebe9;--mut:#b3a5a1;--red:#d9444c;--line:#3d3230}}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
-header{background:var(--red);color:#fff;padding:14px 16px;font-weight:700}
-main{max-width:520px;margin:auto;padding:16px}
-section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
-input,select,button{box-sizing:border-box;width:100%;font:inherit;padding:11px;margin:5px 0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
-button{background:var(--red);border:0;color:#fff;font-weight:600}button:disabled{opacity:.5}
-small{color:var(--mut)}h2{font-size:17px;margin:0 0 6px}.b{font-size:28px;font-weight:700}li{margin:4px 0}a{color:var(--red)}pre{white-space:pre-wrap;font:inherit;margin:8px 0}[hidden]{display:none}
-</style></head><body>
-<header>Mayora Home</header><main>
-<section id="masuk"><input id="hp" type="tel" placeholder="No HP, contoh 0812…" autocomplete="username"><input id="pin" type="password" inputmode="numeric" placeholder="PIN 6 angka" autocomplete="current-password"><button id="login">Masuk</button></section>
-<section id="ganti" hidden><p>Ganti PIN dulu.</p><input id="p1" type="password" inputmode="numeric" placeholder="PIN baru 6 angka"><input id="p2" type="password" inputmode="numeric" placeholder="Ulangi PIN baru"><button id="simpanpin">Simpan PIN</button></section><div id="isi"></div><button id="keluar" hidden>Keluar</button><pre id="pesan" role="status"></pre></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="gaya.css"><meta name="robots" content="noindex"><title>Mayora Home Saya</title></head><body>
+<main>
+<form class="kartu" id="masuk"><img class="logo" src="logo.jpg" alt="Logo"><h2>Mayora Home Saya</h2><input id="hp" type="tel" placeholder="No HP, contoh 0812…" aria-label="No HP" autocomplete="username"><input id="pin" type="password" inputmode="numeric" placeholder="PIN 6 angka" aria-label="PIN" autocomplete="current-password"><button>Masuk</button><small>Lupa PIN? Hubungi SKH atau SS.</small></form>
+<form class="kartu" id="ganti" hidden><h2>Ganti PIN dulu</h2><input id="p1" type="password" inputmode="numeric" placeholder="PIN baru 6 angka" aria-label="PIN baru"><input id="p2" type="password" inputmode="numeric" placeholder="Ulangi PIN baru" aria-label="Ulangi PIN"><button>Simpan PIN</button></form>
+<p id="pesan" role="status"></p><div id="isi" style="display:grid;gap:16px"></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="kpl/config.js"></script>
 <script>
-const KEY='sb_publishable_KHhdSy77_fbsPIKJVRUZYw_ffGGUCB_';
-const $=id=>document.getElementById(id),say=t=>$('pesan').textContent=t,rp=n=>'Rp'+Math.round(n||0).toLocaleString('id');
-let sb;
-function el(t,x,c){const n=document.createElement(t);if(x!==undefined)n.textContent=x;if(c)n.className=c;return n}
-function kartu(judul,...isi){const s=el('section');s.append(el('h2',judul),...isi);$('isi').append(s)}
-function daftar(a){const u=el('ol');a.forEach(x=>u.append(el('li',x)));return u}
+const $=i=>document.getElementById(i),say=t=>$('pesan').textContent=t,rp=n=>'Rp'+Math.round(n||0).toLocaleString('id');
+const sb=supabase.createClient(CFG.url,CFG.key,{auth:{storageKey:'mh-app'}});
+function el(t,x,c){const n=document.createElement(t);if(x!=null)n.textContent=x;if(c)n.className=c;return n}
+function kartu(j,...a){const s=el('section',null,'kartu');s.append(el('h3',j),...a);return s}
+const baris=(a,b)=>{const d=el('div',null,'baris');d.append(el('span',a),b instanceof Node?b:el('b',b));return d};
 async function muat(p){
   say('Memuat…');const{data:d,error}=await sb.rpc('dashboard',p?{p_tahun:p.t,p_periode:p.p}:{});
-  if(error)return say(error.message);
-  say('');$('ganti').hidden=!d.ganti_pin;$('masuk').hidden=true;$('keluar').hidden=false;$('isi').textContent='';
-  if(d.ganti_pin)return;
-  const pil=el('select');(d.daftar||[]).forEach(x=>pil.append(new Option(`Periode ${x.p}/${x.t}`,x.k,false,x.t===d.tahun&&x.p===d.periode)));pil.onchange=()=>muat(d.daftar.find(x=>x.k==pil.value));
-  kartu(d.nama,pil,el('small',`Data sampai ${d.data_sampai||'-'}`));
-  const s=d.saya;
-  if(d.peran==='MH'&&s&&s.total==null){
-    kartu('Omset',el('div',rp(s.omset),'b'),el('p',`Hadir ${s.hadir} dari ${s.hk} hari kerja.`));
-    kartu('Peringkat',el('p',`Tim: ${s.rank_tim} dari ${d.tim.length}. Area: ${s.rank_area} dari ${d.jumlah_area}.`));
-  }else if(d.peran==='MH'&&s){
-    const sisa=Math.max(0,s.target_kerja-s.omset);
-    kartu('Capaian ('+s.level+')',el('div',rp(s.omset),'b'),el('p',`${s.capai_persen}% target insentif. Target kerja ${rp(s.target_kerja)}, kurang ${rp(sisa)}.`),
-      el('p',d.sisa_hk?`Perlu ${rp(sisa/d.sisa_hk)} per hari, sisa ${d.sisa_hk} hari kerja.`:'Periode sudah selesai.'));
-    kartu('Potensi upah sementara',el('div',rp(s.total),'b'),el('small','Perkiraan, bukan slip gaji.'),
-      daftar([['Upah',s.jud],['UMOT',s.umot],['Insentif omset',s.insentif_omset],['Call scan',s.insentif_call],['EC scan',s.insentif_ec],['Kehadiran',s.kehadiran]].map(x=>x[0]+': '+rp(x[1]))));
-    kartu('Peringkat',el('p',`Tim: ${s.rank_tim} dari ${d.tim.length}. Area: ${s.rank_area} dari ${d.jumlah_area}.`));
-  }else if(d.peran==='MH')kartu('Capaian',el('p','Belum ada hitungan. Hubungi SKH.'));
-  if(d.peran==='SKH')kartu('Tim saya',el('p',`${d.tim.length} MH, omset ${rp(d.tim.reduce((a,x)=>a+x.omset,0))}`),
-    daftar(d.tim.map(x=>`${x.nama}: ${rp(x.omset)} (${x.capai==null?'':x.capai+'%, '}hadir ${x.hadir})`)));
-  else kartu('Peringkat tim',daftar(d.tim.map(x=>`${x.nama}: ${rp(x.omset)}`)));
-  if(d.peran==='MH'){
-    const u=el('ul');d.outlet.forEach(o=>{const li=el('li',`${o.nama} (${o.desa||'-'}) `);if(o.lat&&o.lon){const a=el('a','Peta');a.href=`https://maps.google.com/?q=${+o.lat},${+o.lon}`;li.append(a)}u.append(li)});
-    kartu(`Outlet rute hari ini: ${d.outlet.length}`,u);
-  }
+  if(error)return say(error.message);say('');$('masuk').hidden=true;$('ganti').hidden=!d.ganti_pin;const w=$('isi');w.textContent='';if(d.ganti_pin)return;
+  const atas=el('div',null,'baris'),nama=el('h2',d.nama),keluar=el('button','Keluar','dua tombol');keluar.onclick=async()=>{await sb.auth.signOut();location.reload()};atas.append(nama,keluar);
+  const pil=el('select');(d.daftar||[]).forEach(x=>pil.append(new Option('Periode '+x.p+'/'+x.t,x.k,false,x.t===d.tahun&&x.p===d.periode)));pil.onchange=()=>muat(d.daftar.find(x=>x.k==pil.value));
+  w.append(atas,pil,el('small','Data sampai '+(d.data_sampai||'-')));
+  const s=d.saya,g=el('div',null,'grid');
+  if(d.peran==='MH'&&s){
+    const c=kartu('Omset saya',el('span',rp(s.omset),'angka'));
+    if(s.total!=null){const sisa=Math.max(0,s.target_kerja-s.omset),bar=el('div',null,'bar'),i=el('i');i.style.width=Math.min(100,s.capai_persen)+'%';bar.append(i);
+      c.append(bar,el('small',s.capai_persen+'% target · '+(d.sisa_hk?'perlu '+rp(sisa/d.sisa_hk)+' per hari, sisa '+d.sisa_hk+' hari':'periode selesai')));}
+    w.append(c);
+    g.append(kartu('Peringkat',baris('Tim',s.rank_tim+' dari '+d.tim.length),baris('Area',s.rank_area+' dari '+d.jumlah_area),baris('Hadir',s.hadir+' dari '+s.hk+' hari')));
+    if(s.total!=null)g.append(kartu('Potensi upah',el('span',rp(s.total),'angka'),...[['Upah dasar','jud'],['UMOT','umot'],['Insentif omset','insentif_omset'],['Call scan','insentif_call'],['EC scan','insentif_ec'],['Kehadiran','kehadiran']].map(x=>baris(x[0],rp(s[x[1]]))),el('small','Perkiraan, bukan slip gaji.')));
+    g.append(kartu('Rute hari ini: '+d.outlet.length+' outlet',...d.outlet.map(o=>{const a=el('a',o.lat&&o.lon?'Peta':'-');if(o.lat&&o.lon)a.href='https://maps.google.com/?q='+(+o.lat)+','+(+o.lon);return baris(o.nama+' · '+(o.desa||'-'),a)})));
+  }else if(d.peran==='MH')w.append(kartu('Belum ada data',el('p','Hubungi SKH.')));
+  if(d.peran==='SKH'){const a=el('a','Buka Monitoring KPL','tombol');a.href='kpl/';w.append(a)}
+  g.append(kartu(d.peran==='SKH'?'Tim saya':'Peringkat tim',...d.tim.map(x=>baris(x.rank+'. '+x.nama+(x.hadir!=null?' · hadir '+x.hadir:''),rp(x.omset)))));
+  w.append(g);
 }
-$('login').onclick=async()=>{
-  let hp=$('hp').value.replace(/\D/g,'');if(hp.startsWith('0'))hp='62'+hp.slice(1);else if(hp.startsWith('8'))hp='62'+hp;
-  sb=sb||supabase.createClient('https://xevetvlrndzhbqenqfil.supabase.co',KEY,{auth:{storageKey:'mh-app'}});
-  const{error}=await sb.auth.signInWithPassword({email:hp+'@mh.mayorahome.web.id',password:$('pin').value});
-  if(error)return say('No HP atau PIN salah.');
-  muat();
-};
-$('simpanpin').onclick=async()=>{
-  if($('p1').value!==$('p2').value)return say('PIN tidak sama.');
-  const{error}=await sb.rpc('ganti_pin',{p_pin:$('p1').value});if(error)return say(error.message);muat();
-};
-$('keluar').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('masuk').onsubmit=async e=>{e.preventDefault();const hp=$('hp').value.replace(/\D/g,'').replace(/^0/,'62').replace(/^8/,'628');
+  const{error}=await sb.auth.signInWithPassword({email:hp+'@mh.mayorahome.web.id',password:$('pin').value});if(error)return say('No HP atau PIN salah.');muat()};
+$('ganti').onsubmit=async e=>{e.preventDefault();if($('p1').value!==$('p2').value)return say('PIN tidak sama.');const{error}=await sb.rpc('ganti_pin',{p_pin:$('p1').value});if(error)return say(error.message);muat()};
+sb.auth.getSession().then(r=>{if(r.data.session)muat()});
 </script></body></html>
