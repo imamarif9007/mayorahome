@@ -21,7 +21,7 @@ small{color:var(--mut)}pre{white-space:pre-wrap;font:inherit;margin:8px 0}[hidde
 <script id="parse">
 const iso=s=>{s=(s||'').trim();let m=s.match(/^(\d{4}-\d\d-\d\d)/);if(m)return m[1];m=s.match(/^(\d\d?)\/(\d\d?)\/(\d{4})/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:null};
 const nil=v=>v===''||v===undefined?null:v;
-const EPR='muh_id:MUH ID,skh_id:SKH ID,hke:HKE,hka:HKA,cb_cover:TOTAL CB COVER,cb_active:TOTAL CB ACTIVE,target_kpl:TARGET KPL,total_call:TOTAL CALL,call_scan:CALL SCAN,ec_kpl:EC KPL,ec_non_kpl:EC NON KPL,total_ec:TOTAL EC,oa:OA ALL,ipt:IPT,noc:TOTAL NOC,omzet:OMZET TOTAL';
+const EPR='muh_id:MUH ID,skh_id:SKH ID,hke:HKE,hka:HKA,cb_cover:TOTAL CB COVER,cb_active:TOTAL CB ACTIVE,target_kpl:TARGET KPL,total_call:TOTAL CALL,real_kpl:REAL KPL,real_non_kpl:REAL NON KPL,call_scan:CALL SCAN,ec_kpl:EC KPL,ec_non_kpl:EC NON KPL,total_ec:TOTAL EC,oa:OA ALL,ipt:IPT,noc:TOTAL NOC,omzet:OMZET TOTAL';
 const EDI='outlet_code:OUTLET CODE,nama:OUTLET NAME,muh_id:MUH ID,route_id:ROUTE ID,channel:CHANNEL NAME,cycle:CYCLE,hari_kunjungan:VISIT DAY,kecamatan:SUBDISTRICT,kelurahan:URBANVILLAGE,latitude:LATITUDE,longitude:LONGITUDE,barcode:BARCODE,status:CUSTOMER STATUS,tgl_dibuat:CREATED DATE,omzet_ytd:OMZET YTD';
 const AGN='tanggal:DATE FAKTUR,week:WEEKLY TRANSACTION,no_faktur:NO FAKTUR,muh_id:MUH ID,outlet_code:OUTLET CODE,channel:CHANNEL NAME,pcode:PRODUCT CODE,qty:TOTAL QTY DEC,bruto:TOTAL BRUTO,netto:TOTAL NETTO,scan:SCAN STATUS';
 const MTX='tanggal:Tanggal Faktur,week:WEEK,faktur:Faktur,no_outlet:No Outlet,nama_outlet:Nama Outlet,kode_sales:Kode Sales,salesman:Salesman,pcode:Pcode,qty_pcs:QTYPCS,bruto:Harga Bruto,total:Total';
