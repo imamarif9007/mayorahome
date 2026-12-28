@@ -19,7 +19,7 @@ dialog{background:#111a2e;color:#fff;border:1px solid #475569;border-radius:16px
 <div id="tg" hidden><input type="file" id="fG" style="margin-bottom:8px"><input type="password" id="pwg" placeholder="Password file" style="margin-bottom:8px"><button id="bukag">🔓 Buka file gabungan</button></div></div>
 <button id="off" style="margin-bottom:10px">📂 Muat Data Offline</button><button id="onl">☁️ Muat Data Online</button></div>
 <div style="margin-top:16px"><button id="mulai" disabled>Hubungkan data dulu</button><footer>Mayora Home 2026 @cekersemut</footer></div></main>
-<dialog id="dlg"><h3>☁️ Data Online</h3><input type="password" id="pwo" placeholder="Password data" style="margin-bottom:10px"><button id="bukao" style="background:#15803d;margin-bottom:8px">🔓 Buka</button><button id="batal">Batal</button></dialog>
+<dialog id="dlg"><h3>☁️ Data Online</h3><select id="pilih" style="width:100%;padding:10px;margin-bottom:10px"></select><input type="password" id="pwo" placeholder="Password data" style="margin-bottom:10px"><button id="bukao" style="background:#15803d;margin-bottom:8px">🔓 Buka</button><button id="batal">Batal</button></dialog>
 <script>
 const $=i=>document.getElementById(i);
 const iso=s=>{const m=s.match(/^(\d\d)\/(\d\d)\/(\d{4})/);return m?`${m[3]}-${m[2]}-${m[1]}`:s.slice(0,10)};
@@ -63,10 +63,19 @@ on('fM',muatMatrix);
 $('off').onclick=()=>$('panel').hidden=!$('panel').hidden;
 $('panel').onclick=e=>{const t=e.target.dataset.t;if(!t)return;$('ts').hidden=t!=='s';$('tg').hidden=t!=='g';document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b===e.target))};
 $('bukag').onclick=async()=>{const f=$('fG').files[0];if(!f)return alert('Pilih file data.gz.enc dulu.');if(await buka(new Uint8Array(await f.arrayBuffer()),$('pwg').value,'off'))$('pwg').value=''};
-$('onl').onclick=()=>$('dlg').showModal();$('batal').onclick=()=>$('dlg').close();
-$('bukao').onclick=async()=>{let u;for(const n of['data.gz.enc','data.gz.enc.txt']){try{const r=await fetch(n,{cache:'no-store'});if(r.ok){u=new Uint8Array(await r.arrayBuffer());break}}catch(e){}}
+// daftar data online: data-TAHUN-BULAN.gz.enc (+ data.gz.enc lama)
+const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+async function daftarOnline(){const c=['data.gz.enc','data.gz.enc.txt'],end=new Date();for(const d=new Date(2026,9,1);d<=new Date(end.getFullYear(),end.getMonth()+1,1);d.setMonth(d.getMonth()+1))c.push(`data-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}.gz.enc`);
+ let f=(await Promise.all(c.map(async n=>{try{return(await fetch(n,{method:'HEAD',cache:'no-store'})).ok?n:null}catch(e){}}))).filter(Boolean);
+ if(location.hostname.endsWith('.github.io'))try{const u=location.hostname.split('.')[0],p=location.pathname.split('/').slice(1,-1),repo=p.shift()||location.hostname,j=await(await fetch(`https://api.github.com/repos/${u}/${repo}/contents/${p.join('/')}`)).json();f=[...new Set([...f,...j.map(x=>x.name).filter(n=>/\.gz\.enc(\.txt)?$/.test(n))])]}catch(e){}
+ return f.sort().reverse()}
+$('onl').onclick=async()=>{$('dlg').showModal();$('pilih').innerHTML='<option value="">Mencari data…</option>';const f=await daftarOnline();
+ $('pilih').innerHTML=f.map(n=>{const m=n.match(/^data-(\d{4})-(\d\d)\./),o=document.createElement('option');o.value=n;o.textContent=m?BLN[m[2]-1]+' '+m[1]:n;return o.outerHTML}).join('')||'<option value="">Belum ada data online</option>'};$('batal').onclick=()=>$('dlg').close();
+$('bukao').onclick=async()=>{let u;const n=$('pilih').value;if(n)try{const r=await fetch(n,{cache:'no-store'});if(r.ok)u=new Uint8Array(await r.arrayBuffer())}catch(e){}
  if(!u)return alert('Data online belum ada atau tidak ada internet.');if(await buka(u,$('pwo').value,'on')){$('pwo').value='';$('dlg').close()}};
 $('status').onclick=async e=>{const k=e.target.dataset.putus;if(!k)return;delete S[k];if(S.aktif===k)S.aktif=S.off?'off':S.on?'on':null;await simpan(S);tampil()};
 $('mulai').onclick=()=>location.href='kpl.html';
 (async()=>{S=await ambil()||{};tampil()})();
-</script></body></html>
+</script><style>html.terang{filter:invert(.92) hue-rotate(180deg);background:#0a0f1e}html.terang img,html.terang .leaflet-container{filter:invert(1) hue-rotate(180deg)}#tema{position:fixed;right:10px;bottom:10px;width:auto;z-index:999}</style>
+<button id="tema" type="button">☀️/🌙</button><script>(()=>{const h=document.documentElement;try{if(localStorage.getItem('mp_tema')==='1')h.classList.add('terang')}catch(e){}document.getElementById('tema').onclick=()=>{const v=h.classList.toggle('terang');try{localStorage.setItem('mp_tema',v?'1':'0')}catch(e){}}})()</script>
+</body></html>
