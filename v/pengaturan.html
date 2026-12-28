@@ -9,11 +9,11 @@ main{max-width:900px;margin:auto;padding:16px}
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
 input,select,button{box-sizing:border-box;width:100%;font:inherit;padding:11px;margin:5px 0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 button{background:var(--red);border:0;color:#fff;font-weight:600}button:disabled{opacity:.5}
-small{color:var(--mut)}div.t{overflow-x:auto}table{border-collapse:collapse;font-size:14px;white-space:nowrap}td,th{border:1px solid var(--line);padding:4px 6px;text-align:left}td input,td select{width:110px;margin:0;padding:6px}pre{white-space:pre-wrap;font:inherit;margin:8px 0}[hidden]{display:none}
+small{color:var(--mut)}div.t{overflow-x:auto}table{border-collapse:collapse;font-size:14px;white-space:nowrap}td,th{border:1px solid var(--line);padding:4px 6px;text-align:left}td input[aria-label=harga],td input[aria-label=nama]{width:220px}td input,td select{width:110px;margin:0;padding:6px}pre{white-space:pre-wrap;font:inherit;margin:8px 0}[hidden]{display:none}
 </style></head><body>
 <header>Mayora Home · Pengaturan Upah</header><main>
 <section id="masuk"><input id="key" placeholder="Publishable key"><input id="email" type="email" placeholder="Email admin"><input id="pw" type="password" placeholder="Password"><button id="login">Masuk</button></section>
-<section id="kerja" hidden><select id="tab"><option value="upah">Hasil hitung upah</option><option value="pengaturan">Umum (UMK, UMOT, buffer)</option><option value="aturan_level">Aturan per level</option><option value="aturan_tier">Tingkat insentif</option><option value="muh">Data MH (level, SKH, HP, aktif)</option><option value="koneksi">Koneksi Matrix ke MH</option><option value="akun">Akun dan PIN</option><option value="libur">Kalender: hari libur</option><option value="target">Target manual MH</option><option value="skh">Masa kerja SKH</option></select>
+<section id="kerja" hidden><select id="tab"><option value="upah">Hasil hitung upah</option><option value="pengaturan">Umum (UMK, UMOT, buffer)</option><option value="aturan_level">Aturan per level</option><option value="aturan_tier">Tingkat insentif</option><option value="muh">Data MH (level, SKH, HP, aktif)</option><option value="koneksi">Koneksi Matrix ke MH</option><option value="akun">Akun dan PIN</option><option value="katalog">Harga katalog</option><option value="libur">Kalender: hari libur</option><option value="target">Target manual MH</option><option value="skh">Masa kerja SKH</option></select>
 <div id="per"><input id="th" type="number" value="2027" aria-label="Tahun"><input id="pr" type="number" value="1" min="1" max="12" aria-label="Periode"><button id="muat">Tampilkan</button></div>
 <button id="baru" hidden>Tambah MH baru</button><button id="semua" hidden>Buat semua akun yang belum ada</button><button id="libur" hidden>Tambah hari libur</button><div class="t" id="isi"></div><button id="simpan" hidden>Simpan perubahan</button></section><pre id="pesan" role="status"></pre></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -39,6 +39,7 @@ aturan_level:{k:['level'],s:[],e:['jud_persen','ambang','target_hari','call_hari
 aturan_tier:{k:['level','jenis','min_persen'],s:[],e:['nilai']},
 muh:{k:['muh_id'],s:['nama'],e:['level','skh_id','no_hp','aktif'],txt:['skh_id','no_hp'],opt:{level:['NJ','R1','R2','PRO'],aktif:['true','false']},f:q=>q.in('peran',['MH','SKH'])},
 koneksi:{k:['jenis','kunci'],s:['label'],e:['muh_id'],txt:['muh_id']},
+katalog:{k:['id'],s:[],e:['nama','harga','tampil'],txt:['nama','harga'],opt:{tampil:['true','false']}},
 libur:{k:['tanggal'],s:['keterangan','hapus'],e:[]},
 akun:{k:['muh_id'],s:['nama','peran','no_hp','pin'],e:[],f:q=>q.in('peran',['MH','SKH']).eq('aktif',true)},
 target:{k:['muh_id'],s:['nama'],e:['target_omset']},
