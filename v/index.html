@@ -908,19 +908,19 @@
             </h4>
             <div class="space-y-2 text-xs">
               <div class="flex justify-between">
-                <span class="text-slate-600">Uang Makan Harian (<span id="resSimHk">25</span> HK)</span>
+                <span class="text-slate-600">Upah dasar + UMOT (<span id="resSimHk">22</span> hari dibayar)</span>
                 <span id="resSimBase" class="font-mono font-bold text-slate-900">Rp 1.500.000</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-slate-600">Komisi / Insentif Omset (<span id="resSimRate">4.5%</span>)</span>
+                <span class="text-slate-600">Insentif omset (<span id="resSimRate">4.5%</span>)</span>
                 <span id="resSimComm" class="font-mono font-bold text-emerald-700">Rp 1.350.000</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-slate-600">Bonus Nota / Effective Call</span>
+                <span class="text-slate-600">Insentif EC</span>
                 <span id="resSimEcBonus" class="font-mono font-bold text-amber-700">Rp 440.000</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-slate-600">Reward Kehadiran (&ge;24 HK)</span>
+                <span class="text-slate-600">Kehadiran (hadir penuh)</span>
                 <span id="resSimReward" class="font-mono font-bold text-sky-700">Rp 200.000</span>
               </div>
             </div>
@@ -1460,83 +1460,9 @@
       PRO: { label: 'PKWT / PRO',   target: 50000000, dailyBase: 75000, commRate: 0.055, ecBonus: 3000 }
     };
 
-    const DEFAULT_SKH_DATA = [
-      {
-        id: 'skh-ary',
-        name: 'Ary',
-        area: 'Area Gombong',
-        regency: 'Kebumen',
-        coverage: 'Gombong, Sempor, Kuwarasan, Buayan & Ayah',
-        whatsapp: '081327001122',
-        pin: '222222',
-        photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80'
-      },
-      {
-        id: 'skh-novi',
-        name: 'Novi',
-        area: 'Area Kebumen Kota',
-        regency: 'Kebumen',
-        coverage: 'Kebumen Kota, Buluspesantren, Klirong & Petanahan',
-        whatsapp: '081327001123',
-        pin: '222222',
-        photo: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80'
-      },
-      {
-        id: 'skh-usy',
-        name: 'Usy',
-        area: 'Area Pejagoan',
-        regency: 'Kebumen',
-        coverage: 'Pejagoan, Sruweng, Karanganyar, Adimulyo & Karanggayam',
-        whatsapp: '081327001124',
-        pin: '222222',
-        photo: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&q=80'
-      },
-      {
-        id: 'skh-irfan',
-        name: 'Irfan',
-        area: 'Area Kutowinangun',
-        regency: 'Kebumen',
-        coverage: 'Kutowinangun, Ambal, Poncowarno, Alian & Sadang',
-        whatsapp: '081327001125',
-        pin: '222222',
-        photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80'
-      },
-      {
-        id: 'skh-angga',
-        name: 'Angga',
-        area: 'Area Prembun',
-        regency: 'Kebumen',
-        coverage: 'Prembun, Mirit, Bonorowo, Padureso & Perbatasan Timur',
-        whatsapp: '081327001126',
-        pin: '222222',
-        photo: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80'
-      },
-      {
-        id: 'skh-faisal',
-        name: 'Ahmad Faisal',
-        area: 'Area Purwonegoro',
-        regency: 'Banjarnegara',
-        coverage: 'Purwonegoro, Mandiraja, Klampok, Susukan & Rakit',
-        whatsapp: '081327001127',
-        pin: '222222',
-        photo: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&q=80'
-      }
-    ];
+    const DEFAULT_SKH_DATA = [];
 
-    const DEFAULT_MH_MEMBERS = [
-      { id: 'mh-1', code: 'MH-GMB-01', name: 'Siti Munawaroh (Nana)', phone: '081234567890', pin: '111111', skhId: 'skh-ary', tier: 'R1', hk: 22, call: 340, ec: 215, fokusPct: 92, omset: 28500000 },
-      { id: 'mh-2', code: 'MH-GMB-02', name: 'Rizky Pratama', phone: '081234567891', pin: '111111', skhId: 'skh-ary', tier: 'R2', hk: 24, call: 385, ec: 248, fokusPct: 95, omset: 36800000 },
-      { id: 'mh-3', code: 'MH-GMB-03', name: 'Wahyu Hidayat', phone: '081234567892', pin: '111111', skhId: 'skh-ary', tier: 'NJ', hk: 19, call: 250, ec: 142, fokusPct: 78, omset: 14200000 },
-      { id: 'mh-4', code: 'MH-KBM-01', name: 'Dewi Kartika Sari', phone: '081234567893', pin: '111111', skhId: 'skh-novi', tier: 'PRO', hk: 25, call: 420, ec: 290, fokusPct: 97, omset: 47900000 },
-      { id: 'mh-5', code: 'MH-KBM-02', name: 'Hendra Wijaya', phone: '081234567894', pin: '111111', skhId: 'skh-novi', tier: 'R1', hk: 23, call: 330, ec: 210, fokusPct: 88, omset: 29400000 },
-      { id: 'mh-6', code: 'MH-PJG-01', name: 'Tri Utami Ningsih', phone: '081234567895', pin: '111111', skhId: 'skh-usy', tier: 'R2', hk: 24, call: 370, ec: 240, fokusPct: 91, omset: 35600000 },
-      { id: 'mh-7', code: 'MH-PJG-02', name: 'Agus Setiawan', phone: '081234567896', pin: '111111', skhId: 'skh-usy', tier: 'NJ', hk: 20, call: 270, ec: 155, fokusPct: 82, omset: 16500000 },
-      { id: 'mh-8', code: 'MH-KTW-01', name: 'Nurul Khasanah', phone: '081234567897', pin: '111111', skhId: 'skh-irfan', tier: 'R1', hk: 24, call: 355, ec: 228, fokusPct: 94, omset: 31800000 },
-      { id: 'mh-9', code: 'MH-KTW-02', name: 'Fajar Nugroho', phone: '081234567898', pin: '111111', skhId: 'skh-irfan', tier: 'R1', hk: 18, call: 240, ec: 138, fokusPct: 75, omset: 19200000 },
-      { id: 'mh-10', code: 'MH-PRB-01', name: 'Eko Purnomo', phone: '081234567899', pin: '111111', skhId: 'skh-angga', tier: 'R2', hk: 25, call: 390, ec: 262, fokusPct: 96, omset: 38900000 },
-      { id: 'mh-11', code: 'MH-PWN-01', name: 'Rina Marlina', phone: '081234567800', pin: '111111', skhId: 'skh-faisal', tier: 'PRO', hk: 25, call: 410, ec: 280, fokusPct: 95, omset: 45200000 },
-      { id: 'mh-12', code: 'MH-PWN-02', name: 'Dimas Saputra', phone: '081234567801', pin: '111111', skhId: 'skh-faisal', tier: 'R1', hk: 22, call: 315, ec: 198, fokusPct: 86, omset: 26400000 }
-    ];
+    const DEFAULT_MH_MEMBERS = [];
 
     const PRODUCT_CATALOG = [
       { name: 'Gentle Gen Deterjen Cair', category: 'Home Care', pack: '1 Karton = 12 Renceng (168 Sachet)', badge: 'Produk Fokus #1', badgeColor: 'bg-mayora-600 text-white', desc: 'Deterjen cair konsentrat wangi memikat, paling cepat berputar di warung.', icon: 'fa-jug-detergent', accent: 'from-emerald-500 to-teal-700' },
@@ -2874,5 +2800,6 @@
       }, 3200);
     }
   </script>
+<script src="asli.js"></script>
 </body>
 </html>
