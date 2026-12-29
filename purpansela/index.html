@@ -26,6 +26,7 @@ main{max-width:1400px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;al
 table.rt{table-layout:fixed;font-size:10px;margin-top:6px}table.rt th,table.rt td{padding:3px 0;border-color:var(--card)}table.rt td.sel{outline:2px solid var(--t);outline-offset:-2px;background-image:linear-gradient(#0000,#0000)}
 .kartu .peta{height:230px;margin-top:6px}.kartu small{font-size:11px}
 .duo.tiga{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.tiga .kartu{padding:4px}.tiga .top{flex-direction:column;gap:2px}.tiga .top b{font-size:11px}.tiga .kartu .n{grid-template-columns:1fr}.tiga table.rt{font-size:8px}.tiga .peta{height:170px}.tiga .kartu small{font-size:9px}@media(min-width:700px){.tiga .top{flex-direction:row}.tiga .kartu .n{grid-template-columns:repeat(3,1fr)}.tiga table.rt{font-size:10px}.tiga .peta{height:230px}}
+.aksi{display:flex;gap:4px;align-self:start;flex-wrap:wrap}h2 button{font-size:12px;padding:4px 10px}
 </style>
 <header><button id="adm">⚙️ Admin Area</button><h1>Monitoring Productivity Purpansela</h1><div id="info"></div></header>
 <main>
@@ -96,13 +97,24 @@ const W={SENIN:['#15803d','#6fcf8a'],SELASA:['#c2410c','#fb9a6b'],RABU:['#1d4ed8
 const warna=(h,cy)=>cy.startsWith('BI_')&&W[h]?W[h][cy.endsWith('GANJIL')?0:1]:'#6b7280';
 const sik=()=>vw?(vw%2?'GANJIL':'GENAP'):'';
 function rute(id){const o=(EDI[id]||[]).filter(aktif);return'<table class="rt"><tr><th>'+DAYS.map(h=>`<th>${h.slice(0,3)}`).join('')+['GANJIL','GENAP'].map((c,i)=>sik()&&c!==sik()?'':`<tr><th>${c.slice(0,3)}`+DAYS.map(h=>`<td data-s="${id}|${c}|${h}" style="background:${W[h][i]};color:${i?'#111':'#fff'}">${o.filter(x=>x.hari===h&&x.cy==='BI_WEEKLY_'+c).length}`).join('')).join('')+'</table>'}
+const buka_peta=id=>C.petaTutup?mati.has(id):!mati.has(id);
+async function waSS(nm){const ada=!vw||Object.keys(DAY).some(d=>week(d)===vw),a=list().filter(m=>ssOf(m.skh)===nm&&(!C.hanyaFokus||isF(m))).sort((x,y)=>x.skh.localeCompare(y.skh)).map(m=>({...(ada?m:MTD[m.id]),skh:m.skh,nama:m.nama})),ket=vw&&ada?lbl(vw):'MTD s/d '+last;
+ const c=document.createElement('canvas'),H=130+(a.length+1)*34;c.width=1440;c.height=H*2;const g=c.getContext('2d');g.scale(2,2);g.fillStyle='#1f2937';g.fillRect(0,0,720,H);
+ const tx=(t,x,y,col,al='left',z=14)=>{g.fillStyle=col;g.font=`bold ${z}px sans-serif`;g.textAlign=al;g.fillText(t,x,y)};
+ tx(nm+', '+ket,20,38,'#fff','left',22);['SKH','MH','Call KPL','EC KPL','NOC'].forEach((t,i)=>tx(t,[20,210,520,610,690][i],76,'#94a3b8',i>1?'right':'left'));
+ const baris=(v,y,col)=>{tx(v[0],20,y,col);tx(v[1].slice(0,26),210,y,col);v.slice(2).forEach((n,i)=>tx(f(n),[520,610,690][i],y,col,'right'))};
+ a.forEach((m,i)=>baris([m.skh,m.nama,m.scan,m.ec,m.noc],110+i*34,'#f1f5f9'));const T=['scan','ec','noc'].map(k=>tot(a,k));baris(['TOTAL','',...T],110+a.length*34,'#6ee7a0');
+ const cap=`*${nm}* (${ket})\n`+a.map(m=>`• ${m.skh}, ${m.nama}: Call ${m.scan}, EC ${m.ec}, NOC ${m.noc}`).join('\n')+`\n*TOTAL: Call ${T[0]}, EC ${T[1]}, NOC ${T[2]}*`;
+ const file=new File([await new Promise(r=>c.toBlob(r))],`${nm.replace(/ /g,'_')}.png`,{type:'image/png'});
+ if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file],text:cap}).catch(()=>{});
+ const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=file.name;l.click();window.open('https://wa.me/?text='+encodeURIComponent(cap))}
 function draw(){awal=semuaTgl()[0]||'2026-12-28';
  peta_ss.forEach(m=>m.remove());peta_ss=[];obs?.disconnect();if(!Object.keys(MTD).length)return;
  if(vw<0){vw=week(last);fill()}
  const ada=!vw||Object.keys(DAY).some(d=>week(d)===vw),all=list();
  $('sum').innerHTML=`<p><small>${!vw?'Total MTD':ada?'Angka '+lbl(vw):'EPR harian '+lbl(vw)+' belum ada, angka memakai EPR MTD'}</small></p>`;
- const kartu=m=>{const v=ada?m:MTD[m.id];return`<div class="c kartu"><div class="top"><div><small>SKH ${m.skh}</small><b>${esc(m.nama)}</b></div><button class="wa" data-wa="${m.id}">WA</button></div><div class="n">${[['Call KPL',v.scan,'--b'],['EC KPL',v.ec,'--g'],['NOC',v.noc,'--t']].map(([l,n,c])=>`<div><b style="color:var(${c})">${f(n)}</b><span>${l}</span></div>`).join('')}</div>${rute(m.id)}<div class="peta" data-map="${m.id}"></div><small id="n-${m.id}"></small></div>`};
- $('mh').innerHTML=allSS().map(s=>{const x=all.filter(m=>ssOf(m.skh)===s.nama&&(!C.hanyaFokus||isF(m))).sort((a,b)=>a.skh.localeCompare(b.skh));return x.length?`<h2>${s.nama} <small>${s.pic}</small></h2><div class="duo${C.kolom==3?' tiga':''}">${x.map(kartu).join('')}</div>`:''}).join('')||'<p>Belum ada MH fokus. Atur di Admin Area.</p>';
+ const kartu=m=>{const v=ada?m:MTD[m.id];return`<div class="c kartu"><div class="top"><div><small>SKH ${m.skh}</small><b>${esc(m.nama)}</b></div><div class="aksi"><button data-ss="${m.id}" class="${buka_peta(m.id)?'on':''}">Peta</button> <button class="wa" data-wa="${m.id}">WA</button></div></div><div class="n">${[['Call KPL',v.scan,'--b'],['EC KPL',v.ec,'--g'],['NOC',v.noc,'--t']].map(([l,n,c])=>`<div><b style="color:var(${c})">${f(n)}</b><span>${l}</span></div>`).join('')}</div>${rute(m.id)}${buka_peta(m.id)?`<div class="peta" data-map="${m.id}"></div><small id="n-${m.id}"></small>`:''}</div>`};
+ $('mh').innerHTML=allSS().map(s=>{const x=all.filter(m=>ssOf(m.skh)===s.nama&&(!C.hanyaFokus||isF(m))).sort((a,b)=>a.skh.localeCompare(b.skh));return x.length?`<h2>${s.nama} <small>${s.pic}</small>${C.waSS===false?'':` <button class="wa" data-wass="${s.nama}">📤 WA SS</button>`}</h2><div class="duo${C.kolom==3?' tiga':''}">${x.map(kartu).join('')}</div>`:''}).join('')||'<p>Belum ada MH fokus. Atur di Admin Area.</p>';
  obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){obs.unobserve(e.target);petaMH(e.target)}}),{rootMargin:'300px'});
  document.querySelectorAll('[data-map]').forEach(el=>obs.observe(el))}
 async function wa(id){const m=list().find(x=>x.id===id),x=items([m]),s=sebar(id),c=document.createElement('canvas');c.width=1440;c.height=1000;const g=c.getContext('2d');g.scale(2,2);
@@ -129,22 +141,22 @@ function petaMH(el){const id=el.dataset.map,{h='',c=''}=st[id]||{};
  $('n-'+id).textContent=`${h?nama(h)+' '+nama(c):sik()?'Rute '+nama(sik()):'Semua rute'}: ${total} outlet, EC KPL ${ec-non}, EC non KPL ${non}, NOC ${noc}${C.peta==='rute'?'':'. 🟢 EC KPL 🟠 EC non KPL ➕ NOC (merah: belum EC)'}`;
  el._m.invalidateSize();pts.length?el._m.fitBounds(pts,{padding:[8,8]}):el._m.setView([-7.45,109.5],9)}
 const elMap=id=>document.querySelector(`[data-map="${id}"]`);
-$('mh').onclick=e=>{const d=e.target.dataset;if(d.wa)return wa(d.wa);
+$('mh').onclick=e=>{const d=e.target.dataset;if(d.wass)return waSS(d.wass);if(d.wa)return wa(d.wa);
  if(d.ss){mati.has(d.ss)?mati.delete(d.ss):mati.add(d.ss);return draw()}
  if(d.all){st[d.all]={};return petaMH(elMap(d.all))}
- if(d.s){const[id,c,h]=d.s.split('|');mati.delete(id);const lama=st[id]||{};st[id]=lama.h===h&&lama.c===c?{}:{h,c};
-  if(!elMap(id))draw();const el=elMap(id);petaMH(el);el.scrollIntoView({block:'nearest',behavior:'smooth'})}};
+ if(d.s){const[id,c,h]=d.s.split('|');const lama=st[id]||{};st[id]=lama.h===h&&lama.c===c?{}:{h,c};
+  if(!elMap(id)){mati.has(id)?mati.delete(id):mati.add(id);draw()}const el=elMap(id);petaMH(el);el.scrollIntoView({block:'nearest',behavior:'smooth'})}};
 $('fw').onclick=e=>{const v=e.target.dataset.v;if(v!=null){vw=+v;fill();draw()}};
 $('fs').onclick=e=>{const v=e.target.dataset.v;if(v!=null){vs=v;vk='';st={};fill();draw()}};$('fk').onclick=e=>{const v=e.target.dataset.v;if(v!=null){vk=v;fill();draw()}};
 const save=()=>{localStorage.setItem('mpp_cfg',JSON.stringify(C));fill();draw()};
 const buka_=new Set();
 function admin(){const all=Object.values(MTD);
- $('adm2').innerHTML=`<h2>Kartu per baris</h2><div class="chips">${[2,3].map(n=>`<button data-kol="${n}" class="${(C.kolom||2)==n?'on':''}">${n} kolom</button>`).join('')}</div><h2>Pengaturan peta</h2><div class="chips"><button data-p="rute" class="${C.peta==='rute'?'on':''}">1. Warna per rute</button><button data-p="status" class="${C.peta==='rute'?'':'on'}">2. EC & NOC</button></div><h2>Tampilan kartu</h2><div class="chips"><button data-h="1" class="${C.hanyaFokus?'on':''}">MH fokus saja</button><button data-h="" class="${C.hanyaFokus?'':'on'}">Semua MH</button></div><h2>Pilih MH fokus</h2>`+allSS().map(s=>{const sk=[...new Set(all.filter(m=>ssOf(m.skh)===s.nama).map(m=>m.skh))].sort();return`<details data-s="${s.nama}" ${buka_.has(s.nama)?'open':''}><summary>${s.nama} <small>${sk.filter(k=>all.some(m=>m.skh===k&&isF(m))).length}/${sk.length} SKH terisi</small></summary>`+sk.map(k=>`<p><b>SKH ${k}</b></p><div>`+all.filter(m=>m.skh===k).map(m=>`<button data-k="${k}" data-m="${esc(m.nama)}" class="${isF(m)?'on':''}" style="margin:0 4px 6px 0">${isF(m)?'✓ ':''}${esc(m.nama)}</button>`).join('')+'</div>').join('')+'</details>'}).join('')+'<h2>Data</h2><p><input type="password" id="pwd" placeholder="Password data (min 6)"> <button id="gab">⬇️ Unduh data gabungan</button></p><p><button id="dl">Unduh config.js</button> <button id="rs">Pakai config.js asli</button></p>';
+ $('adm2').innerHTML=`<h2>Peta saat dibuka</h2><div class="chips"><button data-pt="" class="${C.petaTutup?'':'on'}">Tampil</button><button data-pt="1" class="${C.petaTutup?'on':''}">Disembunyikan</button></div><h2>Tombol WA per SS</h2><div class="chips"><button data-ws="1" class="${C.waSS===false?'':'on'}">Aktif</button><button data-ws="" class="${C.waSS===false?'on':''}">Nonaktif</button></div><h2>Kartu per baris</h2><div class="chips">${[2,3].map(n=>`<button data-kol="${n}" class="${(C.kolom||2)==n?'on':''}">${n} kolom</button>`).join('')}</div><h2>Pengaturan peta</h2><div class="chips"><button data-p="rute" class="${C.peta==='rute'?'on':''}">1. Warna per rute</button><button data-p="status" class="${C.peta==='rute'?'':'on'}">2. EC & NOC</button></div><h2>Tampilan kartu</h2><div class="chips"><button data-h="1" class="${C.hanyaFokus?'on':''}">MH fokus saja</button><button data-h="" class="${C.hanyaFokus?'':'on'}">Semua MH</button></div><h2>Pilih MH fokus</h2>`+allSS().map(s=>{const sk=[...new Set(all.filter(m=>ssOf(m.skh)===s.nama).map(m=>m.skh))].sort();return`<details data-s="${s.nama}" ${buka_.has(s.nama)?'open':''}><summary>${s.nama} <small>${sk.filter(k=>all.some(m=>m.skh===k&&isF(m))).length}/${sk.length} SKH terisi</small></summary>`+sk.map(k=>`<p><b>SKH ${k}</b></p><div>`+all.filter(m=>m.skh===k).map(m=>`<button data-k="${k}" data-m="${esc(m.nama)}" class="${isF(m)?'on':''}" style="margin:0 4px 6px 0">${isF(m)?'✓ ':''}${esc(m.nama)}</button>`).join('')+'</div>').join('')+'</details>'}).join('')+'<h2>Data</h2><p><input type="password" id="pwd" placeholder="Password data (min 6)"> <button id="gab">⬇️ Unduh data gabungan</button></p><p><button id="dl">Unduh config.js</button> <button id="rs">Pakai config.js asli</button></p>';
  $('adm2').querySelectorAll('details').forEach(d=>d.ontoggle=()=>d.open?buka_.add(d.dataset.s):buka_.delete(d.dataset.s))}
 $('adm').onclick=()=>{const b=$('adminBox');b.hidden=!b.hidden;if(!b.hidden){admin();b.scrollIntoView()}};
 $('adminBox').onclick=e=>{const t=e.target,d=t.dataset;if(t.id==='tutup'){$('adminBox').hidden=true;scrollTo(0,0)}
  if(t.id==='ganti')$('adminBox').hidden=true;if(t.id==='gab')unduh();
- if(d.p){C.peta=d.p;save();admin()}if(d.kol){C.kolom=+d.kol;save();admin()}if(d.h!=null){C.hanyaFokus=!!d.h;save();admin()}if(d.k){C.fokus[d.k]=d.m;save();admin()}
+ if(d.p){C.peta=d.p;save();admin()}if(d.kol){C.kolom=+d.kol;save();admin()}if(d.pt!=null){C.petaTutup=!!d.pt;mati.clear();save();admin()}if(d.ws!=null){C.waSS=!!d.ws;save();admin()}if(d.h!=null){C.hanyaFokus=!!d.h;save();admin()}if(d.k){C.fokus[d.k]=d.m;save();admin()}
  if(t.id==='dl'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['window.CFG='+JSON.stringify(C,null,1)+';']));a.download='config.js';a.click()}
  if(t.id==='rs'){localStorage.removeItem('mpp_cfg');C=CFG;save();admin()}};
 // simpan di perangkat, data gabungan terkunci password
