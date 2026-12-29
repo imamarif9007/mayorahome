@@ -89,7 +89,8 @@ const week=d=>{const n=Math.floor((Date.parse(d)-Date.parse('2026-12-28'))/6048e
 const onPlan=(o,d)=>o.hari===day(d)&&(o.cy==='WEEKLY'||o.cy.includes('GANJIL')===(Math.abs(week(d)%2)===1));
 async function read(file,cb){
  const r=file.stream().pipeThrough(new TextDecoderStream()).getReader();let rest='',h;
- const line=l=>{if(!l.trim())return;const v=l.replace(/$/,'').split('|').map(x=>x.replace(/^"|"$/g,''));if(!h){h=v.map(x=>x.replace('﻿',''));return}cb(k=>v[h.indexOf(k)]||'',h)};
+ const line=l=>{if(!l.trim())return;const v=l.replace(/
+$/,'').split('|').map(x=>x.replace(/^"|"$/g,''));if(!h){h=v.map(x=>x.replace('﻿',''));return}cb(k=>v[h.indexOf(k)]||'',h)};
  for(;;){const{value,done}=await r.read();if(done)break;const a=(rest+value).split('
 ');rest=a.pop();a.forEach(line)}line(rest)}
 const need=(h,c,x)=>{if(!h.includes(c)||(x&&h.includes(x)))throw new Error('salah jenis file')};
