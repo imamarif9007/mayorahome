@@ -10,15 +10,17 @@ main{padding:10px;max-width:1100px;margin:auto}.g{display:grid;gap:8px;grid-temp
 .n{display:flex;justify-content:space-between;margin-top:8px;text-align:center}.n b{display:block;font-size:19px}.n span{font-size:11px;color:#5b6b79}
 label{display:inline-block;margin:4px 6px 4px 0}input,select,button{font:inherit;max-width:100%}button{padding:6px 12px;cursor:pointer}
 table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px}td,th{border-bottom:1px solid #ddd;padding:3px;text-align:right}td:first-child,th:first-child{text-align:left}
+[hidden]{display:none!important}.up{display:block;border:2px dashed #b8c2cc;border-radius:10px;padding:12px;margin:0 0 8px}.up input{display:none}.up small{display:block}.up.ok{border:2px solid #15803d;background:#ecfdf3}#go{width:100%;background:#9f1d20;color:#fff;border:0;border-radius:8px;padding:12px}#go:disabled{background:#9aa5b1}
 #map{height:420px;border-radius:10px}.plus{border-radius:50%;color:#fff;font:bold 15px/18px sans-serif;text-align:center;border:1px solid #fff}
 </style>
-<header><h1>Monitoring Productivity Purpansela</h1><div id="info">Upload EPR MTD, EDI Outlet, dan LBP Agenin</div></header>
+<header><h1>Monitoring Productivity Purpansela</h1><div id="info"></div></header>
 <main>
-<div class="c"><input type="file" id="up" multiple accept=".csv"> <button id="adm">Admin Area</button><div id="st"><small>Pilih semua file sekaligus. EPR harian boleh beberapa.</small></div></div>
+<div id="panel" class="c"><label class="up"><b>LBP Agenin (wajib)</b><input type="file" id="fL"><small>Ketuk untuk pilih</small></label><label class="up"><b>EDI Outlet (wajib)</b><input type="file" id="fE"><small>Ketuk untuk pilih</small></label><label class="up"><b>EPR MTD (wajib)</b><input type="file" id="fP"><small>Ketuk untuk pilih</small></label><label class="up"><b>EPR harian (opsional)</b><input type="file" id="fH" multiple><small>Ketuk untuk pilih</small></label><button id="go" disabled>Lengkapi 3 file wajib</button></div>
+<div id="dash" hidden><button id="ganti">Ganti data</button> <button id="adm">Admin Area</button>
 <p><label>SS <select id="fs"></select></label><label>SKH <select id="fk"></select></label><label>MH <select id="fm"></select></label></p>
 <div id="adminBox" class="c" hidden></div>
 <div id="sum"></div><div id="mh"></div><div id="peta" hidden><h2 id="pt"></h2><select id="hr"></select> <small>🟢 EC KPL 🟠 EC Non KPL 🔴 Belum EC, tanda + = NOC</small><p id="pn"></p><div id="map"></div></div>
-</main>
+</div></main>
 <script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id),HARI=['MINGGU','SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'];
@@ -30,15 +32,22 @@ async function read(file,cb){ // baca per potongan agar file besar aman
  const r=file.stream().pipeThrough(new TextDecoderStream()).getReader();let rest='',h;
  const line=l=>{if(!l.trim())return;const v=l.replace(/\r$/,'').split('|').map(x=>x.replace(/^"|"$/g,''));if(!h){h=v.map(x=>x.replace('\ufeff',''));return}cb(k=>v[h.indexOf(k)]||'',h)};
  for(;;){const{value,done}=await r.read();if(done)break;const a=(rest+value).split('\n');rest=a.pop();a.forEach(line)}line(rest)}
-$('up').onchange=async e=>{
- for(const file of e.target.files){const n=file.name.toLowerCase();$('st').textContent='Membaca '+file.name+'…';
-  if(n.startsWith('epr')){const d=n.match(/^epr-export-(\d{4}-\d\d-\d\d)(\s*\(\d+\))?\.csv$/),to=d?(DAY[d[1]]={}):(MTD={});
-   await read(file,g=>{const id=g('MUH ID');to[id]={id,nama:g('MUH NAME'),skh:g('SKH NAME').replace(/^SKH /,''),cb:+g('TOTAL CB ACTIVE'),scan:+g('REAL KPL'),ec:+g('EC KPL'),oa:+g('OA ALL'),noc:+g('TOTAL NOC')}})}
-  else if(n.startsWith('edi')){EDI={};await read(file,g=>{(EDI[g('MUH ID')]??=[]).push({k:g('OUTLET CODE'),n:g('OUTLET NAME'),hari:g('VISIT DAY'),cy:g('CYCLE'),la:+g('LATITUDE'),lo:+g('LONGITUDE'),baru:g('CREATED DATE')})})}
-  else if(n.startsWith('lbp')){LBP={};last='';await read(file,g=>{const d=g('DATE FAKTUR');if(!d)return;if(d>last)last=d;((LBP[g('MUH ID')]??={})[g('OUTLET CODE')]??=new Set).add(d)})}}
- const miss=[!Object.keys(MTD).length&&'EPR MTD',!Object.keys(EDI).length&&'EDI Outlet',!last&&'LBP'].filter(Boolean);
- $('st').textContent=miss.length?'Belum ada: '+miss.join(', '):'Data lengkap.';
- $('info').textContent=last?`Data LBP s/d ${last}, week ${week(last)}`:'';fill();draw()};
+const need=(h,c,x)=>{if(!h.includes(c)||(x&&h.includes(x)))throw new Error('salah jenis file')};
+const LOAD={
+ async fP(f){const t={};await epr(f,t);MTD=t},
+ async fH(f){const d=f.name.match(/\d{4}-\d\d-\d\d/);if(!d)throw new Error('nama file tanpa tanggal');const t={};await epr(f,t);DAY[d[0]]=t},
+ async fE(f){const t={};await read(f,(g,h)=>{need(h,'VISIT DAY','DATE FAKTUR');(t[g('MUH ID')]??=[]).push({k:g('OUTLET CODE'),n:g('OUTLET NAME'),hari:g('VISIT DAY'),cy:g('CYCLE'),la:+g('LATITUDE'),lo:+g('LONGITUDE'),baru:g('CREATED DATE')})});EDI=t},
+ async fL(f){const t={};let m='';await read(f,(g,h)=>{need(h,'DATE FAKTUR');const d=g('DATE FAKTUR');if(!d)return;if(d>m)m=d;((t[g('MUH ID')]??={})[g('OUTLET CODE')]??=new Set).add(d)});LBP=t;last=m}};
+const epr=(f,t)=>read(f,(g,h)=>{need(h,'TOTAL CB ACTIVE');const id=g('MUH ID');t[id]={id,nama:g('MUH NAME'),skh:g('SKH NAME').replace(/^SKH /,''),cb:+g('TOTAL CB ACTIVE'),scan:+g('REAL KPL'),ec:+g('EC KPL'),oa:+g('OA ALL'),noc:+g('TOTAL NOC')}});
+const ready=()=>last&&Object.keys(EDI).length&&Object.keys(MTD).length;
+let busy=0;
+for(const id in LOAD)$(id).onchange=async e=>{const box=e.target.parentNode,note=box.querySelector('small'),files=[...e.target.files];if(!files.length)return;
+ busy++;$('go').disabled=true;box.className='up';note.textContent='Membaca…';
+ try{for(const f of files)await LOAD[id](f);box.className='up ok';note.textContent='✓ '+(id==='fH'?Object.keys(DAY).length+' hari terbaca':files[0].name)}
+ catch(x){note.textContent='Gagal: '+x.message+'. Pilih ulang.'}
+ e.target.value='';busy--;$('go').disabled=busy>0||!ready();$('go').textContent=ready()?'Mulai':'Lengkapi 3 file wajib'};
+$('go').onclick=()=>{$('panel').hidden=true;$('dash').hidden=false;$('info').textContent=`Data LBP s/d ${last}, week ${week(last)}`;fill();draw()};
+$('ganti').onclick=()=>{$('panel').hidden=false;$('dash').hidden=true;$('info').textContent=''};
 const ssOf=k=>C.ss.find(s=>s.skh.includes(k))?.nama||C.lain.split('|')[0];
 const allSS=()=>[...C.ss,{nama:C.lain.split('|')[0],pic:C.lain.split('|')[1]}];
 const list=()=>Object.values(MTD).filter(m=>(!$('fs').value||ssOf(m.skh)===$('fs').value)&&(!$('fk').value||m.skh===$('fk').value));
@@ -79,5 +88,4 @@ $('adm').onclick=()=>{const b=$('adminBox');b.hidden=!b.hidden;const skh=[...new
 $('adminBox').onchange=e=>{if(e.target.id==='hf')C.hanyaFokus=e.target.checked;else C.fokus[e.target.dataset.k]=e.target.value;save()};
 $('adminBox').onclick=e=>{if(e.target.id==='dl'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['window.CFG='+JSON.stringify(C,null,1)+';']));a.download='config.js';a.click()}
  if(e.target.id==='rs'){localStorage.removeItem('mpp_cfg');C=CFG;$('adminBox').hidden=true;fill();draw()}};
-fill();
 </script></html>
