@@ -89,10 +89,8 @@ const week=d=>{const n=Math.floor((Date.parse(d)-Date.parse('2026-12-28'))/6048e
 const onPlan=(o,d)=>o.hari===day(d)&&(o.cy==='WEEKLY'||o.cy.includes('GANJIL')===(Math.abs(week(d)%2)===1));
 async function read(file,cb){
  const r=file.stream().pipeThrough(new TextDecoderStream()).getReader();let rest='',h;
- const line=l=>{if(!l.trim())return;const v=l.replace(/
-$/,'').split('|').map(x=>x.replace(/^"|"$/g,''));if(!h){h=v.map(x=>x.replace('﻿',''));return}cb(k=>v[h.indexOf(k)]||'',h)};
- for(;;){const{value,done}=await r.read();if(done)break;const a=(rest+value).split('
-');rest=a.pop();a.forEach(line)}line(rest)}
+ const line=l=>{if(!l.trim())return;const v=l.replace(/\r$/,'').split('|').map(x=>x.replace(/^"|"$/g,''));if(!h){h=v.map(x=>x.replace('\ufeff',''));return}cb(k=>v[h.indexOf(k)]||'',h)};
+ for(;;){const{value,done}=await r.read();if(done)break;const a=(rest+value).split('\n');rest=a.pop();a.forEach(line)}line(rest)}
 const need=(h,c,x)=>{if(!h.includes(c)||(x&&h.includes(x)))throw new Error('salah jenis file')};
 const LOAD={
  async fP(f){const t={};await epr(f,t);MTD=t},
@@ -149,10 +147,7 @@ async function kirimWA(judul,a,total){
    DAYS.forEach((h,i)=>{const X=x+72+i*65,v=hitung(m.id,c,h);tx(h.slice(0,3),X,Y,'#CBD5E1',11);box(X-31,Y+6,62,22,W[h][gan?0:1]);box(X-31,Y+29,62,45,'#1B2230');
     tx(v[0],X,Y+22,gan?'#FFFFFF':'#0F172A',12);tx(v[1],X,Y+45,'#34D399',13);tx(v[2],X,Y+68,'#F1F5F9',13)})})});
  const jml=['scan','ec','noc'].map(k=>tot(a,k));if(total)tx(`TOTAL: Call KPL ${f(jml[0])}, EC KPL ${f(jml[1])}, NOC ${f(jml[2])}`,W0/2,H-15,'#34D399',17);
- const cap=`*${judul}* (${ketWA()})
-`+a.map(m=>`• ${m.skh}, ${m.nama}: Call KPL ${m.scan}, EC KPL ${m.ec}, NOC ${m.noc}`).join('
-')+(total?`
-*TOTAL: Call KPL ${jml[0]}, EC KPL ${jml[1]}, NOC ${jml[2]}*`:'');
+ const cap=`*${judul}* (${ketWA()})\n`+a.map(m=>`• ${m.skh}, ${m.nama}: Call KPL ${m.scan}, EC KPL ${m.ec}, NOC ${m.noc}`).join('\n')+(total?`\n*TOTAL: Call KPL ${jml[0]}, EC KPL ${jml[1]}, NOC ${jml[2]}*`:'');
  const file=new File([await new Promise(r=>c.toBlob(r))],`${judul.replace(/ /g,'_')}.png`,{type:'image/png'});
  if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file],text:cap}).catch(()=>{});
  const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=file.name;l.click();window.open('https://wa.me/?text='+encodeURIComponent(cap))}
@@ -194,7 +189,7 @@ function admin(){const all=Object.values(MTD);
  $('adm2').innerHTML=`<h2>Peta saat dibuka</h2><div class="chips"><button data-pt="" class="${C.petaTutup===false?'on':''}">Tampil</button><button data-pt="1" class="${C.petaTutup===false?'':'on'}">Disembunyikan</button></div><h2>Tombol WA per SS</h2><div class="chips"><button data-ws="1" class="${C.waSS===false?'':'on'}">Aktif</button><button data-ws="" class="${C.waSS===false?'on':''}">Nonaktif</button></div><h2>Kartu per baris</h2><div class="chips">${[2,3].map(n=>`<button data-kol="${n}" class="${(C.kolom||3)==n?'on':''}">${n} kolom</button>`).join('')}</div><h2>Pengaturan peta</h2><div class="chips"><button data-p="rute" class="${C.peta==='rute'?'on':''}">1. Warna per rute</button><button data-p="status" class="${C.peta==='rute'?'':'on'}">2. EC & NOC</button></div><h2>Tampilan kartu</h2><div class="chips"><button data-h="1" class="${C.hanyaFokus?'on':''}">MH fokus saja</button><button data-h="" class="${C.hanyaFokus?'':'on'}">Semua MH</button></div><h2>Pilih MH fokus</h2>`+allSS().map(s=>{const sk=[...new Set(all.filter(m=>ssOf(m.skh)===s.nama).map(m=>m.skh))].sort();return`<details data-s="${s.nama}" ${buka_.has(s.nama)?'open':''}><summary>${s.nama} <small>${sk.filter(k=>all.some(m=>m.skh===k&&isF(m))).length}/${sk.length} SKH terisi</small></summary>`+sk.map(k=>`<p><b>SKH ${k}</b></p><div>`+all.filter(m=>m.skh===k).map(m=>`<button data-k="${k}" data-m="${esc(m.nama)}" class="${isF(m)?'on':''}" style="margin:0 4px 6px 0">${isF(m)?'✓ ':''}${esc(m.nama)}</button>`).join('')+'</div>').join('')+'</details>'}).join('')+`
  <div class="gh-box">
    <b>☁️ Kelola Data Gabungan & Upload GitHub</b>
-   <small>Target folder otomatis: <code>purpansela/v2/data.gz.enc</code></small>
+   <small>Target otomatis: <code>imamarif9007/mayorahome/purpansela/v2/data.gz.enc</code></small>
    <div class="gh-row">
      <input type="password" id="pwd" placeholder="Password data (min 6 karakter)">
      <button id="gab">⬇️ Unduh data gabungan</button>
@@ -244,19 +239,25 @@ async function jadikanOnline(){
  st.textContent='⏳ Mengenkripsi data gabungan…';
  try{
   const blob=await buatPaket(pw);
-  const b64=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.readAsDataURL(blob)});
+  const ab=await blob.arrayBuffer();
+  const bytes=new Uint8Array(ab);
+  let bin='';
+  for(let i=0;i<bytes.byteLength;i+=0x8000){
+   bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+  }
+  const b64=btoa(bin);
   const owner='imamarif9007',repo='mayorahome';
   const dir=location.pathname.replace(/\/[^\/]*$/,'').replace(/^\//,'');
-  const path=(dir?dir+'/':'')+'data.gz.enc';
+  const path=(dir?dir+'/':'purpansela/v2/')+'data.gz.enc';
   const api=`https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
-  const headers={'Authorization':`Bearer ${tok}`,'Accept':'application/vnd.github+json','Content-Type':'application/json'};
+  const headers={'Authorization':`token ${tok}`,'Accept':'application/vnd.github+json','Content-Type':'application/json'};
   st.textContent='⏳ Mengecek file lama di GitHub ('+path+')…';
   let sha;
   const cek=await fetch(api,{headers});
   if(cek.ok)sha=(await cek.json()).sha;
-  st.textContent='⏳ Mengunggah & replace ke GitHub…';
+  st.textContent='⏳ Mengunggah & replace ke GitHub ('+(ab.byteLength/1024).toFixed(0)+' KB)…';
   const up=await fetch(api,{method:'PUT',headers,body:JSON.stringify({message:`Update data online v2 (${last})`,content:b64,...(sha?{sha}:{})})});
-  if(!up.ok){const err=await up.json().catch(()=>({}));throw new Error(err.message||`Gagal upload (HTTP ${up.status})`)}
+  if(!up.ok){const err=await up.json().catch(()=>({}));throw new Error(err.message||`HTTP ${up.status}`)}
   st.textContent=`✅ Berhasil! Tersimpan di ${path}. Tunggu ±30 detik lalu cek Muat Data Online.`;
  }catch(e){
   st.textContent='❌ Gagal: '+e.message;
