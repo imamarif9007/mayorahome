@@ -13,12 +13,13 @@ table{border-collapse:collapse;width:100%;margin-top:10px;font-size:12px;text-al
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px;padding:4px 0}.chips button{font-size:12px;padding:8px 4px;overflow-wrap:anywhere}td[data-s]{cursor:pointer;font-weight:700}td.sel{background:#0284c7!important;color:#fff!important}.kartu{margin:0 0 14px}.ket{margin-top:12px;font-size:13px}.ket button{padding:2px 8px;font-size:12px}button.on{background:#0284c7;border-color:#38bdf8}
 #adm{float:right}body:has(#dash[hidden]) #adm{display:none}summary{cursor:pointer;font-weight:700;padding:10px 0}details{border-top:1px solid #334155;margin-top:8px}.peta{height:340px;border-radius:12px;margin-top:8px;z-index:0}.bar{display:flex;align-items:center;gap:6px;font-size:11px}.bar i{height:11px;border-radius:3px;min-width:2px}
 .gg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gf{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:8px;min-width:0}
+.online{display:flex;flex-direction:column;gap:8px;background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:14px}.online>b{font-size:17px}.online input,.online button{width:100%;box-sizing:border-box;padding:12px}#onl{background:#0284c7;font-weight:700}#msg:not(:empty){background:#273549;border-radius:8px;padding:10px}.lain{text-align:center;margin:0;color:#38bdf8;cursor:pointer}
 #map{height:460px;border-radius:12px;margin-top:8px}.plus{border-radius:50%;color:#fff;font:bold 15px/18px sans-serif;text-align:center;border:1px solid #fff}
 [hidden]{display:none!important}.up{display:block;border:2px dashed #475569;border-radius:10px;padding:12px;margin:0 0 8px}.up input{display:none}.up small{display:block}.up.ok{border:2px solid #22c55e;background:#22c55e1f}#go{width:100%;background:#0284c7;padding:12px}#go:disabled{background:#334155}
 </style>
 <header><button id="adm">⚙️ Admin Area</button><h1>Monitoring Productivity Purpansela</h1><div id="info"></div></header>
 <main>
-<div id="panel" class="c"><label class="up"><b>LBP Agenin (wajib)</b><input type="file" id="fL"><small>Ketuk untuk pilih</small></label><label class="up"><b>EDI Outlet (wajib)</b><input type="file" id="fE"><small>Ketuk untuk pilih</small></label><label class="up"><b>EPR MTD (wajib)</b><input type="file" id="fP"><small>Ketuk untuk pilih</small></label><label class="up"><b>EPR harian (opsional)</b><input type="file" id="fH" multiple><small>Ketuk untuk pilih</small></label><button id="go" disabled>Lengkapi 3 file wajib</button><p><small>Atau pakai data gabungan:</small><br><input type="password" id="pw" placeholder="Password data"> <button id="onl">☁️ Muat data online</button> <label><small>File gabungan:</small> <input type="file" id="fG"></label></p><small id="msg"></small></div>
+<div id="panel" class="c"><div class="online"><b>☁️ Ambil data online</b><small>Tanpa upload file. Cukup isi password.</small><input type="password" id="pw" placeholder="Password data"><button id="onl">Muat data online</button><div id="msg" role="status"></div><label class="lain">Buka file gabungan dari HP<input type="file" id="fG" hidden></label></div><p><small>Atau upload file satuan</small></p><label class="up"><b>LBP Agenin (wajib)</b><input type="file" id="fL"><small>Ketuk untuk pilih</small></label><label class="up"><b>EDI Outlet (wajib)</b><input type="file" id="fE"><small>Ketuk untuk pilih</small></label><label class="up"><b>EPR MTD (wajib)</b><input type="file" id="fP"><small>Ketuk untuk pilih</small></label><label class="up"><b>EPR harian (opsional)</b><input type="file" id="fH" multiple><small>Ketuk untuk pilih</small></label><button id="go" disabled>Lengkapi 3 file wajib</button></div>
 <div id="dash" hidden>  
 <div id="fw" class="chips"></div><div id="fs" class="chips"></div><div id="fk" class="chips"></div>
 <div id="adminBox" class="c" hidden><button id="tutup">✕ Tutup</button> <button id="ganti">Ganti data</button> <button id="hapus">Hapus sesi</button><div id="adm2"></div></div>
@@ -138,12 +139,15 @@ async function unduh(){const pw=$('pwd').value;if(pw.length<6||!ready())return a
  const raw=await pipa(JSON.stringify({MTD,DAY,EDI,LBP,OM,last,C},(k,v)=>v instanceof Set?[...v]:v),new CompressionStream('gzip')),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([salt,iv,await crypto.subtle.encrypt({name:'AES-GCM',iv},await kunci(pw,salt),raw)]));a.download='data.gz.enc';a.click()}
 function pakai(d){({MTD,DAY,EDI,LBP,last}=d);OM=d.OM||{};if(d.C){C=d.C;localStorage.setItem('mpp_cfg',JSON.stringify(C))}$('go').disabled=false;$('go').textContent='Mulai';$('panel').hidden=true;$('dash').hidden=false;$('info').textContent=`Data LBP s/d ${last}, week ${week(last)}`;fill();draw()}
-async function gabung(ambil){$('msg').textContent='Membuka data…';
- try{const u=new Uint8Array(await ambil()),k=await kunci($('pw').value,u.slice(0,16));
-  const d=JSON.parse(new TextDecoder().decode(await pipa(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(16,28)},k,u.slice(28)),new DecompressionStream('gzip'))));
-  pakai(d);await idb({MTD,DAY,EDI,LBP,OM,last});$('msg').textContent=''}
- catch(x){$('msg').textContent='Gagal. Cek password, koneksi, atau file data.gz.enc.'}}
-$('onl').onclick=()=>gabung(async()=>{const r=await fetch('data.gz.enc',{cache:'no-store'});if(!r.ok)throw 0;return r.arrayBuffer()});
+async function gabung(ambil){const info=t=>$('msg').textContent=t;info('Mengambil data…');$('onl').disabled=true;
+ try{const u=new Uint8Array(await ambil());
+  if(u.length<100)throw{pesan:`File data.gz.enc hanya ${u.length} byte (kosong atau rusak). Unduh ulang dari Admin Area lalu upload lagi.`};
+  info('Membuka data…');let raw;
+  try{raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(16,28)},await kunci($('pw').value,u.slice(0,16)),u.slice(28))}catch(x){throw{pesan:'Password salah, atau file tidak utuh.'}}
+  pakai(JSON.parse(new TextDecoder().decode(await pipa(raw,new DecompressionStream('gzip')))));info('');idb({MTD,DAY,EDI,LBP,OM,last}).catch(()=>alert('Data tampil, tapi tidak bisa disimpan di HP ini'))}
+ catch(x){info(x.pesan||'Gagal mengambil data. Cek koneksi internet lalu coba lagi.')}
+ $('onl').disabled=false}
+$('onl').onclick=()=>gabung(async()=>{const r=await fetch('data.gz.enc',{cache:'no-store'});if(!r.ok)throw{pesan:r.status===404?'data.gz.enc belum ada di folder ini.':'Server menolak (kode '+r.status+').'};return r.arrayBuffer()});
 $('fG').onchange=e=>{const f=e.target.files[0];if(f)gabung(()=>f.arrayBuffer());e.target.value=''};
 idb().then(d=>d&&pakai(d)).catch(()=>{});
 $('hapus').onclick=()=>{if(!confirm('Hapus data dan pengaturan yang tersimpan di perangkat ini?'))return;const q=indexedDB.deleteDatabase('mpp');q.onsuccess=()=>{localStorage.removeItem('mpp_cfg');location.reload()};q.onerror=()=>alert('Gagal menghapus sesi')};
