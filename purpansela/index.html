@@ -137,7 +137,7 @@ const kunci=async(pw,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iteratio
 const pipa=(u,t)=>new Response(new Blob([u]).stream().pipeThrough(t)).arrayBuffer();
 async function unduh(){const pw=$('pwd').value;if(pw.length<6||!ready())return alert('Isi password minimal 6 huruf dan pastikan data lengkap');
  const raw=await pipa(JSON.stringify({MTD,DAY,EDI,LBP,OM,last,C},(k,v)=>v instanceof Set?[...v]:v),new CompressionStream('gzip')),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([salt,iv,await crypto.subtle.encrypt({name:'AES-GCM',iv},await kunci(pw,salt),raw)]));a.download='data.gz.enc';a.click()}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([salt,iv,await crypto.subtle.encrypt({name:'AES-GCM',iv},await kunci(pw,salt),raw)],{type:'application/octet-stream'}));a.download='data.gz.enc';a.click()}
 function pakai(d){({MTD,DAY,EDI,LBP,last}=d);OM=d.OM||{};if(d.C){C=d.C;localStorage.setItem('mpp_cfg',JSON.stringify(C))}$('go').disabled=false;$('go').textContent='Mulai';$('panel').hidden=true;$('dash').hidden=false;$('info').textContent=`Data LBP s/d ${last}, week ${week(last)}`;fill();draw()}
 async function gabung(ambil){const info=t=>$('msg').textContent=t;info('Mengambil data…');$('onl').disabled=true;
  try{const u=new Uint8Array(await ambil());
@@ -147,7 +147,7 @@ async function gabung(ambil){const info=t=>$('msg').textContent=t;info('Mengambi
   pakai(JSON.parse(new TextDecoder().decode(await pipa(raw,new DecompressionStream('gzip')))));info('');idb({MTD,DAY,EDI,LBP,OM,last}).catch(()=>alert('Data tampil, tapi tidak bisa disimpan di HP ini'))}
  catch(x){info(x.pesan||'Gagal mengambil data. Cek koneksi internet lalu coba lagi.')}
  $('onl').disabled=false}
-$('onl').onclick=()=>gabung(async()=>{const r=await fetch('data.gz.enc',{cache:'no-store'});if(!r.ok)throw{pesan:r.status===404?'data.gz.enc belum ada di folder ini.':'Server menolak (kode '+r.status+').'};return r.arrayBuffer()});
+$('onl').onclick=()=>gabung(async()=>{let r=await fetch('data.gz.enc',{cache:'no-store'});if(!r.ok||(await r.clone().arrayBuffer()).byteLength<100){const t=await fetch('data.gz.enc.txt',{cache:'no-store'});if(t.ok)r=t}if(!r.ok)throw{pesan:r.status===404?'data.gz.enc belum ada di folder ini.':'Server menolak (kode '+r.status+').'};return r.arrayBuffer()});
 $('fG').onchange=e=>{const f=e.target.files[0];if(f)gabung(()=>f.arrayBuffer());e.target.value=''};
 idb().then(d=>d&&pakai(d)).catch(()=>{});
 $('hapus').onclick=()=>{if(!confirm('Hapus data dan pengaturan yang tersimpan di perangkat ini?'))return;const q=indexedDB.deleteDatabase('mpp');q.onsuccess=()=>{localStorage.removeItem('mpp_cfg');location.reload()};q.onerror=()=>alert('Gagal menghapus sesi')};
