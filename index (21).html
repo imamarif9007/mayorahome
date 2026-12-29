@@ -1,0 +1,83 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitoring Productivity Purpansela</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+body{margin:0;font:14px system-ui,sans-serif;background:#eef1f4;color:#16232f}
+header{background:#9f1d20;color:#fff;padding:12px}h1{font-size:18px;margin:0}h2{font-size:15px;margin:18px 0 8px}
+main{padding:10px;max-width:1100px;margin:auto}.g{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.c{background:#fff;border-radius:10px;padding:10px;border-top:4px solid #9f1d20}.c small{color:#5b6b79}
+.n{display:flex;justify-content:space-between;margin-top:8px;text-align:center}.n b{display:block;font-size:19px}.n span{font-size:11px;color:#5b6b79}
+label{display:inline-block;margin:4px 6px 4px 0}input,select,button{font:inherit;max-width:100%}button{padding:6px 12px;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px}td,th{border-bottom:1px solid #ddd;padding:3px;text-align:right}td:first-child,th:first-child{text-align:left}
+#map{height:420px;border-radius:10px}.plus{border-radius:50%;color:#fff;font:bold 15px/18px sans-serif;text-align:center;border:1px solid #fff}
+</style>
+<header><h1>Monitoring Productivity Purpansela</h1><div id="info">Upload EPR MTD, EDI Outlet, dan LBP Agenin</div></header>
+<main>
+<div class="c"><input type="file" id="up" multiple accept=".csv"> <button id="adm">Admin Area</button><div id="st"><small>Pilih semua file sekaligus. EPR harian boleh beberapa.</small></div></div>
+<p><label>SS <select id="fs"></select></label><label>SKH <select id="fk"></select></label><label>MH <select id="fm"></select></label></p>
+<div id="adminBox" class="c" hidden></div>
+<div id="sum"></div><div id="mh"></div><div id="peta" hidden><h2 id="pt"></h2><select id="hr"></select> <small>🟢 EC KPL 🟠 EC Non KPL 🔴 Belum EC, tanda + = NOC</small><p id="pn"></p><div id="map"></div></div>
+</main>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id),HARI=['MINGGU','SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'];
+let C=JSON.parse(localStorage.getItem('mpp_cfg')||'null')||CFG,MTD={},DAY={},EDI={},LBP={},last='',map,layer,cur;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),f=n=>n.toLocaleString('id');
+const week=d=>Math.floor((Date.parse(d)-Date.parse('2026-12-28'))/6048e5)+1,day=d=>HARI[new Date(d).getUTCDay()];
+const onPlan=(o,d)=>o.hari===day(d)&&(o.cy==='WEEKLY'||o.cy.includes('GANJIL')===(Math.abs(week(d)%2)===1));
+async function read(file,cb){ // baca per potongan agar file besar aman
+ const r=file.stream().pipeThrough(new TextDecoderStream()).getReader();let rest='',h;
+ const line=l=>{if(!l.trim())return;const v=l.replace(/\r$/,'').split('|').map(x=>x.replace(/^"|"$/g,''));if(!h){h=v.map(x=>x.replace('\ufeff',''));return}cb(k=>v[h.indexOf(k)]||'',h)};
+ for(;;){const{value,done}=await r.read();if(done)break;const a=(rest+value).split('\n');rest=a.pop();a.forEach(line)}line(rest)}
+$('up').onchange=async e=>{
+ for(const file of e.target.files){const n=file.name.toLowerCase();$('st').textContent='Membaca '+file.name+'…';
+  if(n.startsWith('epr')){const d=n.match(/^epr-export-(\d{4}-\d\d-\d\d)(\s*\(\d+\))?\.csv$/),to=d?(DAY[d[1]]={}):(MTD={});
+   await read(file,g=>{const id=g('MUH ID');to[id]={id,nama:g('MUH NAME'),skh:g('SKH NAME').replace(/^SKH /,''),cb:+g('TOTAL CB ACTIVE'),scan:+g('REAL KPL'),ec:+g('EC KPL'),oa:+g('OA ALL'),noc:+g('TOTAL NOC')}})}
+  else if(n.startsWith('edi')){EDI={};await read(file,g=>{(EDI[g('MUH ID')]??=[]).push({k:g('OUTLET CODE'),n:g('OUTLET NAME'),hari:g('VISIT DAY'),cy:g('CYCLE'),la:+g('LATITUDE'),lo:+g('LONGITUDE'),baru:g('CREATED DATE')})})}
+  else if(n.startsWith('lbp')){LBP={};last='';await read(file,g=>{const d=g('DATE FAKTUR');if(!d)return;if(d>last)last=d;((LBP[g('MUH ID')]??={})[g('OUTLET CODE')]??=new Set).add(d)})}}
+ const miss=[!Object.keys(MTD).length&&'EPR MTD',!Object.keys(EDI).length&&'EDI Outlet',!last&&'LBP'].filter(Boolean);
+ $('st').textContent=miss.length?'Belum ada: '+miss.join(', '):'Data lengkap.';
+ $('info').textContent=last?`Data LBP s/d ${last}, week ${week(last)}`:'';fill();draw()};
+const ssOf=k=>C.ss.find(s=>s.skh.includes(k))?.nama||C.lain.split('|')[0];
+const allSS=()=>[...C.ss,{nama:C.lain.split('|')[0],pic:C.lain.split('|')[1]}];
+const list=()=>Object.values(MTD).filter(m=>(!$('fs').value||ssOf(m.skh)===$('fs').value)&&(!$('fk').value||m.skh===$('fk').value));
+const isF=m=>(C.fokus[m.skh]||'')===m.nama;
+function opt(el,arr,all){const v=el.value;el.innerHTML=`<option value="">${all}</option>`+arr.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('');el.value=arr.some(x=>x[0]===v)?v:''}
+function fill(){opt($('fs'),allSS().map(s=>[s.nama,s.nama]),'Semua SS');
+ opt($('fk'),[...new Set(Object.values(MTD).filter(m=>!$('fs').value||ssOf(m.skh)===$('fs').value).map(m=>m.skh))].sort().map(k=>[k,k]),'Semua SKH');
+ opt($('fm'),list().map(m=>[m.id,m.nama]),C.hanyaFokus?'MH fokus':'Semua MH')}
+const nums=a=>'<div class="n">'+a.map(([l,v])=>`<div><b>${f(v)}</b><span>${l}</span></div>`).join('')+'</div>';
+const tot=(a,k)=>a.reduce((s,m)=>s+(m[k]||0),0);
+function harian(ids){const ds=Object.keys(DAY).sort();if(!ds.length)return'';return'<table><tr><th>Tanggal<th>Scan KPL<th>EC KPL<th>NOC'+ds.map(d=>{const a=ids.map(i=>DAY[d][i]).filter(Boolean);return`<tr><td>${day(d).slice(0,3)} ${d.slice(8)}/${d.slice(5,7)}<td>${tot(a,'scan')}<td>${tot(a,'ec')}<td>${tot(a,'noc')}`}).join('')+'</table>'}
+function draw(){
+ $('peta').hidden=true;if(!Object.keys(MTD).length)return;
+ const picked=$('fs').value||$('fk').value;
+ $('sum').innerHTML='<h2>Rangkuman per SS</h2><div class="g">'+allSS().filter(s=>!$('fs').value||s.nama===$('fs').value).map(s=>{const a=list().filter(m=>ssOf(m.skh)===s.nama);if(!a.length)return'';
+  return`<div class="c"><b>${s.nama}</b> <small>${s.pic}, ${new Set(a.map(m=>m.skh)).size} SKH, ${a.length} MH</small>${nums([['Scan KPL',tot(a,'scan')],['EC KPL',tot(a,'ec')],['CB Active',tot(a,'cb')],['OA',tot(a,'oa')],['NOC',tot(a,'noc')]])}${picked?harian(a.map(m=>m.id)):''}</div>`}).join('')+'</div>';
+ const a=list().filter(m=>$('fm').value?m.id===$('fm').value:!C.hanyaFokus||isF(m));
+ $('mh').innerHTML=allSS().map(s=>{const x=a.filter(m=>ssOf(m.skh)===s.nama).sort((p,q)=>p.skh.localeCompare(q.skh));if(!x.length)return'';
+  return`<h2>${C.hanyaFokus?'Rute fokus':'Rute MH'} ${s.nama}</h2><div class="g">`+x.map(m=>`<div class="c"><small>SKH ${m.skh}</small><br><b>${esc(m.nama)}</b>${nums([['Scan KPL',m.scan],['EC KPL',m.ec],['NOC',m.noc]])}${picked?harian([m.id]):''}<p><button data-id="${m.id}">Lihat peta</button></p></div>`).join('')+'</div>'}).join('')||'<p>Belum ada MH fokus di pilihan ini. Atur di Admin Area.</p>'}
+function peta(){
+ const m=MTD[cur],h=$('hr').value,w=week(last),o=EDI[cur]||[],tx=LBP[cur]||{};$('peta').hidden=false;$('pt').textContent=`Peta ${m.nama}, ${h} week ${w}`;
+ if(!window.L){$('pn').textContent='Peta butuh koneksi internet.';return}
+ map??=L.map('map',{preferCanvas:true});if(!layer){L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);layer=L.layerGroup().addTo(map)}
+ layer.clearLayers();map.invalidateSize();const pts=[],c={g:0,o:0,r:0,n:0};let nogps=0;
+ for(const x of o){if(x.hari!==h||!(x.cy==='WEEKLY'||x.cy.includes('GANJIL')===(w%2===1)))continue;
+  const d=[...(tx[x.k]||[])].filter(t=>week(t)===w),k=d.some(t=>onPlan(x,t))?'g':d.length?'o':'r',noc=x.baru>='2026-12-28';c[k]++;if(noc)c.n++;
+  if(!x.la||!x.lo){nogps++;continue}const col={g:'#15803d',o:'#ea8a0c',r:'#c81e1e'}[k],p=[x.la,x.lo];pts.push(p);
+  (noc?L.marker(p,{icon:L.divIcon({className:'',html:`<div class="plus" style="background:${col}">+</div>`,iconSize:[20,20]})}):L.circleMarker(p,{radius:6,color:col,fillOpacity:.8})).bindPopup(esc(x.n)+'<br>'+x.k+(noc?'<br>NOC':'')).addTo(layer)}
+ $('pn').textContent=`EC KPL ${c.g}, EC Non KPL ${c.o}, belum EC ${c.r}, NOC ${c.n}, tanpa GPS ${nogps}`;
+ pts.length?map.fitBounds(pts):map.setView([-7.6,109.6],10)}
+$('mh').onclick=e=>{const id=e.target.dataset.id;if(!id)return;if(!last||!EDI[id]){alert('Upload EDI dan LBP dulu');return}cur=id;
+ $('hr').innerHTML=HARI.slice(1).map(h=>`<option>${h}</option>`).join('');$('hr').value=day(last)==='MINGGU'?'SENIN':day(last);peta();$('peta').scrollIntoView()};
+$('hr').onchange=peta;
+$('fs').onchange=()=>{$('fk').value='';$('fm').value='';fill();draw()};$('fk').onchange=()=>{$('fm').value='';fill();draw()};$('fm').onchange=draw;
+const save=()=>{localStorage.setItem('mpp_cfg',JSON.stringify(C));fill();draw()};
+$('adm').onclick=()=>{const b=$('adminBox');b.hidden=!b.hidden;const skh=[...new Set(Object.values(MTD).map(m=>m.skh))].sort();
+ b.innerHTML=`<label><input type="checkbox" id="hf" ${C.hanyaFokus?'checked':''}> Tampilkan MH fokus saja</label><br>`+(skh.map(k=>`<label>${k}<br><select data-k="${k}"><option value="">belum diatur</option>${Object.values(MTD).filter(m=>m.skh===k).map(m=>`<option ${isF(m)?'selected':''}>${esc(m.nama)}</option>`).join('')}</select></label>`).join('')||'<p>Upload EPR MTD dulu untuk memilih MH.</p>')+'<p><button id="dl">Unduh config.js</button> <button id="rs">Pakai config.js asli</button>'};
+$('adminBox').onchange=e=>{if(e.target.id==='hf')C.hanyaFokus=e.target.checked;else C.fokus[e.target.dataset.k]=e.target.value;save()};
+$('adminBox').onclick=e=>{if(e.target.id==='dl'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['window.CFG='+JSON.stringify(C,null,1)+';']));a.download='config.js';a.click()}
+ if(e.target.id==='rs'){localStorage.removeItem('mpp_cfg');C=CFG;$('adminBox').hidden=true;fill();draw()}};
+fill();
+</script></html>
