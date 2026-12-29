@@ -27,6 +27,7 @@ table.rt{table-layout:fixed;font-size:10px;margin-top:6px}table.rt th,table.rt t
 .kartu .peta{height:230px;margin-top:6px}.kartu small{font-size:11px}
 .duo.tiga{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.tiga .kartu{padding:4px}.tiga .top{flex-direction:column;gap:2px}.tiga .top b{font-size:11px}.tiga .kartu .n{grid-template-columns:1fr}.tiga table.rt{font-size:8px}.tiga .peta{height:170px}.tiga .kartu small{font-size:9px}@media(min-width:700px){.tiga .top{flex-direction:row}.tiga .kartu .n{grid-template-columns:repeat(3,1fr)}.tiga table.rt{font-size:10px}.tiga .peta{height:230px}}
 .aksi{display:flex;gap:4px;align-self:start;flex-wrap:wrap}h2 button{font-size:12px;padding:4px 10px}
+table.rt td.ec{color:var(--g);font-weight:700}table.rt th:first-child{width:28px}
 </style>
 <header><button id="adm">⚙️ Admin Area</button><h1>Monitoring Productivity Purpansela</h1><div id="info"></div></header>
 <main>
@@ -96,20 +97,25 @@ let st={},obs;
 const W={SENIN:['#15803d','#6fcf8a'],SELASA:['#c2410c','#fb9a6b'],RABU:['#1d4ed8','#7cb0f5'],KAMIS:['#a16207','#f2c94c'],JUMAT:['#7e22ce','#c79bee'],SABTU:['#7c4a3a','#c9aa9f']};
 const warna=(h,cy)=>cy.startsWith('BI_')&&W[h]?W[h][cy.endsWith('GANJIL')?0:1]:'#6b7280';
 const sik=()=>vw?(vw%2?'GANJIL':'GENAP'):'';
-function rute(id){const o=(EDI[id]||[]).filter(aktif);return'<table class="rt"><tr><th>'+DAYS.map(h=>`<th>${h.slice(0,3)}`).join('')+['GANJIL','GENAP'].map((c,i)=>sik()&&c!==sik()?'':`<tr><th>${c.slice(0,3)}`+DAYS.map(h=>`<td data-s="${id}|${c}|${h}" style="background:${W[h][i]};color:${i?'#111':'#fff'}">${o.filter(x=>x.hari===h&&x.cy==='BI_WEEKLY_'+c).length}`).join('')).join('')+'</table>'}
+function hitung(id,c,h){const o=(EDI[id]||[]).filter(x=>aktif(x)&&x.hari===h&&x.cy==='BI_WEEKLY_'+c),tx=LBP[id]||{};
+ return[o.length,o.filter(x=>[...(tx[x.k]||[])].some(t=>(!vw||week(t)===vw)&&onPlan(x,t))).length,o.filter(x=>x.baru>=awal&&(!vw||week(x.baru)===vw)).length]}
+function rute(id){return['GANJIL','GENAP'].map((c,i)=>{if(sik()&&c!==sik())return'';const v=DAYS.map(h=>hitung(id,c,h));
+ return`<table class="rt"><tr><th>${c.slice(0,3)}`+DAYS.map(h=>`<th>${h.slice(0,3)}`).join('')+['CB','EC','NOC'].map((n,r)=>`<tr><th>${n}`+DAYS.map((h,j)=>`<td data-s="${id}|${c}|${h}"${r?` class="${r===1?'ec':''}"`:` style="background:${W[h][i]};color:${i?'#111':'#fff'}"`}>${v[j][r]}`).join('')).join('')+'</table>'}).join('')}
 const buka_peta=id=>C.petaTutup!==false?mati.has(id):!mati.has(id);
 const angka=m=>!vw||Object.keys(DAY).some(d=>week(d)===vw)?m:{...m,scan:MTD[m.id].scan,ec:MTD[m.id].ec,noc:MTD[m.id].noc};
 const ketWA=()=>vw&&Object.keys(DAY).some(d=>week(d)===vw)?lbl(vw):'MTD s/d '+last;
 async function kirimWA(judul,a,total){ // gambar kartu sama seperti di layar
- const kol=a.length<2?1:a.length>12?3:2,rows=sik()?[sik()]:['GANJIL','GENAP'],LB=460,TG=150+rows.length*28,W0=kol*(LB+10)+10,H=60+Math.ceil(a.length/kol)*(TG+10)+(total?40:0);
+ const kol=a.length<2?1:a.length>12?3:2,rows=sik()?[sik()]:['GANJIL','GENAP'],LB=460,TG=130+rows.length*96,W0=kol*(LB+10)+10,H=60+Math.ceil(a.length/kol)*(TG+10)+(total?40:0);
  const c=document.createElement('canvas');c.width=W0*2;c.height=H*2;const g=c.getContext('2d');g.scale(2,2);
  const box=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},tx=(t,x,y,col,z=13,al='center')=>{g.fillStyle=col;g.font=`bold ${z}px sans-serif`;g.textAlign=al;g.fillText(t,x,y)};
  box(0,0,W0,H,'#1f2937');tx(`${judul}, ${ketWA()}`,W0/2,36,'#fff',20);
- a.forEach((m,n)=>{const x=10+(n%kol)*(LB+10),y=60+Math.floor(n/kol)*(TG+10),o=(EDI[m.id]||[]).filter(aktif);box(x,y,LB,TG,'#374151');
+ a.forEach((m,n)=>{const x=10+(n%kol)*(LB+10),y=60+Math.floor(n/kol)*(TG+10);box(x,y,LB,TG,'#374151');
   tx('SKH '+m.skh,x+10,y+18,'#7dd3fc',11,'left');tx(m.nama,x+10,y+36,'#fff',15,'left');
   [['Call KPL',m.scan,'#7dd3fc'],['EC KPL',m.ec,'#6ee7a0'],['NOC',m.noc,'#fff']].forEach(([l,v,col],i)=>{const X=x+10+i*148;box(X,y+46,144,54,'#111827');tx(f(v),X+72,y+72,col,22);tx(l,X+72,y+92,'#9ca3af',11)});
-  DAYS.forEach((h,i)=>tx(h.slice(0,3),x+72+i*65,y+120,'#d1d5db',11));
-  rows.forEach((s,r)=>{const Y=y+128+r*28;tx(s.slice(0,3),x+24,Y+18,'#d1d5db',11);DAYS.forEach((h,i)=>{const gan=s==='GANJIL';box(x+41+i*65,Y,62,25,W[h][gan?0:1]);tx(o.filter(q=>q.hari===h&&q.cy==='BI_WEEKLY_'+s).length,x+72+i*65,Y+17,gan?'#fff':'#111',12)})})});
+  rows.forEach((c,r)=>{const Y=y+114+r*96,gan=c==='GANJIL';tx(c.slice(0,3),x+22,Y,'#d1d5db',11);
+   ['CB','EC','NOC'].forEach((n,k)=>tx(n,x+22,Y+22+k*23,'#9ca3af',11));
+   DAYS.forEach((h,i)=>{const X=x+72+i*65,v=hitung(m.id,c,h);tx(h.slice(0,3),X,Y,'#d1d5db',11);box(X-31,Y+6,62,22,W[h][gan?0:1]);box(X-31,Y+29,62,45,'#111827');
+    tx(v[0],X,Y+22,gan?'#fff':'#111',12);tx(v[1],X,Y+45,'#6ee7a0',13);tx(v[2],X,Y+68,'#fff',13)})})});
  const jml=['scan','ec','noc'].map(k=>tot(a,k));if(total)tx(`TOTAL: Call KPL ${f(jml[0])}, EC KPL ${f(jml[1])}, NOC ${f(jml[2])}`,W0/2,H-15,'#6ee7a0',17);
  const cap=`*${judul}* (${ketWA()})\n`+a.map(m=>`• ${m.skh}, ${m.nama}: Call KPL ${m.scan}, EC KPL ${m.ec}, NOC ${m.noc}`).join('\n')+(total?`\n*TOTAL: Call KPL ${jml[0]}, EC KPL ${jml[1]}, NOC ${jml[2]}*`:'');
  const file=new File([await new Promise(r=>c.toBlob(r))],`${judul.replace(/ /g,'_')}.png`,{type:'image/png'});
