@@ -3,15 +3,15 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
-body{margin:0;font:14px system-ui,sans-serif;background:#eef1f4;color:#16232f}
-header{background:#9f1d20;color:#fff;padding:12px}h1{font-size:18px;margin:0}h2{font-size:15px;margin:18px 0 8px}
-main{padding:10px;max-width:1100px;margin:auto}.g{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-.c{background:#fff;border-radius:10px;padding:10px;border-top:4px solid #9f1d20}.c small{color:#5b6b79}
-.n{display:flex;justify-content:space-between;margin-top:8px;text-align:center}.n b{display:block;font-size:19px}.n span{font-size:11px;color:#5b6b79}
-label{display:inline-block;margin:4px 6px 4px 0}input,select,button{font:inherit;max-width:100%}button{padding:6px 12px;cursor:pointer}
-table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px}td,th{border-bottom:1px solid #ddd;padding:3px;text-align:right}td:first-child,th:first-child{text-align:left}
-[hidden]{display:none!important}.up{display:block;border:2px dashed #b8c2cc;border-radius:10px;padding:12px;margin:0 0 8px}.up input{display:none}.up small{display:block}.up.ok{border:2px solid #15803d;background:#ecfdf3}#go{width:100%;background:#9f1d20;color:#fff;border:0;border-radius:8px;padding:12px}#go:disabled{background:#9aa5b1}
-#map{height:420px;border-radius:10px}.plus{border-radius:50%;color:#fff;font:bold 15px/18px sans-serif;text-align:center;border:1px solid #fff}
+body{margin:0;font:14px system-ui,sans-serif;background:#0f172a;color:#f1f5f9;color-scheme:dark}header{background:#1e293b;border-bottom:1px solid #334155;padding:12px}h1{font-size:17px;margin:0}h2{font-size:15px;margin:18px 0 8px}
+main{padding:10px;max-width:1200px;margin:auto}small{color:#94a3b8}.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+.c{background:#1e293b;border:1px solid #334155;border-left:4px solid #38bdf8;border-radius:12px;padding:14px}
+.top{display:flex;justify-content:space-between;gap:8px}.top small{color:#38bdf8;font-weight:700}.top b{display:block;font-size:16px}
+input,select,button{font:inherit;max-width:100%;background:#273549;color:#f1f5f9;border:1px solid #334155;border-radius:8px;padding:7px 10px}button{cursor:pointer}button.wa{background:#15803d;border-color:#22c55e}label{display:inline-block;margin:4px 6px 4px 0}
+.n{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;text-align:center}.n div{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:8px 2px}.n b{display:block;font-size:19px}.n span{display:block;font-size:11px;color:#94a3b8}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:12px;text-align:center}td,th{border:1px solid #334155;padding:5px 2px}.hi{color:#22c55e;background:#22c55e24}.lo{color:#f59e0b;background:#f59e0b1f}.no{color:#ef4444;background:#ef444424}
+#map{height:460px;border-radius:12px;margin-top:8px}.plus{border-radius:50%;color:#fff;font:bold 15px/18px sans-serif;text-align:center;border:1px solid #fff}
+[hidden]{display:none!important}.up{display:block;border:2px dashed #475569;border-radius:10px;padding:12px;margin:0 0 8px}.up input{display:none}.up small{display:block}.up.ok{border:2px solid #22c55e;background:#22c55e1f}#go{width:100%;background:#0284c7;padding:12px}#go:disabled{background:#334155}
 </style>
 <header><h1>Monitoring Productivity Purpansela</h1><div id="info"></div></header>
 <main>
@@ -19,7 +19,7 @@ table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px}td,th{bo
 <div id="dash" hidden><button id="ganti">Ganti data</button> <button id="adm">Admin Area</button>
 <p><label>SS <select id="fs"></select></label><label>SKH <select id="fk"></select></label><label>MH <select id="fm"></select></label></p>
 <div id="adminBox" class="c" hidden></div>
-<div id="sum"></div><div id="mh"></div><div id="peta" hidden><h2 id="pt"></h2><select id="hr"></select> <small>🟢 EC KPL 🟠 EC Non KPL 🔴 Belum EC, tanda + = NOC</small><p id="pn"></p><div id="map"></div></div>
+<div id="sum"></div><div id="mh"></div><div id="peta" hidden><h2 id="pt"></h2><select id="hr"></select> <select id="sk"><option>GANJIL</option><option>GENAP</option></select> <small>🟢 EC KPL 🟠 EC Non KPL 🔴 Belum EC, tanda + = NOC</small><p id="pn"></p><div id="map"></div></div>
 </div></main>
 <script src="config.js"></script>
 <script>
@@ -38,7 +38,7 @@ const LOAD={
  async fH(f){const d=f.name.match(/\d{4}-\d\d-\d\d/);if(!d)throw new Error('nama file tanpa tanggal');const t={};await epr(f,t);DAY[d[0]]=t},
  async fE(f){const t={};await read(f,(g,h)=>{need(h,'VISIT DAY','DATE FAKTUR');(t[g('MUH ID')]??=[]).push({k:g('OUTLET CODE'),n:g('OUTLET NAME'),hari:g('VISIT DAY'),cy:g('CYCLE'),la:+g('LATITUDE'),lo:+g('LONGITUDE'),baru:g('CREATED DATE')})});EDI=t},
  async fL(f){const t={};let m='';await read(f,(g,h)=>{need(h,'DATE FAKTUR');const d=g('DATE FAKTUR');if(!d)return;if(d>m)m=d;((t[g('MUH ID')]??={})[g('OUTLET CODE')]??=new Set).add(d)});LBP=t;last=m}};
-const epr=(f,t)=>read(f,(g,h)=>{need(h,'TOTAL CB ACTIVE');const id=g('MUH ID');t[id]={id,nama:g('MUH NAME'),skh:g('SKH NAME').replace(/^SKH /,''),cb:+g('TOTAL CB ACTIVE'),scan:+g('REAL KPL'),ec:+g('EC KPL'),oa:+g('OA ALL'),noc:+g('TOTAL NOC')}});
+const epr=(f,t)=>read(f,(g,h)=>{need(h,'TOTAL CB ACTIVE');const id=g('MUH ID');t[id]={id,nama:g('MUH NAME'),skh:g('SKH NAME').replace(/^SKH /,''),cb:+g('TOTAL CB ACTIVE'),scan:+g('REAL KPL'),sn:+g('REAL NON KPL'),ec:+g('EC KPL'),en:+g('EC NON KPL'),tipe:g('TYPE MUH')||g('STATUS MUH'),oa:+g('OA ALL'),noc:+g('TOTAL NOC')}});
 const ready=()=>last&&Object.keys(EDI).length&&Object.keys(MTD).length;
 let busy=0;
 for(const id in LOAD)$(id).onchange=async e=>{const box=e.target.parentNode,note=box.querySelector('small'),files=[...e.target.files];if(!files.length)return;
@@ -51,36 +51,50 @@ $('ganti').onclick=()=>{$('panel').hidden=false;$('dash').hidden=true;$('info').
 const ssOf=k=>C.ss.find(s=>s.skh.includes(k))?.nama||C.lain.split('|')[0];
 const allSS=()=>[...C.ss,{nama:C.lain.split('|')[0],pic:C.lain.split('|')[1]}];
 const list=()=>Object.values(MTD).filter(m=>(!$('fs').value||ssOf(m.skh)===$('fs').value)&&(!$('fk').value||m.skh===$('fk').value));
-const isF=m=>(C.fokus[m.skh]||'')===m.nama;
+C.fokus={...CFG.fokus,...C.fokus};
+const isF=m=>{const h=C.fokus[m.skh];return !!h&&(m.nama===h||m.nama.startsWith(h+' '))};
 function opt(el,arr,all){const v=el.value;el.innerHTML=`<option value="">${all}</option>`+arr.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('');el.value=arr.some(x=>x[0]===v)?v:''}
 function fill(){opt($('fs'),allSS().map(s=>[s.nama,s.nama]),'Semua SS');
  opt($('fk'),[...new Set(Object.values(MTD).filter(m=>!$('fs').value||ssOf(m.skh)===$('fs').value).map(m=>m.skh))].sort().map(k=>[k,k]),'Semua SKH');
  opt($('fm'),list().map(m=>[m.id,m.nama]),C.hanyaFokus?'MH fokus':'Semua MH')}
-const nums=a=>'<div class="n">'+a.map(([l,v])=>`<div><b>${f(v)}</b><span>${l}</span></div>`).join('')+'</div>';
-const tot=(a,k)=>a.reduce((s,m)=>s+(m[k]||0),0);
-function harian(ids){const ds=Object.keys(DAY).sort();if(!ds.length)return'';return'<table><tr><th>Tanggal<th>Scan KPL<th>EC KPL<th>NOC'+ds.map(d=>{const a=ids.map(i=>DAY[d][i]).filter(Boolean);return`<tr><td>${day(d).slice(0,3)} ${d.slice(8)}/${d.slice(5,7)}<td>${tot(a,'scan')}<td>${tot(a,'ec')}<td>${tot(a,'noc')}`}).join('')+'</table>'}
+const tot=(a,k)=>a.reduce((s,m)=>s+(m[k]||0),0),pc=(a,b)=>a+b?Math.round(a/(a+b)*100)+'%':'-';
+const items=a=>{const v=k=>tot(a,k);return[['CB Active',f(v('cb')),'','#22c55e'],['Call Scan KPL',f(v('scan')),pc(v('scan'),v('sn')),'#38bdf8'],['Call Scan Non KPL',f(v('sn')),pc(v('sn'),v('scan')),'#f59e0b'],['NOC',f(v('noc')),'','#f1f5f9'],['EC KPL',f(v('ec')),pc(v('ec'),v('en')),'#38bdf8'],['EC Non KPL',f(v('en')),pc(v('en'),v('ec')),'#f59e0b']]};
+const boxes=a=>{const x=items(a);return'<div class="n">'+[0,1,2,3,4,5].map(i=>x[[0,1,2,3,4,5][i]]).map(([l,v,p,c])=>`<div><b style="color:${c}">${v}</b><span>${l}</span><span>${p||'&nbsp;'}</span></div>`).join('')+'</div>'};
+const DAYS=HARI.slice(1);
+function sebar(id){const o=EDI[id]||[];return{rows:['GANJIL','GENAP'].map(c=>[c,DAYS.map(h=>o.filter(x=>x.hari===h&&x.cy==='BI_WEEKLY_'+c).length)]),luar:o.filter(x=>!x.cy.startsWith('BI_WEEKLY')).length}}
+function tabel(id){const s=sebar(id);return'<table><tr><th>Siklus'+DAYS.map(h=>`<th>${h[0]+h.slice(1,3).toLowerCase()}`).join('')+s.rows.map(([c,n])=>`<tr><th>${c[0]+c.slice(1).toLowerCase()}`+n.map(v=>`<td class="${v>=45?'hi':v?'lo':'no'}">${v}`).join('')).join('')+'</table>'+(s.luar?`<small>*${s.luar} outlet di luar jadwal Bi-Weekly (Monthly/Unknown).</small>`:'')}
+function harian(ids){const ds=Object.keys(DAY).sort();if(!ds.length)return'';return'<table><tr><th>Tanggal<th>Scan KPL<th>Scan Non<th>EC KPL<th>EC Non<th>NOC'+ds.map(d=>{const a=ids.map(i=>DAY[d][i]).filter(Boolean);return`<tr><td>${day(d).slice(0,3)} ${d.slice(8)}/${d.slice(5,7)}`+['scan','sn','ec','en','noc'].map(k=>'<td>'+tot(a,k)).join('')}).join('')+'</table>'}
 function draw(){
  $('peta').hidden=true;if(!Object.keys(MTD).length)return;
- const picked=$('fs').value||$('fk').value;
- $('sum').innerHTML='<h2>Rangkuman per SS</h2><div class="g">'+allSS().filter(s=>!$('fs').value||s.nama===$('fs').value).map(s=>{const a=list().filter(m=>ssOf(m.skh)===s.nama);if(!a.length)return'';
-  return`<div class="c"><b>${s.nama}</b> <small>${s.pic}, ${new Set(a.map(m=>m.skh)).size} SKH, ${a.length} MH</small>${nums([['Scan KPL',tot(a,'scan')],['EC KPL',tot(a,'ec')],['CB Active',tot(a,'cb')],['OA',tot(a,'oa')],['NOC',tot(a,'noc')]])}${picked?harian(a.map(m=>m.id)):''}</div>`}).join('')+'</div>';
- const a=list().filter(m=>$('fm').value?m.id===$('fm').value:!C.hanyaFokus||isF(m));
- $('mh').innerHTML=allSS().map(s=>{const x=a.filter(m=>ssOf(m.skh)===s.nama).sort((p,q)=>p.skh.localeCompare(q.skh));if(!x.length)return'';
-  return`<h2>${C.hanyaFokus?'Rute fokus':'Rute MH'} ${s.nama}</h2><div class="g">`+x.map(m=>`<div class="c"><small>SKH ${m.skh}</small><br><b>${esc(m.nama)}</b>${nums([['Scan KPL',m.scan],['EC KPL',m.ec],['NOC',m.noc]])}${picked?harian([m.id]):''}<p><button data-id="${m.id}">Lihat peta</button></p></div>`).join('')+'</div>'}).join('')||'<p>Belum ada MH fokus di pilihan ini. Atur di Admin Area.</p>'}
+ const picked=$('fs').value||$('fk').value,all=list(),a=all.filter(m=>$('fm').value?m.id===$('fm').value:!C.hanyaFokus||isF(m));
+ $('sum').innerHTML='';
+ $('mh').innerHTML=allSS().filter(s=>!$('fs').value||s.nama===$('fs').value).map(s=>{const t=all.filter(m=>ssOf(m.skh)===s.nama);if(!t.length)return'';
+  const x=a.filter(m=>ssOf(m.skh)===s.nama).sort((p,q)=>p.skh.localeCompare(q.skh));
+  return`<h2>${s.nama} <small>${s.pic}, ${t.length} MH</small></h2><div class="c">${boxes(t)}${picked?harian(t.map(m=>m.id)):''}</div><h2>${C.hanyaFokus?'Rute fokus':'Rute MH'}</h2><div class="g">`+(x.map(m=>`<div class="c"><div class="top"><div><small>SKH ${m.skh}${isF(m)?' • 🔒 MH FOKUS':''}</small><b>${esc(m.nama)}</b><small>${esc(m.tipe)}</small></div><div><button data-id="${m.id}">🗺️ Peta</button> <button class="wa" data-wa="${m.id}">📤 WA</button></div></div>${boxes([m])}${tabel(m.id)}${picked?harian([m.id]):''}</div>`).join('')||'<p>Belum ada MH fokus. Atur di Admin Area.</p>')+'</div>'}).join('')}
+async function wa(id){const m=MTD[id],x=items([m]),s=sebar(id),c=document.createElement('canvas');c.width=1440;c.height=1000;const g=c.getContext('2d');g.scale(2,2);
+ const box=(X,Y,W,H,col)=>{g.fillStyle=col;g.fillRect(X,Y,W,H)},tx=(t,X,Y,col,z=14)=>{g.fillStyle=col;g.font=`bold ${z}px sans-serif`;g.textAlign='center';g.fillText(t,X,Y)};
+ box(0,0,720,500,'#0f172a');box(16,16,688,468,'#1e293b');box(16,16,5,468,'#38bdf8');
+ tx(`SKH ${m.skh}`,360,50,'#38bdf8',16);tx(m.nama,360,80,'#fff',24);tx(`Data s/d ${last}`,360,102,'#94a3b8',12);
+ x.forEach(([l,v,p,col],i)=>{const X=40+(i%3)*215,Y=120+Math.floor(i/3)*100;box(X,Y,205,88,'#0f172a');tx(v,X+102,Y+38,col,28);tx(l+(p?' '+p:''),X+102,Y+68,'#94a3b8',13)});
+ [['Siklus',DAYS.map(h=>h.slice(0,3))],...s.rows].forEach(([n,v],r)=>{const Y=350+r*36;tx(n,85,Y,'#94a3b8');v.forEach((q,i)=>tx(q,175+i*92,Y,!r?'#94a3b8':q>=45?'#22c55e':q?'#f59e0b':'#ef4444',16))});
+ const cap=`*MH FOKUS SKH ${m.skh}*\n${m.nama}\n`+x.map(([l,v,p])=>`• ${l}: *${v}*${p?' ('+p+')':''}`).join('\n');
+ const file=new File([await new Promise(r=>c.toBlob(r))],`rute_${m.skh}.png`,{type:'image/png'});
+ if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file],text:cap}).catch(()=>{});
+ const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=file.name;l.click();window.open('https://wa.me/?text='+encodeURIComponent(cap))}
 function peta(){
- const m=MTD[cur],h=$('hr').value,w=week(last),o=EDI[cur]||[],tx=LBP[cur]||{};$('peta').hidden=false;$('pt').textContent=`Peta ${m.nama}, ${h} week ${w}`;
+ const m=MTD[cur],h=$('hr').value,sk=$('sk').value,now=week(last),w=(Math.abs(now%2)===1)===(sk==='GANJIL')?now:now-1,o=EDI[cur]||[],tx=LBP[cur]||{};$('peta').hidden=false;$('pt').textContent=`Peta ${m.nama}, ${h} week ${w}`;
  if(!window.L){$('pn').textContent='Peta butuh koneksi internet.';return}
  map??=L.map('map',{preferCanvas:true});if(!layer){L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);layer=L.layerGroup().addTo(map)}
  layer.clearLayers();map.invalidateSize();const pts=[],c={g:0,o:0,r:0,n:0};let nogps=0;
- for(const x of o){if(x.hari!==h||!(x.cy==='WEEKLY'||x.cy.includes('GANJIL')===(w%2===1)))continue;
+ for(const x of o){if(x.hari!==h||!(x.cy==='WEEKLY'||x.cy.includes(sk)))continue;
   const d=[...(tx[x.k]||[])].filter(t=>week(t)===w),k=d.some(t=>onPlan(x,t))?'g':d.length?'o':'r',noc=x.baru>='2026-12-28';c[k]++;if(noc)c.n++;
   if(!x.la||!x.lo){nogps++;continue}const col={g:'#15803d',o:'#ea8a0c',r:'#c81e1e'}[k],p=[x.la,x.lo];pts.push(p);
-  (noc?L.marker(p,{icon:L.divIcon({className:'',html:`<div class="plus" style="background:${col}">+</div>`,iconSize:[20,20]})}):L.circleMarker(p,{radius:6,color:col,fillOpacity:.8})).bindPopup(esc(x.n)+'<br>'+x.k+(noc?'<br>NOC':'')).addTo(layer)}
+  (noc?L.marker(p,{icon:L.divIcon({className:'',html:`<div class="plus" style="background:${col}">+</div>`,iconSize:[20,20]})}):L.circleMarker(p,{radius:7,weight:2,color:'#0f172a',fillColor:col,fillOpacity:.92})).bindPopup(esc(x.n)+'<br>'+x.k+(noc?'<br>NOC':'')+`<br><a target="_blank" href="https://maps.google.com/?q=${x.la},${x.lo}">Buka Google Maps</a>`).addTo(layer)}
  $('pn').textContent=`EC KPL ${c.g}, EC Non KPL ${c.o}, belum EC ${c.r}, NOC ${c.n}, tanpa GPS ${nogps}`;
  pts.length?map.fitBounds(pts):map.setView([-7.6,109.6],10)}
-$('mh').onclick=e=>{const id=e.target.dataset.id;if(!id)return;if(!last||!EDI[id]){alert('Upload EDI dan LBP dulu');return}cur=id;
- $('hr').innerHTML=HARI.slice(1).map(h=>`<option>${h}</option>`).join('');$('hr').value=day(last)==='MINGGU'?'SENIN':day(last);peta();$('peta').scrollIntoView()};
-$('hr').onchange=peta;
+$('mh').onclick=e=>{const d=e.target.dataset;if(d.wa)return wa(d.wa);const id=d.id;if(!id)return;if(!EDI[id]){alert('Outlet EDI MH ini tidak ada');return}cur=id;
+ $('hr').innerHTML=DAYS.map(h=>`<option>${h}</option>`).join('');$('hr').value=day(last)==='MINGGU'?'SENIN':day(last);$('sk').value=Math.abs(week(last)%2)===1?'GANJIL':'GENAP';peta();$('peta').scrollIntoView()};
+$('hr').onchange=$('sk').onchange=peta;
 $('fs').onchange=()=>{$('fk').value='';$('fm').value='';fill();draw()};$('fk').onchange=()=>{$('fm').value='';fill();draw()};$('fm').onchange=draw;
 const save=()=>{localStorage.setItem('mpp_cfg',JSON.stringify(C));fill();draw()};
 $('adm').onclick=()=>{const b=$('adminBox');b.hidden=!b.hidden;const skh=[...new Set(Object.values(MTD).map(m=>m.skh))].sort();
