@@ -20,21 +20,33 @@ header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 1
 h1{font-size:17px;margin:0;letter-spacing:-.2px}h2{font-size:15px;margin:18px 0 8px}
 main{padding:10px;max-width:1400px;margin:auto}small{color:var(--mute)}
 .c{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--b);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
-.top{display:flex;justify-content:space-between;gap:8px}.top small{color:var(--b);font-weight:700}.top b{display:block;font-size:16px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.top small{color:var(--b);font-weight:700}.top b{display:block;font-size:15px}
 input,select,button{font:inherit;max-width:100%;background:var(--btn);color:var(--t);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
 button{cursor:pointer;font-weight:500}button:hover{filter:brightness(1.06)}button:disabled{opacity:.55;cursor:not-allowed}
 button.wa{background:#16A34A;border-color:#22C55E;color:#fff}
 label{display:inline-block;margin:4px 6px 4px 0}
 .n{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;text-align:center}
-.n div{background:var(--box);border:1px solid var(--line);border-radius:8px;padding:8px 2px}
+.n div{background:var(--box);border:1px solid var(--line);border-radius:8px;padding:8px 4px}
 .n b{display:block;font-size:19px}.n span{display:block;font-size:11px;color:var(--mute)}
 table{border-collapse:collapse;width:100%;margin-top:10px;font-size:12px;text-align:center}
 td,th{border:1px solid var(--line);padding:5px 2px}
 .hi{color:#16A34A;background:#22c55e24}.lo{color:#D97706;background:#f59e0b1f}.no{color:#DC2626;background:#ef444424}
+
+/* Filter Bar Responsif & Ringkas */
+.filter-bar{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.filter-row{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-lbl{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;min-width:42px}
+.filter-row button{white-space:nowrap;font-size:12px;padding:6px 12px;border-radius:999px;flex-shrink:0}
+.filter-skh{border-top:1px dashed var(--line);padding-top:8px}
+@media(min-width:700px){
+  .filter-row{flex-wrap:wrap;overflow-x:visible}
+}
+
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px;padding:4px 0}
 .chips button{font-size:12px;padding:8px 4px;overflow-wrap:anywhere}
 td[data-s]{cursor:pointer;font-weight:700}
-button.on{background:#0284C7;border-color:#38BDF8;color:#fff}
+button.on{background:#0284C7;border-color:#38BDF8;color:#fff;font-weight:700}
 #adm{float:right}body:has(#dash[hidden]) #adm{display:none}
 summary{cursor:pointer;font-weight:700;padding:10px 0}details{border-top:1px solid var(--line);margin-top:8px}
 .peta{height:340px;border-radius:12px;margin-top:8px;z-index:0}
@@ -50,23 +62,30 @@ summary{cursor:pointer;font-weight:700;padding:10px 0}details{border-top:1px sol
 #go{width:100%;background:#0284C7;border-color:#38BDF8;padding:12px;color:#fff;font-weight:700}#go:disabled{background:var(--btn);border-color:var(--line);color:var(--mute)}
 #tema{position:fixed;right:12px;bottom:14px;z-index:1000;box-shadow:0 2px 8px #0004;background:var(--card);border:1px solid var(--line)}
 :root:not([data-t=terang]) .leaflet-tile{filter:brightness(.85)}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
-.kartu{padding:10px;margin:0;min-width:0;border-left-width:3px}
-.kartu .top b{font-size:13px}.kartu button{padding:3px 8px;font-size:11px;align-self:start}
-.kartu .n{gap:4px;margin-top:8px}.kartu .n div{padding:5px 2px}.kartu .n b{font-size:16px}.kartu .n span{font-size:10px}
-table.rt{table-layout:fixed;font-size:10px;margin-top:8px}
-table.rt th,table.rt td{padding:3px 0;border-color:var(--line)}
+
+/* Grid Kartu: Mobile 1 Kolom Otomatis, Desktop Sesuai Pengaturan Admin (2 atau 3 Kolom) */
+.duo{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
+.kartu{padding:12px;margin:0;min-width:0;border-left-width:4px}
+.kartu .top b{font-size:14px}.kartu button{padding:5px 10px;font-size:12px;align-self:start}
+.kartu .n{gap:6px;margin-top:10px}.kartu .n div{padding:6px 4px}.kartu .n b{font-size:18px}.kartu .n span{font-size:11px}
+table.rt{table-layout:fixed;font-size:11px;margin-top:10px}
+table.rt th,table.rt td{padding:4px 0;border-color:var(--line)}
 table.rt td.sel{outline:2px solid var(--t);outline-offset:-2px}
-.kartu .peta{height:230px;margin-top:6px}.kartu small{font-size:11px}
-.duo.tiga{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.tiga .kartu{padding:6px}.tiga .top{flex-direction:column;gap:2px}.tiga .top b{font-size:11px}
-.tiga .kartu .n{grid-template-columns:1fr}.tiga table.rt{font-size:8px}.tiga .peta{height:170px}.tiga .kartu small{font-size:9px}
-@media(min-width:700px){
-  .tiga .top{flex-direction:row}.tiga .kartu .n{grid-template-columns:repeat(3,1fr)}
-  .tiga table.rt{font-size:10px}.tiga .peta{height:230px}
+.kartu .peta{height:240px;margin-top:8px}.kartu small{font-size:11px}
+
+@media(min-width:680px){
+  .duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .duo.tiga{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .kartu{padding:10px}
+  .kartu .top b{font-size:13px}
+  .kartu button{padding:4px 8px;font-size:11px}
+  .kartu .n b{font-size:16px}
+  table.rt{font-size:10px}
+  .kartu .peta{height:220px}
 }
+
 .aksi{display:flex;gap:4px;align-self:start;flex-wrap:wrap}h2 button{font-size:12px;padding:4px 10px}
-table.rt td.ec{color:var(--g);font-weight:700}table.rt th:first-child{width:28px}
+table.rt td.ec{color:var(--g);font-weight:700}table.rt th:first-child{width:30px}
 .gh-box{background:var(--box);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
 .gh-box b{display:block;margin-bottom:4px;color:var(--b)}
 .gh-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
@@ -76,7 +95,11 @@ table.rt td.ec{color:var(--g);font-weight:700}table.rt th:first-child{width:28px
 <main>
 <div id="panel" class="c"><div class="online"><b>☁️ Ambil data online</b><small>Tanpa upload file. Cukup isi password.</small><input type="password" id="pw" placeholder="Password data"><button id="onl">Muat data online</button><div id="msg" role="status"></div><label class="lain">Buka file gabungan dari HP<input type="file" id="fG" hidden></label></div><p><small>Atau upload file satuan</small></p><label class="up"><b>LBP Agenin (wajib)</b><input type="file" id="fL"><small>Ketuk untuk pilih</small></label><label class="up"><b>EDI Outlet (wajib)</b><input type="file" id="fE"><small>Ketuk untuk pilih</small></label><label class="up"><b>EPR MTD (wajib)</b><input type="file" id="fP"><small>Ketuk untuk pilih</small></label><label class="up" hidden><b>EPR harian (opsional)</b><input type="file" id="fH" multiple><small>Ketuk untuk pilih</small></label><label class="up" hidden><b>EDI status (opsional, penanda inactive)</b><input type="file" id="fS" multiple><small>EDI hari Minggu, sebelum ganti periode</small></label><button id="go" disabled>Lengkapi 3 file wajib</button></div>
 <div id="dash" hidden>  
-<div id="fw" class="chips"></div><div id="fs" class="chips"></div><div id="fk" class="chips"></div>
+<div class="filter-bar">
+  <div id="fw" class="filter-row"></div>
+  <div id="fs" class="filter-row"></div>
+  <div id="fk" class="filter-row filter-skh" hidden></div>
+</div>
 <div id="adminBox" class="c" hidden><button id="tutup">✕ Tutup</button> <button id="ganti">Ganti data</button> <button id="hapus">Hapus sesi</button><div id="adm2"></div></div>
 <div id="sum"></div><div id="mh"></div>
 </div></main><button id="tema" aria-label="Ganti tema">☀️/🌙</button>
@@ -114,8 +137,19 @@ let vw=-1,vs='',vk='',vh='SENIN',vc='GANJIL';
 const list=()=>Object.values(MTD).filter(m=>(!vs||ssOf(m.skh)===vs)&&(!vk||m.skh===vk)).map(m=>({...m,cb:(EDI[m.id]||[]).filter(aktif).length})).map(m=>vw?{...m,...Object.fromEntries(['scan','sn','ec','en','noc'].map(k=>[k,Object.keys(DAY).reduce((n,d)=>n+(week(d)===vw?DAY[d][m.id]?.[k]||0:0),0)]))}:m);
 C.fokus={...(window.CFG?.fokus||{}),...C.fokus};
 const isF=m=>{const h=C.fokus[m.skh];return !!h&&(m.nama===h||m.nama.startsWith(h+' '))};
-const chips=(id,arr,on)=>$(id).innerHTML=arr.map(([v,t])=>`<button data-v="${v}" class="${v===on?'on':''}">${t}</button>`).join('');
-function fill(){const wk=[...new Set([...Object.keys(DAY),...semuaTgl()].sort().map(week))];chips('fw',[[0,'Semua week'],...wk.map(w=>[w,lbl(w)])],vw);chips('fs',[['','Semua SS'],...allSS().map(s=>[s.nama,s.nama])],vs);chips('fk',!vs?[]:[['','Semua SKH'],...[...new Set(Object.values(MTD).filter(m=>!vs||ssOf(m.skh)===vs).map(m=>m.skh))].sort().map(k=>[k,k])],vk)}
+const pills=(id,label,arr,on)=>{
+  const el=$(id);
+  if(!arr.length){el.hidden=true;el.innerHTML='';return}
+  el.hidden=false;
+  el.innerHTML=`<span class="filter-lbl">${label}</span>`+arr.map(([v,t])=>`<button data-v="${v}" class="${v===on?'on':''}">${t}</button>`).join('');
+};
+function fill(){
+  const wk=[...new Set([...Object.keys(DAY),...semuaTgl()].sort().map(week))];
+  pills('fw','Week',[[0,'Semua Week'],...wk.map(w=>[w,lbl(w)])],vw);
+  pills('fs','Area',[['','Semua SS'],...allSS().map(s=>[s.nama,s.nama])],vs);
+  const skhList=!vs?[]:[['','Semua SKH'],...[...new Set(Object.values(MTD).filter(m=>ssOf(m.skh)===vs).map(m=>m.skh))].sort().map(k=>[k,k])];
+  pills('fk','SKH',skhList,vk);
+}
 const tot=(a,k)=>a.reduce((s,m)=>s+(m[k]||0),0),pc=(a,b)=>a+b?Math.round(a/(a+b)*100)+'%':'-';
 const DAYS=HARI.slice(1);
 let peta_ss=[],mati=new Set();
@@ -186,7 +220,7 @@ $('fs').onclick=e=>{const v=e.target.dataset.v;if(v!=null){vs=v;vk='';st={};fill
 const save=()=>{localStorage.setItem('mpp_cfg',JSON.stringify(C));fill();draw()};
 const buka_=new Set();
 function admin(){const all=Object.values(MTD);
- $('adm2').innerHTML=`<h2>Peta saat dibuka</h2><div class="chips"><button data-pt="" class="${C.petaTutup===false?'on':''}">Tampil</button><button data-pt="1" class="${C.petaTutup===false?'':'on'}">Disembunyikan</button></div><h2>Tombol WA per SS</h2><div class="chips"><button data-ws="1" class="${C.waSS===false?'':'on'}">Aktif</button><button data-ws="" class="${C.waSS===false?'on':''}">Nonaktif</button></div><h2>Kartu per baris</h2><div class="chips">${[2,3].map(n=>`<button data-kol="${n}" class="${(C.kolom||3)==n?'on':''}">${n} kolom</button>`).join('')}</div><h2>Pengaturan peta</h2><div class="chips"><button data-p="rute" class="${C.peta==='rute'?'on':''}">1. Warna per rute</button><button data-p="status" class="${C.peta==='rute'?'':'on'}">2. EC & NOC</button></div><h2>Tampilan kartu</h2><div class="chips"><button data-h="1" class="${C.hanyaFokus?'on':''}">MH fokus saja</button><button data-h="" class="${C.hanyaFokus?'':'on'}">Semua MH</button></div><h2>Pilih MH fokus</h2>`+allSS().map(s=>{const sk=[...new Set(all.filter(m=>ssOf(m.skh)===s.nama).map(m=>m.skh))].sort();return`<details data-s="${s.nama}" ${buka_.has(s.nama)?'open':''}><summary>${s.nama} <small>${sk.filter(k=>all.some(m=>m.skh===k&&isF(m))).length}/${sk.length} SKH terisi</small></summary>`+sk.map(k=>`<p><b>SKH ${k}</b></p><div>`+all.filter(m=>m.skh===k).map(m=>`<button data-k="${k}" data-m="${esc(m.nama)}" class="${isF(m)?'on':''}" style="margin:0 4px 6px 0">${isF(m)?'✓ ':''}${esc(m.nama)}</button>`).join('')+'</div>').join('')+'</details>'}).join('')+`
+ $('adm2').innerHTML=`<h2>Peta saat dibuka</h2><div class="chips"><button data-pt="" class="${C.petaTutup===false?'on':''}">Tampil</button><button data-pt="1" class="${C.petaTutup===false?'':'on'}">Disembunyikan</button></div><h2>Tombol WA per SS</h2><div class="chips"><button data-ws="1" class="${C.waSS===false?'':'on'}">Aktif</button><button data-ws="" class="${C.waSS===false?'on':''}">Nonaktif</button></div><h2>Kartu per baris (Desktop)</h2><div class="chips">${[2,3].map(n=>`<button data-kol="${n}" class="${(C.kolom||3)==n?'on':''}">${n} kolom</button>`).join('')}</div><h2>Pengaturan peta</h2><div class="chips"><button data-p="rute" class="${C.peta==='rute'?'on':''}">1. Warna per rute</button><button data-p="status" class="${C.peta==='rute'?'':'on'}">2. EC & NOC</button></div><h2>Tampilan kartu</h2><div class="chips"><button data-h="1" class="${C.hanyaFokus?'on':''}">MH fokus saja</button><button data-h="" class="${C.hanyaFokus?'':'on'}">Semua MH</button></div><h2>Pilih MH fokus</h2>`+allSS().map(s=>{const sk=[...new Set(all.filter(m=>ssOf(m.skh)===s.nama).map(m=>m.skh))].sort();return`<details data-s="${s.nama}" ${buka_.has(s.nama)?'open':''}><summary>${s.nama} <small>${sk.filter(k=>all.some(m=>m.skh===k&&isF(m))).length}/${sk.length} SKH terisi</small></summary>`+sk.map(k=>`<p><b>SKH ${k}</b></p><div>`+all.filter(m=>m.skh===k).map(m=>`<button data-k="${k}" data-m="${esc(m.nama)}" class="${isF(m)?'on':''}" style="margin:0 4px 6px 0">${isF(m)?'✓ ':''}${esc(m.nama)}</button>`).join('')+'</div>').join('')+'</details>'}).join('')+`
  <div class="gh-box">
    <b>☁️ Kelola Data Gabungan & Upload GitHub</b>
    <small>Target otomatis: <code>imamarif9007/mayorahome/purpansela/v2/data.gz.enc</code></small>
