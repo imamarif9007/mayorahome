@@ -97,17 +97,25 @@ const W={SENIN:['#15803d','#6fcf8a'],SELASA:['#c2410c','#fb9a6b'],RABU:['#1d4ed8
 const warna=(h,cy)=>cy.startsWith('BI_')&&W[h]?W[h][cy.endsWith('GANJIL')?0:1]:'#6b7280';
 const sik=()=>vw?(vw%2?'GANJIL':'GENAP'):'';
 function rute(id){const o=(EDI[id]||[]).filter(aktif);return'<table class="rt"><tr><th>'+DAYS.map(h=>`<th>${h.slice(0,3)}`).join('')+['GANJIL','GENAP'].map((c,i)=>sik()&&c!==sik()?'':`<tr><th>${c.slice(0,3)}`+DAYS.map(h=>`<td data-s="${id}|${c}|${h}" style="background:${W[h][i]};color:${i?'#111':'#fff'}">${o.filter(x=>x.hari===h&&x.cy==='BI_WEEKLY_'+c).length}`).join('')).join('')+'</table>'}
-const buka_peta=id=>C.petaTutup?mati.has(id):!mati.has(id);
-async function waSS(nm){const ada=!vw||Object.keys(DAY).some(d=>week(d)===vw),a=list().filter(m=>ssOf(m.skh)===nm&&(!C.hanyaFokus||isF(m))).sort((x,y)=>x.skh.localeCompare(y.skh)).map(m=>({...(ada?m:MTD[m.id]),skh:m.skh,nama:m.nama})),ket=vw&&ada?lbl(vw):'MTD s/d '+last;
- const c=document.createElement('canvas'),H=130+(a.length+1)*34;c.width=1440;c.height=H*2;const g=c.getContext('2d');g.scale(2,2);g.fillStyle='#1f2937';g.fillRect(0,0,720,H);
- const tx=(t,x,y,col,al='left',z=14)=>{g.fillStyle=col;g.font=`bold ${z}px sans-serif`;g.textAlign=al;g.fillText(t,x,y)};
- tx(nm+', '+ket,20,38,'#fff','left',22);['SKH','MH','Call KPL','EC KPL','NOC'].forEach((t,i)=>tx(t,[20,210,520,610,690][i],76,'#94a3b8',i>1?'right':'left'));
- const baris=(v,y,col)=>{tx(v[0],20,y,col);tx(v[1].slice(0,26),210,y,col);v.slice(2).forEach((n,i)=>tx(f(n),[520,610,690][i],y,col,'right'))};
- a.forEach((m,i)=>baris([m.skh,m.nama,m.scan,m.ec,m.noc],110+i*34,'#f1f5f9'));const T=['scan','ec','noc'].map(k=>tot(a,k));baris(['TOTAL','',...T],110+a.length*34,'#6ee7a0');
- const cap=`*${nm}* (${ket})\n`+a.map(m=>`• ${m.skh}, ${m.nama}: Call ${m.scan}, EC ${m.ec}, NOC ${m.noc}`).join('\n')+`\n*TOTAL: Call ${T[0]}, EC ${T[1]}, NOC ${T[2]}*`;
- const file=new File([await new Promise(r=>c.toBlob(r))],`${nm.replace(/ /g,'_')}.png`,{type:'image/png'});
+const buka_peta=id=>C.petaTutup!==false?mati.has(id):!mati.has(id);
+const angka=m=>!vw||Object.keys(DAY).some(d=>week(d)===vw)?m:{...m,scan:MTD[m.id].scan,ec:MTD[m.id].ec,noc:MTD[m.id].noc};
+const ketWA=()=>vw&&Object.keys(DAY).some(d=>week(d)===vw)?lbl(vw):'MTD s/d '+last;
+async function kirimWA(judul,a,total){ // gambar kartu sama seperti di layar
+ const kol=a.length<2?1:a.length>12?3:2,rows=sik()?[sik()]:['GANJIL','GENAP'],LB=460,TG=150+rows.length*28,W0=kol*(LB+10)+10,H=60+Math.ceil(a.length/kol)*(TG+10)+(total?40:0);
+ const c=document.createElement('canvas');c.width=W0*2;c.height=H*2;const g=c.getContext('2d');g.scale(2,2);
+ const box=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},tx=(t,x,y,col,z=13,al='center')=>{g.fillStyle=col;g.font=`bold ${z}px sans-serif`;g.textAlign=al;g.fillText(t,x,y)};
+ box(0,0,W0,H,'#1f2937');tx(`${judul}, ${ketWA()}`,W0/2,36,'#fff',20);
+ a.forEach((m,n)=>{const x=10+(n%kol)*(LB+10),y=60+Math.floor(n/kol)*(TG+10),o=(EDI[m.id]||[]).filter(aktif);box(x,y,LB,TG,'#374151');
+  tx('SKH '+m.skh,x+10,y+18,'#7dd3fc',11,'left');tx(m.nama,x+10,y+36,'#fff',15,'left');
+  [['Call KPL',m.scan,'#7dd3fc'],['EC KPL',m.ec,'#6ee7a0'],['NOC',m.noc,'#fff']].forEach(([l,v,col],i)=>{const X=x+10+i*148;box(X,y+46,144,54,'#111827');tx(f(v),X+72,y+72,col,22);tx(l,X+72,y+92,'#9ca3af',11)});
+  DAYS.forEach((h,i)=>tx(h.slice(0,3),x+72+i*65,y+120,'#d1d5db',11));
+  rows.forEach((s,r)=>{const Y=y+128+r*28;tx(s.slice(0,3),x+24,Y+18,'#d1d5db',11);DAYS.forEach((h,i)=>{const gan=s==='GANJIL';box(x+41+i*65,Y,62,25,W[h][gan?0:1]);tx(o.filter(q=>q.hari===h&&q.cy==='BI_WEEKLY_'+s).length,x+72+i*65,Y+17,gan?'#fff':'#111',12)})})});
+ const jml=['scan','ec','noc'].map(k=>tot(a,k));if(total)tx(`TOTAL: Call KPL ${f(jml[0])}, EC KPL ${f(jml[1])}, NOC ${f(jml[2])}`,W0/2,H-15,'#6ee7a0',17);
+ const cap=`*${judul}* (${ketWA()})\n`+a.map(m=>`• ${m.skh}, ${m.nama}: Call KPL ${m.scan}, EC KPL ${m.ec}, NOC ${m.noc}`).join('\n')+(total?`\n*TOTAL: Call KPL ${jml[0]}, EC KPL ${jml[1]}, NOC ${jml[2]}*`:'');
+ const file=new File([await new Promise(r=>c.toBlob(r))],`${judul.replace(/ /g,'_')}.png`,{type:'image/png'});
  if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file],text:cap}).catch(()=>{});
  const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=file.name;l.click();window.open('https://wa.me/?text='+encodeURIComponent(cap))}
+const waSS=nm=>kirimWA(nm,list().filter(m=>ssOf(m.skh)===nm&&(!C.hanyaFokus||isF(m))).sort((x,y)=>x.skh.localeCompare(y.skh)).map(angka),true);
 function draw(){awal=semuaTgl()[0]||'2026-12-28';
  peta_ss.forEach(m=>m.remove());peta_ss=[];obs?.disconnect();if(!Object.keys(MTD).length)return;
  if(vw<0){vw=week(last);fill()}
@@ -117,16 +125,7 @@ function draw(){awal=semuaTgl()[0]||'2026-12-28';
  $('mh').innerHTML=allSS().map(s=>{const x=all.filter(m=>ssOf(m.skh)===s.nama&&(!C.hanyaFokus||isF(m))).sort((a,b)=>a.skh.localeCompare(b.skh));return x.length?`<h2>${s.nama} <small>${s.pic}</small>${C.waSS===false?'':` <button class="wa" data-wass="${s.nama}">📤 WA SS</button>`}</h2><div class="duo${C.kolom==3?' tiga':''}">${x.map(kartu).join('')}</div>`:''}).join('')||'<p>Belum ada MH fokus. Atur di Admin Area.</p>';
  obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){obs.unobserve(e.target);petaMH(e.target)}}),{rootMargin:'300px'});
  document.querySelectorAll('[data-map]').forEach(el=>obs.observe(el))}
-async function wa(id){const m=list().find(x=>x.id===id),x=items([m]),s=sebar(id),c=document.createElement('canvas');c.width=1440;c.height=1000;const g=c.getContext('2d');g.scale(2,2);
- const box=(X,Y,W,H,col)=>{g.fillStyle=col;g.fillRect(X,Y,W,H)},tx=(t,X,Y,col,z=14)=>{g.fillStyle=col;g.font=`bold ${z}px sans-serif`;g.textAlign='center';g.fillText(t,X,Y)};
- box(0,0,720,500,'#0f172a');box(16,16,688,468,'#1e293b');box(16,16,5,468,'#38bdf8');
- tx(`SKH ${m.skh}`,360,50,'#38bdf8',16);tx(m.nama,360,80,'#fff',24);tx(vw?lbl(vw):`Data s/d ${last}`,360,102,'#94a3b8',12);
- x.forEach(([l,v,p,col],i)=>{const X=40+(i%3)*215,Y=120+Math.floor(i/3)*100;box(X,Y,205,88,'#0f172a');tx(v,X+102,Y+38,col,28);tx(l+(p?' '+p:''),X+102,Y+68,'#94a3b8',13)});
- [['Siklus',DAYS.map(h=>h.slice(0,3))],...s.rows].forEach(([n,v],r)=>{const Y=350+r*36;tx(n,85,Y,'#94a3b8');v.forEach((q,i)=>tx(q,175+i*92,Y,!r?'#94a3b8':q>=45?'#22c55e':q?'#f59e0b':'#ef4444',16))});
- const cap=`*MH FOKUS SKH ${m.skh}*\n${m.nama}\n`+x.map(([l,v,p])=>`• ${l}: *${v}*${p?' ('+p+')':''}`).join('\n');
- const file=new File([await new Promise(r=>c.toBlob(r))],`rute_${m.skh}.png`,{type:'image/png'});
- if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file],text:cap}).catch(()=>{});
- const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=file.name;l.click();window.open('https://wa.me/?text='+encodeURIComponent(cap))}
+const wa=id=>{const m=angka(list().find(x=>x.id===id));return kirimWA('SKH '+m.skh,[m],false)};
 const nama=h=>h[0]+h.slice(1).toLowerCase();
 function petaMH(el){const id=el.dataset.map,{h='',c=''}=st[id]||{};
  if(!window.L){el.textContent='Peta butuh koneksi internet.';return}
@@ -151,7 +150,7 @@ $('fs').onclick=e=>{const v=e.target.dataset.v;if(v!=null){vs=v;vk='';st={};fill
 const save=()=>{localStorage.setItem('mpp_cfg',JSON.stringify(C));fill();draw()};
 const buka_=new Set();
 function admin(){const all=Object.values(MTD);
- $('adm2').innerHTML=`<h2>Peta saat dibuka</h2><div class="chips"><button data-pt="" class="${C.petaTutup?'':'on'}">Tampil</button><button data-pt="1" class="${C.petaTutup?'on':''}">Disembunyikan</button></div><h2>Tombol WA per SS</h2><div class="chips"><button data-ws="1" class="${C.waSS===false?'':'on'}">Aktif</button><button data-ws="" class="${C.waSS===false?'on':''}">Nonaktif</button></div><h2>Kartu per baris</h2><div class="chips">${[2,3].map(n=>`<button data-kol="${n}" class="${(C.kolom||2)==n?'on':''}">${n} kolom</button>`).join('')}</div><h2>Pengaturan peta</h2><div class="chips"><button data-p="rute" class="${C.peta==='rute'?'on':''}">1. Warna per rute</button><button data-p="status" class="${C.peta==='rute'?'':'on'}">2. EC & NOC</button></div><h2>Tampilan kartu</h2><div class="chips"><button data-h="1" class="${C.hanyaFokus?'on':''}">MH fokus saja</button><button data-h="" class="${C.hanyaFokus?'':'on'}">Semua MH</button></div><h2>Pilih MH fokus</h2>`+allSS().map(s=>{const sk=[...new Set(all.filter(m=>ssOf(m.skh)===s.nama).map(m=>m.skh))].sort();return`<details data-s="${s.nama}" ${buka_.has(s.nama)?'open':''}><summary>${s.nama} <small>${sk.filter(k=>all.some(m=>m.skh===k&&isF(m))).length}/${sk.length} SKH terisi</small></summary>`+sk.map(k=>`<p><b>SKH ${k}</b></p><div>`+all.filter(m=>m.skh===k).map(m=>`<button data-k="${k}" data-m="${esc(m.nama)}" class="${isF(m)?'on':''}" style="margin:0 4px 6px 0">${isF(m)?'✓ ':''}${esc(m.nama)}</button>`).join('')+'</div>').join('')+'</details>'}).join('')+'<h2>Data</h2><p><input type="password" id="pwd" placeholder="Password data (min 6)"> <button id="gab">⬇️ Unduh data gabungan</button></p><p><button id="dl">Unduh config.js</button> <button id="rs">Pakai config.js asli</button></p>';
+ $('adm2').innerHTML=`<h2>Peta saat dibuka</h2><div class="chips"><button data-pt="" class="${C.petaTutup===false?'on':''}">Tampil</button><button data-pt="1" class="${C.petaTutup===false?'':'on'}">Disembunyikan</button></div><h2>Tombol WA per SS</h2><div class="chips"><button data-ws="1" class="${C.waSS===false?'':'on'}">Aktif</button><button data-ws="" class="${C.waSS===false?'on':''}">Nonaktif</button></div><h2>Kartu per baris</h2><div class="chips">${[2,3].map(n=>`<button data-kol="${n}" class="${(C.kolom||2)==n?'on':''}">${n} kolom</button>`).join('')}</div><h2>Pengaturan peta</h2><div class="chips"><button data-p="rute" class="${C.peta==='rute'?'on':''}">1. Warna per rute</button><button data-p="status" class="${C.peta==='rute'?'':'on'}">2. EC & NOC</button></div><h2>Tampilan kartu</h2><div class="chips"><button data-h="1" class="${C.hanyaFokus?'on':''}">MH fokus saja</button><button data-h="" class="${C.hanyaFokus?'':'on'}">Semua MH</button></div><h2>Pilih MH fokus</h2>`+allSS().map(s=>{const sk=[...new Set(all.filter(m=>ssOf(m.skh)===s.nama).map(m=>m.skh))].sort();return`<details data-s="${s.nama}" ${buka_.has(s.nama)?'open':''}><summary>${s.nama} <small>${sk.filter(k=>all.some(m=>m.skh===k&&isF(m))).length}/${sk.length} SKH terisi</small></summary>`+sk.map(k=>`<p><b>SKH ${k}</b></p><div>`+all.filter(m=>m.skh===k).map(m=>`<button data-k="${k}" data-m="${esc(m.nama)}" class="${isF(m)?'on':''}" style="margin:0 4px 6px 0">${isF(m)?'✓ ':''}${esc(m.nama)}</button>`).join('')+'</div>').join('')+'</details>'}).join('')+'<h2>Data</h2><p><input type="password" id="pwd" placeholder="Password data (min 6)"> <button id="gab">⬇️ Unduh data gabungan</button></p><p><button id="dl">Unduh config.js</button> <button id="rs">Pakai config.js asli</button></p>';
  $('adm2').querySelectorAll('details').forEach(d=>d.ontoggle=()=>d.open?buka_.add(d.dataset.s):buka_.delete(d.dataset.s))}
 $('adm').onclick=()=>{const b=$('adminBox');b.hidden=!b.hidden;if(!b.hidden){admin();b.scrollIntoView()}};
 $('adminBox').onclick=e=>{const t=e.target,d=t.dataset;if(t.id==='tutup'){$('adminBox').hidden=true;scrollTo(0,0)}
