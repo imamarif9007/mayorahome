@@ -12,6 +12,7 @@ input,select,button{font:inherit;max-width:100%;background:#273549;color:#f1f5f9
 table{border-collapse:collapse;width:100%;margin-top:10px;font-size:12px;text-align:center}td,th{border:1px solid #334155;padding:5px 2px}.hi{color:#22c55e;background:#22c55e24}.lo{color:#f59e0b;background:#f59e0b1f}.no{color:#ef4444;background:#ef444424}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.chips button{white-space:nowrap}button.on{background:#0284c7;border-color:#38bdf8}
 #adm{float:right}body:has(#dash[hidden]) #adm{display:none}summary{cursor:pointer;font-weight:700;padding:10px 0}details{border-top:1px solid #334155;margin-top:8px}.peta{height:340px;border-radius:12px;margin-top:8px;z-index:0}.bar{display:flex;align-items:center;gap:6px;font-size:11px}.bar i{height:11px;border-radius:3px;min-width:2px}
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gf{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:8px;min-width:0}
 #map{height:460px;border-radius:12px;margin-top:8px}.plus{border-radius:50%;color:#fff;font:bold 15px/18px sans-serif;text-align:center;border:1px solid #fff}
 [hidden]{display:none!important}.up{display:block;border:2px dashed #475569;border-radius:10px;padding:12px;margin:0 0 8px}.up input{display:none}.up small{display:block}.up.ok{border:2px solid #22c55e;background:#22c55e1f}#go{width:100%;background:#0284c7;padding:12px}#go:disabled{background:#334155}
 </style>
@@ -26,7 +27,7 @@ table{border-collapse:collapse;width:100%;margin-top:10px;font-size:12px;text-al
 <script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id),HARI=['MINGGU','SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'];
-let C=JSON.parse(localStorage.getItem('mpp_cfg')||'null')||CFG,MTD={},DAY={},EDI={},LBP={},last='',map,layer,cur;
+let C=JSON.parse(localStorage.getItem('mpp_cfg')||'null')||CFG,MTD={},DAY={},EDI={},LBP={},OM={},last='',map,layer,cur;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),f=n=>n.toLocaleString('id');
 const week=d=>Math.floor((Date.parse(d)-Date.parse('2026-12-28'))/6048e5)+1,day=d=>HARI[new Date(d).getUTCDay()];
 const onPlan=(o,d)=>o.hari===day(d)&&(o.cy==='WEEKLY'||o.cy.includes('GANJIL')===(Math.abs(week(d)%2)===1));
@@ -39,7 +40,7 @@ const LOAD={
  async fP(f){const t={};await epr(f,t);MTD=t},
  async fH(f){const d=f.name.match(/\d{4}-\d\d-\d\d/);if(!d)throw new Error('nama file tanpa tanggal');const t={};await epr(f,t);DAY[d[0]]=t},
  async fE(f){const t={};await read(f,(g,h)=>{need(h,'VISIT DAY','DATE FAKTUR');(t[g('MUH ID')]??=[]).push({k:g('OUTLET CODE'),n:g('OUTLET NAME'),hari:g('VISIT DAY'),cy:g('CYCLE'),la:+g('LATITUDE'),lo:+g('LONGITUDE'),baru:g('CREATED DATE')})});EDI=t},
- async fL(f){const t={};let m='';await read(f,(g,h)=>{need(h,'DATE FAKTUR');const d=g('DATE FAKTUR');if(!d)return;if(d>m)m=d;((t[g('MUH ID')]??={})[g('OUTLET CODE')]??=new Set).add(d)});LBP=t;last=m}};
+ async fL(f){const t={},om={};let m='';await read(f,(g,h)=>{need(h,'DATE FAKTUR');const d=g('DATE FAKTUR');if(!d)return;if(d>m)m=d;((t[g('MUH ID')]??={})[g('OUTLET CODE')]??=new Set).add(d);const q=om[g('MUH ID')]??={};q[d]=(q[d]||0)+(+g('TOTAL NETTO')||0)});LBP=t;OM=om;last=m}};
 const epr=(f,t)=>read(f,(g,h)=>{need(h,'TOTAL CB ACTIVE');const id=g('MUH ID');t[id]={id,nama:g('MUH NAME'),skh:g('SKH NAME').replace(/^SKH /,''),cb:+g('TOTAL CB ACTIVE'),scan:+g('REAL KPL'),sn:+g('REAL NON KPL'),ec:+g('EC KPL'),en:+g('EC NON KPL'),tipe:g('TYPE MUH')||g('STATUS MUH'),oa:+g('OA ALL'),noc:+g('TOTAL NOC')}});
 const ready=()=>last&&Object.keys(EDI).length&&Object.keys(MTD).length;
 let busy=0;
@@ -48,7 +49,7 @@ for(const id in LOAD)$(id).onchange=async e=>{const box=e.target.parentNode,note
  try{for(const f of files)await LOAD[id](f);box.className='up ok';note.textContent='✓ '+(id==='fH'?Object.keys(DAY).length+' hari terbaca':files[0].name)}
  catch(x){note.textContent='Gagal: '+x.message+'. Pilih ulang.'}
  e.target.value='';busy--;$('go').disabled=busy>0||!ready();$('go').textContent=ready()?'Mulai':'Lengkapi 3 file wajib'};
-$('go').onclick=()=>{idb({MTD,DAY,EDI,LBP,last}).catch(()=>alert('Data tidak bisa disimpan di HP ini'));$('panel').hidden=true;$('dash').hidden=false;$('info').textContent=`Data LBP s/d ${last}, week ${week(last)}`;fill();draw()};
+$('go').onclick=()=>{idb({MTD,DAY,EDI,LBP,OM,last}).catch(()=>alert('Data tidak bisa disimpan di HP ini'));$('panel').hidden=true;$('dash').hidden=false;$('info').textContent=`Data LBP s/d ${last}, week ${week(last)}`;fill();draw()};
 $('ganti').onclick=()=>{$('panel').hidden=false;$('dash').hidden=true;$('info').textContent=''};
 const ssOf=k=>C.ss.find(s=>s.skh.includes(k))?.nama||C.lain.split('|')[0];
 const allSS=()=>[...C.ss,{nama:C.lain.split('|')[0],pic:C.lain.split('|')[1]}];
@@ -65,29 +66,45 @@ const DAYS=HARI.slice(1);
 function sebar(id){const o=EDI[id]||[];return{rows:['GANJIL','GENAP'].map(c=>[c,DAYS.map(h=>o.filter(x=>x.hari===h&&x.cy==='BI_WEEKLY_'+c).length)]),luar:o.filter(x=>!x.cy.startsWith('BI_WEEKLY')).length}}
 function tabel(id){const s=sebar(id);return'<table><tr><th>Siklus'+DAYS.map(h=>`<th>${h[0]+h.slice(1,3).toLowerCase()}`).join('')+s.rows.map(([c,n])=>`<tr><th>${c[0]+c.slice(1).toLowerCase()}`+n.map(v=>`<td class="${v>=45?'hi':v?'lo':'no'}">${v}`).join('')).join('')+'</table>'+(s.luar?`<small>*${s.luar} outlet di luar jadwal Bi-Weekly (Monthly/Unknown).</small>`:'')}
 function harian(ids){const ds=Object.keys(DAY).sort();if(!ds.length)return'';return'<table><tr><th>Tanggal<th>Scan KPL<th>Scan Non<th>EC KPL<th>EC Non<th>NOC'+ds.map(d=>{const a=ids.map(i=>DAY[d][i]).filter(Boolean);return`<tr><td>${day(d).slice(0,3)} ${d.slice(8)}/${d.slice(5,7)}`+['scan','sn','ec','en','noc'].map(k=>'<td>'+tot(a,k)).join('')}).join('')+'</table>'}
-let peta_ss=[],mati=new Set(),grafikOn=false;
-function grafik(all){const keys=vs?[...new Set(all.map(m=>m.skh))].sort():allSS().map(s=>s.nama),sr=[['scan','Scan KPL','#38bdf8'],['sn','Scan Non','#f59e0b'],['ec','EC KPL','#22c55e'],['en','EC Non','#a78bfa']];
- const rows=keys.map(k=>[k,all.filter(m=>(vs?m.skh:ssOf(m.skh))===k)]),max=Math.max(1,...rows.flatMap(([,a])=>sr.map(([x])=>tot(a,x))));
- return'<div class="c">'+sr.map(([,t,c])=>`<span style="color:${c}">■ ${t}</span> `).join('')+rows.map(([k,a])=>`<p><b>${k}</b></p>`+sr.map(([x,,c])=>`<div class="bar"><i style="width:${tot(a,x)/max*85}%;background:${c}"></i>${f(tot(a,x))}</div>`).join('')).join('')+'</div>'}
+let peta_ss=[],mati=new Set();
+const gps=x=>x.la<-6.5&&x.la>-8.5&&x.lo>108&&x.lo<111;
+const WARNA=['#38bdf8','#f59e0b','#22c55e','#a78bfa','#f472b6','#2dd4bf','#f87171','#facc15'];
+const tgl=d=>d.slice(8)+'/'+d.slice(5,7),jt=v=>v>=1e6?(v/1e6).toFixed(1)+'jt':f(Math.round(v));
+function garis(judul,xs,lines,fmt,ket){ // lines: [warna, nilai per x, skala, putus]
+ const max={};lines.forEach(([,v,k])=>max[k]=Math.max(max[k]||1,...v.filter(n=>n!=null)));
+ const X=i=>xs.length<2?100:30+i*140/(xs.length-1),Y=(v,k)=>128-v/max[k]*108;let g='';
+ lines.forEach(([c,v,k,dash])=>{const p=v.map((n,i)=>n==null?null:[X(i),Y(n,k)]).filter(Boolean);g+=`<polyline fill="none" stroke="${c}" stroke-width="2" ${dash?'stroke-dasharray="4 3"':''} points="${p.join(' ')}"/>`+p.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="${c}"/>`).join('')});
+ xs.forEach((x,i)=>{let prev=0;const at=xs.length<=2||i===xs.length-1;
+  if(at)lines.filter(l=>l[1][i]!=null).map(([c,v,k])=>[Y(v[i],k)-4,c,v[i]]).sort((a,b)=>a[0]-b[0]).forEach(([y,c,n])=>{y=prev=Math.max(y,prev+10);g+=`<text x="${X(i)+(i?4:-4)}" y="${y}" text-anchor="${i?'start':'end'}" font-size="9" fill="${c}">${fmt(n)}</text>`});
+  g+=`<text x="${X(i)}" y="155" text-anchor="middle" font-size="9" fill="#94a3b8">${x}</text>`});
+ return`<div class="gf"><b>${judul}</b><svg viewBox="-8 0 216 160" width="100%">${g}</svg><small>${ket}</small></div>`}
+function grafik(all){
+ const keys=vs?[...new Set(all.map(m=>m.skh))].sort():allSS().map(s=>s.nama),grp=keys.map((k,i)=>[k,all.filter(m=>(vs?m.skh:ssOf(m.skh))===k).map(m=>m.id),WARNA[i%8]]),ds=Object.keys(DAY).sort();
+ const val=(src,ids,k)=>ids.reduce((s,i)=>s+(src[i]?.[k]||0),0);
+ const dua=(judul,a,b,na,nb,sama)=>{const ka='a',kb=sama?'a':'b';
+  if(ds.length<2)return garis(judul,[na,nb],grp.map(([,ids,c])=>{const v=[val(MTD,ids,a),val(MTD,ids,b)];return[c,v,ka]}).flatMap(([c,v])=>sama?[[c,v,'a']]:[[c,[v[0],null],'a'],[c,[null,v[1]],'b'],]),f,sama?'Total MTD':'Total MTD, skala masing-masing');
+  return garis(judul,ds.map(tgl),grp.flatMap(([,ids,c])=>[[c,ds.map(d=>val(DAY[d],ids,a)),ka],[c,ds.map(d=>val(DAY[d],ids,b)),kb,1]]),f,`— ${na} ┄ ${nb}`)};
+ const od=[...new Set(Object.values(OM).flatMap(Object.keys))].sort();
+ return`<p>${grp.map(([k,,c])=>`<small style="color:${c}">● ${k}</small>`).join(' ')}</p><div class="gg">`+dua('Call Scan','scan','sn','KPL','Non KPL',1)+dua('EC','ec','en','KPL','Non KPL',1)+dua('CB Active & NOC','cb','noc','CB','NOC',0)+
+  (od.length?garis('Omset',od.map(tgl),grp.map(([,ids,c])=>[c,od.map(d=>val(OM,ids,d)),'a']),jt,'LBP Agenin (netto)'):'<div class="gf"><b>Omset</b><br><small>Upload ulang LBP lewat Admin, Ganti data.</small></div>')+'</div>'}
 function petaSS(el,ids){if(!window.L){el.textContent='Peta butuh koneksi internet.';return''}
- const cb=[],ec=[],noc=[];for(const id of ids)for(const x of EDI[id]||[]){if(!x.la||!x.lo)continue;const p=[x.la,x.lo];cb.push(p);if(LBP[id]?.[x.k])ec.push(p);if(x.baru>='2026-12-28')noc.push(p)}
+ const cb=[],ec=[],noc=[];for(const id of ids)for(const x of EDI[id]||[]){if(!gps(x))continue;const p=[x.la,x.lo];cb.push(p);if(LBP[id]?.[x.k])ec.push(p);if(x.baru>='2026-12-28')noc.push(p)}
  const m=L.map(el,{scrollWheelZoom:false});peta_ss.push(m);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(m);
  cb.length?m.fitBounds(cb,{padding:[10,10]}):m.setView([-7.6,109.6],9);
  const G=L.GridLayer.extend({createTile(t){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
   for(const[a,col,r]of[[cb,'#2563eb',2],[ec,'#16a34a',3],[noc,'#ea580c',5]])for(const p of a){const q=m.project(p,t.z),X=q.x-t.x*256,Y=q.y-t.y*256;if(X<-6||Y<-6||X>262||Y>262)continue;g.fillStyle=col;
    if(r===5){g.fillRect(X-5,Y-1.5,10,3);g.fillRect(X-1.5,Y-5,3,10)}else{g.beginPath();g.arc(X,Y,r,0,7);g.fill()}}return c}});
- new G({zIndex:2}).addTo(m);return`🔵 CB Aktif ${f(cb.length)} 🟢 EC ${f(ec.length)} ➕ NOC ${f(noc.length)} (titik ber-GPS)`}
+ new G({zIndex:2}).addTo(m);return`🔵 Outlet EDI ${f(cb.length)} 🟢 EC ${f(ec.length)} ➕ NOC ${f(noc.length)} (GPS valid)`}
 function draw(){
  $('peta').hidden=true;peta_ss.forEach(m=>m.remove());peta_ss=[];if(!Object.keys(MTD).length)return;
  const all=list(),ss=allSS().filter(s=>(!vs||s.nama===vs)&&all.some(m=>ssOf(m.skh)===s.nama));
- $('sum').innerHTML=`<p><button id="bg" class="${grafikOn?'on':''}">📊 Grafik</button></p>`+(grafikOn?grafik(all):'');
+ $('sum').innerHTML=grafik(all);
  $('mh').innerHTML=ss.map((s,i)=>{const t=all.filter(m=>ssOf(m.skh)===s.nama),on=!mati.has(s.nama);
   let h=`<h2>${s.nama} <small>${s.pic}, ${t.length} MH</small> <button data-ss="${s.nama}" class="${on?'on':''}">🗺️ Peta</button></h2><div class="c">${boxes(t)}${vs?harian(t.map(m=>m.id)):''}${on?`<div class="peta" id="p${i}"></div><small id="k${i}"></small>`:''}</div>`;
   if(!vs)return h;
   const x=t.filter(m=>!C.hanyaFokus||isF(m)).sort((p,q)=>p.skh.localeCompare(q.skh));
   return h+`<h2>${C.hanyaFokus?'Rute fokus':'Rute MH'}</h2><div class="g">`+(x.map(m=>`<div class="c"><div class="top"><div><small>SKH ${m.skh}${isF(m)?' • 🔒 MH FOKUS':''}</small><b>${esc(m.nama)}</b><small>${esc(m.tipe)}</small></div><div><button data-id="${m.id}">🗺️ Peta</button> <button class="wa" data-wa="${m.id}">📤 WA</button></div></div>${boxes([m])}${tabel(m.id)}${harian([m.id])}</div>`).join('')||'<p>Belum ada MH fokus. Atur di Admin Area.</p>')+'</div>'}).join('');
  ss.forEach((s,i)=>{const el=$('p'+i);if(el)$('k'+i).textContent=petaSS(el,all.filter(m=>ssOf(m.skh)===s.nama).map(m=>m.id))})}
-$('sum').onclick=e=>{if(e.target.id==='bg'){grafikOn=!grafikOn;draw()}};
 async function wa(id){const m=MTD[id],x=items([m]),s=sebar(id),c=document.createElement('canvas');c.width=1440;c.height=1000;const g=c.getContext('2d');g.scale(2,2);
  const box=(X,Y,W,H,col)=>{g.fillStyle=col;g.fillRect(X,Y,W,H)},tx=(t,X,Y,col,z=14)=>{g.fillStyle=col;g.font=`bold ${z}px sans-serif`;g.textAlign='center';g.fillText(t,X,Y)};
  box(0,0,720,500,'#0f172a');box(16,16,688,468,'#1e293b');box(16,16,5,468,'#38bdf8');
@@ -106,7 +123,7 @@ function peta(){
  layer.clearLayers();map.invalidateSize();const pts=[],c={g:0,o:0,r:0,n:0};let nogps=0;
  for(const id of cur.ids){const tx=LBP[id]||{},nm=MTD[id].nama;for(const x of EDI[id]||[]){if(x.hari!==vh||!(x.cy==='WEEKLY'||x.cy.includes(vc)))continue;
   const d=[...(tx[x.k]||[])].filter(t=>week(t)===w),k=d.some(t=>onPlan(x,t))?'g':d.length?'o':'r',noc=x.baru>='2026-12-28';c[k]++;if(noc)c.n++;
-  if(!x.la||!x.lo){nogps++;continue}const col={g:'#15803d',o:'#ea8a0c',r:'#c81e1e'}[k],p=[x.la,x.lo];pts.push(p);
+  if(!gps(x)){nogps++;continue}const col={g:'#15803d',o:'#ea8a0c',r:'#c81e1e'}[k],p=[x.la,x.lo];pts.push(p);
   (noc?L.marker(p,{icon:L.divIcon({className:'',html:`<div class="plus" style="background:${col}">+</div>`,iconSize:[20,20]})}):L.circleMarker(p,{radius:7,weight:2,color:'#0f172a',fillColor:col,fillOpacity:.92})).bindPopup(`${esc(x.n)}<br>${x.k}<br>MH ${esc(nm)}${noc?'<br>NOC':''}<br><a target="_blank" href="https://maps.google.com/?q=${x.la},${x.lo}">Buka Google Maps</a>`).addTo(layer)}}
  $('pn').textContent=`EC KPL ${c.g}, EC Non KPL ${c.o}, belum EC ${c.r}, NOC ${c.n}, tanpa GPS ${nogps}`;
  pts.length?map.fitBounds(pts):map.setView([-7.6,109.6],10)}
@@ -131,13 +148,13 @@ function idb(val){return new Promise((ok,no)=>{const q=indexedDB.open('mpp',1);q
 const kunci=async(pw,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 const pipa=(u,t)=>new Response(new Blob([u]).stream().pipeThrough(t)).arrayBuffer();
 async function unduh(){const pw=$('pwd').value;if(pw.length<6||!ready())return alert('Isi password minimal 6 huruf dan pastikan data lengkap');
- const raw=await pipa(JSON.stringify({MTD,DAY,EDI,LBP,last,C},(k,v)=>v instanceof Set?[...v]:v),new CompressionStream('gzip')),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const raw=await pipa(JSON.stringify({MTD,DAY,EDI,LBP,OM,last,C},(k,v)=>v instanceof Set?[...v]:v),new CompressionStream('gzip')),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([salt,iv,await crypto.subtle.encrypt({name:'AES-GCM',iv},await kunci(pw,salt),raw)]));a.download='data.gz.enc';a.click()}
-function pakai(d){({MTD,DAY,EDI,LBP,last}=d);if(d.C){C=d.C;localStorage.setItem('mpp_cfg',JSON.stringify(C))}$('go').disabled=false;$('go').textContent='Mulai';$('panel').hidden=true;$('dash').hidden=false;$('info').textContent=`Data LBP s/d ${last}, week ${week(last)}`;fill();draw()}
+function pakai(d){({MTD,DAY,EDI,LBP,last}=d);OM=d.OM||{};if(d.C){C=d.C;localStorage.setItem('mpp_cfg',JSON.stringify(C))}$('go').disabled=false;$('go').textContent='Mulai';$('panel').hidden=true;$('dash').hidden=false;$('info').textContent=`Data LBP s/d ${last}, week ${week(last)}`;fill();draw()}
 async function gabung(ambil){$('msg').textContent='Membuka data…';
  try{const u=new Uint8Array(await ambil()),k=await kunci($('pw').value,u.slice(0,16));
   const d=JSON.parse(new TextDecoder().decode(await pipa(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(16,28)},k,u.slice(28)),new DecompressionStream('gzip'))));
-  pakai(d);await idb({MTD,DAY,EDI,LBP,last});$('msg').textContent=''}
+  pakai(d);await idb({MTD,DAY,EDI,LBP,OM,last});$('msg').textContent=''}
  catch(x){$('msg').textContent='Gagal. Cek password, koneksi, atau file data.gz.enc.'}}
 $('onl').onclick=()=>gabung(async()=>{const r=await fetch('data.gz.enc',{cache:'no-store'});if(!r.ok)throw 0;return r.arrayBuffer()});
 $('fG').onchange=e=>{const f=e.target.files[0];if(f)gabung(()=>f.arrayBuffer());e.target.value=''};
