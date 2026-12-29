@@ -103,12 +103,12 @@ function rute(id){return['GANJIL','GENAP'].map((c,i)=>{if(sik()&&c!==sik())retur
  return`<table class="rt"><tr><th>${c.slice(0,3)}`+DAYS.map(h=>`<th>${h.slice(0,3)}`).join('')+['CB','EC','NOC'].map((n,r)=>`<tr><th>${n}`+DAYS.map((h,j)=>`<td data-s="${id}|${c}|${h}"${r?` class="${r===1?'ec':''}"`:` style="background:${W[h][i]};color:${i?'#111':'#fff'}"`}>${v[j][r]}`).join('')).join('')+'</table>'}).join('')}
 const buka_peta=id=>C.petaTutup!==false?mati.has(id):!mati.has(id);
 const angka=m=>!vw||Object.keys(DAY).some(d=>week(d)===vw)?m:{...m,scan:MTD[m.id].scan,ec:MTD[m.id].ec,noc:MTD[m.id].noc};
-const ketWA=()=>vw&&Object.keys(DAY).some(d=>week(d)===vw)?lbl(vw):'MTD s/d '+last;
+const ketWA=()=>{const w=vw||week(last),th=lbl(w).slice(-2),b=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][[1,6,10,15,19,23,28,32,36,41,45,49].filter(a=>a<=w).length-1];return`Week ${String(w).padStart(2,'0')} ${th==='26'?(w>=48?'Desember 2026':'2026'):b+' 2027'}`};
 async function kirimWA(judul,a,total){ // gambar kartu sama seperti di layar
  const kol=a.length<2?1:a.length>12?3:2,rows=sik()?[sik()]:['GANJIL','GENAP'],LB=460,TG=130+rows.length*96,W0=kol*(LB+10)+10,H=60+Math.ceil(a.length/kol)*(TG+10)+(total?40:0);
  const c=document.createElement('canvas');c.width=W0*2;c.height=H*2;const g=c.getContext('2d');g.scale(2,2);
  const box=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},tx=(t,x,y,col,z=13,al='center')=>{g.fillStyle=col;g.font=`bold ${z}px sans-serif`;g.textAlign=al;g.fillText(t,x,y)};
- box(0,0,W0,H,'#1f2937');tx(`${judul}, ${ketWA()}`,W0/2,36,'#fff',20);
+ box(0,0,W0,H,'#1f2937');tx(`${judul} - ${ketWA()}`,W0/2,36,'#fff',20);
  a.forEach((m,n)=>{const x=10+(n%kol)*(LB+10),y=60+Math.floor(n/kol)*(TG+10);box(x,y,LB,TG,'#374151');
   tx('SKH '+m.skh,x+10,y+18,'#7dd3fc',11,'left');tx(m.nama,x+10,y+36,'#fff',15,'left');
   [['Call KPL',m.scan,'#7dd3fc'],['EC KPL',m.ec,'#6ee7a0'],['NOC',m.noc,'#fff']].forEach(([l,v,col],i)=>{const X=x+10+i*148;box(X,y+46,144,54,'#111827');tx(f(v),X+72,y+72,col,22);tx(l,X+72,y+92,'#9ca3af',11)});
