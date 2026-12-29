@@ -2,20 +2,23 @@
 <title>Monitoring Productivity Purpansela</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<style>
-body{margin:0;font:14px system-ui,sans-serif;background:#0f172a;color:#f1f5f9;color-scheme:dark}header{background:#1e293b;border-bottom:1px solid #334155;padding:12px}h1{font-size:17px;margin:0}h2{font-size:15px;margin:18px 0 8px}
-main{padding:10px;max-width:1200px;margin:auto}small{color:#94a3b8}.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
-.c{background:#1e293b;border:1px solid #334155;border-left:4px solid #38bdf8;border-radius:12px;padding:14px}
-.top{display:flex;justify-content:space-between;gap:8px}.top small{color:#38bdf8;font-weight:700}.top b{display:block;font-size:16px}
-input,select,button{font:inherit;max-width:100%;background:#273549;color:#f1f5f9;border:1px solid #334155;border-radius:8px;padding:7px 10px}button{cursor:pointer}button.wa{background:#15803d;border-color:#22c55e}label{display:inline-block;margin:4px 6px 4px 0}
-.n{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;text-align:center}.n div{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:8px 2px}.n b{display:block;font-size:19px}.n span{display:block;font-size:11px;color:#94a3b8}
-table{border-collapse:collapse;width:100%;margin-top:10px;font-size:12px;text-align:center}td,th{border:1px solid #334155;padding:5px 2px}.hi{color:#22c55e;background:#22c55e24}.lo{color:#f59e0b;background:#f59e0b1f}.no{color:#ef4444;background:#ef444424}
-.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px;padding:4px 0}.chips button{font-size:12px;padding:8px 4px;overflow-wrap:anywhere}td[data-s]{cursor:pointer;font-weight:700}td.sel{background:#0284c7!important;color:#fff!important}.kartu{margin:0 0 14px}.ket{margin-top:12px;font-size:13px}.ket button{padding:2px 8px;font-size:12px}button.on{background:#0284c7;border-color:#38bdf8}
-#adm{float:right}body:has(#dash[hidden]) #adm{display:none}summary{cursor:pointer;font-weight:700;padding:10px 0}details{border-top:1px solid #334155;margin-top:8px}.peta{height:340px;border-radius:12px;margin-top:8px;z-index:0}.bar{display:flex;align-items:center;gap:6px;font-size:11px}.bar i{height:11px;border-radius:3px;min-width:2px}
-.gg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gf{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:8px;min-width:0}
-.online{display:flex;flex-direction:column;gap:8px;background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:14px}.online>b{font-size:17px}.online input,.online button{width:100%;box-sizing:border-box;padding:12px}#onl{background:#0284c7;font-weight:700}#msg:not(:empty){background:#273549;border-radius:8px;padding:10px}.lain{text-align:center;margin:0;color:#38bdf8;cursor:pointer}
+<style>:root{color-scheme:dark;--bg:#2b3342;--box:#303949;--card:#374153;--btn:#424d61;--line:#4b566b;--t:#e4e8ef;--mute:#aab4c5;--b:#6cc0ea;--g:#62cf8f;--o:#eeb054}
+:root[data-t=terang]{color-scheme:light;--bg:#dce1e8;--box:#e0e4eb;--card:#eaedf2;--btn:#d4dbe5;--line:#c1c9d5;--t:#2b3648;--mute:#5a667a;--b:#1667a3;--g:#177341;--o:#99580a}
+
+body{margin:0;background:var(--bg)!important;font:14px system-ui,sans-serif;background:var(--box);color:var(--t);}header{background:var(--card);border-bottom:1px solid var(--line);padding:12px}h1{font-size:17px;margin:0}h2{font-size:15px;margin:18px 0 8px}
+main{padding:10px;max-width:1200px;margin:auto}small{color:var(--mute)}.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+.c{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--b);border-radius:12px;padding:14px}
+.top{display:flex;justify-content:space-between;gap:8px}.top small{color:var(--b);font-weight:700}.top b{display:block;font-size:16px}
+input,select,button{font:inherit;max-width:100%;background:var(--btn);color:var(--t);border:1px solid var(--line);border-radius:8px;padding:7px 10px}button{cursor:pointer}button.wa{background:#15803d;border-color:#22c55e}label{display:inline-block;margin:4px 6px 4px 0}
+.n{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;text-align:center}.n div{background:var(--box);border:1px solid var(--line);border-radius:8px;padding:8px 2px}.n b{display:block;font-size:19px}.n span{display:block;font-size:11px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:12px;text-align:center}td,th{border:1px solid var(--line);padding:5px 2px}.hi{color:#22c55e;background:#22c55e24}.lo{color:#f59e0b;background:#f59e0b1f}.no{color:#ef4444;background:#ef444424}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px;padding:4px 0}.chips button{font-size:12px;padding:8px 4px;overflow-wrap:anywhere}td[data-s]{cursor:pointer;font-weight:700}td.sel{background:#0284c7!important;color:#fff!important}.kartu{margin:0 0 14px}.ket{margin-top:12px;font-size:13px}.ket button{padding:2px 8px;font-size:12px}button.on{background:#0284c7;border-color:var(--b)}
+#adm{float:right}body:has(#dash[hidden]) #adm{display:none}summary{cursor:pointer;font-weight:700;padding:10px 0}details{border-top:1px solid var(--line);margin-top:8px}.peta{height:340px;border-radius:12px;margin-top:8px;z-index:0}.bar{display:flex;align-items:center;gap:6px;font-size:11px}.bar i{height:11px;border-radius:3px;min-width:2px}
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gf{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+.online{display:flex;flex-direction:column;gap:8px;background:var(--box);border:1px solid var(--b);border-radius:12px;padding:14px}.online>b{font-size:17px}.online input,.online button{width:100%;box-sizing:border-box;padding:12px}#onl{background:#0284c7;font-weight:700}#msg:not(:empty){background:var(--btn);border-radius:8px;padding:10px}.lain{text-align:center;margin:0;color:var(--b);cursor:pointer}
 #map{height:460px;border-radius:12px;margin-top:8px}.plus{border-radius:50%;color:#fff;font:bold 15px/18px sans-serif;text-align:center;border:1px solid #fff}
-[hidden]{display:none!important}.up{display:block;border:2px dashed #475569;border-radius:10px;padding:12px;margin:0 0 8px}.up input{display:none}.up small{display:block}.up.ok{border:2px solid #22c55e;background:#22c55e1f}#go{width:100%;background:#0284c7;padding:12px}#go:disabled{background:#334155}
+[hidden]{display:none!important}.up{display:block;border:2px dashed var(--line);border-radius:10px;padding:12px;margin:0 0 8px}.up input{display:none}.up small{display:block}.up.ok{border:2px solid #22c55e;background:#22c55e1f}#go{width:100%;background:#0284c7;padding:12px}#go:disabled{background:var(--line)}
+button.on,button.wa,#go,#onl{color:#fff}#tema{position:fixed;right:12px;bottom:14px;z-index:1000;box-shadow:0 2px 8px #0004}:root:not([data-t=terang]) .leaflet-tile{filter:brightness(.85)}
 </style>
 <header><button id="adm">⚙️ Admin Area</button><h1>Monitoring Productivity Purpansela</h1><div id="info"></div></header>
 <main>
@@ -24,7 +27,7 @@ table{border-collapse:collapse;width:100%;margin-top:10px;font-size:12px;text-al
 <div id="fw" class="chips"></div><div id="fs" class="chips"></div><div id="fk" class="chips"></div>
 <div id="adminBox" class="c" hidden><button id="tutup">✕ Tutup</button> <button id="ganti">Ganti data</button> <button id="hapus">Hapus sesi</button><div id="adm2"></div></div>
 <div id="sum"></div><div id="mh"></div>
-</div></main>
+</div></main><button id="tema" aria-label="Ganti tema">☀️/🌙</button>
 <script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id),HARI=['MINGGU','SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'];
@@ -63,11 +66,11 @@ const chips=(id,arr,on)=>$(id).innerHTML=arr.map(([v,t])=>`<button data-v="${v}"
 function fill(){const wk=[...new Set([...Object.keys(DAY),...semuaTgl()].sort().map(week))];chips('fw',[[0,'Semua week'],...wk.map(w=>[w,lbl(w)])],vw);chips('fs',[['','Semua SS'],...allSS().map(s=>[s.nama,s.nama])],vs);chips('fk',!vs?[]:[['','Semua SKH'],...[...new Set(Object.values(MTD).filter(m=>!vs||ssOf(m.skh)===vs).map(m=>m.skh))].sort().map(k=>[k,k])],vk)}
 const tot=(a,k)=>a.reduce((s,m)=>s+(m[k]||0),0),pc=(a,b)=>a+b?Math.round(a/(a+b)*100)+'%':'-';
 const items=a=>{const v=k=>tot(a,k);return[['CB Active (EDI)',f(v('cb')),'','#22c55e'],['Call Scan KPL',f(v('scan')),pc(v('scan'),v('sn')),'#38bdf8'],['Call Scan Non KPL',f(v('sn')),pc(v('sn'),v('scan')),'#f59e0b'],['NOC',f(v('noc')),'','#f1f5f9'],['EC KPL',f(v('ec')),pc(v('ec'),v('en')),'#38bdf8'],['EC Non KPL',f(v('en')),pc(v('en'),v('ec')),'#f59e0b']]};
-const boxes=a=>{const x=items(a);return'<div class="n">'+[0,1,2,3,4,5].map(i=>x[[0,1,2,3,4,5][i]]).map(([l,v,p,c])=>`<div><b style="color:${c}">${v}</b><span>${l}</span><span>${p||'&nbsp;'}</span></div>`).join('')+'</div>'};
+const boxes=a=>{const x=items(a);return'<div class="n">'+[0,1,2,3,4,5].map(i=>x[[0,1,2,3,4,5][i]]).map(([l,v,p,c])=>`<div><b style="color:${{'#22c55e':'var(--g)','#38bdf8':'var(--b)','#f59e0b':'var(--o)','#f1f5f9':'var(--t)'}[c]}">${v}</b><span>${l}</span><span>${p||'&nbsp;'}</span></div>`).join('')+'</div>'};
 const DAYS=HARI.slice(1);
 function sebar(id){const semua=EDI[id]||[],o=semua.filter(aktif);return{mati:semua.length-o.length,rows:['GANJIL','GENAP'].map(c=>[c,DAYS.map(h=>o.filter(x=>x.hari===h&&x.cy==='BI_WEEKLY_'+c).length)]),luar:o.filter(x=>!x.cy.startsWith('BI_WEEKLY')).length}}
 function tabel(id){const s=sebar(id);return'<table><tr><th>Siklus'+DAYS.map(h=>`<th>${h[0]+h.slice(1,3).toLowerCase()}`).join('')+s.rows.map(([c,n])=>`<tr><th>${c[0]+c.slice(1).toLowerCase()}`+n.map((v,j)=>`<td data-s="${id}|${c}|${DAYS[j]}" class="${v>=45?'hi':v?'lo':'no'}">${v}`).join('')).join('')+'</table>'+(s.luar?`<small>*${s.luar} outlet di luar jadwal Bi-Weekly (Monthly/Unknown).</small>`:'')+(s.mati?`<br><small>${f(s.mati)} outlet inactive tidak dihitung di tabel.</small>`:'')}
-function harian(ids){const ds=Object.keys(DAY).filter(d=>!vw||week(d)===vw).sort();if(!ds.length)return'';return'<table><tr><th>Tanggal<th>Scan KPL<th>Scan Non<th>EC KPL<th>EC Non<th>NOC'+ds.map(d=>{const a=ids.map(i=>DAY[d][i]).filter(Boolean);return`<tr><td>${day(d).slice(0,3)} ${d.slice(8)}/${d.slice(5,7)}`+['scan','sn','ec','en','noc'].map(k=>'<td>'+tot(a,k)).join('')}).join('')+'</table>'}
+function harian(ids){const ds=Object.keys(DAY).filter(d=>!vw||week(d)===vw).sort();if(!ds.length)return'';return`<details><summary>Detail harian (${ds.length} hari)</summary>`+'<table><tr><th>Tanggal<th>Scan KPL<th>Scan Non<th>EC KPL<th>EC Non<th>NOC'+ds.map(d=>{const a=ids.map(i=>DAY[d][i]).filter(Boolean);return`<tr><td>${day(d).slice(0,3)} ${d.slice(8)}/${d.slice(5,7)}`+['scan','sn','ec','en','noc'].map(k=>'<td>'+tot(a,k)).join('')}).join('')+'</table></details>'}
 let peta_ss=[],mati=new Set();
 const aktif=x=>!x.off&&!INA[x.k];
 function semuaTgl(){const t=new Set();for(const m of Object.values(LBP))for(const s of Object.values(m))for(const d of s)t.add(d);return[...t].sort()}
@@ -155,4 +158,6 @@ $('onl').onclick=()=>gabung(async()=>{let r=await fetch('data.gz.enc',{cache:'no
 $('fG').onchange=e=>{const f=e.target.files[0];if(f)gabung(()=>f.arrayBuffer());e.target.value=''};
 idb().then(d=>d&&pakai(d)).catch(()=>{});
 $('hapus').onclick=()=>{if(!confirm('Hapus data dan pengaturan yang tersimpan di perangkat ini?'))return;const q=indexedDB.deleteDatabase('mpp');q.onsuccess=()=>{localStorage.removeItem('mpp_cfg');location.reload()};q.onerror=()=>alert('Gagal menghapus sesi')};
+const tema=t=>{document.documentElement.dataset.t=t;localStorage.setItem('mpp_tema',t)};tema(localStorage.getItem('mpp_tema')||'gelap');
+$('tema').onclick=()=>tema(document.documentElement.dataset.t==='terang'?'gelap':'terang');
 </script></html>
