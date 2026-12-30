@@ -48,7 +48,7 @@ td,th{border:1px solid var(--line);padding:5px 2px}
 .chips button{font-size:12px;padding:8px 4px;overflow-wrap:anywhere}
 td[data-s]{cursor:pointer;font-weight:700}
 button.on{background:#0284C7;border-color:#38BDF8;color:#fff;font-weight:700}
-#adm{float:none;order:3;flex:none;margin:0}body:has(#dash[hidden]) #adm{display:none}
+#adm{float:none;order:3;flex:none;margin:0}body:has(#dash[hidden]) #adm,#adm.hide-adm{display:none}
 summary{cursor:pointer;font-weight:700;padding:10px 0}details{border-top:1px solid var(--line);margin-top:8px}
 .peta{height:340px;border-radius:12px;margin-top:8px;z-index:0}
 .online{display:flex;flex-direction:column;gap:8px;background:var(--box);border:1px solid var(--b);border-radius:12px;padding:14px}
@@ -157,8 +157,11 @@ table.rt td.ec.no{background:#b91c1c;color:#fff}
 <script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id),HARI=['MINGGU','SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'];
-let C=JSON.parse(localStorage.getItem('mpp_cfg')||'null')||(window.CFG||{ss:[],lain:'Lainnya|-',fokus:{},evalKartu:false}),MTD={},DAY={},EDI={},LBP={},OM={},INA={},last='',map,layer,cur;
-if((window.CFG?.ver||0)>(C.ver||0))C=structuredClone(window.CFG);
+const DEF_CFG={tampilAdmin:false,petaTutup:true,waSS:true,kolom:3,peta:'status',hanyaFokus:false,evalKartu:false,ss:[],lain:'Lainnya|-',fokus:{}};
+const normCfg=o=>({...DEF_CFG,...(window.CFG||{}),...(o||{}),fokus:{...(window.CFG?.fokus||{}),...(o?.fokus||{})}});
+let C=normCfg(JSON.parse(localStorage.getItem('mpp_cfg')||'null')),MTD={},DAY={},EDI={},LBP={},OM={},INA={},last='',map,layer,cur;
+if((window.CFG?.ver||0)>(C.ver||0))C=normCfg(structuredClone(window.CFG));
+let adminReveal=new URLSearchParams(location.search).get('admin')==='1';
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),f=n=>Math.round(n).toLocaleString('id');
 const fRp=n=>n>=1e6?(n/1e6).toFixed(2).replace('.',',')+' jt':(n>=1e3?Math.round(n/1e3)+' rb':f(n));
@@ -188,8 +191,17 @@ const ssOf=k=>C.ss.find(s=>s.skh.includes(k))?.nama||C.lain.split('|')[0];
 const allSS=()=>[...C.ss,{nama:C.lain.split('|')[0],pic:C.lain.split('|')[1]}];
 let vw=-1,vs='',vk='',vh='SENIN',vc='GANJIL';
 const list=()=>Object.values(MTD).filter(m=>(!vs||ssOf(m.skh)===vs)&&(!vk||m.skh===vk)).map(m=>({...m,cb:(EDI[m.id]||[]).filter(aktif).length})).map(m=>vw?{...m,...Object.fromEntries(['scan','sn','ec','en','noc'].map(k=>[k,Object.keys(DAY).reduce((n,d)=>n+(week(d)===vw?DAY[d][m.id]?.[k]||0:0),0)]))}:m);
-C.fokus={...(window.CFG?.fokus||{}),...C.fokus};
 const isF=m=>{const h=C.fokus[m.skh];return !!h&&(m.nama===h||m.nama.startsWith(h+' '))};
+const urutSkh=(ssNama,arr)=>{
+  const ref=(C.ss||[]).find(s=>s.nama===ssNama)?.skh||[];
+  return [...arr].sort((a,b)=>{
+    const ia=ref.indexOf(a),ib=ref.indexOf(b);
+    if(ia===-1&&ib===-1)return a.localeCompare(b);
+    if(ia===-1)return 1;
+    if(ib===-1)return -1;
+    return ia-ib;
+  });
+};
 const pills=(id,label,arr,on)=>{
   const el=$(id);
   if(!arr.length){el.hidden=true;el.innerHTML='';return}
@@ -200,7 +212,8 @@ function fill(){
   const wk=[...new Set([...Object.keys(DAY),...semuaTgl()].sort().map(week))];
   pills('fw','Week',[[0,'Semua Week'],...wk.map(w=>[w,lbl(w)])],vw);
   pills('fs','Area',[['','Semua SS'],...allSS().map(s=>[s.nama,s.nama])],vs);
-  const skhList=!vs?[]:[['','Semua SKH'],...[...new Set(Object.values(MTD).filter(m=>ssOf(m.skh)===vs).map(m=>m.skh))].sort().map(k=>[k,k])];
+  const rawSkh=vs?[...new Set(Object.values(MTD).filter(m=>ssOf(m.skh)===vs).map(m=>m.skh))]:[];
+  const skhList=!vs?[]:[['','Semua SKH'],...urutSkh(vs,rawSkh).map(k=>[k,k])];
   pills('fk','SKH',skhList,vk);
 }
 const tot=(a,k)=>a.reduce((s,m)=>s+(m[k]||0),0),pc=(a,b)=>a+b?Math.round(a/(a+b)*100)+'%':'-';
@@ -235,9 +248,20 @@ function targetWeek(){
   return vw||week(last);
 }
 
+const cmpSkh=(a,b)=>{
+  const sA=ssOf(a.skh),sB=ssOf(b.skh);
+  const ref=(C.ss||[]).find(s=>s.nama===sA)?.skh||[];
+  const ia=ref.indexOf(a.skh),ib=ref.indexOf(b.skh);
+  if(sA===sB&&ia!==ib){
+    if(ia===-1)return 1;
+    if(ib===-1)return -1;
+    return ia-ib;
+  }
+  return a.skh.localeCompare(b.skh)||a.nama.localeCompare(b.nama);
+};
 function evalScope(){
   const base=list().map(angka);
-  return base.filter(m=>!C.hanyaFokus||isF(m)).sort((a,b)=>a.skh.localeCompare(b.skh)||a.nama.localeCompare(b.nama));
+  return base.filter(m=>!C.hanyaFokus||isF(m)).sort(cmpSkh);
 }
 
 function jarakMeter(la1,lo1,la2,lo2){
@@ -531,9 +555,10 @@ async function kirimWA(judul,a,total){const cs=n=>getComputedStyle(document.docu
  const file=new File([await new Promise(r=>c.toBlob(r))],`${judul.replace(/ /g,'_')}.png`,{type:'image/png'});
  if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file],text:cap}).catch(()=>{});
  const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=file.name;l.click();window.open('https://wa.me/?text='+encodeURIComponent(cap))}
-const waSS=nm=>kirimWA(nm,list().filter(m=>ssOf(m.skh)===nm&&(!C.hanyaFokus||isF(m))).sort((x,y)=>x.skh.localeCompare(y.skh)).map(angka),true);
+const waSS=nm=>kirimWA(nm,list().filter(m=>ssOf(m.skh)===nm&&(!C.hanyaFokus||isF(m))).sort(cmpSkh).map(angka),true);
 
-function draw(){awal=semuaTgl()[0]||'2026-12-28';
+const syncAdmBtn=()=>{$('adm').classList.toggle('hide-adm',!(C.tampilAdmin||adminReveal))};
+function draw(){syncAdmBtn();awal=semuaTgl()[0]||'2026-12-28';
  peta_ss.forEach(m=>m.remove());peta_ss=[];obs?.disconnect();if(!Object.keys(MTD).length)return;
  if(vw<0){vw=week(last);fill()}
  const ada=!vw||Object.keys(DAY).some(d=>week(d)===vw),all=list();
@@ -589,7 +614,7 @@ function draw(){awal=semuaTgl()[0]||'2026-12-28';
    <span>🎯 <b>Mode Kartu Ringkas MH Fokus (${lbl(wTarget)})</b> — Menampilkan MH yang omset 0, KPL minim, 0 NOC, atau NOC menumpuk</span>
    <button id="offEvalKartu">Matikan Mode Ringkas</button>
   </div>`+(allSS().map(s=>{
-   const x=bermasalah.filter(m=>ssOf(m.skh)===s.nama).sort((a,b)=>a.skh.localeCompare(b.skh));
+   const x=bermasalah.filter(m=>ssOf(m.skh)===s.nama).sort(cmpSkh);
    return x.length?`<h2>${s.nama} <small>${s.pic} • ${x.length} MH Fokus Perlu Atensi</small></h2><div class="duo${C.kolom!=2?' tiga':''}">${x.map(kartuEval).join('')}</div>`:'';
   }).join('')||'<p style="padding:12px">✅ Semua MH Fokus pada '+lbl(wTarget)+' aman (sudah beromset, rute KPL jalan, nambah NOC, dan tidak menumpuk).</p>');
   const btnOff=$('offEvalKartu');if(btnOff)btnOff.onclick=()=>{C.evalKartu=false;save()};
@@ -598,7 +623,7 @@ function draw(){awal=semuaTgl()[0]||'2026-12-28';
 
  const kartu=m=>{const v=ada?m:MTD[m.id];const r=adaDataOmset?metrikLBP(m,wTarget):null;const nol=r&&r.omset<=0&&r.ecTotal===0;
   return`<div class="c kartu" style="${nol?'border-left-color:#EF4444':''}"><div class="top"><div><small>SKH ${m.skh}</small><b>${esc(m.nama)}${nol?' <span class="tag bad">Omset 0</span>':''}</b></div><div class="aksi"><button data-ss="${m.id}" class="${buka_peta(m.id)?'on':''}">Peta</button> <button class="wa" data-wa="${m.id}">WA</button></div></div><div class="n">${[['Call KPL',v.scan,'--b'],['EC KPL',v.ec,'--g'],['NOC',v.noc,'--o']].map(([l,n,c])=>`<div><b style="color:var(${c})">${f(n)}</b><span>${l}</span></div>`).join('')}</div>${rute(m.id)}${buka_peta(m.id)?`<div class="peta" data-map="${m.id}"></div><small id="n-${m.id}"></small>`:''}</div>`};
- $('mh').innerHTML=allSS().map(s=>{const x=all.filter(m=>ssOf(m.skh)===s.nama&&(!C.hanyaFokus||isF(m))).sort((a,b)=>a.skh.localeCompare(b.skh));return x.length?`<h2>${s.nama} <small>${s.pic}</small>${C.waSS===false?'':` <button class="wa" data-wass="${s.nama}">📤 WA SS</button>`}</h2><div class="duo${C.kolom!=2?' tiga':''}">${x.map(kartu).join('')}</div>`:''}).join('')||'<p>Belum ada MH fokus. Atur di Admin Area.</p>';
+ $('mh').innerHTML=allSS().map(s=>{const x=all.filter(m=>ssOf(m.skh)===s.nama&&(!C.hanyaFokus||isF(m))).sort(cmpSkh);return x.length?`<h2>${s.nama} <small>${s.pic}</small>${C.waSS===false?'':` <button class="wa" data-wass="${s.nama}">📤 WA SS</button>`}</h2><div class="duo${C.kolom!=2?' tiga':''}">${x.map(kartu).join('')}</div>`:''}).join('')||'<p>Belum ada MH fokus. Atur di Admin Area.</p>';
  obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){obs.unobserve(e.target);petaMH(e.target)}}),{rootMargin:'300px'});
  document.querySelectorAll('[data-map]').forEach(el=>obs.observe(el))}
 
@@ -638,10 +663,10 @@ function admin(){const all=Object.values(MTD);
    </div>
    <label class="eval-tgl"><span>🎯 Tampilkan Kartu Ringkas MH Fokus (Aktivitas & NOC)</span><input type="checkbox" id="chkEvalKartu" ${C.evalKartu?'checked':''}></label>
  </div>
- <h2>Peta saat dibuka</h2><div class="chips"><button data-pt="" class="${C.petaTutup===false?'on':''}">Tampil</button><button data-pt="1" class="${C.petaTutup===false?'':'on'}">Disembunyikan</button></div><h2>Tombol WA per SS</h2><div class="chips"><button data-ws="1" class="${C.waSS===false?'':'on'}">Aktif</button><button data-ws="" class="${C.waSS===false?'on':''}">Nonaktif</button></div><h2>Kartu per baris (Desktop)</h2><div class="chips">${[2,3].map(n=>`<button data-kol="${n}" class="${(C.kolom||3)==n?'on':''}">${n} kolom</button>`).join('')}</div><h2>Pengaturan peta</h2><div class="chips">${[['rute','1. Per rute'],['status','2. EC & NOC'],['cek','3. Cek rute']].map(([k,t])=>`<button data-p="${k}" class="${(C.peta||'status')===k?'on':''}">${t}</button>`).join('')}</div><h2>Tampilan kartu</h2><div class="chips"><button data-h="1" class="${C.hanyaFokus?'on':''}">MH fokus saja</button><button data-h="" class="${C.hanyaFokus?'':'on'}">Semua MH</button></div><h2>Pilih MH fokus</h2>`+allSS().map(s=>{const sk=[...new Set(all.filter(m=>ssOf(m.skh)===s.nama).map(m=>m.skh))].sort();return`<details data-s="${s.nama}" ${buka_.has(s.nama)?'open':''}><summary>${s.nama} <small>${sk.filter(k=>all.some(m=>m.skh===k&&isF(m))).length}/${sk.length} SKH terisi</small></summary>`+sk.map(k=>`<p><b>SKH ${k}</b></p><div>`+all.filter(m=>m.skh===k).map(m=>`<button data-k="${k}" data-m="${esc(m.nama)}" class="${isF(m)?'on':''}" style="margin:0 4px 6px 0">${isF(m)?'✓ ':''}${esc(m.nama)}</button>`).join('')+'</div>').join('')+'</details>'}).join('')+`
+ <h2>Tombol Admin Area</h2><div class="chips"><button data-ta="1" class="${C.tampilAdmin?'on':''}">Tampil</button><button data-ta="" class="${C.tampilAdmin?'':'on'}">Sembunyikan (Default)</button></div><small style="display:block;margin-top:4px">Jika disembunyikan, ketuk logo 5x atau buka <code>?admin=1</code> untuk membuka Admin.</small><h2>Peta saat dibuka</h2><div class="chips"><button data-pt="" class="${C.petaTutup===false?'on':''}">Tampil</button><button data-pt="1" class="${C.petaTutup===false?'':'on'}">Disembunyikan</button></div><h2>Tombol WA per SS</h2><div class="chips"><button data-ws="1" class="${C.waSS===false?'':'on'}">Aktif</button><button data-ws="" class="${C.waSS===false?'on':''}">Nonaktif</button></div><h2>Kartu per baris (Desktop)</h2><div class="chips">${[2,3].map(n=>`<button data-kol="${n}" class="${(C.kolom||3)==n?'on':''}">${n} kolom</button>`).join('')}</div><h2>Pengaturan peta</h2><div class="chips">${[['rute','1. Per rute'],['status','2. EC & NOC'],['cek','3. Cek rute']].map(([k,t])=>`<button data-p="${k}" class="${(C.peta||'status')===k?'on':''}">${t}</button>`).join('')}</div><h2>Tampilan kartu</h2><div class="chips"><button data-h="1" class="${C.hanyaFokus?'on':''}">MH fokus saja</button><button data-h="" class="${C.hanyaFokus?'':'on'}">Semua MH</button></div><h2>Pilih MH fokus</h2>`+allSS().map(s=>{const sk=urutSkh(s.nama,[...new Set(all.filter(m=>ssOf(m.skh)===s.nama).map(m=>m.skh))]);return`<details data-s="${s.nama}" ${buka_.has(s.nama)?'open':''}><summary>${s.nama} <small>${sk.filter(k=>all.some(m=>m.skh===k&&isF(m))).length}/${sk.length} SKH terisi</small></summary>`+sk.map(k=>`<p><b>SKH ${k}</b></p><div>`+all.filter(m=>m.skh===k).map(m=>`<button data-k="${k}" data-m="${esc(m.nama)}" class="${isF(m)?'on':''}" style="margin:0 4px 6px 0">${isF(m)?'✓ ':''}${esc(m.nama)}</button>`).join('')+'</div>').join('')+'</details>'}).join('')+`
  <h2>Token GitHub</h2><div class="sek"><input type="password" id="ght" placeholder="Tempel token di sini" value="${esc(localStorage.getItem('mpp_ght')||'')}"><small>Dipakai untuk semua proses upload.</small></div>
  <h2>Data online</h2><div class="sek"><input type="password" id="pwd" placeholder="Password data (min 6 karakter)"><button id="gab" hidden></button><button id="pub" class="on" ${localStorage.getItem('mpp_src')==='online'?'disabled':''}>☁️ Jadikan Online Data Terbaru</button><small id="pubMsg">${localStorage.getItem('mpp_src')==='online'?'Data ini sudah dari online. Upload file baru lewat Ganti data.':''}</small></div>
- <h2>Pengaturan</h2><div class="tiga-tombol"><button id="uc"><span>☁️</span>Update config</button><button id="gl"><span>🖼️</span>Ganti logo</button><button id="rs"><span>↩️</span>Config bawaan</button></div><input type="file" id="gf" accept="image/*" hidden><small id="cfgMsg"></small>`;
+ <h2>Pengaturan</h2><div class="tiga-tombol" style="grid-template-columns:repeat(2,1fr)"><button id="uc"><span>☁️</span>Push config.js</button><button id="dc"><span>💾</span>Download config.js</button><button id="gl"><span>🖼️</span>Ganti logo</button><button id="rs"><span>↩️</span>Config bawaan</button></div><input type="file" id="gf" accept="image/*" hidden><small id="cfgMsg"></small>`;
  $('adm2').querySelectorAll('details').forEach(d=>d.ontoggle=()=>d.open?buka_.add(d.dataset.s):buka_.delete(d.dataset.s))}
 $('adm').onclick=()=>{const b=$('adminBox');b.hidden=!b.hidden;if(!b.hidden){admin();b.scrollIntoView()}};
 $('adminBox').onclick=e=>{const t=e.target,d=t.dataset;
@@ -650,9 +675,12 @@ $('adminBox').onclick=e=>{const t=e.target,d=t.dataset;
  if(t.id==='chkEvalKartu'){C.evalKartu=t.checked;save();return}
  if(t.id==='tutup'){$('adminBox').hidden=true;scrollTo(0,0)}
  if(t.id==='ganti')$('adminBox').hidden=true;if(t.id==='gab')unduh();if(t.id==='pub')jadikanOnline();
- if(d.p){C.peta=d.p;save();admin()}if(d.kol){C.kolom=+d.kol;save();admin()}if(d.pt!=null){C.petaTutup=!!d.pt;mati.clear();save();admin()}if(d.ws!=null){C.waSS=!!d.ws;save();admin()}if(d.h!=null){C.hanyaFokus=!!d.h;save();admin()}if(d.k){C.fokus[d.k]=d.m;save();admin()}
- if(t.id==='uc')updateConfig();if(t.id==='gl')$('gf').click();
- if(t.id==='rs'){localStorage.removeItem('mpp_cfg');C=structuredClone(window.CFG||C);save();admin()}};
+ if(d.ta!=null){C.tampilAdmin=!!d.ta;if(!C.tampilAdmin)adminReveal=true;save();admin()}if(d.p){C.peta=d.p;save();admin()}if(d.kol){C.kolom=+d.kol;save();admin()}if(d.pt!=null){C.petaTutup=!!d.pt;mati.clear();save();admin()}if(d.ws!=null){C.waSS=!!d.ws;save();admin()}if(d.h!=null){C.hanyaFokus=!!d.h;save();admin()}if(d.k){C.fokus[d.k]=d.m;save();admin()}
+ if(t.id==='uc')updateConfig();if(t.id==='dc')downloadConfig();if(t.id==='gl')$('gf').click();
+ if(t.id==='rs'){localStorage.removeItem('mpp_cfg');C=normCfg(structuredClone(window.CFG||{}));save();admin()}};
+let tapLogo=0,tapTimer;
+$('logo').onclick=()=>{clearTimeout(tapTimer);tapLogo++;if(tapLogo>=5){tapLogo=0;adminReveal=!adminReveal;syncAdmBtn();const b=$('adminBox');if(!b.hidden&&!adminReveal&&!C.tampilAdmin)b.hidden=true}else tapTimer=setTimeout(()=>tapLogo=0,1500)};
+function downloadConfig(){const baru={...C,ver:Date.now()};const blob=new Blob(['window.CFG='+JSON.stringify(baru,null,1)+';\n'],{type:'application/javascript'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='config.js';a.click();$('cfgMsg').textContent='✅ File config.js terunduh.'}
 
 function idb(val){return new Promise((ok,no)=>{const q=indexedDB.open('mpp',1);q.onupgradeneeded=()=>q.result.createObjectStore('d');q.onerror=no;q.onsuccess=()=>{const t=q.result.transaction('d',val?'readwrite':'readonly'),st=t.objectStore('d'),r=val?st.put(val,1):st.get(1);t.oncomplete=()=>{q.result.close();ok(r.result)};t.onerror=no}})}
 const kunci=async(pw,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
@@ -711,7 +739,7 @@ async function jadikanOnline(){
  }
 }
 
-function pakai(d){if(window.asal){localStorage.setItem('mpp_src',window.asal);window.asal=''}({MTD,DAY,EDI,LBP,last}=d);OM=d.OM||{};DAY={};INA={};if(d.C&&(d.C.ver||0)>=(window.CFG?.ver||0)){C=d.C;localStorage.setItem('mpp_cfg',JSON.stringify(C))}$('go').disabled=false;$('go').textContent='Mulai';$('panel').hidden=true;$('dash').hidden=false;$('src').textContent=sumber();fill();draw()}
+function pakai(d){if(window.asal){localStorage.setItem('mpp_src',window.asal);window.asal=''}({MTD,DAY,EDI,LBP,last}=d);OM=d.OM||{};DAY={};INA={};if(d.C&&(d.C.ver||0)>=(window.CFG?.ver||0)){C=normCfg(d.C);localStorage.setItem('mpp_cfg',JSON.stringify(C))}$('go').disabled=false;$('go').textContent='Mulai';$('panel').hidden=true;$('dash').hidden=false;$('src').textContent=sumber();fill();draw()}
 async function gabung(ambil){const info=t=>$('msg').textContent=t;info('Mengambil data…');$('onl').disabled=true;
  try{const u=new Uint8Array(await ambil());
   if(u.length<100)throw{pesan:'Data online masih kosong atau belum tersedia. Silakan upload file satuan lalu klik Jadikan Online di Admin Area.'};
