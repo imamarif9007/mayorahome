@@ -48,7 +48,7 @@ td,th{border:1px solid var(--line);padding:5px 2px}
 .chips button{font-size:12px;padding:8px 4px;overflow-wrap:anywhere}
 td[data-s]{cursor:pointer;font-weight:700}
 button.on{background:#0284C7;border-color:#38BDF8;color:#fff;font-weight:700}
-#adm{float:none;order:3;flex:none;margin:0}body:has(#dash[hidden]) #adm,#adm.hide-adm{display:none}
+#adm{float:none;order:3;flex:none;margin:0}body:has(#dash[hidden]) #adm{display:none}
 summary{cursor:pointer;font-weight:700;padding:10px 0}details{border-top:1px solid var(--line);margin-top:8px}
 .peta{height:340px;border-radius:12px;margin-top:8px;z-index:0}
 .online{display:flex;flex-direction:column;gap:8px;background:var(--box);border:1px solid var(--b);border-radius:12px;padding:14px}
@@ -157,11 +157,10 @@ table.rt td.ec.no{background:#b91c1c;color:#fff}
 <script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id),HARI=['MINGGU','SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'];
-const DEF_CFG={tampilAdmin:false,petaTutup:true,waSS:true,kolom:3,peta:'status',hanyaFokus:false,evalKartu:false,ss:[],lain:'Lainnya|-',fokus:{}};
+const DEF_CFG={tampilNotice:false,petaTutup:true,waSS:true,kolom:3,peta:'status',hanyaFokus:false,evalKartu:false,ss:[],lain:'Lainnya|-',fokus:{}};
 const normCfg=o=>({...DEF_CFG,...(window.CFG||{}),...(o||{}),fokus:{...(window.CFG?.fokus||{}),...(o?.fokus||{})}});
 let C=normCfg(JSON.parse(localStorage.getItem('mpp_cfg')||'null')),MTD={},DAY={},EDI={},LBP={},OM={},INA={},last='',map,layer,cur;
 if((window.CFG?.ver||0)>(C.ver||0))C=normCfg(structuredClone(window.CFG));
-let adminReveal=new URLSearchParams(location.search).get('admin')==='1';
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),f=n=>Math.round(n).toLocaleString('id');
 const fRp=n=>n>=1e6?(n/1e6).toFixed(2).replace('.',',')+' jt':(n>=1e3?Math.round(n/1e3)+' rb':f(n));
@@ -366,7 +365,7 @@ function hitungEvalMingguIni(mhs){
       r.tumpukList.forEach(t=>nocTumpuk.push({...m,...t}));
     }
   }
-  omsetNol.sort((a,b)=>a.skh.localeCompare(b.skh)||a.nama.localeCompare(b.nama));
+  omsetNol.sort(cmpSkh);
   kplMandek.sort((a,b)=>a.ecKpl-b.ecKpl||b.ecNon-a.ecNon);
   nocNol.sort((a,b)=>a.cb-b.cb||a.skh.localeCompare(b.skh));
   nocTumpuk.sort((a,b)=>b.jml-a.jml||a.skh.localeCompare(b.skh));
@@ -445,10 +444,15 @@ function shareNoticeNonaktif(){
   const {wTarget,omsetNol}=hitungEvalMingguIni(scope);
   const areaLabel=vk?`SKH ${vk}`:(vs?vs:'Semua SS');
   let txt=`*NOTICE MH OMSET 0 — ${lbl(wTarget)} (${areaLabel})*\n`;
-  txt+=`Mohon konfirmasi ke admin untuk dinonaktifkan apabila MH berikut memang sudah keluar:\n\n`;
-  if(!omsetNol.length)txt+=`✅ Nihil (Semua MH sudah ada omset minggu ini).`;
-  else omsetNol.forEach((r,i)=>{
-    txt+=`${i+1}. ${vk?'':r.skh+' - '}*${r.nama}* (ID: ${r.id} | CB: ${r.cb} | NOC ${lbl(wTarget)}: ${r.nocLbp})\n`;
+  txt+=`Mohon konfirmasi ke admin untuk dinonaktifkan apabila MH berikut memang sudah keluar:\n`;
+  if(!omsetNol.length)txt+=`\n✅ Nihil (Semua MH sudah ada omset minggu ini).`;
+  else allSS().forEach(s=>{
+    const items=omsetNol.filter(r=>ssOf(r.skh)===s.nama).sort(cmpSkh);
+    if(!items.length)return;
+    txt+=`\n*${s.nama} (${s.pic}) — ${items.length} MH:*\n`;
+    items.forEach((r,i)=>{
+      txt+=`${i+1}. ${vk?'':r.skh+' - '}*${r.nama}* (CB: ${r.cb})\n`;
+    });
   });
   if(navigator.share)return navigator.share({text:txt.trim()}).catch(()=>{});
   window.open('https://wa.me/?text='+encodeURIComponent(txt.trim()));
@@ -557,26 +561,36 @@ async function kirimWA(judul,a,total){const cs=n=>getComputedStyle(document.docu
  const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=file.name;l.click();window.open('https://wa.me/?text='+encodeURIComponent(cap))}
 const waSS=nm=>kirimWA(nm,list().filter(m=>ssOf(m.skh)===nm&&(!C.hanyaFokus||isF(m))).sort(cmpSkh).map(angka),true);
 
-const syncAdmBtn=()=>{$('adm').classList.toggle('hide-adm',!(C.tampilAdmin||adminReveal))};
-function draw(){syncAdmBtn();awal=semuaTgl()[0]||'2026-12-28';
+function draw(){awal=semuaTgl()[0]||'2026-12-28';
  peta_ss.forEach(m=>m.remove());peta_ss=[];obs?.disconnect();if(!Object.keys(MTD).length)return;
  if(vw<0){vw=week(last);fill()}
  const ada=!vw||Object.keys(DAY).some(d=>week(d)===vw),all=list();
 
- // Hitung Notice Otomatis MH Omset 0 pada Week Target (hanya tampil jika ada data OM dari LBP)
+ // Notice MH Omset 0 per SS (tersembunyi secara default, bisa diaktifkan di Admin Area / config.js)
  const wTarget=targetWeek();
  const scopeNotice=all.filter(m=>!C.hanyaFokus||isF(m));
  const adaDataOmset=Object.keys(OM).length>0;
- const mhOmsetNol=adaDataOmset?scopeNotice.filter(m=>{const r=metrikLBP(m,wTarget);return r.omset<=0&&r.ecTotal===0}).sort((a,b)=>a.skh.localeCompare(b.skh)||a.nama.localeCompare(b.nama)):[];
+ const mhOmsetNol=adaDataOmset?scopeNotice.filter(m=>{const r=metrikLBP(m,wTarget);return r.omset<=0&&r.ecTotal===0}).sort(cmpSkh):[];
 
- if(mhOmsetNol.length){
-  const daftarNama=mhOmsetNol.map(m=>`${m.nama} (${m.skh})`).join(', ');
-  $('sum').innerHTML=`<div class="notice-omset">
+ if(C.tampilNotice && mhOmsetNol.length){
+  const perSS=allSS().map(s=>{
+    const items=mhOmsetNol.filter(m=>ssOf(m.skh)===s.nama);
+    if(!items.length)return'';
+    const bySkh={};
+    items.forEach(m=>{(bySkh[m.skh]??=[]).push(m.nama)});
+    const det=Object.entries(bySkh).map(([k,nms])=>`<b>${esc(k)}</b>: ${nms.map(esc).join(', ')}`).join(' • ');
+    return`<div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(239,68,68,.35)">
+      <div style="font-weight:700;color:var(--t);font-size:12.5px">${esc(s.nama)} <small>(${esc(s.pic)} • ${items.length} MH)</small></div>
+      <div style="font-size:12px;margin-top:2px">${det}</div>
+    </div>`;
+  }).join('');
+  $('sum').innerHTML=`<div class="notice-omset" style="align-items:flex-start">
     <div class="notice-omset-txt">
       <b>🚨 Notice: ${mhOmsetNol.length} MH Omset Rp 0 di ${lbl(wTarget)}</b>
-      <span>${esc(daftarNama)} — <i>Jika MH tersebut memang sudah keluar, segera info ke admin untuk dinonaktifkan.</i></span>
+      <span style="font-size:11.5px;color:var(--mute)">Jika MH berikut memang sudah keluar, segera info admin untuk dinonaktifkan:</span>
+      ${perSS}
     </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-self:center">
       <button type="button" id="btnLihatNol">Lihat Detail</button>
       <button type="button" class="wa" id="btnWaNol">📲 Info Admin WA</button>
     </div>
@@ -663,7 +677,7 @@ function admin(){const all=Object.values(MTD);
    </div>
    <label class="eval-tgl"><span>🎯 Tampilkan Kartu Ringkas MH Fokus (Aktivitas & NOC)</span><input type="checkbox" id="chkEvalKartu" ${C.evalKartu?'checked':''}></label>
  </div>
- <h2>Tombol Admin Area</h2><div class="chips"><button data-ta="1" class="${C.tampilAdmin?'on':''}">Tampil</button><button data-ta="" class="${C.tampilAdmin?'':'on'}">Sembunyikan (Default)</button></div><small style="display:block;margin-top:4px">Jika disembunyikan, ketuk logo 5x atau buka <code>?admin=1</code> untuk membuka Admin.</small><h2>Peta saat dibuka</h2><div class="chips"><button data-pt="" class="${C.petaTutup===false?'on':''}">Tampil</button><button data-pt="1" class="${C.petaTutup===false?'':'on'}">Disembunyikan</button></div><h2>Tombol WA per SS</h2><div class="chips"><button data-ws="1" class="${C.waSS===false?'':'on'}">Aktif</button><button data-ws="" class="${C.waSS===false?'on':''}">Nonaktif</button></div><h2>Kartu per baris (Desktop)</h2><div class="chips">${[2,3].map(n=>`<button data-kol="${n}" class="${(C.kolom||3)==n?'on':''}">${n} kolom</button>`).join('')}</div><h2>Pengaturan peta</h2><div class="chips">${[['rute','1. Per rute'],['status','2. EC & NOC'],['cek','3. Cek rute']].map(([k,t])=>`<button data-p="${k}" class="${(C.peta||'status')===k?'on':''}">${t}</button>`).join('')}</div><h2>Tampilan kartu</h2><div class="chips"><button data-h="1" class="${C.hanyaFokus?'on':''}">MH fokus saja</button><button data-h="" class="${C.hanyaFokus?'':'on'}">Semua MH</button></div><h2>Pilih MH fokus</h2>`+allSS().map(s=>{const sk=urutSkh(s.nama,[...new Set(all.filter(m=>ssOf(m.skh)===s.nama).map(m=>m.skh))]);return`<details data-s="${s.nama}" ${buka_.has(s.nama)?'open':''}><summary>${s.nama} <small>${sk.filter(k=>all.some(m=>m.skh===k&&isF(m))).length}/${sk.length} SKH terisi</small></summary>`+sk.map(k=>`<p><b>SKH ${k}</b></p><div>`+all.filter(m=>m.skh===k).map(m=>`<button data-k="${k}" data-m="${esc(m.nama)}" class="${isF(m)?'on':''}" style="margin:0 4px 6px 0">${isF(m)?'✓ ':''}${esc(m.nama)}</button>`).join('')+'</div>').join('')+'</details>'}).join('')+`
+ <h2>Banner Notice Omset 0</h2><div class="chips"><button data-tn="1" class="${C.tampilNotice?'on':''}">Tampil</button><button data-tn="" class="${C.tampilNotice?'':'on'}">Sembunyikan (Default)</button></div><h2>Peta saat dibuka</h2><div class="chips"><button data-pt="" class="${C.petaTutup===false?'on':''}">Tampil</button><button data-pt="1" class="${C.petaTutup===false?'':'on'}">Disembunyikan</button></div><h2>Tombol WA per SS</h2><div class="chips"><button data-ws="1" class="${C.waSS===false?'':'on'}">Aktif</button><button data-ws="" class="${C.waSS===false?'on':''}">Nonaktif</button></div><h2>Kartu per baris (Desktop)</h2><div class="chips">${[2,3].map(n=>`<button data-kol="${n}" class="${(C.kolom||3)==n?'on':''}">${n} kolom</button>`).join('')}</div><h2>Pengaturan peta</h2><div class="chips">${[['rute','1. Per rute'],['status','2. EC & NOC'],['cek','3. Cek rute']].map(([k,t])=>`<button data-p="${k}" class="${(C.peta||'status')===k?'on':''}">${t}</button>`).join('')}</div><h2>Tampilan kartu</h2><div class="chips"><button data-h="1" class="${C.hanyaFokus?'on':''}">MH fokus saja</button><button data-h="" class="${C.hanyaFokus?'':'on'}">Semua MH</button></div><h2>Pilih MH fokus</h2>`+allSS().map(s=>{const sk=urutSkh(s.nama,[...new Set(all.filter(m=>ssOf(m.skh)===s.nama).map(m=>m.skh))]);return`<details data-s="${s.nama}" ${buka_.has(s.nama)?'open':''}><summary>${s.nama} <small>${sk.filter(k=>all.some(m=>m.skh===k&&isF(m))).length}/${sk.length} SKH terisi</small></summary>`+sk.map(k=>`<p><b>SKH ${k}</b></p><div>`+all.filter(m=>m.skh===k).map(m=>`<button data-k="${k}" data-m="${esc(m.nama)}" class="${isF(m)?'on':''}" style="margin:0 4px 6px 0">${isF(m)?'✓ ':''}${esc(m.nama)}</button>`).join('')+'</div>').join('')+'</details>'}).join('')+`
  <h2>Token GitHub</h2><div class="sek"><input type="password" id="ght" placeholder="Tempel token di sini" value="${esc(localStorage.getItem('mpp_ght')||'')}"><small>Dipakai untuk semua proses upload.</small></div>
  <h2>Data online</h2><div class="sek"><input type="password" id="pwd" placeholder="Password data (min 6 karakter)"><button id="gab" hidden></button><button id="pub" class="on" ${localStorage.getItem('mpp_src')==='online'?'disabled':''}>☁️ Jadikan Online Data Terbaru</button><small id="pubMsg">${localStorage.getItem('mpp_src')==='online'?'Data ini sudah dari online. Upload file baru lewat Ganti data.':''}</small></div>
  <h2>Pengaturan</h2><div class="tiga-tombol" style="grid-template-columns:repeat(2,1fr)"><button id="uc"><span>☁️</span>Push config.js</button><button id="dc"><span>💾</span>Download config.js</button><button id="gl"><span>🖼️</span>Ganti logo</button><button id="rs"><span>↩️</span>Config bawaan</button></div><input type="file" id="gf" accept="image/*" hidden><small id="cfgMsg"></small>`;
@@ -675,11 +689,9 @@ $('adminBox').onclick=e=>{const t=e.target,d=t.dataset;
  if(t.id==='chkEvalKartu'){C.evalKartu=t.checked;save();return}
  if(t.id==='tutup'){$('adminBox').hidden=true;scrollTo(0,0)}
  if(t.id==='ganti')$('adminBox').hidden=true;if(t.id==='gab')unduh();if(t.id==='pub')jadikanOnline();
- if(d.ta!=null){C.tampilAdmin=!!d.ta;if(!C.tampilAdmin)adminReveal=true;save();admin()}if(d.p){C.peta=d.p;save();admin()}if(d.kol){C.kolom=+d.kol;save();admin()}if(d.pt!=null){C.petaTutup=!!d.pt;mati.clear();save();admin()}if(d.ws!=null){C.waSS=!!d.ws;save();admin()}if(d.h!=null){C.hanyaFokus=!!d.h;save();admin()}if(d.k){C.fokus[d.k]=d.m;save();admin()}
+ if(d.tn!=null){C.tampilNotice=!!d.tn;save();admin()}if(d.p){C.peta=d.p;save();admin()}if(d.kol){C.kolom=+d.kol;save();admin()}if(d.pt!=null){C.petaTutup=!!d.pt;mati.clear();save();admin()}if(d.ws!=null){C.waSS=!!d.ws;save();admin()}if(d.h!=null){C.hanyaFokus=!!d.h;save();admin()}if(d.k){C.fokus[d.k]=d.m;save();admin()}
  if(t.id==='uc')updateConfig();if(t.id==='dc')downloadConfig();if(t.id==='gl')$('gf').click();
  if(t.id==='rs'){localStorage.removeItem('mpp_cfg');C=normCfg(structuredClone(window.CFG||{}));save();admin()}};
-let tapLogo=0,tapTimer;
-$('logo').onclick=()=>{clearTimeout(tapTimer);tapLogo++;if(tapLogo>=5){tapLogo=0;adminReveal=!adminReveal;syncAdmBtn();const b=$('adminBox');if(!b.hidden&&!adminReveal&&!C.tampilAdmin)b.hidden=true}else tapTimer=setTimeout(()=>tapLogo=0,1500)};
 function downloadConfig(){const baru={...C,ver:Date.now()};const blob=new Blob(['window.CFG='+JSON.stringify(baru,null,1)+';\n'],{type:'application/javascript'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='config.js';a.click();$('cfgMsg').textContent='✅ File config.js terunduh.'}
 
 function idb(val){return new Promise((ok,no)=>{const q=indexedDB.open('mpp',1);q.onupgradeneeded=()=>q.result.createObjectStore('d');q.onerror=no;q.onsuccess=()=>{const t=q.result.transaction('d',val?'readwrite':'readonly'),st=t.objectStore('d'),r=val?st.put(val,1):st.get(1);t.oncomplete=()=>{q.result.close();ok(r.result)};t.onerror=no}})}
