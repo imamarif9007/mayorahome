@@ -715,14 +715,15 @@
       const out = [], kosong = [];
       for (const m of list) {
         try {
-          const res = await fetch(`data/${m}.gz.enc`, { cache:'no-store' });
+          let res = await fetch(`data/${m}.gz.enc`, { cache:'no-store' });
+          if (!res.ok) res = await fetch(`${m}.gz.enc`, { cache:'no-store' }); // cadangan: file sejajar index.html
           if (!res.ok) { kosong.push(namaBulan(m)); continue; }
           const u = new Uint8Array(await res.arrayBuffer());
           const dec = await crypto.subtle.decrypt({ name:'AES-GCM', iv:u.slice(16,28) }, await kunci($('onPw').value, u.slice(0,16)), u.slice(28));
           for (const x of JSON.parse(new TextDecoder().decode(await alir(dec, DecompressionStream)))) out.push(x);
         } catch (e) { return $('onMsg').textContent = e.name === 'OperationError' ? 'Password salah.' : 'Gagal mengambil: cek internet.'; }
       }
-      if (!out.length) return $('onMsg').textContent = 'File belum ada di folder data/.';
+      if (!out.length) return $('onMsg').textContent = 'File bulan yang dipilih belum ada di server.';
       $('onPw').value = ''; $('dlgOn').close();
       await pasang(out, 'Online');
       if (kosong.length) alert('Belum ada file online: ' + kosong.join(', '));
