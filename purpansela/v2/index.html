@@ -101,10 +101,16 @@ table.rt td.ec.no{background:#b91c1c;color:#fff}
 .eval-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .eval-btns button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 8px;border-radius:10px;font-weight:700;text-align:center}
 .eval-btns button small{font-size:11px;font-weight:400;opacity:.9}
-.btn-noc{background:#0284C7;border-color:#38BDF8;color:#fff}
-.btn-ec{background:#D97706;border-color:#FBBF24;color:#fff}
+.btn-week{background:#0284C7;border-color:#38BDF8;color:#fff}
+.btn-xchk{background:#D97706;border-color:#FBBF24;color:#fff}
 .eval-tgl{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;cursor:pointer}
 .eval-tgl input{width:18px;height:18px;accent-color:#10B981;margin:0;cursor:pointer}
+
+/* Banner Notice Omset 0 Minggu Berjalan */
+.notice-omset{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.45);border-left:4px solid #EF4444;border-radius:12px;padding:11px 13px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.notice-omset-txt{font-size:12.5px;line-height:1.4;flex:1;min-width:210px}
+.notice-omset-txt b{color:var(--r);display:block;font-size:13.5px;margin-bottom:2px}
+.notice-omset button{background:#DC2626;border-color:#EF4444;color:#fff;font-weight:700;font-size:12px;padding:7px 12px;white-space:nowrap}
 
 /* Kartu Ringkas MH Fokus (Mode Evaluasi) */
 .ev-card{border-left-width:4px;padding:12px}
@@ -117,21 +123,22 @@ table.rt td.ec.no{background:#b91c1c;color:#fff}
 
 /* Pop-Up Modal Evaluasi */
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:2000;display:flex;align-items:center;justify-content:center;padding:10px;backdrop-filter:blur(2px)}
-.modal-box{background:var(--card);border:1px solid var(--line);border-radius:14px;width:100%;max-width:760px;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(0,0,0,.45);overflow:hidden}
+.modal-box{background:var(--card);border:1px solid var(--line);border-radius:14px;width:100%;max-width:820px;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(0,0,0,.45);overflow:hidden}
 .modal-top{display:flex;align-items:center;gap:6px;padding:10px 12px;background:var(--box);border-bottom:1px solid var(--line)}
 .modal-top h3{margin:0;font-size:14px;flex:1;min-width:0;line-height:1.3}
 .modal-top button{padding:6px 10px;font-size:12px;white-space:nowrap}
 .modal-close{background:#DC2626!important;border-color:#EF4444!important;color:#fff!important;font-weight:700;padding:6px 11px!important}
-.modal-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line)}
-.modal-tabs button{padding:8px 6px;font-size:12px;border-radius:8px;font-weight:700}
+.modal-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+@media(min-width:640px){.modal-tabs.empat{grid-template-columns:repeat(4,1fr)}}
+.modal-tabs button{padding:7px 6px;font-size:11.5px;border-radius:8px;font-weight:700;line-height:1.25}
 .modal-body{padding:10px 12px;overflow-y:auto;flex:1}
-.modal-foot{padding:8px 12px;background:var(--box);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--mute)}
+.modal-foot{padding:8px 12px;background:var(--box);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--mute);flex-wrap:wrap}
 .ev-tbl{width:100%;border-collapse:collapse;font-size:12px;text-align:left;margin:0}
-.ev-tbl th{background:var(--box);color:var(--b);padding:7px 6px;font-size:11px;position:sticky;top:0}
+.ev-tbl th{background:var(--box);color:var(--b);padding:7px 6px;font-size:11px;position:sticky;top:0;z-index:1}
 .ev-tbl td{padding:7px 6px;border-bottom:1px solid var(--line);border-left:none;border-right:none;vertical-align:top}
 .ev-tbl tr:nth-child(even) td{background:rgba(148,163,184,.05)}
 .tag{display:inline-block;padding:2px 6px;border-radius:5px;font-size:10.5px;font-weight:700}
-.tag.bad{background:#ef444428;color:var(--r)}.tag.warn{background:#f59e0b28;color:var(--o)}.tag.ok{background:#22c55e28;color:var(--g)}
+.tag.bad{background:#ef444428;color:var(--r)}.tag.warn{background:#f59e0b28;color:var(--o)}.tag.ok{background:#22c55e28;color:var(--g)}.tag.info{background:#3b82f628;color:var(--b)}
 </style>
 <header><button id="adm">⚙️ Admin Area</button><img id="logo" alt="Mayora Home" src="logo.png" onerror="this.onerror=null;this.src='data:image/jpeg;base64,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'"><h1>Monitoring Productivity Purpansela</h1><div id="info"></div></header>
 <main>
@@ -153,7 +160,8 @@ const $=id=>document.getElementById(id),HARI=['MINGGU','SENIN','SELASA','RABU','
 let C=JSON.parse(localStorage.getItem('mpp_cfg')||'null')||(window.CFG||{ss:[],lain:'Lainnya|-',fokus:{},evalKartu:false}),MTD={},DAY={},EDI={},LBP={},OM={},INA={},last='',map,layer,cur;
 if((window.CFG?.ver||0)>(C.ver||0))C=structuredClone(window.CFG);
 
-const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),f=n=>n.toLocaleString('id');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),f=n=>Math.round(n).toLocaleString('id');
+const fRp=n=>n>=1e6?(n/1e6).toFixed(2).replace('.',',')+' jt':(n>=1e3?Math.round(n/1e3)+' rb':f(n));
 const week=d=>{const n=Math.floor((Date.parse(d)-Date.parse('2026-12-28'))/6048e5)+1;return n>0?n:n+52},lbl=w=>'W'+String(w).padStart(2,'0')+'-'+(w>=40&&last<'2027-09'?26:27),day=d=>HARI[new Date(d).getUTCDay()];
 const onPlan=(o,d)=>o.hari===day(d)&&(o.cy==='WEEKLY'||o.cy.includes('GANJIL')===(Math.abs(week(d)%2)===1));
 async function read(file,cb){
@@ -219,9 +227,13 @@ const angka=m=>!vw||Object.keys(DAY).some(d=>week(d)===vw)?m:{...m,scan:MTD[m.id
 const ketWA=()=>{const w=vw||week(last),th=lbl(w).slice(-2),b=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][[1,6,10,15,19,23,28,32,36,41,45,49].filter(a=>a<=w).length-1];return`Week ${String(w).padStart(2,'0')} ${th==='26'?(w>=48?'Desember 2026':'2026'):b+' 2027'}`};
 
 /* ============================================================================
-   MODUL EVALUASI NOC & EC KPL (ON-DEMAND / RINGAN O(n))
+   MODUL EVALUASI MINGGU BERJALAN & CROSS-CHECK EPR vs LBP
    ============================================================================ */
-let evState={jenis:'noc',tab:1};
+let evState={jenis:'week',tab:1};
+
+function targetWeek(){
+  return vw||week(last);
+}
 
 function evalScope(){
   const base=list().map(angka);
@@ -234,111 +246,165 @@ function jarakMeter(la1,lo1,la2,lo2){
   return 2*R*Math.asin(Math.sqrt(a));
 }
 
-function hitungEvalNOC(mhs){
-  const tumpuk=[],minim=[];
-  for(const m of mhs){
-    const outlets=(EDI[m.id]||[]).filter(aktif);
-    const nocList=outlets.filter(x=>x.baru>=awal&&(!vw||week(x.baru)===vw));
-    const jmlNoc=nocList.length||m.noc||0;
+// Ringkasan aktivitas riil dari LBP + EDI untuk 1 MH pada week tertentu (wFilter=0 artinya semua week / MTD)
+function metrikLBP(m,wFilter){
+  const tx=LBP[m.id]||{};
+  const omMap=OM[m.id]||{};
+  const outlets=EDI[m.id]||[];
+  const outletMap=new Map(outlets.map(o=>[o.k,o]));
+  const aktifOutlets=outlets.filter(aktif);
 
-    const geo=nocList.filter(gps);
-    if(geo.length>=3){
-      const grid=new Map();
-      geo.forEach((o,idx)=>{
-        const gx=Math.round(o.la*1e5),gy=Math.round(o.lo*1e5);
-        const key=gx+'|'+gy;
-        if(!grid.has(key))grid.set(key,[]);
-        grid.get(key).push({...o,idx});
-      });
-      const dipakai=new Set();
-      for(const [key,pts] of grid.entries()){
-        if(pts.some(p=>dipakai.has(p.idx)))continue;
-        const [gx,gy]=key.split('|').map(Number);
-        const kandidat=[];
-        for(let dx=-1;dx<=1;dx++){
-          for(let dy=-1;dy<=1;dy++){
-            const nb=grid.get((gx+dx)+'|'+(gy+dy));
-            if(nb)nb.forEach(p=>{if(!dipakai.has(p.idx))kandidat.push(p)});
-          }
-        }
-        const pusat=pts[0];
-        const klaster=kandidat.filter(p=>jarakMeter(pusat.la,pusat.lo,p.la,p.lo)<=1.2);
-        if(klaster.length>=3){
-          klaster.forEach(p=>dipakai.add(p.idx));
-          const samaPersis=klaster.filter(p=>p.la===pusat.la&&p.lo===pusat.lo).length;
-          const namaCount={};
-          klaster.forEach(p=>{const nm=p.n.trim().toUpperCase();namaCount[nm]=(namaCount[nm]||0)+1});
-          const kembar=Object.entries(namaCount).filter(([,c])=>c>1).map(([nm])=>nm);
-          tumpuk.push({
-            id:m.id,ss:ssOf(m.skh),skh:m.skh,nama:m.nama,
-            jml:klaster.length,samaPersis,
-            la:pusat.la.toFixed(5),lo:pusat.lo.toFixed(5),
-            contoh:klaster.slice(0,3).map(x=>x.n).join(', '),
-            kembar,
-            tgl:[...new Set(klaster.map(x=>x.baru))].sort().join(', ')
-          });
+  let omset=0;
+  const hariAktif=new Set();
+  for(const [tgl,val] of Object.entries(omMap)){
+    if(!wFilter||week(tgl)===wFilter){
+      omset+=val;
+      if(val>0)hariAktif.add(tgl);
+    }
+  }
+
+  let ecTotal=0,ecKpl=0,ecNon=0;
+  for(const [kode,tglSet] of Object.entries(tx)){
+    const tgls=[...tglSet].filter(t=>!wFilter||week(t)===wFilter);
+    if(!tgls.length)continue;
+    ecTotal++;
+    const o=outletMap.get(kode);
+    if(o&&tgls.some(t=>onPlan(o,t)))ecKpl++;
+    else ecNon++;
+  }
+
+  const nocOutlets=aktifOutlets.filter(x=>x.baru>=awal&&(!wFilter||week(x.baru)===wFilter));
+  const nocLbp=nocOutlets.length;
+
+  // Cek tumpuk khusus NOC pada periode filter (wFilter)
+  const geo=nocOutlets.filter(gps);
+  const tumpukList=[];
+  if(geo.length>=3){
+    const grid=new Map();
+    geo.forEach((o,idx)=>{
+      const gx=Math.round(o.la*1e5),gy=Math.round(o.lo*1e5);
+      const key=gx+'|'+gy;
+      if(!grid.has(key))grid.set(key,[]);
+      grid.get(key).push({...o,idx});
+    });
+    const dipakai=new Set();
+    for(const [key,pts] of grid.entries()){
+      if(pts.some(p=>dipakai.has(p.idx)))continue;
+      const [gx,gy]=key.split('|').map(Number);
+      const kandidat=[];
+      for(let dx=-1;dx<=1;dx++){
+        for(let dy=-1;dy<=1;dy++){
+          const nb=grid.get((gx+dx)+'|'+(gy+dy));
+          if(nb)nb.forEach(p=>{if(!dipakai.has(p.idx))kandidat.push(p)});
         }
       }
-    }
-
-    if(jmlNoc<5 && m.cb<720){
-      minim.push({
-        id:m.id,ss:ssOf(m.skh),skh:m.skh,nama:m.nama,
-        cb:m.cb,gap:720-m.cb,noc:jmlNoc,
-        alasan:jmlNoc===0?'NOC 0 (Belum ada input baru)':'NOC minim ('+jmlNoc+' outlet)'
-      });
+      const pusat=pts[0];
+      const klaster=kandidat.filter(p=>jarakMeter(pusat.la,pusat.lo,p.la,p.lo)<=1.2);
+      if(klaster.length>=3){
+        klaster.forEach(p=>dipakai.add(p.idx));
+        const samaPersis=klaster.filter(p=>p.la===pusat.la&&p.lo===pusat.lo).length;
+        const namaCount={};
+        klaster.forEach(p=>{const nm=p.n.trim().toUpperCase();namaCount[nm]=(namaCount[nm]||0)+1});
+        const kembar=Object.entries(namaCount).filter(([,c])=>c>1).map(([nm])=>nm);
+        tumpukList.push({
+          jml:klaster.length,samaPersis,
+          la:pusat.la.toFixed(5),lo:pusat.lo.toFixed(5),
+          contoh:klaster.slice(0,3).map(x=>x.n).join(', '),
+          kembar,
+          tgl:[...new Set(klaster.map(x=>x.baru))].sort().join(', ')
+        });
+      }
     }
   }
-  tumpuk.sort((a,b)=>b.jml-a.jml||a.skh.localeCompare(b.skh));
-  minim.sort((a,b)=>a.noc-b.noc||a.cb-b.cb);
-  return{tumpuk,minim};
+
+  return{
+    omset,hari:hariAktif.size,
+    ecTotal,ecKpl,ecNon,
+    nocLbp,tumpukList,
+    tumpukTotal:tumpukList.reduce((s,x)=>s+x.jml,0)
+  };
 }
 
-function hitungEvalEC(mhs){
-  const nol=[],kurang=[];
+function hitungEvalMingguIni(mhs){
+  const wTarget=targetWeek();
+  const omsetNol=[],kplMandek=[],nocNol=[],nocTumpuk=[];
   for(const m of mhs){
-    const ec=m.ec||0,scan=m.scan||0;
-    if(ec===0){
-      nol.push({id:m.id,ss:ssOf(m.skh),skh:m.skh,nama:m.nama,cb:m.cb,scan,ec,ket:scan===0?'Belum scan KPL sama sekali':'Call '+scan+' tapi 0 EC'});
-    }else if(ec<30){
-      kurang.push({id:m.id,ss:ssOf(m.skh),skh:m.skh,nama:m.nama,cb:m.cb,scan,ec,kritis:ec<20,kurang20:Math.max(0,20-ec),kurang30:30-ec});
+    const r=metrikLBP(m,wTarget);
+    if(r.omset<=0 && r.ecTotal===0){
+      omsetNol.push({...m,...r});
+    }else if(r.ecKpl===0 || (r.ecNon>r.ecKpl && r.ecKpl<10)){
+      kplMandek.push({...m,...r});
+    }
+    if(r.nocLbp===0){
+      nocNol.push({...m,...r});
+    }
+    if(r.tumpukList.length){
+      r.tumpukList.forEach(t=>nocTumpuk.push({...m,...t}));
     }
   }
-  nol.sort((a,b)=>a.skh.localeCompare(b.skh)||a.nama.localeCompare(b.nama));
-  kurang.sort((a,b)=>a.ec-b.ec||a.skh.localeCompare(b.skh));
-  return{nol,kurang};
+  omsetNol.sort((a,b)=>a.skh.localeCompare(b.skh)||a.nama.localeCompare(b.nama));
+  kplMandek.sort((a,b)=>a.ecKpl-b.ecKpl||b.ecNon-a.ecNon);
+  nocNol.sort((a,b)=>a.cb-b.cb||a.skh.localeCompare(b.skh));
+  nocTumpuk.sort((a,b)=>b.jml-a.jml||a.skh.localeCompare(b.skh));
+  return{wTarget,omsetNol,kplMandek,nocNol,nocTumpuk};
+}
+
+function hitungCrossCheck(mhs){
+  const rows=[];
+  for(const m of mhs){
+    const eprBase=MTD[m.id]||m;
+    const r=metrikLBP(m,0); // MTD total dari LBP & EDI
+    const eprEcAll=(eprBase.ec||0)+(eprBase.en||0);
+    const selEc=r.ecTotal-eprEcAll;
+    const eprNoc=eprBase.noc||0;
+    const selNoc=r.nocLbp-eprNoc;
+    rows.push({
+      id:m.id,ss:ssOf(m.skh),skh:m.skh,nama:m.nama,
+      eprKpl:eprBase.ec||0,eprNon:eprBase.en||0,eprEcAll,
+      lbpKpl:r.ecKpl,lbpNon:r.ecNon,lbpEcAll:r.ecTotal,
+      selEc,eprNoc,lbpNoc:r.nocLbp,selNoc,omsetMtd:r.omset
+    });
+  }
+  rows.sort((a,b)=>Math.abs(b.selEc)-Math.abs(a.selEc)||Math.abs(b.selNoc)-Math.abs(a.selNoc)||a.skh.localeCompare(b.skh));
+  return rows;
 }
 
 function teksWAEval(jenis){
   const scope=evalScope();
   const areaLabel=vk?`SKH ${vk}`:(vs?vs:'Semua SS');
-  const waktuLabel=vw?lbl(vw):'Semua Week';
-  if(jenis==='noc'){
-    const {tumpuk,minim}=hitungEvalNOC(scope);
-    let txt=`*EVALUASI NOC — ${areaLabel} (${waktuLabel})*\n\n`;
-    txt+=`1️⃣ *NOC Menumpuk (≥3 Outlet / ≤1m):*\n`;
-    if(!tumpuk.length)txt+=`• Nihil (Aman)\n`;
-    else tumpuk.forEach(r=>{
-      txt+=`• ${vk?'':r.skh+' - '}*${r.nama}*: ${r.jml} outlet (${r.samaPersis>=3?'titik sama persis':'radius ≤1m'}) di ${r.la},${r.lo}${r.kembar.length?' [Nama kembar: '+r.kembar.join(', ')+']':''}\n`;
+  if(jenis==='week'){
+    const {wTarget,omsetNol,kplMandek,nocNol,nocTumpuk}=hitungEvalMingguIni(scope);
+    const wLbl=lbl(wTarget);
+    let txt=`*CEK AKTIVITAS MINGGU INI (${wLbl}) — ${areaLabel}*\n\n`;
+    txt+=`1️⃣ *Omset 0 / Belum Jalan (${omsetNol.length} MH):*\n`;
+    if(!omsetNol.length)txt+=`• Nihil (Semua sudah beromset)\n`;
+    else omsetNol.forEach(r=>{
+      txt+=`• ${vk?'':r.skh+' - '}*${r.nama}* (CB ${r.cb}) → _0 omset, jika sudah keluar mohon info admin untuk dinonaktifkan_\n`;
     });
-    txt+=`\n2️⃣ *NOC 0 / Minim (<5) & CB Jauh Standpro (720):*\n`;
-    if(!minim.length)txt+=`• Nihil (Semua aktif)\n`;
-    else minim.forEach(r=>{
-      txt+=`• ${vk?'':r.skh+' - '}*${r.nama}*: NOC ${r.noc} | CB ${r.cb}/720 (Kurang ${r.gap}) → _Kenapa belum jalan?_\n`;
+    txt+=`\n2️⃣ *Jalan Non-KPL / Rute KPL Minim (${kplMandek.length} MH):*\n`;
+    if(!kplMandek.length)txt+=`• Nihil (Semua rute KPL jalan)\n`;
+    else kplMandek.forEach(r=>{
+      txt+=`• ${vk?'':r.skh+' - '}*${r.nama}*: Omset ${fRp(r.omset)} | EC KPL *${r.ecKpl}* vs Non-KPL *${r.ecNon}*\n`;
+    });
+    txt+=`\n3️⃣ *Belum Nambah NOC Minggu Ini (${nocNol.length} MH):*\n`;
+    if(!nocNol.length)txt+=`• Nihil (Semua nambah NOC)\n`;
+    else nocNol.forEach(r=>{
+      txt+=`• ${vk?'':r.skh+' - '}*${r.nama}*: 0 NOC baru (CB ${r.cb}/720)\n`;
+    });
+    txt+=`\n4️⃣ *NOC Minggu Ini Menumpuk ≥3 / ≤1m (${nocTumpuk.length} titik):*\n`;
+    if(!nocTumpuk.length)txt+=`• Nihil (Titik NOC aman)\n`;
+    else nocTumpuk.forEach(r=>{
+      txt+=`• ${vk?'':r.skh+' - '}*${r.nama}*: ${r.jml} outlet di ${r.la},${r.lo}${r.kembar.length?' [Nama kembar: '+r.kembar.join(', ')+']':''}\n`;
     });
     return txt.trim();
   }else{
-    const {nol,kurang}=hitungEvalEC(scope);
-    let txt=`*EVALUASI SCAN EC KPL — ${areaLabel} (${waktuLabel})*\n\n`;
-    txt+=`1️⃣ *Belum Ada EC KPL (0 EC):*\n`;
-    if(!nol.length)txt+=`• Nihil (Semua sudah EC)\n`;
-    else nol.forEach(r=>{
-      txt+=`• ${vk?'':r.skh+' - '}*${r.nama}*: 0 EC (Call KPL: ${r.scan}) → _Sudah muter area sore belum?_\n`;
-    });
-    txt+=`\n2️⃣ *EC KPL Belum Capai Minimal 20 / Target 30:*\n`;
-    if(!kurang.length)txt+=`• Nihil (Semua ≥30 EC)\n`;
-    else kurang.forEach(r=>{
-      txt+=`• ${vk?'':r.skh+' - '}*${r.nama}*: ${r.ec} EC (${r.kritis?'Kurang '+r.kurang20+' ke min 20':'Kurang '+r.kurang30+' ke target 30'})\n`;
+    const rows=hitungCrossCheck(scope);
+    const selisih=rows.filter(r=>r.selEc!==0||r.selNoc!==0);
+    let txt=`*CROSS-CHECK EPR MTD vs LBP/EDI — ${areaLabel}*\n`;
+    txt+=`Klop: ${rows.length-selisih.length} MH | Selisih: ${selisih.length} MH\n\n`;
+    if(!selisih.length)txt+=`✅ Semua angka EC & NOC antara EPR dan LBP/EDI sama persis.\n`;
+    else selisih.forEach(r=>{
+      txt+=`• ${vk?'':r.skh+' - '}*${r.nama}*: EC EPR ${r.eprEcAll} vs LBP ${r.lbpEcAll} (${r.selEc>=0?'+':''}${r.selEc}) | NOC EPR ${r.eprNoc} vs EDI ${r.lbpNoc} (${r.selNoc>=0?'+':''}${r.selNoc})\n`;
     });
     return txt.trim();
   }
@@ -350,59 +416,93 @@ function shareWAEval(){
   window.open('https://wa.me/?text='+encodeURIComponent(txt));
 }
 
+function shareNoticeNonaktif(){
+  const scope=evalScope();
+  const {wTarget,omsetNol}=hitungEvalMingguIni(scope);
+  const areaLabel=vk?`SKH ${vk}`:(vs?vs:'Semua SS');
+  let txt=`*NOTICE MH OMSET 0 — ${lbl(wTarget)} (${areaLabel})*\n`;
+  txt+=`Mohon konfirmasi ke admin untuk dinonaktifkan apabila MH berikut memang sudah keluar:\n\n`;
+  if(!omsetNol.length)txt+=`✅ Nihil (Semua MH sudah ada omset minggu ini).`;
+  else omsetNol.forEach((r,i)=>{
+    txt+=`${i+1}. ${vk?'':r.skh+' - '}*${r.nama}* (ID: ${r.id} | CB: ${r.cb} | NOC ${lbl(wTarget)}: ${r.nocLbp})\n`;
+  });
+  if(navigator.share)return navigator.share({text:txt.trim()}).catch(()=>{});
+  window.open('https://wa.me/?text='+encodeURIComponent(txt.trim()));
+}
+
 function bukaModalEval(jenis,tab=1){
   evState={jenis,tab};
   const modal=$('evalModal');
   modal.hidden=false;
   const scope=evalScope();
   const areaLabel=vk?`SKH ${vk}`:(vs?vs:'Semua SS');
-  const waktuLabel=vw?lbl(vw):'Semua Week';
 
-  if(jenis==='noc'){
-    const {tumpuk,minim}=hitungEvalNOC(scope);
-    const isiTab1=!tumpuk.length
-      ?'<p style="text-align:center;color:var(--g);padding:20px 0">✅ Tidak ditemukan NOC menumpuk (≥3 outlet / ≤1m) pada filter ini.</p>'
-      :`<table class="ev-tbl"><thead><tr>${vk?'':'<th>SKH</th>'}<th>Nama MH</th><th>Tumpuk</th><th>Titik & Contoh Outlet</th><th>Catatan</th></tr></thead><tbody>`+
-        tumpuk.map(r=>`<tr>${vk?'':`<td><b>${esc(r.skh)}</b></td>`}<td><b>${esc(r.nama)}</b><br><small>${esc(r.tgl)}</small></td><td><span class="tag ${r.jml>=5?'bad':'warn'}">${r.jml} Outlet</span><br><small>${r.samaPersis>=3?'Titik sama':'Jarak ≤1m'}</small></td><td><a target="_blank" href="https://maps.google.com/?q=${r.la},${r.lo}" style="color:var(--b)">${r.la}, ${r.lo}</a><br><small>${esc(r.contoh)}</small></td><td>${r.kembar.length?`<span class="tag bad">Nama Kembar: ${esc(r.kembar.join(', '))}</span>`:'<span class="tag warn">Cek GPS / Toko</span>'}</td></tr>`).join('')+
+  if(jenis==='week'){
+    const {wTarget,omsetNol,kplMandek,nocNol,nocTumpuk}=hitungEvalMingguIni(scope);
+    const wLbl=lbl(wTarget);
+    let isi='';
+    if(tab===1){
+      isi=!omsetNol.length
+        ?'<p style="text-align:center;color:var(--g);padding:20px 0">✅ Semua MH pada filter ini sudah mencatat omset di '+wLbl+'.</p>'
+        :`<div style="background:#ef444418;border:1px solid #ef444444;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:12px">⚠️ <b>Notice Penonaktifan:</b> Jika MH di bawah memang sudah keluar/resign, segera infokan ke admin untuk menonaktifkan ID MH tersebut.</div>`+
+        `<table class="ev-tbl"><thead><tr>${vk?'':'<th>SKH</th>'}<th>Nama MH</th><th>CB Aktif</th><th>Omset ${wLbl}</th><th>Status & Tindak Lanjut</th></tr></thead><tbody>`+
+        omsetNol.map(r=>`<tr>${vk?'':`<td><b>${esc(r.skh)}</b></td>`}<td><b>${esc(r.nama)}</b><br><small>ID: ${esc(r.id)}</small></td><td>${r.cb}</td><td><span class="tag bad">Rp 0 (0 EC)</span></td><td><small>Belum jalan di ${wLbl}. Cek lapangan / info admin untuk nonaktifkan jika sudah keluar.</small></td></tr>`).join('')+
         '</tbody></table>';
-
-    const isiTab2=!minim.length
-      ?'<p style="text-align:center;color:var(--g);padding:20px 0">✅ Semua MH dengan CB < 720 sudah memiliki NOC ≥ 5.</p>'
-      :`<table class="ev-tbl"><thead><tr>${vk?'':'<th>SKH</th>'}<th>Nama MH</th><th>CB Aktif</th><th>NOC</th><th>Evaluasi</th></tr></thead><tbody>`+
-        minim.map(r=>`<tr>${vk?'':`<td><b>${esc(r.skh)}</b></td>`}<td><b>${esc(r.nama)}</b></td><td>${r.cb} <small>/ 720<br>(Gap -${r.gap})</small></td><td><span class="tag ${r.noc===0?'bad':'warn'}">${r.noc} NOC</span></td><td><small>${r.alasan}. Kenapa belum jalan?</small></td></tr>`).join('')+
+    }else if(tab===2){
+      isi=!kplMandek.length
+        ?'<p style="text-align:center;color:var(--g);padding:20px 0">✅ Semua MH yang berjalan di '+wLbl+' sudah menjalankan rute KPL dengan baik.</p>'
+        :`<table class="ev-tbl"><thead><tr>${vk?'':'<th>SKH</th>'}<th>Nama MH</th><th>Omset ${wLbl}</th><th>EC KPL vs Non-KPL</th><th>Analisa Rute</th></tr></thead><tbody>`+
+        kplMandek.map(r=>`<tr>${vk?'':`<td><b>${esc(r.skh)}</b></td>`}<td><b>${esc(r.nama)}</b><br><small>${r.hari} hari aktif</small></td><td><b>${fRp(r.omset)}</b></td><td><span class="tag ${r.ecKpl===0?'bad':'warn'}">KPL: ${r.ecKpl}</span> <span class="tag info">Non: ${r.ecNon}</span></td><td><small>${r.ecKpl===0?'Omset jalan tapi 0 EC KPL (keluar rute jadwal)':'Dominan Non-KPL, rute KPL masih minim'}</small></td></tr>`).join('')+
         '</tbody></table>';
+    }else if(tab===3){
+      isi=!nocNol.length
+        ?'<p style="text-align:center;color:var(--g);padding:20px 0">✅ Semua MH sudah menambah NOC baru di '+wLbl+'.</p>'
+        :`<table class="ev-tbl"><thead><tr>${vk?'':'<th>SKH</th>'}<th>Nama MH</th><th>CB Aktif</th><th>Omset ${wLbl}</th><th>NOC ${wLbl}</th></tr></thead><tbody>`+
+        nocNol.map(r=>`<tr>${vk?'':`<td><b>${esc(r.skh)}</b></td>`}<td><b>${esc(r.nama)}</b></td><td>${r.cb} <small>/ 720</small></td><td>${r.omset>0?fRp(r.omset):'<span class="tag bad">Rp 0</span>'}</td><td><span class="tag bad">0 NOC</span></td></tr>`).join('')+
+        '</tbody></table>';
+    }else{
+      isi=!nocTumpuk.length
+        ?'<p style="text-align:center;color:var(--g);padding:20px 0">✅ Tidak ada NOC baru di '+wLbl+' yang menumpuk (≥3 outlet / ≤1m).</p>'
+        :`<table class="ev-tbl"><thead><tr>${vk?'':'<th>SKH</th>'}<th>Nama MH</th><th>Tumpuk</th><th>Titik & Contoh Outlet</th><th>Indikasi</th></tr></thead><tbody>`+
+        nocTumpuk.map(r=>`<tr>${vk?'':`<td><b>${esc(r.skh)}</b></td>`}<td><b>${esc(r.nama)}</b><br><small>${esc(r.tgl)}</small></td><td><span class="tag ${r.jml>=5?'bad':'warn'}">${r.jml} Outlet</span><br><small>${r.samaPersis>=3?'Titik sama':'Jarak ≤1m'}</small></td><td><a target="_blank" href="https://maps.google.com/?q=${r.la},${r.lo}" style="color:var(--b)">${r.la}, ${r.lo}</a><br><small>${esc(r.contoh)}</small></td><td>${r.kembar.length?`<span class="tag bad">Nama Kembar: ${esc(r.kembar.join(', '))}</span>`:'<span class="tag warn">Cek lokasi toko</span>'}</td></tr>`).join('')+
+        '</tbody></table>';
+    }
 
     modal.innerHTML=`<div class="modal-box">
-      <div class="modal-top"><h3>📍 Evaluasi NOC — ${esc(areaLabel)} (${waktuLabel})</h3><button class="wa" id="evWa">📲 Share WA</button><button class="modal-close" id="evX">✕</button></div>
-      <div class="modal-tabs">
-        <button data-evtab="1" class="${tab===1?'on':''}">1. Menumpuk ≥3 / ≤1m (${tumpuk.length})</button>
-        <button data-evtab="2" class="${tab===2?'on':''}">2. NOC 0 / Minim <5 (${minim.length})</button>
+      <div class="modal-top"><h3>🚦 Cek Minggu Ini (${wLbl}) — ${esc(areaLabel)}</h3><button class="wa" id="evWa">📲 Share WA</button><button class="modal-close" id="evX">✕</button></div>
+      <div class="modal-tabs empat">
+        <button data-evtab="1" class="${tab===1?'on':''}">1. Omset 0 (${omsetNol.length})</button>
+        <button data-evtab="2" class="${tab===2?'on':''}">2. KPL Minim (${kplMandek.length})</button>
+        <button data-evtab="3" class="${tab===3?'on':''}">3. NOC 0 (${nocNol.length})</button>
+        <button data-evtab="4" class="${tab===4?'on':''}">4. NOC Tumpuk (${nocTumpuk.length})</button>
       </div>
-      <div class="modal-body">${tab===1?isiTab1:isiTab2}</div>
-      <div class="modal-foot"><span>Filter otomatis mengikuti pilihan Area/SKH di atas</span><span>Standpro CB: 720</span></div>
+      <div class="modal-body">${isi}</div>
+      <div class="modal-foot"><span>Sumber: LBP Agenin + EDI Outlet (${wLbl})</span><span>Jika MH omset 0 sudah keluar → info admin nonaktifkan</span></div>
     </div>`;
   }else{
-    const {nol,kurang}=hitungEvalEC(scope);
-    const isiTab1=!nol.length
-      ?'<p style="text-align:center;color:var(--g);padding:20px 0">✅ Semua MH pada filter ini sudah memiliki scan EC KPL.</p>'
-      :`<table class="ev-tbl"><thead><tr>${vk?'':'<th>SKH</th>'}<th>Nama MH</th><th>Call KPL</th><th>EC KPL</th><th>Tindak Lanjut Sore</th></tr></thead><tbody>`+
-        nol.map(r=>`<tr>${vk?'':`<td><b>${esc(r.skh)}</b></td>`}<td><b>${esc(r.nama)}</b></td><td>${r.scan}</td><td><span class="tag bad">0 EC</span></td><td><small>${r.ket} — Cek sudah muter area sore belum</small></td></tr>`).join('')+
-        '</tbody></table>';
-
-    const isiTab2=!kurang.length
-      ?'<p style="text-align:center;color:var(--g);padding:20px 0">✅ Semua MH yang sudah scan mencapai target ≥ 30 EC KPL.</p>'
-      :`<table class="ev-tbl"><thead><tr>${vk?'':'<th>SKH</th>'}<th>Nama MH</th><th>Call / EC</th><th>Gap Target</th><th>Status Sore</th></tr></thead><tbody>`+
-        kurang.map(r=>`<tr>${vk?'':`<td><b>${esc(r.skh)}</b></td>`}<td><b>${esc(r.nama)}</b></td><td>${r.scan} Call / <b>${r.ec} EC</b></td><td>${r.kritis?`<span class="tag bad">Kurang ${r.kurang20} ke Min 20</span>`:`<span class="tag warn">Kurang ${r.kurang30} ke 30</span>`}</td><td><small>${r.kritis?'Belum capai minimal 20':'Sudah ≥20, kejar 30'}</small></td></tr>`).join('')+
-        '</tbody></table>';
+    const rows=hitungCrossCheck(scope);
+    const filtered=tab===1?rows.filter(r=>r.selEc!==0||r.selNoc!==0):rows;
+    const jmlSelisih=rows.filter(r=>r.selEc!==0||r.selNoc!==0).length;
+    const isi=!filtered.length
+      ?'<p style="text-align:center;color:var(--g);padding:20px 0">✅ Semua angka EC & NOC antara EPR MTD dan LBP/EDI sama persis (0 selisih).</p>'
+      :`<table class="ev-tbl"><thead><tr>${vk?'':'<th>SKH</th>'}<th>Nama MH</th><th>Total EC<br><small>EPR vs LBP</small></th><th>EC KPL<br><small>EPR vs LBP</small></th><th>NOC MTD<br><small>EPR vs EDI</small></th><th>Status</th></tr></thead><tbody>`+
+      filtered.map(r=>{
+        const klop=r.selEc===0&&r.selNoc===0;
+        return`<tr>${vk?'':`<td><b>${esc(r.skh)}</b></td>`}<td><b>${esc(r.nama)}</b><br><small>Omset: ${fRp(r.omsetMtd)}</small></td>
+        <td>EPR: <b>${r.eprEcAll}</b> | LBP: <b>${r.lbpEcAll}</b> ${r.selEc?`<span class="tag warn">${r.selEc>0?'+':''}${r.selEc}</span>`:''}</td>
+        <td>EPR: ${r.eprKpl} | LBP: ${r.lbpKpl}</td>
+        <td>EPR: <b>${r.eprNoc}</b> | EDI: <b>${r.lbpNoc}</b> ${r.selNoc?`<span class="tag warn">${r.selNoc>0?'+':''}${r.selNoc}</span>`:''}</td>
+        <td>${klop?'<span class="tag ok">✓ Klop</span>':'<span class="tag warn">Selisih</span>'}</td></tr>`;
+      }).join('')+'</tbody></table>';
 
     modal.innerHTML=`<div class="modal-box">
-      <div class="modal-top"><h3>⚡ Evaluasi EC KPL — ${esc(areaLabel)} (${waktuLabel})</h3><button class="wa" id="evWa">📲 Share WA</button><button class="modal-close" id="evX">✕</button></div>
+      <div class="modal-top"><h3>⚖️ Cross-Check EPR vs LBP/EDI — ${esc(areaLabel)}</h3><button class="wa" id="evWa">📲 Share WA</button><button class="modal-close" id="evX">✕</button></div>
       <div class="modal-tabs">
-        <button data-evtab="1" class="${tab===1?'on':''}">1. Belum Scan / 0 EC (${nol.length})</button>
-        <button data-evtab="2" class="${tab===2?'on':''}">2. Kurang <20 / <30 (${kurang.length})</button>
+        <button data-evtab="1" class="${tab===1?'on':''}">1. Yang Selisih Saja (${jmlSelisih})</button>
+        <button data-evtab="2" class="${tab===2?'on':''}">2. Semua MH (${rows.length})</button>
       </div>
-      <div class="modal-body">${tab===1?isiTab1:isiTab2}</div>
-      <div class="modal-foot"><span>Minimal: 20 EC • Target: 30 EC</span><span>Cek rute sore</span></div>
+      <div class="modal-body">${isi}</div>
+      <div class="modal-foot"><span>Perbandingan kumulatif MTD: EPR vs LBP + EDI</span><span>Selisih wajar jika cut-off jam tarik file berbeda</span></div>
     </div>`;
   }
 }
@@ -437,49 +537,67 @@ function draw(){awal=semuaTgl()[0]||'2026-12-28';
  peta_ss.forEach(m=>m.remove());peta_ss=[];obs?.disconnect();if(!Object.keys(MTD).length)return;
  if(vw<0){vw=week(last);fill()}
  const ada=!vw||Object.keys(DAY).some(d=>week(d)===vw),all=list();
- $('sum').innerHTML='';
+
+ // Hitung Notice Otomatis MH Omset 0 pada Week Target (hanya tampil jika ada data OM dari LBP)
+ const wTarget=targetWeek();
+ const scopeNotice=all.filter(m=>!C.hanyaFokus||isF(m));
+ const adaDataOmset=Object.keys(OM).length>0;
+ const mhOmsetNol=adaDataOmset?scopeNotice.filter(m=>{const r=metrikLBP(m,wTarget);return r.omset<=0&&r.ecTotal===0}).sort((a,b)=>a.skh.localeCompare(b.skh)||a.nama.localeCompare(b.nama)):[];
+
+ if(mhOmsetNol.length){
+  const daftarNama=mhOmsetNol.map(m=>`${m.nama} (${m.skh})`).join(', ');
+  $('sum').innerHTML=`<div class="notice-omset">
+    <div class="notice-omset-txt">
+      <b>🚨 Notice: ${mhOmsetNol.length} MH Omset Rp 0 di ${lbl(wTarget)}</b>
+      <span>${esc(daftarNama)} — <i>Jika MH tersebut memang sudah keluar, segera info ke admin untuk dinonaktifkan.</i></span>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" id="btnLihatNol">Lihat Detail</button>
+      <button type="button" class="wa" id="btnWaNol">📲 Info Admin WA</button>
+    </div>
+  </div>`;
+  $('btnLihatNol').onclick=()=>bukaModalEval('week',1);
+  $('btnWaNol').onclick=()=>shareNoticeNonaktif();
+ }else{
+  $('sum').innerHTML='';
+ }
 
  if(C.evalKartu){
-  const fokusAll=all.filter(m=>isF(m)).map(m=>ada?m:angka(m));
-  const {tumpuk,minim}=hitungEvalNOC(fokusAll);
-  const {nol,kurang}=hitungEvalEC(fokusAll);
-  const mapTumpuk=new Map();tumpuk.forEach(t=>mapTumpuk.set(t.id,(mapTumpuk.get(t.id)||0)+t.jml));
-  const mapMinim=new Map(minim.map(x=>[x.id,x]));
-  const mapNol=new Map(nol.map(x=>[x.id,x]));
-  const mapKurang=new Map(kurang.map(x=>[x.id,x]));
-
-  const bermasalah=fokusAll.filter(m=>mapTumpuk.has(m.id)||mapMinim.has(m.id)||mapNol.has(m.id)||mapKurang.has(m.id));
+  const fokusAll=all.filter(m=>isF(m)).map(m=>({...(ada?m:angka(m)),...metrikLBP(m,wTarget)}));
+  const bermasalah=fokusAll.filter(m=>(m.omset<=0&&m.ecTotal===0)||m.ecKpl===0||(m.ecNon>m.ecKpl&&m.ecKpl<10)||m.nocLbp===0||m.tumpukList.length>0);
   const kartuEval=m=>{
-   const tJml=mapTumpuk.get(m.id)||0,mn=mapMinim.get(m.id),nl=mapNol.get(m.id),kr=mapKurang.get(m.id);
-   const isKritis=!!nl||(mn&&mn.noc===0)||tJml>=5||(kr&&kr.kritis);
-   let nocInfo='<span class="ev-ok">✓ NOC aman</span>';
-   if(tJml>0&&mn)nocInfo=`<span class="ev-bad">⚠️ Tumpuk ${tJml} titik & NOC minim (${mn.noc})</span>`;
-   else if(tJml>0)nocInfo=`<span class="ev-warn">⚠️ NOC menumpuk ${tJml} outlet (≤1m)</span>`;
-   else if(mn)nocInfo=`<span class="${mn.noc===0?'ev-bad':'ev-warn'}">⚠️ ${mn.alasan} (CB ${m.cb}/720)</span>`;
+   const isOmsetNol=m.omset<=0&&m.ecTotal===0;
+   const isKritis=isOmsetNol||m.ecKpl===0||m.tumpukTotal>=5;
+   let stJalan=`<span class="ev-ok">✓ Jalan (${fRp(m.omset)} • KPL ${m.ecKpl} / Non ${m.ecNon})</span>`;
+   if(isOmsetNol)stJalan=`<span class="ev-bad">🚨 Omset Rp 0 (0 EC) — Jika sudah keluar, info admin nonaktifkan!</span>`;
+   else if(m.ecKpl===0)stJalan=`<span class="ev-bad">⚠️ Omset ${fRp(m.omset)} tapi 0 EC KPL (Hanya Non-KPL: ${m.ecNon})</span>`;
+   else if(m.ecNon>m.ecKpl&&m.ecKpl<10)stJalan=`<span class="ev-warn">⚠️ KPL minim (${m.ecKpl} EC), dominan Non-KPL (${m.ecNon} EC)</span>`;
 
-   let ecInfo='<span class="ev-ok">✓ Scan EC KPL aman (≥30)</span>';
-   if(nl)ecInfo=`<span class="ev-bad">⚠️ 0 EC KPL (Call ${m.scan}) — Belum scan</span>`;
-   else if(kr)ecInfo=`<span class="${kr.kritis?'ev-bad':'ev-warn'}">⚠️ Baru ${m.ec} EC (${kr.kritis?'kurang '+kr.kurang20+' ke min 20':'kurang '+kr.kurang30+' ke 30'})</span>`;
+   let stNoc=`<span class="ev-ok">✓ NOC ${lbl(wTarget)}: ${m.nocLbp} outlet (Aman)</span>`;
+   if(m.tumpukList.length&&m.nocLbp===0)stNoc=`<span class="ev-bad">⚠️ NOC bermasalah</span>`;
+   else if(m.tumpukList.length)stNoc=`<span class="ev-bad">⚠️ NOC ${lbl(wTarget)}: ${m.nocLbp} outlet (Menumpuk ${m.tumpukTotal} titik ≤1m!)</span>`;
+   else if(m.nocLbp===0)stNoc=`<span class="ev-warn">⚠️ Belum nambah NOC di ${lbl(wTarget)} (0 NOC)</span>`;
 
    return`<div class="c kartu ev-card ${isKritis?'kritis':'warn'}">
     <div class="top"><div><small>SKH ${esc(m.skh)}</small><b>${esc(m.nama)}</b></div><span class="ev-badge">CB: ${m.cb}/720</span></div>
-    <div class="ev-sec"><b>Evaluasi NOC</b>${nocInfo}</div>
-    <div class="ev-sec"><b>Evaluasi SCAN EC KPL</b>${ecInfo}</div>
+    <div class="ev-sec"><b>Aktivitas & Rute KPL (${lbl(wTarget)})</b>${stJalan}</div>
+    <div class="ev-sec"><b>Evaluasi NOC (${lbl(wTarget)})</b>${stNoc}</div>
    </div>`;
   };
 
   $('mh').innerHTML=`<div class="c" style="margin-bottom:10px;border-left-color:var(--g);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-   <span>🎯 <b>Mode Kartu Ringkas Evaluasi MH Fokus</b> (Hanya menampilkan MH yang perlu evaluasi NOC / EC KPL)</span>
+   <span>🎯 <b>Mode Kartu Ringkas MH Fokus (${lbl(wTarget)})</b> — Menampilkan MH yang omset 0, KPL minim, 0 NOC, atau NOC menumpuk</span>
    <button id="offEvalKartu">Matikan Mode Ringkas</button>
   </div>`+(allSS().map(s=>{
    const x=bermasalah.filter(m=>ssOf(m.skh)===s.nama).sort((a,b)=>a.skh.localeCompare(b.skh));
-   return x.length?`<h2>${s.nama} <small>${s.pic} • ${x.length} MH Fokus Perlu Evaluasi</small></h2><div class="duo${C.kolom!=2?' tiga':''}">${x.map(kartuEval).join('')}</div>`:'';
-  }).join('')||'<p style="padding:12px">✅ Semua MH Fokus pada filter ini aman (tidak ada NOC 0/menumpuk maupun EC KPL < 30).</p>');
+   return x.length?`<h2>${s.nama} <small>${s.pic} • ${x.length} MH Fokus Perlu Atensi</small></h2><div class="duo${C.kolom!=2?' tiga':''}">${x.map(kartuEval).join('')}</div>`:'';
+  }).join('')||'<p style="padding:12px">✅ Semua MH Fokus pada '+lbl(wTarget)+' aman (sudah beromset, rute KPL jalan, nambah NOC, dan tidak menumpuk).</p>');
   const btnOff=$('offEvalKartu');if(btnOff)btnOff.onclick=()=>{C.evalKartu=false;save()};
   return;
  }
 
- const kartu=m=>{const v=ada?m:MTD[m.id];return`<div class="c kartu"><div class="top"><div><small>SKH ${m.skh}</small><b>${esc(m.nama)}</b></div><div class="aksi"><button data-ss="${m.id}" class="${buka_peta(m.id)?'on':''}">Peta</button> <button class="wa" data-wa="${m.id}">WA</button></div></div><div class="n">${[['Call KPL',v.scan,'--b'],['EC KPL',v.ec,'--g'],['NOC',v.noc,'--o']].map(([l,n,c])=>`<div><b style="color:var(${c})">${f(n)}</b><span>${l}</span></div>`).join('')}</div>${rute(m.id)}${buka_peta(m.id)?`<div class="peta" data-map="${m.id}"></div><small id="n-${m.id}"></small>`:''}</div>`};
+ const kartu=m=>{const v=ada?m:MTD[m.id];const r=adaDataOmset?metrikLBP(m,wTarget):null;const nol=r&&r.omset<=0&&r.ecTotal===0;
+  return`<div class="c kartu" style="${nol?'border-left-color:#EF4444':''}"><div class="top"><div><small>SKH ${m.skh}</small><b>${esc(m.nama)}${nol?' <span class="tag bad">Omset 0</span>':''}</b></div><div class="aksi"><button data-ss="${m.id}" class="${buka_peta(m.id)?'on':''}">Peta</button> <button class="wa" data-wa="${m.id}">WA</button></div></div><div class="n">${[['Call KPL',v.scan,'--b'],['EC KPL',v.ec,'--g'],['NOC',v.noc,'--o']].map(([l,n,c])=>`<div><b style="color:var(${c})">${f(n)}</b><span>${l}</span></div>`).join('')}</div>${rute(m.id)}${buka_peta(m.id)?`<div class="peta" data-map="${m.id}"></div><small id="n-${m.id}"></small>`:''}</div>`};
  $('mh').innerHTML=allSS().map(s=>{const x=all.filter(m=>ssOf(m.skh)===s.nama&&(!C.hanyaFokus||isF(m))).sort((a,b)=>a.skh.localeCompare(b.skh));return x.length?`<h2>${s.nama} <small>${s.pic}</small>${C.waSS===false?'':` <button class="wa" data-wass="${s.nama}">📤 WA SS</button>`}</h2><div class="duo${C.kolom!=2?' tiga':''}">${x.map(kartu).join('')}</div>`:''}).join('')||'<p>Belum ada MH fokus. Atur di Admin Area.</p>';
  obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){obs.unobserve(e.target);petaMH(e.target)}}),{rootMargin:'300px'});
  document.querySelectorAll('[data-map]').forEach(el=>obs.observe(el))}
@@ -513,12 +631,12 @@ function admin(){const all=Object.values(MTD);
  const areaLabel=vk?`SKH ${vk}`:(vs?vs:'Semua SS');
  $('adm2').innerHTML=`
  <div class="eval-box">
-   <div class="eval-head"><b>📊 Box Evaluasi Tim</b><small>Scope: ${esc(areaLabel)} • ${vw?lbl(vw):'Semua Week'}</small></div>
+   <div class="eval-head"><b>📊 Box Evaluasi Tim</b><small>Scope: ${esc(areaLabel)} • ${lbl(targetWeek())}</small></div>
    <div class="eval-btns">
-     <button type="button" class="btn-noc" id="btnEvalNoc">📍 Evaluasi NOC<small>Tumpuk ≥3/≤1m & NOC <5</small></button>
-     <button type="button" class="btn-ec" id="btnEvalEc">⚡ Evaluasi EC KPL<small>Belum scan & <20 / <30</small></button>
+     <button type="button" class="btn-week" id="btnEvalWeek">🚦 Cek Minggu Ini<small>Omset 0, Rute KPL, NOC & Tumpuk</small></button>
+     <button type="button" class="btn-xchk" id="btnEvalXchk">⚖️ Cross-Check EPR vs LBP<small>Bandingkan EC & NOC MTD</small></button>
    </div>
-   <label class="eval-tgl"><span>🎯 Tampilkan Kartu Ringkas MH Fokus (NOC & EC KPL)</span><input type="checkbox" id="chkEvalKartu" ${C.evalKartu?'checked':''}></label>
+   <label class="eval-tgl"><span>🎯 Tampilkan Kartu Ringkas MH Fokus (Aktivitas & NOC)</span><input type="checkbox" id="chkEvalKartu" ${C.evalKartu?'checked':''}></label>
  </div>
  <h2>Peta saat dibuka</h2><div class="chips"><button data-pt="" class="${C.petaTutup===false?'on':''}">Tampil</button><button data-pt="1" class="${C.petaTutup===false?'':'on'}">Disembunyikan</button></div><h2>Tombol WA per SS</h2><div class="chips"><button data-ws="1" class="${C.waSS===false?'':'on'}">Aktif</button><button data-ws="" class="${C.waSS===false?'on':''}">Nonaktif</button></div><h2>Kartu per baris (Desktop)</h2><div class="chips">${[2,3].map(n=>`<button data-kol="${n}" class="${(C.kolom||3)==n?'on':''}">${n} kolom</button>`).join('')}</div><h2>Pengaturan peta</h2><div class="chips">${[['rute','1. Per rute'],['status','2. EC & NOC'],['cek','3. Cek rute']].map(([k,t])=>`<button data-p="${k}" class="${(C.peta||'status')===k?'on':''}">${t}</button>`).join('')}</div><h2>Tampilan kartu</h2><div class="chips"><button data-h="1" class="${C.hanyaFokus?'on':''}">MH fokus saja</button><button data-h="" class="${C.hanyaFokus?'':'on'}">Semua MH</button></div><h2>Pilih MH fokus</h2>`+allSS().map(s=>{const sk=[...new Set(all.filter(m=>ssOf(m.skh)===s.nama).map(m=>m.skh))].sort();return`<details data-s="${s.nama}" ${buka_.has(s.nama)?'open':''}><summary>${s.nama} <small>${sk.filter(k=>all.some(m=>m.skh===k&&isF(m))).length}/${sk.length} SKH terisi</small></summary>`+sk.map(k=>`<p><b>SKH ${k}</b></p><div>`+all.filter(m=>m.skh===k).map(m=>`<button data-k="${k}" data-m="${esc(m.nama)}" class="${isF(m)?'on':''}" style="margin:0 4px 6px 0">${isF(m)?'✓ ':''}${esc(m.nama)}</button>`).join('')+'</div>').join('')+'</details>'}).join('')+`
  <h2>Token GitHub</h2><div class="sek"><input type="password" id="ght" placeholder="Tempel token di sini" value="${esc(localStorage.getItem('mpp_ght')||'')}"><small>Dipakai untuk semua proses upload.</small></div>
@@ -527,8 +645,8 @@ function admin(){const all=Object.values(MTD);
  $('adm2').querySelectorAll('details').forEach(d=>d.ontoggle=()=>d.open?buka_.add(d.dataset.s):buka_.delete(d.dataset.s))}
 $('adm').onclick=()=>{const b=$('adminBox');b.hidden=!b.hidden;if(!b.hidden){admin();b.scrollIntoView()}};
 $('adminBox').onclick=e=>{const t=e.target,d=t.dataset;
- if(t.closest('#btnEvalNoc'))return bukaModalEval('noc',1);
- if(t.closest('#btnEvalEc'))return bukaModalEval('ec',1);
+ if(t.closest('#btnEvalWeek'))return bukaModalEval('week',1);
+ if(t.closest('#btnEvalXchk'))return bukaModalEval('xchk',1);
  if(t.id==='chkEvalKartu'){C.evalKartu=t.checked;save();return}
  if(t.id==='tutup'){$('adminBox').hidden=true;scrollTo(0,0)}
  if(t.id==='ganti')$('adminBox').hidden=true;if(t.id==='gab')unduh();if(t.id==='pub')jadikanOnline();
