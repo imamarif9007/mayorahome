@@ -4,9 +4,8 @@ window.CFG={
  "waSS": true,
  "kolom": 3,
  "peta": "status",
- "hanyaFokus": false,
+ "hanyaFokus": true,
  "evalKartu": false,
- "lain": "SS Cilacap|Vacant",
  "ss": [
   {
    "nama": "SS Purwokerto",
@@ -46,6 +45,7 @@ window.CFG={
    ]
   }
  ],
+ "lain": "SS Cilacap|Vacant",
  "fokus": {
   "PURWOKERTO UTARA": "MEI SUSANI",
   "PURWOKERTO SELATAN": "NUR HANDRIYANTI",
@@ -69,5 +69,13 @@ window.CFG={
   "KARANGLEWAS": "ROSDIANA KUMALA DEWI HARNINGRUM",
   "PURBALINGGA SELATAN": "DINA ANATASARI",
   "CILACAP SELATAN": "TEGUH SUPRIYONO"
- }
+ },
+ "ui": {
+  "tampilAdmin": false,
+  "tombolWaSs": true,
+  "kolomDesktop": 3,
+  "modePeta": 2,
+  "hanyaFokus": false
+ },
+ "ver": 1798593492794
 };
