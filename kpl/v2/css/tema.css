@@ -1,0 +1,23 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Sora:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+html[data-tema=neon]{--bg:#070b17;--card:#111a30;--card-2:#111a30;--input:#070b17;--th:#070b17;--zebra:#070b1766;--fg:#eaf6ff;--text:#eaf6ff;--text-area:#eaf6ff;--mu:#93a9c9;--text-muted:#93a9c9;--bd:#24406a;--bd-strong:#22e3ff88;--link:#22e3ff;--accent:#22e3ff;--accent-bd:#22e3ff;--card-bg:#111a30;--card-border:#22e3ff44;--btn-bg:#111a30;--btn-border:#24406a;--btn-text:#eaf6ff;--input-bg:#070b17;--input-border:#24406a;--dialog-bg:#111a30;--accent-grad:linear-gradient(135deg,#22e3ff,#ff4fd8);--accent-shadow:#22e3ff55;--orb-a:#ff4fd8;--orb-b:#22e3ff}
+html[data-tema=neon] body{font-family:'Space Grotesk',system-ui,sans-serif}html[data-tema=neon] .k,html[data-tema=neon] details,html[data-tema=neon] button,html[data-tema=neon] select,html[data-tema=neon] input,html[data-tema=neon] dialog{border-radius:6px}
+html[data-tema=neon] [data-t].on,html[data-tema=neon] #v2 button,html[data-tema=neon] #pres{background:linear-gradient(135deg,#22e3ff,#ff4fd8);color:#070b17;border:0}
+html[data-tema=neon] .k{border-color:#22e3ff55;box-shadow:0 0 18px #22e3ff1f}
+html[data-tema=aurora]{--bg:#120c2b;--card:#241b4a;--card-2:#241b4a;--input:#120c2b;--th:#120c2b;--zebra:#120c2b66;--fg:#f5f2ff;--text:#f5f2ff;--text-area:#f5f2ff;--mu:#b9b0dd;--text-muted:#b9b0dd;--bd:#4a3d85;--bd-strong:#7cf7c488;--link:#7cf7c4;--accent:#7cf7c4;--accent-bd:#7cf7c4;--card-bg:#241b4a;--card-border:#7cf7c444;--btn-bg:#241b4a;--btn-border:#4a3d85;--btn-text:#f5f2ff;--input-bg:#120c2b;--input-border:#4a3d85;--dialog-bg:#241b4a;--accent-grad:linear-gradient(135deg,#7cf7c4,#a98bff);--accent-shadow:#7cf7c455;--orb-a:#a98bff;--orb-b:#7cf7c4}
+html[data-tema=aurora] body{font-family:'Sora',system-ui,sans-serif}html[data-tema=aurora] .k,html[data-tema=aurora] details,html[data-tema=aurora] button,html[data-tema=aurora] select,html[data-tema=aurora] input,html[data-tema=aurora] dialog{border-radius:20px}
+html[data-tema=aurora] [data-t].on,html[data-tema=aurora] #v2 button,html[data-tema=aurora] #pres{background:linear-gradient(135deg,#7cf7c4,#a98bff);color:#120c2b;border:0}
+html[data-tema=aurora] .k{border-color:#7cf7c455;box-shadow:0 0 18px #7cf7c41f}
+html[data-tema=rapor]{--bg:#eef2fb;--card:#ffffff;--card-2:#ffffff;--input:#eef2fb;--th:#eef2fb;--zebra:#eef2fb66;--fg:#101a33;--text:#101a33;--text-area:#101a33;--mu:#51607f;--text-muted:#51607f;--bd:#c9d3ea;--bd-strong:#2437d688;--link:#2437d6;--accent:#2437d6;--accent-bd:#2437d6;--card-bg:#ffffff;--card-border:#2437d644;--btn-bg:#ffffff;--btn-border:#c9d3ea;--btn-text:#101a33;--input-bg:#eef2fb;--input-border:#c9d3ea;--dialog-bg:#ffffff;--accent-grad:linear-gradient(135deg,#2437d6,#c2410c);--accent-shadow:#2437d655;--orb-a:#c2410c;--orb-b:#2437d6}
+html[data-tema=rapor] body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}html[data-tema=rapor] .k,html[data-tema=rapor] details,html[data-tema=rapor] button,html[data-tema=rapor] select,html[data-tema=rapor] input,html[data-tema=rapor] dialog{border-radius:14px}
+html[data-tema=rapor] [data-t].on,html[data-tema=rapor] #v2 button,html[data-tema=rapor] #pres{background:linear-gradient(135deg,#2437d6,#c2410c);color:#ffffff;border:0}
+html[data-tema=rapor] .k{border-color:#2437d655;box-shadow:0 0 18px #2437d61f}
+#v2 details{background:var(--card);border:1px solid var(--bd);padding:12px;margin:10px 0}
+#v2 summary{font-weight:700;min-height:28px;cursor:pointer}
+#v2 select,#v2 input:not([type=checkbox]){width:100%;box-sizing:border-box;padding:10px;margin:6px 0;background:var(--input);color:var(--fg);border:1px solid var(--bd)}
+#v2 button{padding:11px 16px;font-weight:700;margin-top:6px}
+#pres{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:900;padding:12px 16px;font-weight:700;border-radius:99px}
+body.pres #out .g2 .k{padding:10px;font-size:1.12em}
+body.pres #out .g2{gap:8px}
+body.pres.notabel #out table,body.pres.notabel #out *:has(>table){display:none}
+body.pres.nograf #out .k.gr{display:none}
+body.pres #v2,body.pres #adm{display:none}
