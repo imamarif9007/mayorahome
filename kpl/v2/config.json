@@ -231,5 +231,14 @@
   "om",
   "fk",
   "pr"
+ ],
+ "slideSembunyi": [
+  "CB Aktif",
+  "CB Inactive",
+  "Tikum",
+  "OA",
+  "NOC",
+  "MPP setor",
+  "Rata-rata"
  ]
 }
