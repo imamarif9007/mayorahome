@@ -221,10 +221,19 @@
   "sebelum": "48,49",
   "sesudah": "50,51,52",
   "level": "skh",
-  "prio": {}
+  "prio": {
+   "SKH GOMBONG": "",
+   "SKH KEBUMEN KOTA": "",
+   "SKH KUTOWINANGUN": "",
+   "SKH PEJAGOAN": "",
+   "SKH PREMBUN": "",
+   "SKH PURWONEGORO": ""
+  }
  },
  "aktif": {
-  "IMAM SABANI": true
+  "IMAM SABANI": true,
+  "LATIF MAULANA YUSUF": false,
+  "NGIRFAN ROSADI": false
  },
  "slideOff": [
   "prod",
@@ -237,7 +246,6 @@
   "CB Inactive",
   "Tikum",
   "OA",
-  "NOC",
   "MPP setor",
   "Rata-rata"
  ]
