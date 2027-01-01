@@ -208,7 +208,7 @@ function ringkasan(){const W=minggu(),penuh=W.filter(x=>(MX.length?x.d.filter(d=
  const list=(j,l)=>`<h3>${j}</h3><ol>${l.slice(0,3).map(i=>`<li>${esc(i)}</li>`).join('')||'<li>-</li>'}</ol>`;
  return`<h3>Ringkasan W${a.w} → W${b.w}</h3>`+list('✅ Capaian',ok)+list('⚠️ Masalah',no)+list('🎯 Action plan',act)+'<small>Kenaikan EC sesuai rute bisa dipengaruhi perubahan rute di EDI.</small>'+out}
 // ===== Evaluasi =====
-let evS='pr',evL='skh',fp='Paket Mama = PAKET MAMA';try{fp=localStorage.getItem('mp_produk5')??fp}catch(e){}
+let evS='op',evL='skh',fp='Paket Mama = PAKET MAMA';try{fp=localStorage.getItem('mp_produk5')??fp}catch(e){}
 const produk=()=>fp.split('\n').filter(Boolean).slice(0,5).map(l=>{const [n,k]=l.split('=');return{n:n.trim(),k:(k||n).toUpperCase().split(',').map(x=>x.trim()).filter(Boolean)}});
 const hit=(p,c,n)=>p.k.some(k=>k===String(c).toUpperCase()||String(n).toUpperCase().includes(k));
 const PAKET=/PAKET|PACKAGE|BUNDL/i,isMH=m=>adaMx(m)&&!m.n.startsWith('SKH ')&&m.ec.size>0,DW=['','Sen','Sel','Rab','Kam','Jum','Sab'],plus=(o,k,v)=>o[k]=(o[k]||0)+v;
@@ -258,15 +258,15 @@ function evaluasi(o){const ds=allDates(),ws=[...new Set(ds.map(week))],today=new
  const all=Object.values(M).filter(m=>inSkh(m));
  const gs=evL==='skh'?[...new Set(all.filter(isMH).map(m=>m.skh))].sort().map(k=>({k,n:k.replace('SKH ',''),g:all.filter(m=>m.skh===k)})):list().filter(isMH).map(m=>({n:m.n,g:[m]}));
  const chip=(a,key,cur)=>a.map(([k,l])=>`<button data-${key}="${k}" class="${k===cur?'on':''}">${l}</button>`).join('');
- if(evS==='pr'){o.innerHTML=chips()+`<div class="chips">${chip([['pr','Prioritas'],['prod','Produktivitas'],['om','Omset'],['fk','Produk Fokus']],'ev',evS)}</div>`+prioritas();return}
- if(evS==='fk'){o.innerHTML=chips()+`<div class="chips">${chip([['pr','Prioritas'],['prod','Produktivitas'],['om','Omset'],['fk','Produk Fokus']],'ev',evS)}</div><div class="chips">${chip([['skh','Per SKH'],['mh','Per MH']],'lv',evL)}</div>`+produkTabel();return}
+ if(evS==='op'){o.innerHTML=chips()+`<div class="chips">${chip([['op','Optimisasi'],['pr','Prioritas'],['prod','Produktivitas'],['om','Omset'],['fk','Produk Fokus']],'ev',evS)}</div>`+optimisasi();return}if(evS==='pr'){o.innerHTML=chips()+`<div class="chips">${chip([['op','Optimisasi'],['pr','Prioritas'],['prod','Produktivitas'],['om','Omset'],['fk','Produk Fokus']],'ev',evS)}</div>`+prioritas();return}
+ if(evS==='fk'){o.innerHTML=chips()+`<div class="chips">${chip([['op','Optimisasi'],['pr','Prioritas'],['prod','Produktivitas'],['om','Omset'],['fk','Produk Fokus']],'ev',evS)}</div><div class="chips">${chip([['skh','Per SKH'],['mh','Per MH']],'lv',evL)}</div>`+produkTabel();return}
  const F=produk(),html=gs.map(x=>{const t=ukur(x.g,now),a=u?ukur(x.g,[u]):null,b=u?ukur(x.g,[v]):null;
   const head=`<h3>${x.k?`<button class="mp" data-skh="${esc(x.k)}">${esc(x.n)} ›</button>`:esc(x.n)} <small>${t.hk} HK</small></h3>`;
   if(evS==='prod')return head+planProd(x,t,weekly)+pola(t);
   if(evS==='om'){const gr=a&&a.om?(b.om-a.om)/a.om:null;return head+`<p>Omset <b>${R(t.om)}</b> (${t.mx?t.mx>=t.mpp?'Matrix':'Matrix + Agenin':'Agenin'}), rata-rata ${R(t.hk?t.om/t.hk:0)}/HK.${gr==null?'':` W${u}→W${v}: <span class="${gr<0?'r':'h'}">${gr<0?'turun':'naik'} ${pc(Math.abs(gr),1)}</span>.`}</p>`+omset(x,t,a,b,weekly)}
   const rows=F.map((p,i)=>{const f=t.f[i],n=f.o.size,target=Math.ceil(t.out.size*(i?0.3:0.5));return[`${i+1}. ${esc(p.n)}`,`${n}<small>${pc(n,t.out.size)}</small>`,t.mx?R(f.x):'-',R(f.a),n<target?(weekly?`+${Math.ceil((target-n)/4)} outlet minggu ini`:`kejar ${target-n} outlet lagi`):'tercapai']});
   return head+tbl(['Produk','Outlet','Matrix','Agenin','Action'],rows)}).join('');
- o.innerHTML=chips()+`<div class="chips">${chip([['pr','Prioritas'],['prod','Produktivitas'],['om','Omset'],['fk','Produk Fokus']],'ev',evS)}</div><div class="chips">${chip([['skh','Per SKH'],['mh','Per MH']],'lv',evL)}</div><p class="mu">${weekly?'Rencana mingguan W'+wk:'Rencana bulanan (semua week)'}${u?` · tumbuh: W${u}→W${v}`:''}</p>`+html}
+ o.innerHTML=chips()+`<div class="chips">${chip([['op','Optimisasi'],['pr','Prioritas'],['prod','Produktivitas'],['om','Omset'],['fk','Produk Fokus']],'ev',evS)}</div><div class="chips">${chip([['skh','Per SKH'],['mh','Per MH']],'lv',evL)}</div><p class="mu">${weekly?'Rencana mingguan W'+wk:'Rencana bulanan (semua week)'}${u?` · tumbuh: W${u}→W${v}`:''}</p>`+html}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ev],[data-lv],[data-skh]');if(!b)return;const d=b.dataset;
  if(d.ev)evS=d.ev;if(d.lv){evL=d.lv;if(d.lv==='mh'&&$('mh').value==='FOKUS'&&$('skh').value)$('mh').value=''}if(d.skh){$('skh').value=d.skh;evL='mh';options();$('mh').value=''}render()});
 function render(){document.querySelector('[data-t=mx]').hidden=!MX.length;if(wk&&!allDates().some(d=>week(d)===wk))wk=0;draw();pasangGrafik();addBar($('out'));tombolGrafik();if(tab==='rt'&&mapState&&list().some(m=>m.n===mapState.n))showMap();else mapState=null}
