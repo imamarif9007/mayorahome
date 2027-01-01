@@ -51,3 +51,5 @@ $('dlg').oncancel=e=>{if($('bukao').disabled)e.preventDefault()};
 $('status').onclick=async e=>{const k=e.target.dataset.putus;if(!k)return;e.target.disabled=true;e.target.textContent='Memutuskan…';await napas();delete S[k];if(S.aktif===k)S.aktif=S.off?'off':S.on?'on':null;await simpan(S);tampil()};
 $('mulai').onclick=()=>location.href='kpl.html';
 (async()=>{S=await ambil()||{};tampil()})();
+
+{const s=$('pilih'),o=new MutationObserver(()=>{const a=[...s.options].filter(x=>x.value.includes('.enc'));if(!a.length)return;o.disconnect();a.forEach(x=>x.textContent=label(x.value));s.prepend(new Option('Semua Data','*'));s.value='*';o.observe(s,{childList:true})});o.observe(s,{childList:true})}
