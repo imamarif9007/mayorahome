@@ -1,0 +1,41 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Upload ke GitHub</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui,sans-serif;max-width:480px;margin:auto;padding:16px}label{display:block;margin-top:12px}input,button{width:100%;box-sizing:border-box;padding:11px;margin-top:4px;font:inherit}input[type=checkbox]{width:auto}button{margin-top:16px;font-weight:600}li{word-break:break-all;margin-bottom:4px}</style></head><body>
+<h2>Upload ke GitHub</h2>
+<label>Repo (user/nama)<input id="repo" value="imamarif9007/mayorahome"></label>
+<label>Branch (kosong = utama)<input id="br"></label>
+<label>Folder tujuan (kosong = paling luar)<input id="dir" placeholder="kpl/v2"></label>
+<label>Key GitHub<input id="key" type="password"></label>
+<label><input id="ingat" type="checkbox"> Ingat key di HP ini</label>
+<label>Pilih file (bisa banyak)<input id="f" type="file" multiple></label>
+<label><input id="zip" type="checkbox" checked> Ekstrak file .zip (folder di dalamnya ikut)</label>
+<button id="go">Upload</button><p id="st"></p><ul id="log"></ul>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+try{const s=JSON.parse(localStorage.getItem('up_set'))||{};for(const k in s)$(k).value=s[k];$('ingat').checked=!!s.key}catch(e){}
+const baca=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+async function daftar(){const out=[];for(const f of $('f').files){
+ if($('zip').checked&&/\.zip$/i.test(f.name)){if(!window.JSZip)throw Error('pustaka zip gagal dimuat, cek internet');
+  const z=await JSZip.loadAsync(f);for(const e of Object.values(z.files))if(!e.dir&&!/(^|\/)(__MACOSX|\.DS_Store)/.test(e.name))out.push([e.name,await e.async('blob')])}
+ else out.push([f.name,f])}return out}
+$('go').onclick=async()=>{
+ const repo=$('repo').value.trim(),br=$('br').value.trim(),dir=$('dir').value.trim().replace(/^\/+|\/+$/g,''),key=$('key').value.trim();
+ if(!repo||!key||!$('f').files.length)return alert('Isi repo, key, dan pilih file.');
+ $('go').disabled=true;$('log').innerHTML='';let ok=0;
+ try{const s={repo,br,dir};if($('ingat').checked)s.key=key;localStorage.setItem('up_set',JSON.stringify(s))}catch(e){}
+ try{const files=await daftar();
+  if(!confirm(`Upload ${files.length} file ke ${repo}/${dir||'(luar)'}? File bernama sama akan ditimpa.`))return;
+  for(const [nama,isi] of files){
+   const path=(dir?dir+'/':'')+nama,li=document.createElement('li');li.textContent='⏳ '+path;$('log').append(li);
+   try{const url=`https://api.github.com/repos/${repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}`,h={Authorization:'Bearer '+key,Accept:'application/vnd.github+json'};
+    const a=await fetch(url+(br?'?ref='+encodeURIComponent(br):''),{headers:h,cache:'no-store'});
+    if(!a.ok&&a.status!==404)throw Error(a.status);
+    const body={message:'upload '+path,content:await baca(isi)};
+    if(a.ok)body.sha=(await a.json()).sha;if(br)body.branch=br;
+    const w=await fetch(url,{method:'PUT',headers:h,body:JSON.stringify(body)});
+    if(!w.ok)throw Error(w.status);
+    li.textContent='✅ '+path;ok++}
+   catch(e){li.textContent='❌ '+path+' (error '+e.message+')'}
+   $('st').textContent=`${ok} dari ${files.length} berhasil`}
+ }catch(e){alert('Gagal: '+e.message)}finally{$('go').disabled=false}};
+</script></body></html>
