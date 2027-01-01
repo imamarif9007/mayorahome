@@ -1,3 +1,4 @@
+{const p=document.createElement('button');p.id='pres';p.textContent='🎬 Presentasi';document.body.append(p)}
 let CFG,RENTANG={dari:'',sampai:''};
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 function saring(d){const{dari,sampai}=RENTANG;if(!dari&&!sampai)return d;const ok=t=>(!dari||t>=dari)&&(!sampai||t<=sampai);
@@ -43,6 +44,6 @@ $('area').addEventListener('click',async e=>{const b=e.target.closest('#v2 butto
 $('area').addEventListener('change',e=>{if(e.target.id!=='per')return;$('d1').parentElement.hidden=e.target.value!=='';const p=CFG.periode[e.target.value];$('d1').value=p?p[1]:'';$('d2').value=p?p[2]:''});
 const adm0=$('adm').onclick;$('adm').onclick=()=>{panel();adm0()};
 const simpan0=$('simpan').onclick;$('simpan').onclick=()=>{simpan0();Object.assign(CFG,{fokus:{...fokus},extra:[...extra],batas:{...BT},produk:fp});ls('kpl2_cfg',CFG)};
-const pb=document.createElement('button');pb.id='pres';pb.textContent='🎬 Presentasi';document.body.append(pb);pb.onclick=()=>{PRES=!PRES;pb.textContent=PRES?'📊 Monitoring':'🎬 Presentasi';if(L.length)render()};
+const pb=$('pres');pb.onclick=()=>{PRES=!PRES;pb.textContent=PRES?'📊 Monitoring':'🎬 Presentasi';if(L.length)render()};
 (async()=>{let o;try{const r=await fetch('config.json',{cache:'no-store'});if(r.ok){o=await r.json();ls('kpl2_online',o)}}catch(e){}
  CFG=ls('kpl2_cfg')||o||ls('kpl2_online');if(!CFG)return alert('config.json tidak ditemukan. Upload ke folder yang sama.');terapkan();await mulai()})();
