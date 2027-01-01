@@ -3,7 +3,7 @@ const SKH_URUT=[/GOMBONG/,/KEBUMEN/,/PEJAGOAN/,/KUTOWINANGUN/,/PREMBUN/,/PURWONE
 function daftarSlide(){const a=[{j:'cover',t:'Monitoring Productivity'},{j:'data',t:'Semua MH',skh:'',mh:''},{j:'data',t:'MH Fokus',skh:'',mh:'FOKUS'}],ms=Object.values(M).filter(m=>!m.n.startsWith('SKH '));
  SKH_URUT.forEach(r=>{const m=ms.find(x=>r.test(x.skh)&&isFokus(x));if(!m)return;const b={skh:m.skh,mh:'FOKUS',mhn:m.n,sub:m.skh};a.push({...b,j:'data',t:m.n+' · Grafik'},{...b,j:'peta',t:m.n+' · Peta'})});
  [['op','Optimisasi'],['prod','Produktivitas'],['om','Omset'],['fk','Produk Fokus'],['pr','Prioritas']].forEach(([e,t])=>a.push({j:'ev',e,t,skh:'',mh:''}));a.push({j:'akhir',t:'Terima kasih'});
- const off=CFG.slideOff||[];return a.filter(s=>!off.includes(s.e||(s.mh==='FOKUS'&&s.mhn?s.j+'F':s.t)))}
+ const off=[...CFG.slideOff||[],...CFG.evalSembunyi||[]];return a.filter(s=>!off.includes(s.e||(s.mh==='FOKUS'&&s.mhn?s.j+'F':s.t)))}
 const GRAF=['Call Scan','EC','NOC','Omset','MPP setor','Rata-rata'],KRT=['Call Scan KPL','Call Scan Non KPL','EC KPL','EC Non KPL','CB Aktif','CB Inactive','Tikum','OA'];
 function saringIsi(){const t=CFG.slideSembunyi||[];$('out').querySelectorAll('.k').forEach(k=>{const s=k.querySelector('small')?.textContent,g=k.classList.contains('gr')&&GRAF.find(n=>k.textContent.trim().startsWith(n));if(t.includes(g||s))k.hidden=true})}
 // tiap slide dipaskan ke layar, tanpa scroll
@@ -11,7 +11,7 @@ function pas(){if(!stage)return;const isi=$('isi'),l=$('layar');saringIsi();isi.
  const W=Math.max(1180,l.clientWidth-96);isi.style.width=W+'px';isi.style.zoom=Math.min((l.clientWidth-96)/W,(l.clientHeight-8)/(isi.scrollHeight||1),1.6)}
 function ke(i){NO=Math.max(0,Math.min(SL.length-1,i));const s=SL[NO],teks=s.j==='cover'||s.j==='akhir';stage.dataset.j=s.j;
  $('jdl').innerHTML=`<small>${esc(s.sub||'Area Kebumen')} · ${NO+1}/${SL.length}</small><h1>${esc(s.t)}</h1>`;
- $('jdl').hidden=s.j==='cover';const logo=document.querySelector('h2 img')?.src,per=CFG.periode.find(p=>{const d=allDates().slice().sort().at(-1);return d>=p[1]&&d<=p[2]});$('teks').innerHTML=s.j==='akhir'?'<button id="sx">📊 Monitoring</button> <button id="sh">🏠 Halaman depan</button>':s.j==='cover'?`${logo?`<img src="${logo}" alt="Mayora Home">`:''}<h1>Monitoring Productivity</h1><h2>Area Kebumen – Banjarnegara</h2><p>${per?'Periode '+per[0].replace('-',' '):''}</p>`:'';
+ $('jdl').hidden=s.j==='cover';const logo=document.querySelector('h2 img')?.src,per=CFG.periode.find(p=>{const d=allDates().slice().sort().at(-1);return d>=p[1]&&d<=p[2]});$('teks').innerHTML=s.j==='akhir'?'<button id="sx">📊 Monitoring</button> <button id="sh">🏠 Halaman depan</button>':s.j==='cover'?`<div class="cv">${logo?`<img src="${logo}" alt="Mayora Home">`:''}<div><small>LAPORAN KINERJA SALESFORCE MUH</small><h1>Monitoring<br>Productivity</h1><h2>Area Kebumen – Banjarnegara</h2><p>${per?'Periode '+per[0].replace('-',' ')+' · ':''}Imam Arif Setiawan</p></div></div>`:'';
  $('isi').hidden=teks;if(!teks){$('skh').value=s.skh;options();$('mh').value=s.mh;wk=0;gOn=true;tab=s.j==='ev'?'ev':s.j==='peta'?'rt':'ec';if(s.e)evS=s.e;
   mapState=s.j==='peta'?{n:s.mhn,off:new Set(),mode:CFG.tampil.peta||'day'}:null;render()}
  [...$('thumb').children].forEach((b,k)=>b.classList.toggle('on',k===NO));$('thumb').children[NO].scrollIntoView({block:'nearest',inline:'center'});$('layar').scrollTop=0;requestAnimationFrame(pas)}
