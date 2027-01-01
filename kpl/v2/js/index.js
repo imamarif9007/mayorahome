@@ -53,3 +53,4 @@ $('mulai').onclick=()=>location.href='kpl.html';
 (async()=>{S=await ambil()||{};tampil()})();
 
 {const s=$('pilih'),o=new MutationObserver(()=>{const a=[...s.options].filter(x=>x.value.includes('.enc'));if(!a.length)return;o.disconnect();a.forEach(x=>x.textContent=label(x.value));s.prepend(new Option('Semua Data','*'));s.value='*';o.observe(s,{childList:true})});o.observe(s,{childList:true})}
+{const m=$('mulai'),b=m.cloneNode();b.id='mulaiP';b.textContent='🎬 Mulai Presentasi';m.after(b);new MutationObserver(()=>{b.disabled=m.disabled;b.hidden=m.hidden}).observe(m,{attributes:true});b.onclick=()=>{try{sessionStorage.setItem('kpl2_slide','1')}catch(e){}m.click()}}
