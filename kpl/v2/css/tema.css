@@ -61,3 +61,8 @@ html[data-tema=rapor] #stage{background:linear-gradient(125deg,#fff,#dfe7fb);col
 #stage[data-j=peta] #isi{display:grid;grid-template-columns:38% 1fr;gap:10px;height:100%;width:100%!important}#stage[data-j=peta] #isi>*{min-width:0;overflow:hidden}#stage[data-j=peta] #out{font-size:11px}#stage[data-j=peta] #out :is(td,th){padding:5px 3px}
 #stage[data-j=peta] #map{height:calc(100vh - 235px)!important;min-height:140px}#stage[data-j=peta] #det .k{padding:6px;margin:0}
 @media(orientation:portrait){#stage::after{content:'🔄 Miringkan HP ke posisi landscape';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#140b34;color:#fff;font-size:20px;text-align:center;z-index:9}}
+body:not(.adasemut) .semut{display:none}
+#stage [data-sh]{display:none!important}
+#stage[data-j=cover] #teks{text-align:left}#teks .cv{display:flex;align-items:center;gap:5vw}#teks .cv img{height:42vh}
+#teks .cv small{letter-spacing:.25em;color:#7cf7c4;font-weight:700}#stage #teks .cv h1{font-size:clamp(34px,8vw,88px);line-height:1.02;margin:1vh 0}
+#stage #teks .cv h2{display:inline-block;margin:1vh 0;padding:6px 16px;border-radius:99px;background:#7cf7c4;color:#140b34;font-size:clamp(14px,2.2vw,24px)}#teks .cv p{margin:1vh 0;opacity:.8}
