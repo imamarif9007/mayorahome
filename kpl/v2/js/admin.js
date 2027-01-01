@@ -15,7 +15,7 @@ const render0=render;render=()=>{if(CFG.tampil.sembunyiTab.includes(tab)||(PRES&
 // ===== GitHub =====
 function repo(){const p=location.pathname.split('/').slice(1,-1),gh=location.hostname.endsWith('.github.io'),r=gh?location.hostname.split('.')[0]+'/'+p.shift():'imamarif9007/mayorahome';return ls('kpl2_repo2')||{repo:r,folder:p.join('/')}}
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
-async function push(nama,bytes){const key=$('tok').value.trim(),r={repo:$('rp').value.trim(),folder:$('fd').value.trim()};if(!key)throw Error('isi key GitHub dulu');
+async function push(nama,bytes){const key=$('tok').value.trim()||(prompt('Tempel key GitHub:')||'').trim();$('tok').value=key;const r={repo:$('rp').value.trim(),folder:$('fd').value.trim()};if(!key)throw Error('isi key GitHub dulu');
  ls('kpl2_repo2',r);ls('kpl2_key',$('ingat').checked?key:null);
  const url=`https://api.github.com/repos/${r.repo}/contents/${r.folder?r.folder+'/':''}${nama}`,h={Authorization:'Bearer '+key,Accept:'application/vnd.github+json'};
  const a=await fetch(url,{headers:h,cache:'no-store'});if(!a.ok&&a.status!==404)throw Error('GitHub '+a.status+', cek key/repo');
