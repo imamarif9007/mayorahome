@@ -53,4 +53,6 @@ $('mulai').onclick=()=>location.href='kpl.html';
 (async()=>{S=await ambil()||{};tampil()})();
 
 {const s=$('pilih'),o=new MutationObserver(()=>{const a=[...s.options].filter(x=>x.value.includes('.enc'));if(!a.length)return;o.disconnect();a.forEach(x=>x.textContent=label(x.value));s.prepend(new Option('Semua Data','*'));s.value='*';o.observe(s,{childList:true})});o.observe(s,{childList:true})}
-{const m=$('mulai'),b=m.cloneNode();b.id='mulaiP';b.textContent='🎬 Mulai Presentasi';m.after(b);new MutationObserver(()=>{b.disabled=m.disabled;b.hidden=m.hidden}).observe(m,{attributes:true});b.onclick=()=>{try{sessionStorage.setItem('kpl2_slide','1')}catch(e){}m.click()}}
+{const m=$('mulai'),b=m.cloneNode(),w=document.createElement('div');b.id='mulaiP';w.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';m.before(w);w.append(m,b);b.textContent='📺 Presentasi';
+const rapi=()=>{if(m.textContent!=='📈 Monitoring')m.textContent='📈 Monitoring';b.disabled=m.disabled;w.hidden=m.hidden};rapi();new MutationObserver(rapi).observe(m,{attributes:true,childList:true});
+b.onclick=()=>{try{sessionStorage.setItem('kpl2_slide','1')}catch(e){}m.click()}}
