@@ -53,3 +53,11 @@ html[data-tema=rapor] #stage{background:linear-gradient(125deg,#fff,#dfe7fb);col
 #thumb button{flex:0 0 120px;height:48px;border:1px solid #fff4;border-radius:10px;background:#ffffff1a;color:#fff;font-size:11px;overflow:hidden}
 #thumb button.on{border:2px solid #7cf7c4;background:#ffffff40}
 #teks button{padding:14px 20px;border:0;border-radius:99px;font-weight:700}
+#layar{overflow:hidden!important}#isi{margin:0 auto}#stage:not([data-j=peta]) #out button,#stage #out .sw,#stage #out .tg{display:none}
+#stage #out .g2{grid-template-columns:repeat(4,1fr)!important;gap:8px}#stage #out .g2:has(.gr){grid-template-columns:repeat(3,1fr)!important}
+#stage .k[hidden]{display:none}#jdl{padding-top:8px}#jdl h1{font-size:clamp(18px,3vw,32px)}#thumb button{height:34px;flex-basis:110px;white-space:nowrap;text-overflow:ellipsis}#thumb{padding-block:5px}
+#stage[data-j=cover] #teks{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}#teks img{height:24vh;background:#fff;border-radius:24px;padding:10px}#teks h1{font-size:clamp(26px,6vw,64px);margin:3vh 0 0}#teks h2{margin:1vh 0;color:#7cf7c4}
+#stage[data-j=peta] #out{display:block!important}#stage[data-j=peta] #out table{display:table!important}#stage[data-j=peta] #out .chips{display:flex!important}
+#stage[data-j=peta] #isi{display:grid;grid-template-columns:38% 1fr;gap:10px;height:100%;width:100%!important}#stage[data-j=peta] #isi>*{min-width:0;overflow:hidden}#stage[data-j=peta] #out{font-size:11px}#stage[data-j=peta] #out :is(td,th){padding:5px 3px}
+#stage[data-j=peta] #map{height:calc(100vh - 235px)!important;min-height:140px}#stage[data-j=peta] #det .k{padding:6px;margin:0}
+@media(orientation:portrait){#stage::after{content:'🔄 Miringkan HP ke posisi landscape';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#140b34;color:#fff;font-size:20px;text-align:center;z-index:9}}
