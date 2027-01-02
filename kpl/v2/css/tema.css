@@ -69,3 +69,4 @@ body:not(.adasemut) .semut{display:none}
 #teks .cv img{border-radius:50%!important;width:42vh;height:42vh;object-fit:contain;padding:3vh!important;box-sizing:border-box}
 #teks blockquote{margin:2vh auto 4vh;max-width:70%;font-size:clamp(18px,3.5vw,38px);font-style:italic;line-height:1.35;color:#7cf7c4}
 #stage[data-j=akhir] #jdl{margin-top:10vh}
+#stage[data-j=ev] #isi table{font-size:12px}#stage[data-j=ev] #isi :is(td,th){padding:4px 8px}
