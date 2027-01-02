@@ -43,9 +43,18 @@ $('area').addEventListener('click',e=>{if(e.target.id!=='tks')return;CFG.teksSli
 
 const weekSlide=()=>String(CFG.slideWeek||'').split(',').map(Number).filter(Boolean);
 // bandingkan week dengan week sejenis sebelumnya (ganjil-ganjil, genap-genap)
-function siklus(){const D=allDates0(),pilih=weekSlide(),W=pilih.length?pilih:[...new Set(D.map(week))].slice(-2),ms=Object.values(M).filter(m=>!m.n.startsWith('SKH '));
+function siklus(hanya){const D=allDates0(),pilih=hanya?[hanya]:weekSlide(),W=pilih.length?pilih:[...new Set(D.map(week))].slice(-2),ms=Object.values(M).filter(m=>!m.n.startsWith('SKH '));
  const hit=(a,w)=>{const o=[0,0,0,0],hari=D.filter(d=>week(d)===w);hari.forEach(d=>a.forEach(m=>{const r=H[d]&&eprRow(H[d],m);if(r){o[0]+=num(r,'REAL KPL');o[1]+=num(r,'TARGET KPL');o[2]+=num(r,'EC KPL')}m.ec.forEach(x=>{if(x.d===d)o[3]+=x.v})}));return{o,n:hari.length}};
  const f=n=>Math.round(n).toLocaleString('id-ID'),sel=(x,y)=>{if(!x)return f(y);const p=(y-x)/x*100;return`${f(x)} → <b>${f(y)}</b><br><span class="${p<0?'r':'h'}">${p<0?'▼':'▲'} ${Math.abs(p).toFixed(1)}%</span>`};
  const grup=[...[...new Set(ms.map(m=>m.skh))].sort().map(s=>[s.replace('SKH ',''),ms.filter(m=>m.skh===s)]),['TOTAL AREA',ms]];
  return W.map(w=>{const pw=w>2?w-2:w+50,ada=hit(ms,pw).n;return`<div class="k"><b>W${pw} → W${w} (${w%2?'ganjil':'genap'})</b>${ada?`<small> · ${ada} vs ${hit(ms,w).n} hari</small><table><tr><th>SKH</th><th>Scan KPL</th><th>% Target</th><th>EC KPL</th><th>Omset</th></tr>${grup.map(([n,a])=>{const x=hit(a,pw).o,y=hit(a,w).o;return`<tr><td>${esc(n)}</td><td>${sel(x[0],y[0])}</td><td>${y[1]?(y[0]/y[1]*100).toFixed(0)+'%':'-'}</td><td>${sel(x[2],y[2])}</td><td>${sel(x[3],y[3])}</td></tr>`}).join('')}</table>`:`<p>Data W${pw} belum dimuat. Pilih "Semua Data" di halaman depan.</p>`}</div>`}).join('')}
-const render3=render;render=()=>{render3();if(!stage&&tab==='ev'&&evS==='op')$('out').insertAdjacentHTML('beforeend',siklus())};$('mh').onchange=render;
+const render3=render;render=()=>{render3();if(!stage&&((tab==='ev'&&evS==='op')||(tab==='ec'&&wk)))$('out').insertAdjacentHTML('beforeend',siklus(tab==='ec'?wk:0));if(!stage)SW=[]};$('mh').onchange=render;
+
+// ===== Area SS dikelompokkan per tab =====
+const TABS=['Data','Tampilan','Presentasi','Koneksi','Evaluasi'];let TA='Data';
+const grup=t=>/Slide|Mode Presentasi/.test(t)?'Presentasi':/Evaluasi/.test(t)?'Evaluasi':/GitHub/.test(t)?'Koneksi':/Tampilan/.test(t)?'Tampilan':'Data';
+function kelompok(){const a=$('area');let bar=$('tabss');if(!bar){bar=document.createElement('div');bar.id='tabss';a.querySelector('h3').after(bar);bar.append(...TABS.map(t=>Object.assign(document.createElement('button'),{type:'button',textContent:t,onclick:()=>{TA=t;kelompok()}})),$('xarea'))}
+ [...a.children].forEach(c=>{if(c.tagName==='H3'||c===bar||c.id==='v2')return;c.dataset.tab=c.id==='kon'?'Koneksi':c.querySelector('#atur')?'Tampilan':'Data'});
+ $('v2')?.querySelectorAll(':scope>details').forEach(d=>d.dataset.tab=grup(d.querySelector('summary').textContent));
+ a.querySelectorAll('[data-tab]').forEach(e=>e.style.display=e.dataset.tab===TA?'':'none');[...bar.children].forEach(b=>b.classList.toggle('on',b.textContent===TA));a.scrollTop=0}
+const panel4=panel;panel=()=>{panel4();kelompok()};
