@@ -68,7 +68,7 @@ function cmp(m,d){const a=m.A[d]||{},x=m.X[d]||{},sa=sum(Object.values(a),p=>p.v
 const num=(r,k)=>+r?.[k]||0;
 let wk=0,showEc=false,showNoc=false,mapState=null,map;
 const DAYS=['SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'],DC=['#3b82f6','#a855f7','#14b8a6','#ec4899','#f97316','#84cc16'];
-let AD=null,MR=null;const allDates=()=>AD||(AD=[...new Set([...L.map(r=>iso(r['DATE FAKTUR'])),...Object.keys(H),...MX.map(r=>r.d)])].sort());
+let AD=null,MR=null;let SW=[];const allDates=()=>{const d=allDates0();return SW.length?d.filter(x=>SW.includes(week(x))):d},allDates0=()=>AD||(AD=[...new Set([...L.map(r=>iso(r['DATE FAKTUR'])),...Object.keys(H),...MX.map(r=>r.d)])].sort());
 const mxRange=()=>MR||(MR=MX.reduce((a,r)=>[r.d<a[0]?r.d:a[0],r.d>a[1]?r.d:a[1]],['9','']));
 const inWk=d=>!wk||week(d)===wk;
 const chips=()=>`<div class="chips">${[0,...new Set(allDates().map(week))].map(w=>`<button data-w="${w}" class="${w===wk?'on':''}">${w?'W'+w:'Semua'}</button>`).join('')}</div>`;
@@ -183,7 +183,7 @@ const hk=(ms,ds)=>ds.filter(d=>ms.some(m=>sumber(m)[d])).length,omz=(ms,ds)=>sum
 function grafikData(ms,jenis){const S=sumbu(),l=S.map(s=>s.l),v=f=>S.map(s=>sum(ms,m=>f(m,s.d))),ec=(m,d)=>[...m.ec.values()].filter(x=>d.includes(x.d)),min=allDates()[0],scan=k=>v((m,d)=>sum(d,x=>num(eprRow(H[x],m),k)));
  const om=grafik('Omset',l,[...(MX.length?[{n:'Matrix (real)',c:'#22c55e',v:v((m,d)=>jumlah(m,m.X,d))}]:[]),{n:'Agenin (input)',c:'#f59e0b',v:v((m,d)=>jumlah(m,m.A,d))}]);
  if(jenis==='om')return om;const a=akt();
- return(Object.keys(H).length?grafik('Call Scan',l,[{n:'KPL',c:'#2dd4bf',v:scan('REAL KPL')},{n:'Non KPL',c:'#f472b6',v:scan('REAL NON KPL')}]):'<div class="k gr"><b>Call Scan</b><p class="mu">Muncul kalau EPR harian di-upload.</p></div>')
+ return(Object.keys(H).length?grafik('Call Scan',l,[{n:'KPL',c:'#2dd4bf',v:scan('REAL KPL')},{n:'Non KPL',c:'#f472b6',v:scan('REAL NON KPL')},{n:'Target KPL',c:'#fbbf24',v:scan('TARGET KPL')}]):'<div class="k gr"><b>Call Scan</b><p class="mu">Muncul kalau EPR harian di-upload.</p></div>')
  +grafik('EC',l,[{n:'EC KPL',c:'#38bdf8',v:v((m,d)=>ec(m,d).filter(x=>x.plan).length)},{n:'EC Non KPL',c:'#a78bfa',v:v((m,d)=>ec(m,d).filter(x=>!x.plan).length)}])
  +grafik('NOC',l,[{n:'NOC',c:'#fbbf24',v:v((m,d)=>m.edi.filter(o=>{const c=iso(o['CREATED DATE']||'');return c>=min&&d.includes(c)}).length)}])+om
  +grafik('MPP setor vs aktif',l,[{n:'Aktif',c:'#64748b',v:S.map(()=>a.length)},{n:'Setor',c:'#22c55e',v:S.map(s=>a.filter(m=>setor(m,s.d)).length)}])
